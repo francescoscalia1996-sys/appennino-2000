@@ -153,6 +153,14 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
+  .campo-password { position:relative; }
+  .campo-password input { padding-right:2.9rem; }
+  .occhio { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
+            width:2.2rem; height:2.2rem; padding:0; margin:0; border:0; background:transparent;
+            border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .occhio:hover { background:#f0ede6; }
+  .occhio svg { width:20px; height:20px; fill:#7a7568; }
+  .occhio.attivo svg { fill:var(--verde); }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
@@ -193,7 +201,12 @@
   </div>
 
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
-  <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
+  <div class="campo-password">
+    <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
+    <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-9 7s4 7 9 7 9-4.5 9-7-4-7-9-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9z"/><circle cx="12" cy="12" r="2.4"/></svg>
+    </button>
+  </div>
   <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
 
   <button id="btn-accedi" class="principale">Entra</button>
@@ -358,6 +371,17 @@ function messaggioAccesso(t, esito) {
   el.textContent = t;
   el.className = "avviso " + (esito || "");
 }
+
+/* l'occhio accanto alla password: mostra o nasconde quello che si sta scrivendo */
+$("mostra-password").onclick = () => {
+  const campo = $("password");
+  const mostrata = campo.type === "text";
+  campo.type = mostrata ? "password" : "text";
+  $("mostra-password").classList.toggle("attivo", !mostrata);
+  $("mostra-password").title = mostrata ? "Mostra la password" : "Nascondi la password";
+  $("mostra-password").setAttribute("aria-label", $("mostra-password").title);
+  campo.focus();
+};
 
 $("btn-accedi").onclick = async () => {
   const email = $("email").value.trim();
