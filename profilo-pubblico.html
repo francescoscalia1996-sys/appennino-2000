@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Francesco Scalia</title>
+<meta name="description" content="Il mio cammino sulle cime sopra i 2000 metri dell'Appennino.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#3b7d4f; --verde-scuro:#2c5f3c; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:680px; margin:0 auto; padding:1.4rem 1.1rem 3rem; }
+  .testata { display:flex; gap:1.1rem; align-items:center; flex-wrap:wrap; }
+  .foto-profilo { width:104px; height:104px; border-radius:50%; object-fit:cover;
+                  border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.12); flex:none; }
+  h1 { font-size:1.7rem; margin:0 0 .2rem; line-height:1.15; }
+  .regione { color:#666; font-size:.95rem; display:flex; align-items:center; gap:.3rem; }
+  .presentazione { margin:1.1rem 0 0; line-height:1.55; color:#333; }
+  h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.05em; color:#444;
+       border-bottom:2px solid var(--verde); padding-bottom:.35rem; margin:2rem 0 .9rem; }
+  .numeri { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.7rem; }
+  .numero { background:#fff; border:1px solid var(--bordo); border-radius:11px;
+            padding:.9rem .6rem; text-align:center; }
+  .numero b { display:block; font-size:1.9rem; color:var(--verde); font-variant-numeric:tabular-nums;
+              line-height:1.1; }
+  .numero span { font-size:.85rem; color:#555; }
+  .barra { background:#e5e1d8; border-radius:20px; height:11px; overflow:hidden; margin:.7rem 0 .3rem; }
+  .barra i { display:block; height:100%; background:var(--verde); width:0; transition:width .6s ease; }
+  .barra-testo { font-size:.85rem; color:#666; }
+  .social { display:flex; gap:.55rem; flex-wrap:wrap; }
+  .social a { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none;
+              color:#fff; font-size:.92rem; font-weight:600; padding:.5rem .95rem;
+              border-radius:22px; background:#3b7d4f; }
+  .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
+  .nascosto { display:none !important; }
+  .caricando { color:#777; font-size:.92rem; }
+  footer { margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--bordo);
+           font-size:.82rem; color:#777; display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+  footer a { color:var(--verde); }
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <img id="foto" class="foto-profilo nascosto" alt="Foto profilo di Francesco Scalia">
+  <div>
+    <h1 id="nome">Francesco Scalia</h1>
+    <div id="regione" class="regione nascosto">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="#3b7d4f" aria-hidden="true">
+        <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+      </svg>
+      <span id="regione-testo"></span>
+    </div>
+    <p id="presentazione" class="presentazione nascosto"></p>
+  </div>
+</header>
+
+<h2>Le mie cime</h2>
+<div id="numeri" class="numeri">
+  <div class="numero"><b id="n-fatte">…</b><span>Cime fatte</span></div>
+  <div class="numero"><b id="n-totali">264</b><span>Cime totali</span></div>
+  <div class="numero"><b id="n-mancanti">…</b><span>Ancora da fare</span></div>
+  <div class="numero"><b id="n-alp">…</b><span>Alpinistiche</span></div>
+  <div class="numero"><b id="n-viet">…</b><span>Riserva integrale</span></div>
+  <div class="numero"><b id="n-inv">…</b><span>In invernale</span></div>
+</div>
+<div class="barra"><i id="barra"></i></div>
+<p class="barra-testo" id="barra-testo"></p>
+<p class="caricando" id="avviso-cime"></p>
+
+<section id="blocco-social" class="nascosto">
+  <h2>Dove mi trovi</h2>
+  <div id="social" class="social"></div>
+</section>
+
+<footer>
+  <span>Appennino 2000 — le cime sopra i 2000 m dell'Appennino</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ===========================================================================
+   Profilo pubblico — legge solo i CONTEGGI dal database.
+   Le spunte restano private: questa pagina non puo' leggerle.
+   =========================================================================== */
+
+const PROFILO = {
+  "nome": "Francesco Scalia",
+  "regione": "Marche",
+  "presentazione": "",
+  "foto_url": "",
+  "social": [],
+  "supabase_url": "https://apuuedwmbmvryeogxroz.supabase.co",
+  "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
+  "noindex": true
+};
+
+/* ---------------------------------------------------------------- social */
+const ICONE = {
+  instagram: '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c0 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2 0-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c0-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7C3.5 8.5 3.5 8.9 3.5 12s0 3.5.1 4.7c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1.2-.1-1.6-.1-4.7-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm6.3-2a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg>',
+  facebook:  '<svg viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.5V13h2.4v8h3.6z"/></svg>',
+  strava:    '<svg viewBox="0 0 24 24"><path d="M10.2 2 5 13.3h3.3l1.9-4 1.9 4h3.3L10.2 2zm4.3 11.3-1.9 3.9-1.9-3.9H8.4L12.6 22l4.3-8.7h-2.4z"/></svg>',
+  youtube:   '<svg viewBox="0 0 24 24"><path d="M21.6 7.2s-.2-1.4-.8-2c-.7-.8-1.5-.8-1.9-.9C16.9 4.1 12 4.1 12 4.1h0s-4.9 0-6.9.2c-.4.1-1.2.1-1.9.9-.6.6-.8 2-.8 2S2.2 8.8 2.2 10.5v1.6c0 1.6.2 3.3.2 3.3s.2 1.4.8 2c.7.8 1.7.7 2.1.8 1.5.1 6.7.2 6.7.2s4.9 0 6.9-.2c.4-.1 1.2-.1 1.9-.9.6-.6.8-2 .8-2s.2-1.6.2-3.3v-1.6c0-1.6-.2-3.3-.2-3.3zM9.9 14.2V8.5l5.6 2.9-5.6 2.8z"/></svg>',
+  tiktok:    '<svg viewBox="0 0 24 24"><path d="M16.5 2h-3v13.2a2.6 2.6 0 1 1-2-2.5V9.6a5.7 5.7 0 1 0 5 5.7V8.4a7 7 0 0 0 4 1.3V6.6a3.9 3.9 0 0 1-4-4.6z"/></svg>',
+  x:         '<svg viewBox="0 0 24 24"><path d="M17.5 3h3.1l-6.8 7.7L21.8 21h-6.3l-4.9-6.3L5 21H1.9l7.3-8.3L2.2 3h6.4l4.4 5.8L17.5 3zm-1.1 16.2h1.7L7.7 4.7H5.9l10.5 14.5z"/></svg>',
+  komoot:    '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.4 14.1-2.7-1.6v-2.1l-1.6 2.6-3.7-2.2 3.2-5.2 1.9 1.1-1.4 2.3 1.6.9v-3l1.6.9v5.6l1.1.7z"/></svg>',
+  linkedin:  '<svg viewBox="0 0 24 24"><path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.5 4.7 5.8V21h-4v-5.2c0-1.2 0-2.8-1.8-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>',
+  telegram:  '<svg viewBox="0 0 24 24"><path d="M21.7 4.3 2.9 11.5c-.9.3-.9 1.5 0 1.8l4.3 1.4 1.6 4.9c.3.8 1.3 1 1.8.3l2.3-2.6 4.3 3.2c.7.5 1.7.1 1.9-.7l3-13.3c.2-.9-.6-1.6-1.4-1.2zM9.4 14.1l7.5-5.6-5.9 6.5-.2 2.7-1.4-3.6z"/></svg>',
+  whatsapp:  '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.1 8.1 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8zm-3.4 4c-.2 0-.5.1-.7.3-.3.3-.8.8-.8 1.7s.6 1.8.7 1.9c.1.2 1.2 1.9 3 2.7 1.4.6 1.8.6 2.2.5.5-.1 1.3-.6 1.5-1.1.2-.5.2-.9.1-1l-.5-.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.4.1l-.6.7c-.1.2-.2.2-.4.1-.2-.1-1-.4-1.8-1.1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5s0-.3 0-.4l-.5-1.2c-.1-.3-.3-.3-.4-.3z"/></svg>',
+  altro:     '<svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l2.7-2.7a1 1 0 1 0-1.4-1.4L9.2 10.6a1 1 0 0 1-1.4-1.4l2.7-2.7a3 3 0 1 1 4.2 4.2l-2.7 2.7a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-2.7 2.7a1 1 0 1 1-1.4-1.4l2.7-2.7a1 1 0 0 1 1.4 0z"/></svg>'
+};
+const COLORI = { instagram:"#E1306C", facebook:"#1877F2", strava:"#FC4C02", youtube:"#FF0000",
+                 tiktok:"#111", x:"#111", komoot:"#6AA127", linkedin:"#0A66C2",
+                 telegram:"#229ED9", whatsapp:"#25D366", altro:"#3b7d4f" };
+const NOMI = { instagram:"Instagram", facebook:"Facebook", strava:"Strava", youtube:"YouTube",
+               tiktok:"TikTok", x:"X", komoot:"Komoot", linkedin:"LinkedIn",
+               telegram:"Telegram", whatsapp:"WhatsApp", altro:"Link" };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ------------------------------------------------------- dati facoltativi */
+document.getElementById("nome").textContent = PROFILO.nome;
+
+if (PROFILO.regione && PROFILO.regione.trim()) {
+  document.getElementById("regione-testo").textContent = PROFILO.regione;
+  document.getElementById("regione").classList.remove("nascosto");
+}
+if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
+  document.getElementById("presentazione").textContent = PROFILO.presentazione;
+  document.getElementById("presentazione").classList.remove("nascosto");
+}
+if (PROFILO.foto_url && PROFILO.foto_url.trim()) {
+  const f = document.getElementById("foto");
+  f.src = PROFILO.foto_url;
+  f.onerror = () => f.classList.add("nascosto");
+  f.classList.remove("nascosto");
+}
+if (Array.isArray(PROFILO.social) && PROFILO.social.length) {
+  const cont = document.getElementById("social");
+  PROFILO.social.forEach(s => {
+    if (!s || !s.link) return;
+    const tipo = (s.tipo || "altro").toLowerCase();
+    const a = document.createElement("a");
+    a.href = s.link;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.style.background = COLORI[tipo] || "#3b7d4f";
+    a.innerHTML = (ICONE[tipo] || ICONE.altro) + "<span>" + esc(s.nome || NOMI[tipo] || "Link") + "</span>";
+    cont.appendChild(a);
+  });
+  if (cont.children.length) document.getElementById("blocco-social").classList.remove("nascosto");
+}
+
+/* ------------------------------------------------------------ i conteggi */
+async function caricaConteggi() {
+  const avviso = document.getElementById("avviso-cime");
+  try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data, error } = await DB.rpc("conteggi_cime", { nome_utente: PROFILO.nome });
+    if (error) throw error;
+    const r = Array.isArray(data) ? data[0] : data;
+    if (!r) { avviso.textContent = "Contatori non disponibili al momento."; return; }
+    document.getElementById("n-fatte").textContent    = r.fatte;
+    document.getElementById("n-totali").textContent   = r.totali;
+    document.getElementById("n-mancanti").textContent = r.mancanti;
+    document.getElementById("n-alp").textContent      = r.alpinistiche;
+    document.getElementById("n-viet").textContent     = r.vietate;
+    document.getElementById("n-inv").textContent      = r.invernali;
+    const perc = r.totali ? Math.round(r.fatte / r.totali * 100) : 0;
+    document.getElementById("barra").style.width = perc + "%";
+    document.getElementById("barra-testo").textContent =
+      perc + "% delle cime sopra i 2000 m dell'Appennino";
+    avviso.textContent = "";
+  } catch (e) {
+    avviso.textContent = "Non riesco a leggere i contatori adesso.";
+  }
+}
+caricaConteggi();
+</script>
+</body>
+</html>
