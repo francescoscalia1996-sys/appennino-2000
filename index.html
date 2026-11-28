@@ -87,18 +87,6 @@
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
-  .blocco-foto { border-top:1px solid #eee6dc; margin-top:.6rem; padding-top:.6rem; }
-  .aiuto-foto { font-size:.8rem; color:#777; margin:.15rem 0 .45rem; line-height:1.35; }
-  .foto-controlli { display:flex; gap:.4rem; flex-wrap:wrap; }
-  .foto-anteprima { display:block; max-width:100%; max-height:200px; margin:.55rem 0 0; border-radius:9px;
-                    border:1px solid #ddd8cc; }
-  .mini-foto { width:100%; max-height:120px; object-fit:cover; border-radius:7px; margin-top:.35rem; display:block;
-               cursor:zoom-in; background:#f0ede6; }
-  .mini-foto.caricando { min-height:60px; }
-  .mini-foto.senza-foto { display:none; }
-  .dialog-foto { max-width:min(680px,94vw); }
-  .dialog-foto img { width:100%; max-height:70vh; object-fit:contain; border-radius:9px; background:#f0ede6; }
-  .dialog-foto h3 { margin:0 0 .6rem; font-size:1.05rem; }
   .vuoto { color:#777; padding:1rem 0; }
 
   .gruppi { margin:.2rem 0 1.2rem; border:1px solid #ddd8cc; border-radius:10px; overflow:hidden; background:#fff; }
@@ -243,30 +231,12 @@
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
   <input type="date" id="d-data">
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
-  <div class="blocco-foto">
-    <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Foto della cima (facoltativa)</label>
-    <p class="aiuto-foto">Carica la croce di vetta o il mucchio di pietre con il nome: serve come prova della cima fatta.</p>
-    <input type="file" id="d-foto" accept="image/*" capture="environment" hidden>
-    <div class="foto-controlli">
-      <button type="button" id="d-foto-scegli">📷 Scegli una foto</button>
-      <button type="button" id="d-foto-togli" class="nascosto">Rimuovi foto</button>
-    </div>
-    <div id="d-foto-stato" class="aiuto-foto"></div>
-    <img id="d-foto-anteprima" class="foto-anteprima nascosto" alt="Anteprima della foto della cima">
-  </div>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
     <button id="d-annulla">Annulla</button>
     <button id="d-salva" class="principale">Salva</button>
   </div>
-</dialog>
-
-<!-- --------------------------------------------------- foto a schermo intero -->
-<dialog id="dialog-foto" class="dialog-foto">
-  <h3 id="foto-titolo">Foto della cima</h3>
-  <img id="foto-grande-img" alt="Foto della cima">
-  <div class="azioni-dialog"><button id="foto-chiudi" class="principale">Chiudi</button></div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -296,11 +266,6 @@ let spunte = new Map();
 let utente = null;
 let filtro = "tutte";
 let cimaInModifica = null;
-let fotoScelta = null;        // file appena scelto, non ancora caricato
-let fotoUrlCorrente = null;   // link firmato della foto gia' salvata, per l'anteprima
-let fotoDaCancellare = false; // l'utente ha chiesto di rimuovere la foto esistente
-const BUCKET_FOTO = "foto-cime";
-const LATO_MAX = 1600;        // riduzione: lato lungo in pixel
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -400,19 +365,18 @@ function traduciErrore(m) {
 
 /* ------------------------------------------------------------------- spunte */
 async function caricaSpunte() {
-  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale, foto_path");
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
   if (error) throw error;
-  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale, foto_path: r.foto_path || null }]));
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
 }
 
-async function salvaSpunta(cimaId, fattaIl, note, invernale, fotoPath) {
+async function salvaSpunta(cimaId, fattaIl, note, invernale) {
   const { error } = await DB.from("spunte").upsert(
-    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null,
-      invernale: !!invernale, foto_path: fotoPath || null },
+    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
     { onConflict: "user_id,cima_id" }
   );
   if (error) throw error;
-  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale, foto_path: fotoPath || null });
+  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
 }
 
 async function cancellaSpunta(cimaId) {
@@ -425,16 +389,10 @@ async function cancellaSpunta(cimaId) {
 async function toggle(cimaId) {
   try {
     if (spunte.has(cimaId)) {
-      const percorso = (spunte.get(cimaId) || {}).foto_path;
-      if (percorso && !confirm("Togliendo la spunta viene eliminata anche la foto della cima. Procedo?")) {
-        render();
-        return;
-      }
-      if (percorso) await cancellaFoto(percorso);
       await cancellaSpunta(cimaId);
       avviso("Spunta tolta.", "ok");
     } else {
-      await salvaSpunta(cimaId, oggiISO(), "", false, (spunte.get(cimaId) || {}).foto_path || null);
+      await salvaSpunta(cimaId, oggiISO(), "", false);
       avviso("Cima spuntata.", "ok");
     }
   } catch (e) {
@@ -443,89 +401,6 @@ async function toggle(cimaId) {
   render();
 }
 
-
-/* --------------------------------------------------------------- foto cima */
-/* riduce la foto prima di caricarla: lato lungo a LATO_MAX, qualita' 0.82 */
-async function riduciFoto(file) {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scala = Math.min(1, LATO_MAX / Math.max(bitmap.width, bitmap.height));
-    if (scala === 1 && file.size < 600 * 1024) return file;   // gia' piccola: la teniamo com'e'
-    const cv = document.createElement("canvas");
-    cv.width = Math.round(bitmap.width * scala);
-    cv.height = Math.round(bitmap.height * scala);
-    cv.getContext("2d").drawImage(bitmap, 0, 0, cv.width, cv.height);
-    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.82));
-    if (!blob) return file;
-    return new File([blob], "cima.jpg", { type: "image/jpeg" });
-  } catch (e) {
-    return file;   // se il telefono non sa ridurla, carichiamo l'originale
-  }
-}
-
-/* carica la foto nella cartella dell'utente e restituisce il percorso */
-async function caricaFoto(cimaId, file) {
-  const ridotta = await riduciFoto(file);
-  const percorso = utente.id + "/" + cimaId + "-" + Date.now() +
-                   (ridotta.type === "image/png" ? ".png" : ".jpg");
-  const { error } = await DB.storage.from(BUCKET_FOTO)
-    .upload(percorso, ridotta, { upsert: true, contentType: ridotta.type });
-  if (error) throw error;
-  return percorso;
-}
-
-async function cancellaFoto(percorso) {
-  if (!percorso) return;
-  await DB.storage.from(BUCKET_FOTO).remove([percorso]);
-}
-
-/* link firmato: le foto sono private, l'indirizzo vale un'ora */
-async function linkFoto(percorso) {
-  if (!percorso) return null;
-  const { data, error } = await DB.storage.from(BUCKET_FOTO).createSignedUrl(percorso, 3600);
-  if (error) return null;
-  return data.signedUrl;
-}
-
-/* stato della foto dentro la finestra del diario */
-function mostraFotoScelta() {
-  const prev = $("d-foto-anteprima");
-  const stato = $("d-foto-stato");
-  const togli = $("d-foto-togli");
-  if (fotoScelta) {
-    prev.src = URL.createObjectURL(fotoScelta);
-    prev.classList.remove("nascosto");
-    stato.textContent = "Foto scelta: " + Math.round(fotoScelta.size / 1024) + " KB. Verra' caricata al salvataggio.";
-    togli.classList.remove("nascosto");
-  } else if (fotoUrlCorrente && !fotoDaCancellare) {
-    prev.src = fotoUrlCorrente;
-    prev.classList.remove("nascosto");
-    stato.textContent = "Foto gia' salvata per questa cima.";
-    togli.classList.remove("nascosto");
-  } else {
-    prev.removeAttribute("src");
-    prev.classList.add("nascosto");
-    stato.textContent = fotoDaCancellare ? "La foto verra' rimossa al salvataggio." : "";
-    togli.classList.add("nascosto");
-  }
-}
-
-$("d-foto-scegli").onclick = () => $("d-foto").click();
-
-$("d-foto").onchange = () => {
-  const f = $("d-foto").files && $("d-foto").files[0];
-  if (!f) return;
-  fotoScelta = f;
-  fotoDaCancellare = false;
-  mostraFotoScelta();
-};
-
-$("d-foto-togli").onclick = () => {
-  fotoScelta = null;
-  fotoDaCancellare = true;
-  $("d-foto").value = "";
-  mostraFotoScelta();
-};
 
 function apriDiario(cimaId) {
   cimaInModifica = cimaId;
@@ -542,21 +417,11 @@ $("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = nu
 
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
 async function salvaCima(cimaId, data, note, invernale, etichetta) {
-  const fileDaCaricare = fotoScelta;
-  const rimuovere = fotoDaCancellare;
-  const percorsoVecchio = (spunte.get(cimaId) || {}).foto_path || null;
   $("dialog-diario").close();
   cimaInModifica = null;
   try {
-    let percorso = rimuovere ? null : percorsoVecchio;
-    if (fileDaCaricare) {
-      etichetta += " Carico la foto…";
-      percorso = await caricaFoto(cimaId, fileDaCaricare);
-      if (percorsoVecchio && percorsoVecchio !== percorso) cancellaFoto(percorsoVecchio);
-    }
-    if (rimuovere && percorsoVecchio) await cancellaFoto(percorsoVecchio);
-    await salvaSpunta(cimaId, data || oggiISO(), note || "", invernale, percorso);
-    avviso(fileDaCaricare ? "Foto caricata." : (rimuovere ? "Foto rimossa." : etichetta), "ok");
+    await salvaSpunta(cimaId, data || oggiISO(), note || "", invernale);
+    avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
   }
@@ -573,12 +438,6 @@ $("d-salva").onclick = () => {
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
 $("lista").addEventListener("click", e => {
-  const img = e.target.closest("img.mini-foto");
-  if (img) {                       /* tocco sulla foto: si apre grande */
-    e.preventDefault();
-    mostraFotoGrande(img.dataset.foto, img.dataset.nome);
-    return;
-  }
   const d = e.target.closest("[data-id]");
   if (!d || d.tagName === "INPUT") return;
   if (d.classList.contains("nota-cima")) {
@@ -587,16 +446,6 @@ $("lista").addEventListener("click", e => {
   }
 });
 
-/* foto della cima a schermo intero */
-async function mostraFotoGrande(percorso, nomeCima) {
-  const url = await linkFoto(percorso);
-  if (!url) { avviso("Non riesco ad aprire la foto.", "errore"); return; }
-  $("foto-titolo").textContent = nomeCima;
-  $("foto-grande-img").src = url;
-  $("dialog-foto").showModal();
-}
-
-$("foto-chiudi").onclick = () => $("dialog-foto").close();
 
 /* --------------------------------------------------------------- rendering */
 function render() {
@@ -670,18 +519,9 @@ function render() {
       const dettaglio = (sp && (sp.note || sp.invernale))
         ? `<span class="dettaglio-uscita">${sp.invernale ? '<b class="badge-inv">❄️ invernale</b>' : ""}${sp.invernale && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
         : "";
-      const foto = (sp && sp.foto_path)
-        ? `<img class="mini-foto" data-foto="${esc(sp.foto_path)}" data-nome="${esc(c.n)}" alt="Foto della cima ${esc(c.n)}" loading="lazy">`
-        : "";
-      const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
-        .filter(Boolean).join(" ");
-      const haDiario = sp && ((sp.note && sp.note.length) || false);
-      const data = sp
-        ? `${haDiario ? "" : ""}<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
-        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
-        <span class="nome">${esc(c.n)}${dettaglio}${foto}</span>${data}
+        <span class="nome">${esc(c.n)}${dettaglio}</span>${data}
         <span class="quota">${c.q} m</span>
       </label>`;
     });
@@ -693,14 +533,6 @@ function render() {
     ch.onchange = () => toggle(Number(ch.dataset.id));
   });
 
-  /* le foto sono private: ogni miniatura riceve un link firmato valido un'ora */
-  $("lista").querySelectorAll("img.mini-foto").forEach(img => {
-    img.classList.add("caricando");
-    linkFoto(img.dataset.foto).then(u => {
-      if (u) { img.src = u; img.classList.remove("caricando"); }
-      else { img.classList.add("senza-foto"); }
-    });
-  });
 }
 
 $("cerca").oninput = render;
@@ -712,7 +544,7 @@ document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
 
 /* ------------------------------------------------- esporta / importa / scheda */
 $("btn-esporta").onclick = () => {
-  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale, foto_path: s.foto_path || null })), null, 1);
+  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
   const blob = new Blob([dati], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
