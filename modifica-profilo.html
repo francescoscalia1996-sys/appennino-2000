@@ -322,7 +322,7 @@ $("salva").onclick = async () => {
   avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
 };
 
-$("vedi").onclick = () => window.open("./profilo-pubblico.html", "_blank");
+$("vedi").onclick = () => { window.location.href = "./profilo-pubblico.html"; };
 $("esci").onclick = async () => { await DB.auth.signOut(); location.reload(); };
 
 carica();

@@ -354,7 +354,7 @@ $("btn-google").onclick = async () => {
   if (error) messaggioAccesso(traduciErrore(error.message), "errore");
 };
 
-$("btn-profilo").onclick = () => window.open("./modifica-profilo.html", "_blank");
+$("btn-profilo").onclick = () => { window.location.href = "./modifica-profilo.html"; };
 
 $("btn-esci").onclick = async () => {
   await DB.auth.signOut();
