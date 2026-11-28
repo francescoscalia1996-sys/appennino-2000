@@ -88,7 +88,9 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   </div>
 
   <h2>I miei social</h2>
-  <p class="sottotitolo">Scegli il social dall'elenco, incolla il link al tuo profilo e premi Aggiungi.</p>
+  <p class="sottotitolo">Puoi aggiungere <b>quanti social vuoi</b>. Scegli il social dall'elenco,
+  incolla il link al tuo profilo e premi Aggiungi: compariranno tutti sulla tua pagina,
+  nell'ordine che scegli con le frecce.</p>
   <div class="riga">
     <div>
       <label for="tipo">Social</label>
@@ -115,6 +117,7 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     </div>
     <button type="button" id="aggiungi" class="principale">Aggiungi</button>
   </div>
+  <p id="conteggio-social" class="aiuto"></p>
   <div id="elenco"></div>
   <p id="avviso" class="avviso"></p>
 
@@ -214,6 +217,12 @@ $("foto-togli").onclick = () => {
 
 function disegnaSocial() {
   const cont = $("elenco");
+  const conteggio = $("conteggio-social");
+  if (conteggio) {
+    conteggio.textContent = social.length
+      ? social.length + (social.length === 1 ? " social aggiunto" : " social aggiunti") + " — verranno salvati tutti"
+      : "";
+  }
   cont.innerHTML = "";
   if (!social.length) { cont.innerHTML = '<p class="link" style="color:#777;font-size:.88rem">Nessun social aggiunto.</p>'; return; }
   social.forEach((s, i) => {
@@ -249,7 +258,7 @@ $("aggiungi").onclick = () => {
   if (!/^https?:\/\//i.test(link)) { avviso("Il link deve iniziare con https://", "errore"); return; }
   social.push({ tipo, link });
   $("link").value = "";
-  avviso("Aggiunto " + (NOMI[tipo] || tipo) + ". Ricordati di salvare.", "ok");
+  avviso("Aggiunto " + (NOMI[tipo] || tipo) + ". Puoi aggiungerne altri, oppure salvare.", "ok");
   disegnaSocial();
 };
 
