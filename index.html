@@ -83,6 +83,10 @@
   .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
   .nota-cima:hover { background:#eef1f3; }
   .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
+  .badge-inv { color:#1a5ea8; font-weight:700; }
+  .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
+                    font-size:.9rem; color:#333; cursor:pointer; }
+  .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
   .vuoto { color:#777; padding:1rem 0; }
 
   .gruppi { margin:.2rem 0 1.2rem; border:1px solid #ddd8cc; border-radius:10px; overflow:hidden; background:#fff; }
@@ -187,6 +191,7 @@
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
+      <span>In invernale <b id="s-inv">0</b></span>
     </div>
   </section>
 
@@ -213,6 +218,7 @@
     <button data-f="da-fare">Da fare</button>
     <button data-f="fatte">Fatte</button>
     <button data-f="anno">Fatte quest'anno</button>
+    <button data-f="invernali">❄️ In invernali</button>
   </div>
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
@@ -224,6 +230,7 @@
   <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
   <input type="date" id="d-data">
+  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
@@ -358,18 +365,18 @@ function traduciErrore(m) {
 
 /* ------------------------------------------------------------------- spunte */
 async function caricaSpunte() {
-  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note");
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
   if (error) throw error;
-  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note }]));
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
 }
 
-async function salvaSpunta(cimaId, fattaIl, note) {
+async function salvaSpunta(cimaId, fattaIl, note, invernale) {
   const { error } = await DB.from("spunte").upsert(
-    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null },
+    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
     { onConflict: "user_id,cima_id" }
   );
   if (error) throw error;
-  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null });
+  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
 }
 
 async function cancellaSpunta(cimaId) {
@@ -385,7 +392,7 @@ async function toggle(cimaId) {
       await cancellaSpunta(cimaId);
       avviso("Spunta tolta.", "ok");
     } else {
-      await salvaSpunta(cimaId, oggiISO(), "");
+      await salvaSpunta(cimaId, oggiISO(), "", false);
       avviso("Cima spuntata.", "ok");
     }
   } catch (e) {
@@ -408,11 +415,11 @@ function apriDiario(cimaId) {
 $("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
 
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
-async function salvaCima(cimaId, data, note, etichetta) {
+async function salvaCima(cimaId, data, note, invernale, etichetta) {
   $("dialog-diario").close();
   cimaInModifica = null;
   try {
-    await salvaSpunta(cimaId, data || oggiISO(), note || "");
+    await salvaSpunta(cimaId, data || oggiISO(), note || "", invernale);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -423,8 +430,9 @@ async function salvaCima(cimaId, data, note, etichetta) {
 /* salva con quello che c'e' nel modulo */
 $("d-salva").onclick = () => {
   const data = $("d-data").value || oggiISO();
-  salvaCima(cimaInModifica, data, $("d-note").value.trim(),
-            "Diario aggiornato: " + dataIT(data) + ".");
+  const inv = $("d-invernale").checked;
+  salvaCima(cimaInModifica, data, $("d-note").value.trim(), inv,
+            "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + ".");
 };
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
@@ -446,6 +454,7 @@ function render() {
   const fatteNormale = CIME.filter(c => c.s === "normale" && spunte.has(c.id)).length;
   const fatteAlp = CIME.filter(c => c.s === "alpinistiche" && spunte.has(c.id)).length;
   const fatteViet = CIME.filter(c => c.s === "vietate" && spunte.has(c.id)).length;
+  const fatteInv  = [...spunte.values()].filter(s => s.invernale).length;
 
   $("s-fatte").textContent = fatte;
   $("s-fatte-sub").textContent = "su " + TOT;
@@ -455,6 +464,7 @@ function render() {
   $("s-mancanti-sub").textContent = "su " + N_NORMALE;
   $("s-alp").textContent = fatteAlp + " / " + N_ALP;
   $("s-viet").textContent = fatteViet + " / " + N_VIET;
+  $("s-inv").textContent = fatteInv;
 
   /* tabella per catena montuosa */
   let html = '<table>' +
@@ -479,6 +489,7 @@ function render() {
       if (filtro === "fatte") return spunte.has(c.id);
       if (filtro === "da-fare") return !spunte.has(c.id);
       if (filtro === "anno") return spunte.has(c.id) && String(spunte.get(c.id).fatta_il).slice(0, 4) === anno;
+      if (filtro === "invernali") return spunte.has(c.id) && spunte.get(c.id).invernale;
       return true;
     }).sort((a, b) => b.q - a.q);
 
@@ -501,8 +512,8 @@ function render() {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
-      const dettaglio = (sp && sp.note)
-        ? `<span class="dettaglio-uscita">${esc(sp.note)}</span>`
+      const dettaglio = (sp && (sp.note || sp.invernale))
+        ? `<span class="dettaglio-uscita">${sp.invernale ? '<b class="badge-inv">❄️ invernale</b>' : ""}${sp.invernale && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
         : "";
       const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
         .filter(Boolean).join(" ");
@@ -534,7 +545,7 @@ document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
 
 /* ------------------------------------------------- esporta / importa / scheda */
 $("btn-esporta").onclick = () => {
-  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note })), null, 1);
+  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
   const blob = new Blob([dati], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -557,9 +568,9 @@ campoFile.onchange = async () => {
     const righe = [];
     dati.forEach(d => {
       if (typeof d === "number") {                       // vecchio formato del file originale
-        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null });
+        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
       } else if (d && typeof d.id === "number") {
-        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null });
+        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
       }
     });
     if (!righe.length) throw new Error("nessuna spunta riconosciuta");
@@ -577,7 +588,10 @@ campoFile.onchange = async () => {
 $("btn-scheda").onclick = () => {
   const fatto = CIME.filter(c => spunte.has(c.id)).sort((a, b) => b.q - a.q);
   if (!fatto.length) { avviso("Non hai ancora spuntato nessuna cima.", "errore"); return; }
-  const cimeTesto = fatto.map(c => `- ${c.n} (${c.q} m) — ${c.g}, ${dataIT(spunte.get(c.id).fatta_il)}`).join("\n");
+  const cimeTesto = fatto.map(c => {
+    const s = spunte.get(c.id);
+    return `- ${c.n} (${c.q} m) — ${c.g}, ${dataIT(s.fatta_il)}${s.invernale ? " [invernale]" : ""}`;
+  }).join("\n");
   const testo = `APPENNINO 2000 — la mia scheda di viaggio
 ${fatto.length} cime su ${TOT} · aggiornata al ${dataIT(oggiISO())}
 
