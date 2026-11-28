@@ -190,6 +190,11 @@ function mostraFoto() {
   }
 }
 
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function avviso(t, tipo) { const el = $("avviso"); el.textContent = t; el.className = "avviso " + (tipo || ""); }
+
 $("foto-scegli").onclick = () => $("foto-file").click();
 $("foto-file").onchange = () => {
   const f = $("foto-file").files && $("foto-file").files[0];
@@ -204,11 +209,6 @@ $("foto-togli").onclick = () => {
   $("foto-file").value = "";
   mostraFoto();
 };
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function avviso(t, tipo) { const el = $("avviso"); el.textContent = t; el.className = "avviso " + (tipo || ""); }
 
 function disegnaSocial() {
   const cont = $("elenco");
