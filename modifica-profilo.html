@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Modifica profilo — Appennino 2000</title>
+<style>
+  :root { --verde:#3b7d4f; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:620px; margin:0 auto; padding:1.3rem 1.1rem 3rem; }
+  h1 { font-size:1.4rem; margin:0 0 .3rem; }
+  p.sottotitolo { color:#666; font-size:.92rem; margin:0 0 1.3rem; }
+  h2 { font-size:1rem; text-transform:uppercase; letter-spacing:.04em; color:#444;
+       border-bottom:2px solid var(--verde); padding-bottom:.3rem; margin:1.8rem 0 .8rem; }
+  label { display:block; font-size:.88rem; color:#555; margin:.75rem 0 .2rem; }
+  input[type=text], input[type=url], textarea, select {
+    width:100%; padding:.6rem; font-size:.95rem; border:1px solid #bbb;
+    border-radius:8px; font-family:inherit; background:#fff; }
+  textarea { min-height:80px; resize:vertical; }
+  button { padding:.5rem .95rem; border:1px solid #999; border-radius:20px;
+           background:#fff; font-size:.9rem; cursor:pointer; }
+  button.principale { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
+  button.mini { padding:.35rem .7rem; font-size:.82rem; border-radius:14px; }
+  .riga { display:flex; gap:.4rem; align-items:flex-end; flex-wrap:wrap; }
+  .riga > div { flex:1; min-width:150px; }
+  .voce { display:flex; align-items:center; gap:.6rem; background:#fff; border:1px solid var(--bordo);
+          border-radius:9px; padding:.5rem .7rem; margin:.45rem 0; }
+  .pallino { width:12px; height:12px; border-radius:50%; flex:none; }
+  .voce .nome { font-weight:600; font-size:.92rem; }
+  .voce .link { font-size:.8rem; color:#777; word-break:break-all; }
+  .voce .comandi { margin-left:auto; display:flex; gap:.25rem; flex:none; }
+  .avviso { font-size:.9rem; margin:.6rem 0; min-height:1.2em; }
+  .avviso.ok { color:var(--verde); }
+  .avviso.errore { color:#a33; }
+  .nascosto { display:none !important; }
+  .barra { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Il mio profilo pubblico</h1>
+<p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina. Nome e cognome sono obbligatori,
+tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
+
+<div id="accesso" class="nascosto">
+  <p class="avviso errore">Devi essere collegato ad Appennino 2000 per modificare il profilo.</p>
+  <p><a href="./index.html">Vai all'app</a></p>
+</div>
+
+<main id="modulo" class="nascosto">
+
+  <h2>Chi sei</h2>
+  <label for="nome">Nome e cognome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome Cognome">
+
+  <label for="regione">Regione di residenza (facoltativa)</label>
+  <input type="text" id="regione" placeholder="per esempio: Marche">
+
+  <label for="presentazione">Due righe su di te (facoltative)</label>
+  <textarea id="presentazione" placeholder="Escursionista, appassionato di cime sopra i 2000 metri..."></textarea>
+
+  <label for="foto_url">Indirizzo della foto profilo (facoltativa)</label>
+  <input type="url" id="foto_url" placeholder="https://... immagine quadrata">
+
+  <h2>I miei social</h2>
+  <p class="sottotitolo">Scegli il social dall'elenco, incolla il link al tuo profilo e premi Aggiungi.</p>
+  <div class="riga">
+    <div>
+      <label for="tipo">Social</label>
+      <select id="tipo">
+      <option value="instagram">Instagram</option>
+      <option value="facebook">Facebook</option>
+      <option value="strava">Strava</option>
+      <option value="youtube">YouTube</option>
+      <option value="tiktok">TikTok</option>
+      <option value="x">X (Twitter)</option>
+      <option value="komoot">Komoot</option>
+      <option value="linkedin">LinkedIn</option>
+      <option value="telegram">Telegram</option>
+      <option value="whatsapp">WhatsApp</option>
+      <option value="altro">Altro (scrivo il nome)</option>
+      </select>
+    </div>
+    <div>
+      <label for="link">Link al tuo profilo</label>
+      <input type="url" id="link" placeholder="https://instagram.com/tuonome">
+    </div>
+    <button type="button" id="aggiungi" class="principale">Aggiungi</button>
+  </div>
+  <div id="elenco"></div>
+  <p id="avviso" class="avviso"></p>
+
+  <h2>Pubblicazione</h2>
+  <label class="voce" style="cursor:pointer">
+    <input type="checkbox" id="pubblico" style="width:1.15rem;height:1.15rem;accent-color:#3b7d4f">
+    <span>Rendi pubblico il profilo (cosi' i contatori si vedono sulla tua pagina)</span>
+  </label>
+
+  <div class="barra">
+    <button type="button" id="salva" class="principale">Salva il profilo</button>
+    <button type="button" id="vedi">Guarda la pagina</button>
+    <button type="button" id="esci">Esci</button>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const COLORI = { instagram:"#E1306C", facebook:"#1877F2", strava:"#FC4C02", youtube:"#FF0000",
+                 tiktok:"#111", x:"#111", komoot:"#6AA127", linkedin:"#0A66C2",
+                 telegram:"#229ED9", whatsapp:"#25D366", altro:"#3b7d4f" };
+const NOMI = {"instagram": "Instagram", "facebook": "Facebook", "strava": "Strava", "youtube": "YouTube", "tiktok": "TikTok", "x": "X (Twitter)", "komoot": "Komoot", "linkedin": "LinkedIn", "telegram": "Telegram", "whatsapp": "WhatsApp", "altro": "Altro (scrivo il nome)"};
+
+let utente = null;
+let social = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function avviso(t, tipo) { const el = $("avviso"); el.textContent = t; el.className = "avviso " + (tipo || ""); }
+
+function disegnaSocial() {
+  const cont = $("elenco");
+  cont.innerHTML = "";
+  if (!social.length) { cont.innerHTML = '<p class="link" style="color:#777;font-size:.88rem">Nessun social aggiunto.</p>'; return; }
+  social.forEach((s, i) => {
+    const d = document.createElement("div");
+    d.className = "voce";
+    d.innerHTML = '<span class="pallino" style="background:' + (COLORI[s.tipo] || "#3b7d4f") + '"></span>' +
+      '<div><div class="nome">' + esc(NOMI[s.tipo] || s.tipo) + '</div>' +
+      '<div class="link">' + esc(s.link) + '</div></div>' +
+      '<div class="comandi">' +
+        '<button class="mini" data-su="' + i + '" title="Sposta su">&#8593;</button>' +
+        '<button class="mini" data-giu="' + i + '" title="Sposta giu">&#8595;</button>' +
+        '<button class="mini" data-togli="' + i + '" title="Rimuovi">&#10005;</button>' +
+      '</div>';
+    cont.appendChild(d);
+  });
+  cont.querySelectorAll("[data-togli]").forEach(b => b.onclick = () => {
+    social.splice(Number(b.dataset.togli), 1); disegnaSocial();
+  });
+  cont.querySelectorAll("[data-su]").forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.su); if (i === 0) return;
+    [social[i-1], social[i]] = [social[i], social[i-1]]; disegnaSocial();
+  });
+  cont.querySelectorAll("[data-giu]").forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.giu); if (i === social.length - 1) return;
+    [social[i+1], social[i]] = [social[i], social[i+1]]; disegnaSocial();
+  });
+}
+
+$("aggiungi").onclick = () => {
+  const tipo = $("tipo").value;
+  const link = $("link").value.trim();
+  if (!link) { avviso("Incolla il link al tuo profilo.", "errore"); return; }
+  if (!/^https?:\/\//i.test(link)) { avviso("Il link deve iniziare con https://", "errore"); return; }
+  social.push({ tipo, link });
+  $("link").value = "";
+  avviso("Aggiunto " + (NOMI[tipo] || tipo) + ". Ricordati di salvare.", "ok");
+  disegnaSocial();
+};
+
+async function carica() {
+  const { data: sess } = await DB.auth.getSession();
+  if (!sess || !sess.session) { $("accesso").classList.remove("nascosto"); return; }
+  utente = sess.session.user;
+  $("modulo").classList.remove("nascosto");
+
+  const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
+  if (data) {
+    $("nome").value = data.nome || "";
+    $("regione").value = data.regione || "";
+    $("presentazione").value = data.presentazione || "";
+    $("foto_url").value = data.foto_url || "";
+    $("pubblico").checked = !!data.pubblico;
+    social = Array.isArray(data.social) ? data.social : [];
+    disegnaSocial();
+  } else {
+    $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
+    disegnaSocial();
+  }
+}
+
+$("salva").onclick = async () => {
+  const nome = $("nome").value.trim();
+  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  $("salva").disabled = true;
+  avviso("Salvo...");
+  const riga = {
+    id: utente.id,
+    nome,
+    regione: $("regione").value.trim() || null,
+    presentazione: $("presentazione").value.trim() || null,
+    foto_url: $("foto_url").value.trim() || null,
+    social: social,
+    pubblico: $("pubblico").checked
+  };
+  const { error } = await DB.from("profili").upsert(riga, { onConflict: "id" });
+  $("salva").disabled = false;
+  if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
+  avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
+};
+
+$("vedi").onclick = () => window.open("./profilo-pubblico.html", "_blank");
+$("esci").onclick = async () => { await DB.auth.signOut(); location.reload(); };
+
+carica();
+</script>
+</body>
+</html>
