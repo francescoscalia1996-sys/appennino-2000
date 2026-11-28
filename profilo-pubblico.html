@@ -138,12 +138,23 @@ if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
   document.getElementById("presentazione").textContent = PROFILO.presentazione;
   document.getElementById("presentazione").classList.remove("nascosto");
 }
-if (PROFILO.foto_url && PROFILO.foto_url.trim()) {
+/* la foto profilo arriva dal database: e' nell'archivio pubblico delle foto */
+async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
-  f.src = PROFILO.foto_url;
-  f.onerror = () => f.classList.add("nascosto");
-  f.classList.remove("nascosto");
+  try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data } = await DB.from("profili")
+      .select("foto_path").eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
+    const percorso = (data && data.foto_path) || PROFILO.foto_url || "";
+    if (!percorso) return;
+    f.src = percorso.startsWith("http")
+      ? percorso
+      : PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
+    f.onerror = () => f.classList.add("nascosto");
+    f.classList.remove("nascosto");
+  } catch (e) { /* senza foto la pagina resta pulita */ }
 }
+caricaFotoProfilo();
 if (Array.isArray(PROFILO.social) && PROFILO.social.length) {
   const cont = document.getElementById("social");
   PROFILO.social.forEach(s => {
