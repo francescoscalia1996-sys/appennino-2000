@@ -155,9 +155,10 @@ async function caricaFotoProfilo() {
   } catch (e) { /* senza foto la pagina resta pulita */ }
 }
 caricaFotoProfilo();
-if (Array.isArray(PROFILO.social) && PROFILO.social.length) {
+function disegnaSocial(elenco) {
   const cont = document.getElementById("social");
-  PROFILO.social.forEach(s => {
+  cont.innerHTML = "";
+  (elenco || []).forEach(s => {
     if (!s || !s.link) return;
     const tipo = (s.tipo || "altro").toLowerCase();
     const a = document.createElement("a");
@@ -170,6 +171,38 @@ if (Array.isArray(PROFILO.social) && PROFILO.social.length) {
   });
   if (cont.children.length) document.getElementById("blocco-social").classList.remove("nascosto");
 }
+
+/* i social arrivano dal database, insieme a foto, presentazione e regione */
+async function caricaProfilo() {
+  try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data } = await DB.from("profili")
+      .select("regione, presentazione, foto_path, foto_url, social")
+      .eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
+    if (!data) return;
+
+    if (data.regione && data.regione.trim()) {
+      document.getElementById("regione-testo").textContent = data.regione;
+      document.getElementById("regione").classList.remove("nascosto");
+    }
+    if (data.presentazione && data.presentazione.trim()) {
+      document.getElementById("presentazione").textContent = data.presentazione;
+      document.getElementById("presentazione").classList.remove("nascosto");
+    }
+    disegnaSocial(data.social);
+
+    const percorso = data.foto_path || data.foto_url || "";
+    if (percorso) {
+      const f = document.getElementById("foto");
+      f.src = percorso.startsWith("http")
+        ? percorso
+        : PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
+      f.onerror = () => f.classList.add("nascosto");
+      f.classList.remove("nascosto");
+    }
+  } catch (e) { /* se il profilo non risponde, la pagina resta pulita */ }
+}
+caricaProfilo();
 
 /* ------------------------------------------------------------ i conteggi */
 async function caricaConteggi() {
