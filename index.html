@@ -13,6 +13,12 @@
   * { box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem; background:var(--sfondo); color:#222; }
   h1 { font-size:1.6rem; margin:.55rem 0 .9rem; letter-spacing:-.01em; }
+  .testata-app { margin:.3rem 0 1.1rem; border-radius:16px; overflow:hidden;
+                 border:1px solid #e8e4da; background:#2b4436;
+                 box-shadow:0 1px 4px rgba(40,40,30,.06); }
+  .testata-app img { display:block; width:100%; height:auto; }
+  .testata-app figcaption { position:absolute; width:1px; height:1px; overflow:hidden;
+                            clip:rect(0 0 0 0); white-space:nowrap; }
   h2 { margin:1.6rem 0 .6rem; font-size:1.15rem; border-bottom:2px solid var(--verde); padding-bottom:.2rem; }
   h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; }
   h3 span { font-weight:400; font-size:.9rem; color:#555; }
@@ -173,7 +179,11 @@
 
 <!-- ------------------------------------------------------- schermata accesso -->
 <section id="schermata-accesso" class="nascosto">
-  <h1>⛰️ Appennino 2000</h1>
+  <figure class="testata-app">
+    <img src="testata.jpg" alt="Appennino 2000 — le cime sopra i 2000 metri dell'Appennino"
+         width="900" height="506">
+    <figcaption>Appennino 2000</figcaption>
+  </figure>
   <p class="sottotitolo">Le cime sopra i 2000 metri dell'Appennino</p>
 
   <div class="link-testa">
