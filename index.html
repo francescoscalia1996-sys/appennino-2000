@@ -14,7 +14,7 @@
   body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem; background:var(--sfondo); color:#222; }
   h1 { font-size:1.5rem; margin:.2rem 0 .8rem; }
   h2 { margin:1.6rem 0 .6rem; font-size:1.15rem; border-bottom:2px solid var(--verde); padding-bottom:.2rem; }
-  h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+  h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; }
   h3 span { font-weight:400; font-size:.9rem; color:#555; }
 
   /* ---------------------------------------------------------- barra utente */
@@ -42,24 +42,28 @@
   /* ------------------------------------------------------------------ elenco */
   input[type=search] { width:100%; padding:.7rem; font-size:1rem; margin:.5rem 0; border:1px solid #bbb; border-radius:8px; }
   .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
-  /* elenco: una scheda per cima, con bordo colorato secondo il tipo */
-  #lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.5rem; margin:.6rem 0 1.5rem; }
-  @media (max-width:640px) { #lista { grid-template-columns:1fr; } }
+  /* elenco: ogni catena e' un blocco, con il titolo sulla sua riga e le cime sotto, in griglia */
+  .catena { margin:1.1rem 0 1.6rem; }
+  .catena > .riga-catena { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem;
+                           border-bottom:1px solid #ddd8cc; padding-bottom:.35rem; margin-bottom:.7rem; }
+  .catena > .riga-catena h3 { margin:0; border:0; padding:0; }
+  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.5rem; }
+  @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
   label { display:flex; gap:.6rem; align-items:center; padding:.5rem .6rem .5rem .5rem;
           border:1px solid #e3e0d8; border-left:5px solid #cfcabd; border-radius:9px;
           background:#fff; cursor:pointer; min-height:3.1rem; }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
   label .nome { line-height:1.25; }
-  label.done { background:#d9ead9; border-color:#9dc7a6; }
-  label.done .nome { font-weight:700; color:#1f4a2c; }
+  label.done { background:#fff; }
+  label.done .nome { font-weight:700; color:var(--verde-scuro); }
   label.done input { accent-color:var(--verde-scuro); }
 
-  /* alpinistiche: rosa, bordo rosso */
-  label.alpinistica { border-color:#e7aec0; border-left-color:#ad1457; background:#fbdfe8; }
-  label.alpinistica .nome, label.alpinistica .quota { color:#8e0f47; }
+  /* alpinistiche: scheda bianca, solo il bordo rosso a segnalarle */
+  label.alpinistica { border-color:#eee2d8; border-left-color:#ad1457; background:#fff; }
+  label.alpinistica .nome, label.alpinistica .quota { color:#222; }
   /* riserva integrale o vietate: verde, bordo verde */
-  label.vietata { border-color:#a9cfb2; border-left-color:#2f6b3f; background:#e4f2e6; }
-  label.vietata .nome, label.vietata .quota { color:#2f6b3f; }
+  label.vietata { border-color:#8cc59a; border-left-color:#2f6b3f; background:#d3ead9; }
+  label.vietata .nome, label.vietata .quota { color:#22502f; }
   /* fatte: mantengono il colore del tipo, con la spunta in evidenza */
 
   /* legenda dei colori */
@@ -67,10 +71,13 @@
   .legenda span { display:flex; align-items:center; gap:.35rem; }
   .legenda i { width:12px; height:12px; border-radius:3px; display:inline-block; }
   .leg-normal i { background:#fff; border:1px solid #cfcabd; }
-  .leg-alp i { background:#fbdfe8; border:1px solid #ad1457; }
-  .leg-viet i { background:#e4f2e6; border:1px solid #2f6b3f; }
-  .leg-fatte i { background:#d9ead9; border:1px solid #2f6b3f; }
-  .nota-alpinistiche, .nota-vietate { font-size:.85rem; margin:.2rem 0 .1rem; }
+  .leg-alp i { background:#fff; border:1px solid #ad1457; }
+  .leg-viet i { background:#d3ead9; border:1px solid #2f6b3f; }
+  .leg-fatte i { background:#fff; border:1px solid var(--verde-scuro); }
+  .note-catena { margin:.1rem 0 .7rem; padding-left:.7rem; border-left:3px solid #e3e0d8; }
+  .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
+  .nota-alpinistiche { color:var(--rosso); }
+  .nota-vietate { color:var(--verde); }
   .quota { margin-left:auto; color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
   .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
@@ -478,12 +485,19 @@ function render() {
     if (!lista.length) return;
     const fatteGruppo = CIME.filter(c => c.g === g.nome && spunte.has(c.id)).length;
     const totGruppo = CIME.filter(c => c.g === g.nome).length;
-    out += `<h3>${esc(g.nome)} <span>${fatteGruppo} / ${totGruppo} fatte</span></h3>`;
+    out += `<div class="catena">`;
+    out += `<div class="riga-catena"><h3>${esc(g.nome)}</h3><span>${fatteGruppo} / ${totGruppo} fatte</span></div>`;
 
     const viet = lista.filter(c => c.s === "vietate").length;
     const alp  = lista.filter(c => c.s === "alpinistiche").length;
-    if (alp)  out += `<p class="nota-alpinistiche">${alp} alpinistiche: richiedono attrezzatura e preparazione.</p>`;
-    if (viet) out += `<p class="nota-vietate">${viet} in riserva integrale o vietate: informati prima di partire.</p>`;
+    if (alp || viet) {
+      out += `<div class="note-catena">`;
+      if (alp)  out += `<p class="nota-alpinistiche">${alp} alpinistiche: richiedono attrezzatura e preparazione.</p>`;
+      if (viet) out += `<p class="nota-vietate">${viet} in riserva integrale o vietate: informati prima di partire.</p>`;
+      out += `</div>`;
+    }
+
+    out += `<div class="griglia">`;
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
@@ -502,6 +516,7 @@ function render() {
         <span class="quota">${c.q} m</span>
       </label>`;
     });
+    out += `</div></div>`;
   });
   $("lista").innerHTML = out || '<p class="vuoto">Nessuna cima corrisponde alla ricerca.</p>';
 
