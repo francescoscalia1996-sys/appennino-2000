@@ -37,6 +37,11 @@
   .nascosto { display:none !important; }
   .barra { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .foto-blocco { display:flex; gap:.9rem; align-items:center; flex-wrap:wrap; margin:.3rem 0 .5rem; }
+  .anteprima { width:88px; height:88px; border-radius:50%; object-fit:cover;
+               border:3px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.15); flex:none; }
+  .foto-comandi { display:flex; flex-direction:column; gap:.35rem; align-items:flex-start; }
+  .aiuto { font-size:.8rem; color:#777; }
   .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
                padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
                background:#fff; }
@@ -70,8 +75,18 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <label for="presentazione">Due righe su di te (facoltative)</label>
   <textarea id="presentazione" placeholder="Escursionista, appassionato di cime sopra i 2000 metri..."></textarea>
 
-  <label for="foto_url">Indirizzo della foto profilo (facoltativa)</label>
-  <input type="url" id="foto_url" placeholder="https://... immagine quadrata">
+  <label>Foto profilo (facoltativa)</label>
+  <p class="sottotitolo" style="margin:.15rem 0 .5rem">La scegli dal telefono o dal computer. Compare
+  in tondo sulla tua pagina pubblica. Se non la carichi, in pagina non si vede nessun riquadro vuoto.</p>
+  <div class="foto-blocco">
+    <img id="anteprima" class="anteprima nascosto" alt="Anteprima della foto profilo">
+    <div class="foto-comandi">
+      <input type="file" id="foto-file" accept="image/*" hidden>
+      <button type="button" id="foto-scegli" class="principale">Scegli una foto</button>
+      <button type="button" id="foto-togli" class="nascosto">Rimuovi foto</button>
+      <div id="foto-stato" class="aiuto"></div>
+    </div>
+  </div>
 
   <h2>I miei social</h2>
   <p class="sottotitolo">Scegli il social dall'elenco, incolla il link al tuo profilo e premi Aggiungi.</p>
@@ -127,6 +142,68 @@ const NOMI = {"instagram": "Instagram", "facebook": "Facebook", "strava": "Strav
 
 let utente = null;
 let social = [];
+let fotoScelta = null;        // file scelto, non ancora caricato
+let fotoDaTogliere = false;   // l'utente vuole rimuovere la foto salvata
+let fotoSalvata = null;       // percorso della foto attualmente nel profilo
+const BUCKET = "foto-profilo";
+const LATO = 400;             // lato lungo in pixel: per una foto profilo basta e avanza
+
+async function riduci(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scala = Math.min(1, LATO / Math.max(bmp.width, bmp.height));
+    if (scala === 1 && file.size < 300 * 1024) return file;
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(bmp.width * scala);
+    cv.height = Math.round(bmp.height * scala);
+    const ctx = cv.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], "profilo.jpg", { type: "image/jpeg" }) : file;
+  } catch (e) { return file; }
+}
+
+/* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
+function urlPubblica(percorso) {
+  return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + percorso;
+}
+
+function mostraFoto() {
+  const img = $("anteprima");
+  const togli = $("foto-togli");
+  const stato = $("foto-stato");
+  if (fotoScelta) {
+    img.src = URL.createObjectURL(fotoScelta);
+    img.classList.remove("nascosto");
+    stato.textContent = "Foto scelta: " + Math.round(fotoScelta.size / 1024) + " KB. Verra' caricata al salvataggio.";
+    togli.classList.remove("nascosto");
+  } else if (fotoSalvata && !fotoDaTogliere) {
+    img.src = urlPubblica(fotoSalvata) + "?v=" + Date.now();
+    img.classList.remove("nascosto");
+    stato.textContent = "Foto attuale del profilo.";
+    togli.classList.remove("nascosto");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("nascosto");
+    stato.textContent = fotoDaTogliere ? "La foto verra' rimossa al salvataggio." : "";
+    togli.classList.add("nascosto");
+  }
+}
+
+$("foto-scegli").onclick = () => $("foto-file").click();
+$("foto-file").onchange = () => {
+  const f = $("foto-file").files && $("foto-file").files[0];
+  if (!f) return;
+  fotoScelta = f;
+  fotoDaTogliere = false;
+  mostraFoto();
+};
+$("foto-togli").onclick = () => {
+  fotoScelta = null;
+  fotoDaTogliere = true;
+  $("foto-file").value = "";
+  mostraFoto();
+};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -185,8 +262,9 @@ async function carica() {
     $("nome").value = data.nome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
-    $("foto_url").value = data.foto_url || "";
     $("pubblico").checked = !!data.pubblico;
+    fotoSalvata = data.foto_path || null;
+    mostraFoto();
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
@@ -199,19 +277,48 @@ $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
   if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
   $("salva").disabled = true;
+
+  /* la foto prima: se fallisce, non salviamo un profilo senza foto */
+  let percorsoFoto = fotoDaTogliere ? null : fotoSalvata;
+  try {
+    if (fotoScelta) {
+      avviso("Carico la foto...");
+      const ridotta = await riduci(fotoScelta);
+      const nuova = utente.id + "/profilo-" + Date.now() +
+                    (ridotta.type === "image/png" ? ".png" : ".jpg");
+      const { error: errUp } = await DB.storage.from(BUCKET)
+        .upload(nuova, ridotta, { upsert: true, contentType: ridotta.type });
+      if (errUp) throw errUp;
+      if (fotoSalvata && fotoSalvata !== nuova) await DB.storage.from(BUCKET).remove([fotoSalvata]);
+      percorsoFoto = nuova;
+      fotoSalvata = nuova;
+    } else if (fotoDaTogliere && fotoSalvata) {
+      await DB.storage.from(BUCKET).remove([fotoSalvata]);
+      fotoSalvata = null;
+    }
+  } catch (e) {
+    $("salva").disabled = false;
+    avviso("Foto non caricata: " + e.message, "errore");
+    return;
+  }
+
   avviso("Salvo...");
   const riga = {
     id: utente.id,
     nome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
-    foto_url: $("foto_url").value.trim() || null,
+    foto_path: percorsoFoto,
     social: social,
     pubblico: $("pubblico").checked
   };
   const { error } = await DB.from("profili").upsert(riga, { onConflict: "id" });
   $("salva").disabled = false;
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
+  fotoScelta = null;
+  fotoDaTogliere = false;
+  $("foto-file").value = "";
+  mostraFoto();
   avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
 };
 
