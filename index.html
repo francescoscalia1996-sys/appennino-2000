@@ -50,16 +50,16 @@
           background:#fff; cursor:pointer; min-height:3.1rem; }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
   label .nome { line-height:1.25; }
-  label.done { background:#f2f7f3; }
-  label.done .nome { font-weight:700; color:var(--verde-scuro); }
-  label.done input { accent-color:var(--verde); }
+  label.done { background:#d9ead9; border-color:#9dc7a6; }
+  label.done .nome { font-weight:700; color:#1f4a2c; }
+  label.done input { accent-color:var(--verde-scuro); }
 
   /* alpinistiche: rosa, bordo rosso */
-  label.alpinistica { border-color:#f0c8d2; border-left-color:#c2185b; background:#fdf2f5; }
-  label.alpinistica .nome, label.alpinistica .quota { color:#a3145a; }
+  label.alpinistica { border-color:#e7aec0; border-left-color:#ad1457; background:#fbdfe8; }
+  label.alpinistica .nome, label.alpinistica .quota { color:#8e0f47; }
   /* riserva integrale o vietate: verde, bordo verde */
-  label.vietata { border-color:#c9e2cf; border-left-color:var(--verde); background:#f1f8f2; }
-  label.vietata .nome, label.vietata .quota { color:var(--verde-scuro); }
+  label.vietata { border-color:#a9cfb2; border-left-color:#2f6b3f; background:#e4f2e6; }
+  label.vietata .nome, label.vietata .quota { color:#2f6b3f; }
   /* fatte: mantengono il colore del tipo, con la spunta in evidenza */
 
   /* legenda dei colori */
@@ -67,9 +67,9 @@
   .legenda span { display:flex; align-items:center; gap:.35rem; }
   .legenda i { width:12px; height:12px; border-radius:3px; display:inline-block; }
   .leg-normal i { background:#fff; border:1px solid #cfcabd; }
-  .leg-alp i { background:#fdf2f5; border:1px solid #c2185b; }
-  .leg-viet i { background:#f1f8f2; border:1px solid var(--verde); }
-  .leg-fatte i { background:#f2f7f3; border:1px solid var(--verde-scuro); }
+  .leg-alp i { background:#fbdfe8; border:1px solid #ad1457; }
+  .leg-viet i { background:#e4f2e6; border:1px solid #2f6b3f; }
+  .leg-fatte i { background:#d9ead9; border:1px solid #2f6b3f; }
   .nota-alpinistiche, .nota-vietate { font-size:.85rem; margin:.2rem 0 .1rem; }
   .quota { margin-left:auto; color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
@@ -453,7 +453,7 @@ function render() {
   let html = '<table>' +
     '<thead><tr><th>Catena montuosa</th><th>FATTE / TOTALI / MANCANTI</th></tr></thead><tbody>';
   let tf = 0, tt = 0;
-  GRUPPI.forEach(g => {
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
     tf += f; tt += tot.length;
@@ -466,7 +466,7 @@ function render() {
 
   /* elenco */
   let out = "";
-  GRUPPI.forEach(g => {
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const lista = CIME.filter(c => c.g === g.nome).filter(c => {
       if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
       if (filtro === "fatte") return spunte.has(c.id);
