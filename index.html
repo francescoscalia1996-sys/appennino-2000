@@ -155,12 +155,10 @@
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
   .campo-password { position:relative; }
   .campo-password input { padding-right:2.9rem; }
-  .occhio { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
-            width:2.2rem; height:2.2rem; padding:0; margin:0; border:0; background:transparent;
-            border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .occhio:hover { background:#f0ede6; }
-  .occhio svg { width:20px; height:20px; fill:#7a7568; }
-  .occhio.attivo svg { fill:var(--verde); }
+  .occhio { position:absolute; right:.15rem; top:50%; transform:translateY(-50%);
+            width:2.4rem; height:2.4rem; padding:0; margin:0; border:0; background:transparent;
+            display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .occhio svg { width:21px; height:21px; fill:#c3c7cc; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
@@ -377,7 +375,6 @@ $("mostra-password").onclick = () => {
   const campo = $("password");
   const mostrata = campo.type === "text";
   campo.type = mostrata ? "password" : "text";
-  $("mostra-password").classList.toggle("attivo", !mostrata);
   $("mostra-password").title = mostrata ? "Mostra la password" : "Nascondi la password";
   $("mostra-password").setAttribute("aria-label", $("mostra-password").title);
   campo.focus();
