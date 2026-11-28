@@ -150,7 +150,7 @@
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-mancanti">0</div>
-        <div class="stat-lab">Ancora da fare</div>
+        <div class="stat-lab">Cime mancanti</div>
         <div class="stat-sub" id="s-mancanti-sub">su 237</div>
       </div>
     </div>
@@ -363,7 +363,8 @@ function apriDiario(cimaId) {
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
-  $("d-data").value = (esistente && esistente.fatta_il) || oggiISO();
+  $("d-data").value = (esistente && esistente.fatta_il) || "";
+  $("d-note").placeholder = "Compagni, tempo, via seguita…";
   $("d-note").value = (esistente && esistente.note) || "";
   $("dialog-diario").showModal();
 }
@@ -384,15 +385,17 @@ async function salvaCima(cimaId, data, note, etichetta) {
 }
 
 /* salva con quello che c'e' nel modulo */
-$("d-salva").onclick = () => salvaCima(
-  cimaInModifica, $("d-data").value, $("d-note").value.trim(),
-  "Aggiunta al diario: " + dataIT($("d-data").value || oggiISO()) + ".");
+$("d-salva").onclick = () => {
+  const data = $("d-data").value || oggiISO();
+  salvaCima(cimaInModifica, data, $("d-note").value.trim(),
+            "Diario aggiornato: " + dataIT(data) + ".");
+};
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
 $("lista").addEventListener("click", e => {
   const d = e.target.closest("[data-id]");
   if (!d || d.tagName === "INPUT") return;
-  if (d.classList.contains("data-fatta") || d.classList.contains("nota-cima")) {
+  if (d.classList.contains("nota-cima")) {
     e.preventDefault();
     apriDiario(Number(d.dataset.id));
   }
@@ -455,14 +458,14 @@ function render() {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
-      const dettaglio = sp && (sp.fatta_il || sp.note)
-        ? `<span class="dettaglio-uscita">${sp.fatta_il ? dataIT(sp.fatta_il) : ""}${sp.fatta_il && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
+      const dettaglio = (sp && sp.note)
+        ? `<span class="dettaglio-uscita">${esc(sp.note)}</span>`
         : "";
       const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
         .filter(Boolean).join(" ");
+      const haDiario = sp && ((sp.note && sp.note.length) || false);
       const data = sp
-        ? `<span class="data-fatta" data-id="${c.id}" title="Tocca per aggiungere data e note">✓${sp.note ? " · nota" : ""}</span>
-           <button type="button" class="nota-cima" data-id="${c.id}" title="Data e note dell'uscita">📔</button>`
+        ? `${haDiario ? "" : ""}<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
         : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
