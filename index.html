@@ -88,6 +88,11 @@
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
   .vuoto { color:#777; padding:1rem 0; }
+  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.4rem 0 .6rem;
+                 border-top:1px solid #e3e0d8; padding-top:.9rem; }
+  .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
+               padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
+               background:#fff; }
 
   .gruppi { margin:.2rem 0 1.2rem; border:1px solid #ddd8cc; border-radius:10px; overflow:hidden; background:#fff; }
   .gruppi table { width:100%; border-collapse:collapse; font-size:.92rem; }
@@ -223,6 +228,11 @@
   </div>
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
+
+  <div class="navigazione">
+    <button type="button" onclick="history.back()" class="mini">&#8592; Torna indietro</button>
+    <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  </div>
 </main>
 
 <!-- ------------------------------------------------------- finestra diario -->

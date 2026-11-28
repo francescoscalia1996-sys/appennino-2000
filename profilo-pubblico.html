@@ -35,12 +35,20 @@
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .nascosto { display:none !important; }
   .caricando { color:#777; font-size:.92rem; }
+  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
+  .navigazione button, .navigazione a { font:inherit; font-size:.86rem; cursor:pointer; text-decoration:none;
+    color:#222; background:#fff; border:1px solid #bbb; border-radius:20px; padding:.42rem .85rem; }
   footer { margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--bordo);
            font-size:.82rem; color:#777; display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
   footer a { color:var(--verde); }
 </style>
 </head>
 <body>
+
+<div class="navigazione">
+  <button type="button" onclick="history.back()">&#8592; Torna indietro</button>
+  <a href="./index.html">&#8962; Torna all'app</a>
+</div>
 
 <header class="testata">
   <img id="foto" class="foto-profilo nascosto" alt="Foto profilo di Francesco Scalia">
