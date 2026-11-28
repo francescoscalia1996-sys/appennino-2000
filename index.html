@@ -388,11 +388,6 @@ $("d-salva").onclick = () => salvaCima(
   cimaInModifica, $("d-data").value, $("d-note").value.trim(),
   "Aggiunta al diario: " + dataIT($("d-data").value || oggiISO()) + ".");
 
-/* salva subito con la data di oggi e nessuna nota */
-$("d-rapido").onclick = () => salvaCima(
-  cimaInModifica, oggiISO(), "",
-  "Cima spuntata. Puoi aggiungere data e note piu' avanti togliendo e rimettendo la spunta.");
-
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
 $("lista").addEventListener("click", e => {
   const d = e.target.closest("[data-id]");
