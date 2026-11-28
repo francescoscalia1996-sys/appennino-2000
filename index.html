@@ -49,7 +49,10 @@
   label.alpinistica .nome, label.alpinistica .quota, .nota-alpinistiche { color:var(--rosso); }
   .nota-alpinistiche, .nota-vietate { font-size:.85rem; margin:.2rem 0 .1rem; }
   .quota { margin-left:auto; color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .data-fatta { font-size:.75rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+  .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
+  .nota-cima:hover { background:#eef1f3; }
+  .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
   .vuoto { color:#777; padding:1rem 0; }
 
   .gruppi { margin:.2rem 0 1.2rem; border:1px solid #ddd8cc; border-radius:10px; overflow:hidden; background:#fff; }
@@ -81,6 +84,7 @@
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
+  .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
   dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
@@ -91,8 +95,8 @@
 <!--  CONFIGURAZIONE: incolla qui i due valori del tuo progetto Supabase  -->
 <!-- ==================================================================== -->
 <script>
-  const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+  const SUPABASE_URL      = "INCOLLA_QUI_LA_URL_DEL_PROGETTO";
+  const SUPABASE_ANON_KEY = "INCOLLA_QUI_LA_CHIAVE_ANON";
 </script>
 
 <div id="caricamento" class="caricamento">Caricamento…</div>
@@ -181,6 +185,7 @@
 <!-- ------------------------------------------------------- finestra diario -->
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
+  <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
   <input type="date" id="d-data">
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
@@ -337,17 +342,20 @@ async function cancellaSpunta(cimaId) {
   spunte.delete(cimaId);
 }
 
-/* spunta o toglie la spunta; quando si aggiunge chiede data e note */
+/* spunta o toglie la spunta. Nient'altro: data e note sono un gesto separato */
 async function toggle(cimaId) {
-  if (spunte.has(cimaId)) {
-    try {
+  try {
+    if (spunte.has(cimaId)) {
       await cancellaSpunta(cimaId);
       avviso("Spunta tolta.", "ok");
-    } catch (e) { avviso("Non salvato: " + traduciErrore(e.message), "errore"); }
-    render();
-    return;
+    } else {
+      await salvaSpunta(cimaId, oggiISO(), "");
+      avviso("Cima spuntata.", "ok");
+    }
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
   }
-  apriDiario(cimaId);
+  render();
 }
 
 function apriDiario(cimaId) {
@@ -360,22 +368,40 @@ function apriDiario(cimaId) {
   $("dialog-diario").showModal();
 }
 
-$("d-annulla").onclick = () => $("dialog-diario").close();
+$("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
 
-$("d-salva").onclick = async () => {
-  const cimaId = cimaInModifica;
-  const data = $("d-data").value || oggiISO();
-  const note = $("d-note").value.trim();
+/* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
+async function salvaCima(cimaId, data, note, etichetta) {
   $("dialog-diario").close();
+  cimaInModifica = null;
   try {
-    await salvaSpunta(cimaId, data, note);
-    avviso("Salvata nel diario: " + dataIT(data) + ".", "ok");
-    render();
+    await salvaSpunta(cimaId, data || oggiISO(), note || "");
+    avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
-    render();
   }
-};
+  render();
+}
+
+/* salva con quello che c'e' nel modulo */
+$("d-salva").onclick = () => salvaCima(
+  cimaInModifica, $("d-data").value, $("d-note").value.trim(),
+  "Aggiunta al diario: " + dataIT($("d-data").value || oggiISO()) + ".");
+
+/* salva subito con la data di oggi e nessuna nota */
+$("d-rapido").onclick = () => salvaCima(
+  cimaInModifica, oggiISO(), "",
+  "Cima spuntata. Puoi aggiungere data e note piu' avanti togliendo e rimettendo la spunta.");
+
+/* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
+$("lista").addEventListener("click", e => {
+  const d = e.target.closest("[data-id]");
+  if (!d || d.tagName === "INPUT") return;
+  if (d.classList.contains("data-fatta") || d.classList.contains("nota-cima")) {
+    e.preventDefault();
+    apriDiario(Number(d.dataset.id));
+  }
+});
 
 /* --------------------------------------------------------------- rendering */
 function render() {
@@ -434,12 +460,18 @@ function render() {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
+      const dettaglio = sp && (sp.fatta_il || sp.note)
+        ? `<span class="dettaglio-uscita">${sp.fatta_il ? dataIT(sp.fatta_il) : ""}${sp.fatta_il && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
+        : "";
       const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
         .filter(Boolean).join(" ");
-      const data = sp && sp.fatta_il ? `<span class="data-fatta">✓ ${dataIT(sp.fatta_il)}</span>` : "";
+      const data = sp
+        ? `<span class="data-fatta" data-id="${c.id}" title="Tocca per aggiungere data e note">✓${sp.note ? " · nota" : ""}</span>
+           <button type="button" class="nota-cima" data-id="${c.id}" title="Data e note dell'uscita">📔</button>`
+        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
-        <span class="nome">${esc(c.n)}</span>${data}
+        <span class="nome">${esc(c.n)}${dettaglio}</span>${data}
         <span class="quota">${c.q} m</span>
       </label>`;
     });
