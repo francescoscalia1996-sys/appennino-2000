@@ -161,6 +161,7 @@
   <div class="barra">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span>
+      <button id="btn-profilo" class="mini">Il mio profilo</button>
       <button id="btn-sincronizza" class="mini">Sincronizza</button>
       <button id="btn-esci" class="mini">Esci</button>
     </span>
@@ -342,6 +343,8 @@ $("btn-google").onclick = async () => {
   });
   if (error) messaggioAccesso(traduciErrore(error.message), "errore");
 };
+
+$("btn-profilo").onclick = () => window.open("./modifica-profilo.html", "_blank");
 
 $("btn-esci").onclick = async () => {
   await DB.auth.signOut();
