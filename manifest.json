@@ -1,0 +1,32 @@
+{
+  "name": "Appennino 2000",
+  "short_name": "Appennino 2000",
+  "description": "Le cime sopra i 2000 metri dell'Appennino: spunta le tue e portale sempre con te.",
+  "lang": "it",
+  "start_url": "./appennino-2000.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f3ee",
+  "theme_color": "#3b7d4f",
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
