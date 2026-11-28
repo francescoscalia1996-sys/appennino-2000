@@ -468,17 +468,19 @@ function render() {
 
   /* tabella per catena montuosa */
   let html = '<table>' +
-    '<thead><tr><th>Catena montuosa</th><th>FATTE / TOTALI / MANCANTI</th></tr></thead><tbody>';
-  let tf = 0, tt = 0;
+    '<thead><tr><th>Catena montuosa</th><th>FATTE / TOTALI / MANCANTI / INVERNALI</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
     tf += f; tt += tot.length;
     const completo = f === tot.length && tot.length > 0;
+    const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
+    ti += invCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
-            `<td class="num">${f} / ${tot.length} / ${tot.length - f}</td></tr>`;
+            `<td class="num">${f} / ${tot.length} / ${tot.length - f} / ${invCat}</td></tr>`;
   });
-  html += `</tbody><tfoot><tr><td>Totale</td><td class="num">${tf} / ${tt} / ${tt - tf}</td></tr></tfoot></table>`;
+  html += `</tbody><tfoot><tr><td>Totale</td><td class="num">${tf} / ${tt} / ${tt - tf} / ${ti}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
   /* elenco */
