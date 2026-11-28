@@ -11,12 +11,10 @@
   * { box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
          max-width:680px; margin:0 auto; padding:1.4rem 1.1rem 3rem; }
-  .testata { display:flex; gap:1.1rem; align-items:center; flex-wrap:wrap; }
+  .testata { display:block; }
   .testata-app { margin:0 0 1.3rem; border-radius:16px; overflow:hidden;
                  border:1px solid #e8e4da; background:#2b4436; }
   .testata-app img { display:block; width:100%; height:auto; }
-  .foto-profilo { width:104px; height:104px; border-radius:50%; object-fit:cover;
-                  border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.12); flex:none; }
   h1 { font-size:1.7rem; margin:0 0 .2rem; line-height:1.15; }
   .regione { color:#666; font-size:.95rem; display:flex; align-items:center; gap:.3rem; }
   .presentazione { margin:1.1rem 0 0; line-height:1.55; color:#333; }
@@ -58,7 +56,6 @@
 </figure>
 
 <header class="testata">
-  <img id="foto" class="foto-profilo nascosto" alt="Foto profilo di Francesco Scalia">
   <div>
     <h1 id="nome">Francesco Scalia</h1>
     <div id="regione" class="regione nascosto">
@@ -145,23 +142,6 @@ if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
   document.getElementById("presentazione").textContent = PROFILO.presentazione;
   document.getElementById("presentazione").classList.remove("nascosto");
 }
-/* la foto profilo arriva dal database: e' nell'archivio pubblico delle foto */
-async function caricaFotoProfilo() {
-  const f = document.getElementById("foto");
-  try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data } = await DB.from("profili")
-      .select("foto_path").eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
-    const percorso = (data && data.foto_path) || PROFILO.foto_url || "";
-    if (!percorso) return;
-    f.src = percorso.startsWith("http")
-      ? percorso
-      : PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
-    f.onerror = () => f.classList.add("nascosto");
-    f.classList.remove("nascosto");
-  } catch (e) { /* senza foto la pagina resta pulita */ }
-}
-caricaFotoProfilo();
 function disegnaSocial(elenco) {
   const cont = document.getElementById("social");
   cont.innerHTML = "";
@@ -184,7 +164,7 @@ async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data } = await DB.from("profili")
-      .select("regione, presentazione, foto_path, foto_url, social")
+      .select("regione, presentazione, social")
       .eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
     if (!data) return;
 
@@ -197,16 +177,6 @@ async function caricaProfilo() {
       document.getElementById("presentazione").classList.remove("nascosto");
     }
     disegnaSocial(data.social);
-
-    const percorso = data.foto_path || data.foto_url || "";
-    if (percorso) {
-      const f = document.getElementById("foto");
-      f.src = percorso.startsWith("http")
-        ? percorso
-        : PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
-      f.onerror = () => f.classList.add("nascosto");
-      f.classList.remove("nascosto");
-    }
   } catch (e) { /* se il profilo non risponde, la pagina resta pulita */ }
 }
 caricaProfilo();
