@@ -12,48 +12,67 @@
   :root { --verde:#3b7d4f; --verde-scuro:#2c5f3c; --rosso:#a33; --sfondo:#f5f3ee; }
   * { box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem; background:var(--sfondo); color:#222; }
-  h1 { font-size:1.5rem; margin:.2rem 0 .8rem; }
+  h1 { font-size:1.6rem; margin:.55rem 0 .9rem; letter-spacing:-.01em; }
   h2 { margin:1.6rem 0 .6rem; font-size:1.15rem; border-bottom:2px solid var(--verde); padding-bottom:.2rem; }
   h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; }
   h3 span { font-weight:400; font-size:.9rem; color:#555; }
 
   /* ---------------------------------------------------------- barra utente */
-  .barra { display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.9rem; flex-wrap:wrap; }
-  .chi { font-size:.88rem; color:#555; }
-  .chi b { color:#222; }
-  button { padding:.45rem .9rem; border:1px solid #999; border-radius:20px; background:#fff; font-size:.9rem; cursor:pointer; }
+  .barra { display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+           margin-bottom:.2rem; flex-wrap:wrap; }
+  .chi { font-size:.84rem; color:#8a8578; }
+  .chi b { color:#3a3a35; font-weight:600; }
+  .barra .comandi { display:flex; gap:.35rem; flex-wrap:wrap; }
+  button { padding:.45rem .9rem; border:1px solid #ddd8cc; border-radius:20px; background:#fff;
+           font-size:.9rem; cursor:pointer; color:#3a3a35; transition:background .12s ease; }
+  button:hover { background:#faf8f3; }
   button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); }
+  button.attivo:hover { background:var(--verde-scuro); }
   button.principale { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
   button:disabled { opacity:.55; cursor:default; }
   button.mini { padding:.3rem .6rem; font-size:.82rem; border-radius:14px; }
 
   /* -------------------------------------------------------------- statistiche */
-  .statistiche { background:#fff; border:1px solid #ddd8cc; border-radius:12px; padding:.9rem 1rem 1rem; margin:0 0 1.2rem; }
-  .stat-titolo { margin:0 0 .8rem; font-size:1.1rem; letter-spacing:.04em; text-transform:uppercase; color:#333; border-bottom:1px solid #e3e0d8; padding-bottom:.55rem; }
-  .stat-griglia { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; }
-  .stat-card { background:#eef1f3; border:1px solid #e2e6e9; border-radius:8px; padding:.85rem .5rem; text-align:center; }
-  .stat-num { font-size:2rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums; line-height:1.15; }
-  .stat-lab { font-size:.9rem; color:#333; margin-top:.15rem; }
-  .stat-sub { font-size:.78rem; color:#777; }
-  .stat-riga { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; font-size:.85rem; color:#555; margin-top:.75rem; border-top:1px solid #f0ede6; padding-top:.6rem; }
-  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; }
-  @media (max-width:520px) { .stat-griglia { grid-template-columns:1fr; } .stat-num { font-size:1.7rem; } }
+  .statistiche { background:#fff; border:1px solid #e8e4da; border-radius:16px;
+                 padding:1.1rem 1.15rem 1.15rem; margin:0 0 1.3rem;
+                 box-shadow:0 1px 3px rgba(40,40,30,.04); }
+  .stat-titolo { margin:0 0 .9rem; font-size:.82rem; letter-spacing:.09em; text-transform:uppercase;
+                 color:#8a8578; font-weight:600; border:0; padding:0; }
+  .stat-griglia { display:grid; grid-template-columns:repeat(4,1fr); gap:.65rem; }
+  .stat-card { background:#f6f8f6; border:1px solid #e6ebe6; border-radius:12px;
+               padding:.95rem .5rem .85rem; text-align:center; }
+  .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
+              line-height:1.05; letter-spacing:-.02em; }
+  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem; }
+  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem; }
+  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
+               border-top:1px solid #f1eee6; padding-top:.8rem; }
+  .stat-riga > span { background:#f6f8f6; border:1px solid #e6ebe6; border-radius:20px;
+                      padding:.35rem .8rem; font-size:.82rem; color:#55524a; }
+  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; font-weight:700; }
+  @media (max-width:640px) {
+    .stat-griglia { grid-template-columns:repeat(2,1fr); }
+    .stat-num { font-size:1.8rem; }
+  }
 
   /* ------------------------------------------------------------------ elenco */
-  input[type=search] { width:100%; padding:.7rem; font-size:1rem; margin:.5rem 0; border:1px solid #bbb; border-radius:8px; }
+  input[type=search] { width:100%; padding:.72rem .9rem; font-size:.98rem; margin:.5rem 0;
+                       border:1px solid #e0dbd0; border-radius:11px; background:#fff; }
   .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
   /* elenco: ogni catena e' un blocco, con il titolo sulla sua riga e le cime sotto, in griglia */
-  .catena { margin:1.1rem 0 1.6rem; }
+  .catena { margin:1.4rem 0 1.8rem; }
   .catena > .riga-catena { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem;
-                           border-bottom:1px solid #ddd8cc; padding-bottom:.35rem; margin-bottom:.7rem; }
-  .catena > .riga-catena h3 { margin:0; border:0; padding:0; }
-  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.5rem; align-items:start; }
+                           border-bottom:2px solid #e8e4da; padding-bottom:.5rem; margin-bottom:.85rem; }
+  .catena > .riga-catena h3 { margin:0; border:0; padding:0; font-size:1.22rem; letter-spacing:-.01em; }
+  .catena > .riga-catena > span { font-size:.82rem; color:#8a8578; }
+  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
   @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
-  label { display:flex; gap:.6rem; align-items:center; padding:.5rem .6rem .5rem .5rem;
-          border:1px solid #e3e0d8; border-left:5px solid #cfcabd; border-radius:9px;
-          background:#fff; cursor:pointer; min-height:3.1rem; }
+  label { display:flex; gap:.6rem; align-items:center; padding:.55rem .7rem .55rem .6rem;
+          border:1px solid #e8e4da; border-left:5px solid #cfcabd; border-radius:11px;
+          background:#fff; cursor:pointer; min-height:3.3rem; transition:box-shadow .12s ease; }
+  label:hover { box-shadow:0 2px 6px rgba(40,40,30,.06); }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
-  label .nome { line-height:1.25; color:#000; }
+  label .nome { line-height:1.25; color:#000; font-size:.95rem; }
   label.done { background:#fff; }
   label.done .nome { font-weight:700; color:#000; }
   label.done input { accent-color:var(--verde-scuro); }
@@ -67,14 +86,16 @@
   /* fatte: mantengono il colore del tipo, con la spunta in evidenza */
 
   /* legenda dei colori */
-  .legenda { display:flex; gap:.9rem; flex-wrap:wrap; font-size:.82rem; color:#555; margin:.2rem 0 .8rem; }
+  .legenda { display:flex; gap:.55rem; flex-wrap:wrap; font-size:.8rem; color:#55524a; margin:.3rem 0 1rem; }
+  .legenda span { background:#fff; border:1px solid #e8e4da; border-radius:20px; padding:.3rem .7rem; }
   .legenda span { display:flex; align-items:center; gap:.35rem; }
   .legenda i { width:12px; height:12px; border-radius:3px; display:inline-block; }
   .leg-normal i { background:#fff; border:1px solid #cfcabd; }
   .leg-alp i { background:#f3d3d3; border:1px solid #8e1b1b; }
   .leg-viet i { background:#d3ead9; border:1px solid #2f6b3f; }
   .leg-fatte i { background:#fff; border:1px solid var(--verde-scuro); }
-  .note-catena { margin:.1rem 0 .7rem; padding-left:.7rem; border-left:3px solid #e3e0d8; }
+  .note-catena { margin:.15rem 0 .8rem; padding:.5rem .75rem; background:#faf8f3;
+                 border:1px solid #efece3; border-radius:9px; }
   .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
   .nota-alpinistiche { color:var(--rosso); }
   .nota-vietate { color:var(--verde); }
@@ -94,16 +115,26 @@
                padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
                background:#fff; }
 
-  .gruppi { margin:.2rem 0 1.2rem; border:1px solid #ddd8cc; border-radius:10px; overflow:hidden; background:#fff; }
+  .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e8e4da; border-radius:14px; overflow:hidden;
+            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.04); }
   .gruppi table { width:100%; border-collapse:collapse; font-size:.92rem; }
   .gruppi caption { text-align:left; font-weight:700; padding:.6rem .8rem .4rem; font-size:1rem; }
-  .gruppi th { text-align:left; font-weight:600; color:#555; font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; padding:.2rem .8rem .4rem; border-bottom:1px solid #e3e0d8; }
+  .gruppi th { text-align:left; font-weight:600; color:#8a8578; font-size:.74rem; text-transform:uppercase;
+               letter-spacing:.06em; padding:.75rem .9rem .55rem; border-bottom:1px solid #efece3; }
   .gruppi th:last-child, .gruppi td:last-child { text-align:right; }
-  .gruppi td { padding:.38rem .8rem; border-bottom:1px solid #f0ede6; }
+  .gruppi td { padding:.48rem .9rem; border-bottom:1px solid #f4f1ea; font-size:.93rem; }
+  .gruppi td.num { letter-spacing:.01em; }
+  /* le quattro cifre stanno su colonne larghe uguali, cosi' non sembrano un blocco unico */
+  .gruppi th:last-child, .gruppi td:last-child { width:270px; }
+  @media (max-width:560px) {
+    .gruppi th:last-child, .gruppi td:last-child { width:150px; font-size:.84rem; }
+  }
   .gruppi tr:last-child td { border-bottom:0; }
   .gruppi td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:#666; }
+  .gruppi td.num span { display:inline-block; width:3.4rem; text-align:right; }
   .gruppi tr.completo td.num { color:var(--verde); font-weight:700; }
-  .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde); background:#faf9f5; }
+  .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde); background:#faf9f5;
+                     font-size:.9rem; }
 
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
   .avviso.ok { color:var(--verde); }
@@ -165,7 +196,7 @@
 <main id="app" class="nascosto">
   <div class="barra">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
-    <span>
+    <span class="comandi">
       <button id="btn-profilo" class="mini">Il mio profilo</button>
       <button id="btn-sincronizza" class="mini">Sincronizza</button>
       <button id="btn-esci" class="mini">Esci</button>
@@ -186,18 +217,22 @@
       <div class="stat-card">
         <div class="stat-num" id="s-232">0</div>
         <div class="stat-lab">Senza vincoli</div>
-        <div class="stat-sub" id="s-232-sub">su 237</div>
+        <div class="stat-sub" id="s-232-sub">su 232</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-mancanti">0</div>
         <div class="stat-lab">Restanti</div>
-        <div class="stat-sub" id="s-mancanti-sub">su 237</div>
+        <div class="stat-sub" id="s-mancanti-sub">su 232</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-inv">0</div>
+        <div class="stat-lab">In invernale</div>
+        <div class="stat-sub">uscite d'inverno</div>
       </div>
     </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
-      <span>In invernale <b id="s-inv">0</b></span>
     </div>
   </section>
 
@@ -493,9 +528,9 @@ function render() {
     const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
     ti += invCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
-            `<td class="num">${tot.length} / ${f} / ${tot.length - f} / ${invCat}</td></tr>`;
+            `<td class="num"><span>${tot.length}</span><span>${f}</span><span>${tot.length - f}</span><span>${invCat}</span></td></tr>`;
   });
-  html += `</tbody><tfoot><tr><td>Totale</td><td class="num">${tt} / ${tf} / ${tt - tf} / ${ti}</td></tr></tfoot></table>`;
+  html += `</tbody><tfoot><tr><td>Totale</td><td class="num"><span>${tt}</span><span>${tf}</span><span>${tt - tf}</span><span>${ti}</span></td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
   /* elenco */
@@ -644,7 +679,11 @@ async function entra(utenteLoggato) {
   $("schermata-accesso").classList.add("nascosto");
   $("caricamento").classList.add("nascosto");
   $("app").classList.remove("nascosto");
-  $("nome-utente").textContent = (utente.user_metadata && utente.user_metadata.nome) || utente.email;
+  /* il nome nella barra: il nome del profilo, la parte prima della chiocciola, o l'email intera */
+  const meta = (utente.user_metadata && utente.user_metadata.nome) || "";
+  const prima = (utente.email || "").split("@")[0];
+  const nomeBreve = meta || prima;
+  $("nome-utente").textContent = nomeBreve.charAt(0).toUpperCase() + nomeBreve.slice(1);
   avvisoStato("Carico le tue cime…");
   try {
     await caricaSpunte();
