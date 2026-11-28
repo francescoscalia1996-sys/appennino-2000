@@ -42,11 +42,34 @@
   /* ------------------------------------------------------------------ elenco */
   input[type=search] { width:100%; padding:.7rem; font-size:1rem; margin:.5rem 0; border:1px solid #bbb; border-radius:8px; }
   .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
-  label { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-bottom:1px solid #e3e0d8; cursor:pointer; }
-  label input { width:1.3rem; height:1.3rem; flex:none; accent-color:var(--verde); }
-  label.done .nome { font-weight:700; }
-  label.vietata .nome, label.vietata .quota, .nota-vietate, h3 .n-vietate { color:var(--verde); }
-  label.alpinistica .nome, label.alpinistica .quota, .nota-alpinistiche { color:var(--rosso); }
+  /* elenco: una scheda per cima, con bordo colorato secondo il tipo */
+  #lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.5rem; margin:.6rem 0 1.5rem; }
+  @media (max-width:640px) { #lista { grid-template-columns:1fr; } }
+  label { display:flex; gap:.6rem; align-items:center; padding:.5rem .6rem .5rem .5rem;
+          border:1px solid #e3e0d8; border-left:5px solid #cfcabd; border-radius:9px;
+          background:#fff; cursor:pointer; min-height:3.1rem; }
+  label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
+  label .nome { line-height:1.25; }
+  label.done { background:#f2f7f3; }
+  label.done .nome { font-weight:700; color:var(--verde-scuro); }
+  label.done input { accent-color:var(--verde); }
+
+  /* alpinistiche: rosa, bordo rosso */
+  label.alpinistica { border-color:#f0c8d2; border-left-color:#c2185b; background:#fdf2f5; }
+  label.alpinistica .nome, label.alpinistica .quota { color:#a3145a; }
+  /* riserva integrale o vietate: verde, bordo verde */
+  label.vietata { border-color:#c9e2cf; border-left-color:var(--verde); background:#f1f8f2; }
+  label.vietata .nome, label.vietata .quota { color:var(--verde-scuro); }
+  /* fatte: mantengono il colore del tipo, con la spunta in evidenza */
+
+  /* legenda dei colori */
+  .legenda { display:flex; gap:.9rem; flex-wrap:wrap; font-size:.82rem; color:#555; margin:.2rem 0 .8rem; }
+  .legenda span { display:flex; align-items:center; gap:.35rem; }
+  .legenda i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .leg-normal i { background:#fff; border:1px solid #cfcabd; }
+  .leg-alp i { background:#fdf2f5; border:1px solid #c2185b; }
+  .leg-viet i { background:#f1f8f2; border:1px solid var(--verde); }
+  .leg-fatte i { background:#f2f7f3; border:1px solid var(--verde-scuro); }
   .nota-alpinistiche, .nota-vietate { font-size:.85rem; margin:.2rem 0 .1rem; }
   .quota { margin-left:auto; color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
@@ -171,6 +194,12 @@
   <div id="gruppi" class="gruppi"></div>
 
   <h2>Elenco delle cime</h2>
+  <div class="legenda">
+    <span class="leg-normal"><i></i>Normale</span>
+    <span class="leg-alp"><i></i>Alpinistica</span>
+    <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
+    <span class="leg-fatte"><i></i>Fatta</span>
+  </div>
   <input type="search" id="cerca" placeholder="Cerca una cima o un gruppo...">
   <div class="filtri">
     <button data-f="tutte" class="attivo">Tutte</button>
