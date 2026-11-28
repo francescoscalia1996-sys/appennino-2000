@@ -519,6 +519,11 @@ function render() {
       const dettaglio = (sp && (sp.note || sp.invernale))
         ? `<span class="dettaglio-uscita">${sp.invernale ? '<b class="badge-inv">❄️ invernale</b>' : ""}${sp.invernale && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
         : "";
+      const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
+        .filter(Boolean).join(" ");
+      const data = sp
+        ? `<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
+        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
         <span class="nome">${esc(c.n)}${dettaglio}</span>${data}
