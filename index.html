@@ -11,21 +11,14 @@
 <style>
   :root { --verde:#3b7d4f; --verde-scuro:#2c5f3c; --rosso:#a33; --sfondo:#f5f3ee; }
   * { box-sizing:border-box; }
-  body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem 1rem 2.5rem;
-         color:#222; }
+  body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem;
+         background:var(--sfondo); color:#222; }
   h1 { font-size:1.6rem; margin:.55rem 0 .9rem; letter-spacing:-.01em; }
-  /* l'immagine del logo diventa lo sfondo della pagina, con un velo chiaro sopra
-     per tenere i testi leggibili */
-  body::before {
-    content:""; position:fixed; inset:0; z-index:-2;
-    background:url("sfondo-app.jpg") center top / cover no-repeat;
-  }
-  body::after {
-    content:""; position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(245,243,238,.62) 0%, rgba(245,243,238,.93) 42%, #f5f3ee 70%);
-  }
-  body { background:var(--sfondo); }
-  .titolo-app { font-size:1.7rem; margin:.4rem 0 1rem; letter-spacing:-.02em; color:#1f3a29; }
+  /* la fascia con il logo, in cima alla pagina */
+  .testata-app { margin:.3rem 0 1.1rem; border-radius:16px; overflow:hidden;
+                 border:1px solid #e8e4da; background:#2b4436;
+                 box-shadow:0 1px 4px rgba(40,40,30,.06); }
+  .testata-app img { display:block; width:100%; height:auto; }
   h2 { margin:1.6rem 0 .6rem; font-size:1.15rem; border-bottom:2px solid var(--verde); padding-bottom:.2rem; }
   h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; }
   h3 span { font-weight:400; font-size:.9rem; color:#555; }
@@ -66,9 +59,6 @@
   @media (max-width:640px) {
     .stat-griglia { grid-template-columns:repeat(2,1fr); }
     .stat-num { font-size:1.8rem; }
-    body::before { background-image:url("sfondo-app-mobile.jpg"); background-size:cover; }
-    body::after { background:linear-gradient(180deg, rgba(245,243,238,.72) 0%, rgba(245,243,238,.95) 38%, #f5f3ee 62%); }
-    .titolo-app { font-size:1.45rem; }
   }
 
   /* ------------------------------------------------------------------ elenco */
@@ -191,7 +181,10 @@
 
 <!-- ------------------------------------------------------- schermata accesso -->
 <section id="schermata-accesso" class="nascosto">
-  <h1 class="titolo-app">Appennino 2000</h1>
+  <figure class="testata-app">
+    <img src="testata.jpg" alt="Appennino 2000 — le cime sopra i 2000 metri dell'Appennino"
+         width="900" height="506">
+  </figure>
   <p class="sottotitolo">Le cime sopra i 2000 metri dell'Appennino</p>
 
   <div class="link-testa">
