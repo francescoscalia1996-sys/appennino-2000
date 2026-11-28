@@ -153,12 +153,13 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
-  .campo-password { position:relative; }
-  .campo-password input { padding-right:2.9rem; }
-  .occhio { position:absolute; right:.15rem; top:50%; transform:translateY(-50%);
-            width:2.4rem; height:2.4rem; padding:0; margin:0; border:0; background:transparent;
+  .campo-password { position:relative; margin:.35rem 0; }
+  .campo-password input { margin:0; padding-right:3rem; }
+  .occhio { position:absolute; right:.6rem; top:0; bottom:0; margin:auto 0;
+            height:100%; width:2.2rem; padding:0; border:0; background:transparent;
             display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .occhio svg { width:21px; height:21px; fill:#c3c7cc; }
+  .occhio svg { width:21px; height:21px; fill:#b9bec4; }
+  .occhio.visibile svg { fill:#6f7a85; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
@@ -202,7 +203,7 @@
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
     <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.5-9 7s4 7 9 7 9-4.5 9-7-4-7-9-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9z"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C7 5 3 9.5 3 12s4 7 9 7 9-4.5 9-7-4-7-9-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9z"/><circle cx="12" cy="12" r="2.3"/></svg>
     </button>
   </div>
   <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
@@ -356,6 +357,7 @@ $("tab-registra").onclick = () => impostaModo("registra");
 
 function impostaModo(m) {
   modo = m;
+  nascondiPassword();
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
@@ -373,12 +375,22 @@ function messaggioAccesso(t, esito) {
 /* l'occhio accanto alla password: mostra o nasconde quello che si sta scrivendo */
 $("mostra-password").onclick = () => {
   const campo = $("password");
-  const mostrata = campo.type === "text";
-  campo.type = mostrata ? "password" : "text";
-  $("mostra-password").title = mostrata ? "Mostra la password" : "Nascondi la password";
-  $("mostra-password").setAttribute("aria-label", $("mostra-password").title);
+  const occhio = $("mostra-password");
+  const nascosta = campo.type === "password";     /* adesso e' nascosta: la mostriamo */
+  campo.type = nascosta ? "text" : "password";
+  occhio.classList.toggle("visibile", nascosta);
+  const testo = nascosta ? "Nascondi la password" : "Mostra la password";
+  occhio.title = testo;
+  occhio.setAttribute("aria-label", testo);
   campo.focus();
 };
+
+/* quando si cambia scheda (Entra / Crea account) o si esce, la password torna nascosta */
+function nascondiPassword() {
+  const campo = $("password");
+  if (campo.type === "text") campo.type = "password";
+  $("mostra-password").classList.remove("visibile");
+}
 
 $("btn-accedi").onclick = async () => {
   const email = $("email").value.trim();
@@ -426,6 +438,7 @@ $("btn-esci").onclick = async () => {
   $("app").classList.add("nascosto");
   $("schermata-accesso").classList.remove("nascosto");
   $("password").value = "";
+  nascondiPassword();
   messaggioAccesso("");
 };
 
