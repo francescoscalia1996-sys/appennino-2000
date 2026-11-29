@@ -93,6 +93,9 @@
    Le spunte restano private: questa pagina non puo' leggerle.
    =========================================================================== */
 
+/* il soprannome arriva dall'indirizzo: profilo-pubblico.html?u=francescoscalia */
+const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
+
 const PROFILO = {
   "nome": "Francesco Scalia",
   "regione": "Marche",
@@ -144,7 +147,7 @@ async function caricaFotoProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data } = await DB.from("profili")
-      .select("foto_path").eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
+      .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
     if (!percorso) return;
     f.src = PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
@@ -153,6 +156,19 @@ async function caricaFotoProfilo() {
   } catch (e) { /* senza foto la pagina resta pulita */ }
 }
 caricaFotoProfilo();
+
+/* profilo senza dati, non pubblico, o soprannome sbagliato */
+function mostraNonPubblico() {
+  document.getElementById("nome").textContent = "Profilo non disponibile";
+  document.getElementById("regione").classList.add("nascosto");
+  document.getElementById("blocco-social").classList.add("nascosto");
+  ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "—";
+  });
+  const avviso = document.getElementById("avviso-cime");
+  if (avviso) avviso.textContent = "Questo profilo non esiste oppure non e' stato reso pubblico.";
+}
 
 function disegnaSocial(elenco) {
   const cont = document.getElementById("social");
@@ -176,9 +192,12 @@ async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data } = await DB.from("profili")
-      .select("regione, presentazione, social")
-      .eq("nome", PROFILO.nome).eq("pubblico", true).maybeSingle();
-    if (!data) return;
+      .select("nome, soprannome, regione, presentazione, social")
+      .eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
+    if (!data) { mostraNonPubblico(); return; }
+
+    /* il nome e cognome mostrato e' quello scritto nella pagina di modifica */
+    if (data.nome && data.nome.trim()) document.getElementById("nome").textContent = data.nome;
 
     if (data.regione && data.regione.trim()) {
       document.getElementById("regione-testo").textContent = data.regione;
@@ -198,7 +217,8 @@ async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data, error } = await DB.rpc("conteggi_cime", { nome_utente: PROFILO.nome });
+    if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
+    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) { avviso.textContent = "Contatori non disponibili al momento."; return; }

@@ -41,7 +41,9 @@
   .anteprima { width:88px; height:88px; border-radius:50%; object-fit:cover;
                border:3px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.15); flex:none; }
   .foto-comandi { display:flex; flex-direction:column; gap:.35rem; align-items:flex-start; }
-  .aiuto { font-size:.8rem; color:#777; }
+  .aiuto { font-size:.8rem; color:#777; margin:.15rem 0 .5rem; }
+  .aiuto.ok { color:var(--verde); }
+  .aiuto.errore { color:#a33; }
   .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
                padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
                background:#fff; }
@@ -67,6 +69,13 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <h2>Chi sei</h2>
   <label for="nome">Nome e cognome (obbligatorio)</label>
   <input type="text" id="nome" placeholder="Nome Cognome">
+
+  <label for="soprannome">Soprannome della pagina pubblica</label>
+  <p class="aiuto" id="aiuto-soprannome">E' il nome che identifica il tuo account nell'indirizzo
+  della tua pagina. Compaiono solo lettere e numeri minuscoli. In pagina si legge comunque
+  il tuo nome e cognome.</p>
+  <input type="text" id="soprannome" placeholder="per esempio: francescoscalia" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <p class="aiuto" id="stato-soprannome"></p>
 
   <label for="regione">Regione di residenza (facoltativa)</label>
   <input type="text" id="regione" placeholder="per esempio: Marche">
@@ -130,6 +139,7 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
     <button type="button" id="vedi">Guarda la pagina</button>
+    <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
 </main>
@@ -262,6 +272,38 @@ $("aggiungi").onclick = () => {
   disegnaSocial();
 };
 
+/* il soprannome: solo minuscole, numeri e trattini */
+function pulisciSoprannome(v) {
+  return String(v || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]/g, "");
+}
+
+$("soprannome").oninput = async () => {
+  const campo = $("soprannome");
+  const pulito = pulisciSoprannome(campo.value);
+  if (pulito !== campo.value) campo.value = pulito;
+  const stato = $("stato-soprannome");
+  if (!pulito) { stato.textContent = ""; stato.className = "aiuto"; return; }
+  const { data } = await DB.from("profili").select("id").ilike("soprannome", pulito).maybeSingle();
+  if (data && data.id !== utente.id) {
+    stato.textContent = "Questo soprannome e' gia' usato da un altro profilo: scegline un altro.";
+    stato.className = "aiuto errore";
+  } else {
+    stato.textContent = "Disponibile. La tua pagina sara': .../profilo-pubblico.html?u=" + pulito;
+    stato.className = "aiuto ok";
+  }
+};
+
+$("copia-link").onclick = async () => {
+  const s = pulisciSoprannome($("soprannome").value);
+  if (!s) { avviso("Prima scegli un soprannome e salva.", "errore"); return; }
+  const link = location.origin + location.pathname.replace("modifica-profilo.html", "")
+             + "profilo-pubblico.html?u=" + s;
+  try { await navigator.clipboard.writeText(link); avviso("Link copiato: " + link, "ok"); }
+  catch (e) { avviso("Il tuo link e': " + link, "ok"); }
+};
+
 async function carica() {
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) { $("accesso").classList.remove("nascosto"); return; }
@@ -271,6 +313,7 @@ async function carica() {
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
     $("nome").value = data.nome || "";
+    $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
@@ -280,6 +323,8 @@ async function carica() {
     disegnaSocial();
   } else {
     $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
+    /* primo accesso: propongo un soprannome ricavato dal nome */
+    $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
 }
@@ -314,9 +359,18 @@ $("salva").onclick = async () => {
   }
 
   avviso("Salvo...");
+  const soprannome = pulisciSoprannome($("soprannome").value);
+  if (!soprannome) { avviso("Scegli un soprannome per la tua pagina pubblica.", "errore"); $("salva").disabled = false; return; }
+  const { data: occupato } = await DB.from("profili").select("id").ilike("soprannome", soprannome).maybeSingle();
+  if (occupato && occupato.id !== utente.id) {
+    avviso("Il soprannome '" + soprannome + "' e' gia' usato: scegline un altro.", "errore");
+    $("salva").disabled = false; return;
+  }
+
   const riga = {
     id: utente.id,
     nome,
+    soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
     foto_path: percorsoFoto,
@@ -333,7 +387,10 @@ $("salva").onclick = async () => {
   avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
 };
 
-$("vedi").onclick = () => { window.location.href = "./profilo-pubblico.html"; };
+$("vedi").onclick = () => {
+  const s = pulisciSoprannome($("soprannome").value);
+  window.location.href = "./profilo-pubblico.html" + (s ? "?u=" + encodeURIComponent(s) : "");
+};
 $("esci").onclick = async () => { await DB.auth.signOut(); location.reload(); };
 
 carica();
