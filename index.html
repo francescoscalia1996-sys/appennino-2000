@@ -254,20 +254,20 @@
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
   .campo-password { position:relative; margin:.35rem 0; }
   .campo-password input { margin:0; padding-right:3.6rem; }
-  .occhio { position:absolute; right:.45rem; top:50%; transform:translateY(-50%);
-            width:2.7rem; height:2.7rem; padding:0; border:0; background:transparent;
-            border-radius:50%; display:flex; align-items:center; justify-content:center;
-            cursor:pointer; transition:background .12s ease; -webkit-tap-highlight-color:transparent; }
-  .occhio:hover { background:#f2ece3; }
-  /* il disegno: occhio pieno, ben leggibile anche su schermo piccolo */
+  /* l'occhio: niente sfondo, niente area grigia, solo il disegno a destra */
+  .occhio { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
+            width:auto; height:auto; padding:.2rem; border:0; background:none;
+            box-shadow:none; display:flex; align-items:center; justify-content:center;
+            cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .occhio:hover, .occhio:active { background:none; box-shadow:none; filter:none; }
   .occhio svg { width:26px; height:26px; display:block; }
-  .occhio .palpebra { fill:#a89c8d; }
-  .occhio .bianco   { fill:#ffffff; }
-  .occhio .pupilla  { fill:#5c5346; }
-  .occhio .sbarra   { stroke:#4a3524; stroke-width:2.2; stroke-linecap:round; }
-  .occhio.visibile .sbarra { display:none; }
-  .occhio.visibile .palpebra { fill:#7a5230; }
-  .occhio.visibile .pupilla { fill:#3d2a1c; }
+  /* occhio aperto (password visibile): pupilla e contorno ben marcati */
+  .occhio .palpebra { fill:none; stroke:#6b6154; stroke-width:2; stroke-linecap:round; }
+  .occhio .pupilla  { fill:#6b6154; }
+  /* occhio chiuso (password nascosta): contorno piu' chiaro, per distinguerlo */
+  .occhio .pupilla  { fill:#a89c8d; }
+  .occhio.visibile .palpebra { stroke:#7a5230; }
+  .occhio.visibile .pupilla { fill:#7a5230; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
@@ -311,10 +311,8 @@
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
     <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path class="palpebra" d="M12 4.8C6.9 4.8 2.9 8.6 1.6 12c1.3 3.4 5.3 7.2 10.4 7.2S21.1 15.4 22.4 12C21.1 8.6 17.1 4.8 12 4.8z"/>
-        <circle class="bianco" cx="12" cy="12" r="5.2"/>
-        <circle class="pupilla" cx="12" cy="12" r="2.6"/>
-        <line class="sbarra" x1="3.4" y1="20.6" x2="20.6" y2="3.4"/>
+        <path class="palpebra" d="M2.4 12C4.6 7.8 8.1 5.4 12 5.4s7.4 2.4 9.6 6.6C19.4 16.2 15.9 18.6 12 18.6S4.6 16.2 2.4 12z"/>
+        <circle class="pupilla" cx="12" cy="12" r="3"/>
       </svg>
     </button>
   </div>
