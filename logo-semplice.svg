@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-label="Appennino 2000">
+  <defs>
+    <radialGradient id="alone" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"  stop-color="#f7e7c4" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#f7e7c4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="400" fill="#3d2416"/>
+
+  <!-- alone del sole -->
+  <circle cx="450" cy="168" r="140" fill="url(#alone)"/>
+  <circle cx="450" cy="168" r="58" fill="#f3e0b6" opacity="0.55"/>
+
+  <!-- raggi essenziali -->
+  <g stroke="#f3e0b6" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <path d="M450 30 L450 92"/>
+    <path d="M450 244 L450 300"/>
+    <path d="M312 168 L374 168"/>
+    <path d="M526 168 L588 168"/>
+    <path d="M352 70 L396 114"/>
+    <path d="M504 222 L548 266"/>
+    <path d="M548 70 L504 114"/>
+    <path d="M396 222 L352 266"/>
+  </g>
+
+  <!-- silhouette del Corno Grande: due vette ravvicinate, la sinistra piu' alta -->
+  <path d="M210 300
+           L340 190
+           L392 108
+           L428 132
+           L462 88
+           L500 126
+           L540 196
+           L690 300 Z"
+        fill="#e8dccb"/>
+
+  <!-- il versante destro in ombra, per staccare le due vette -->
+  <path d="M462 88 L500 126 L540 196 L690 300 L462 300 Z" fill="#b9a68c"/>
+
+  <!-- neve sulle due cime -->
+  <path d="M392 108 L428 132 L462 88 L500 126 L470 140 L440 120 Z" fill="#ffffff"/>
+  <path d="M340 190 L392 108 L404 150 L370 210 Z" fill="#ffffff" opacity="0.85"/>
+
+  <!-- base: linea di terra -->
+  <path d="M0 300 L900 300 L900 400 L0 400 Z" fill="#241610"/>
+
+  <!-- scritta sotto -->
+  <text x="450" y="352" text-anchor="middle"
+        font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, sans-serif"
+        font-size="62" font-weight="800" letter-spacing="10" fill="#f4e9d4">APPENNINO</text>
+  <text x="450" y="392" text-anchor="middle"
+        font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, sans-serif"
+        font-size="30" font-weight="600" letter-spacing="18" fill="#d0a97a">2000</text>
+</svg>
