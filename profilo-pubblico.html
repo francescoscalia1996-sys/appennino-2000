@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Francesco Scalia</title>
+<title>Profilo — Appennino 2000</title>
 <meta name="description" content="Il mio cammino sulle cime sopra i 2000 metri dell'Appennino.">
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -34,6 +34,13 @@
               border-radius:22px; background:#3b7d4f; }
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .nascosto { display:none !important; }
+  /* mentre i dati arrivano non si mostra nulla: niente lampi di nomi altrui */
+  .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
+  .attesa p { margin:.8rem 0 0; font-size:.92rem; }
+  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
+                    border:3px solid #e3e0d8; border-top-color:var(--verde);
+                    animation:gira .8s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .navigazione button, .navigazione a { font:inherit; font-size:.86rem; cursor:pointer; text-decoration:none;
@@ -50,10 +57,15 @@
   <a href="./index.html">&#8962; Torna alla Home</a>
 </div>
 
-<header class="testata">
+<div id="attesa" class="attesa">
+  <div class="attesa-spinner"></div>
+  <p>Carico il profilo…</p>
+</div>
+
+<header class="testata nascosto" id="testata">
   <img id="foto" class="foto-profilo nascosto" alt="Foto profilo">
   <div>
-    <h1 id="nome">Francesco Scalia</h1>
+    <h1 id="nome"></h1>
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#3b7d4f" aria-hidden="true">
         <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
@@ -64,6 +76,7 @@
   </div>
 </header>
 
+<div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">264</b><span>Cime totali</span></div>
@@ -75,6 +88,7 @@
 </div>
 <div class="barra"><i id="barra"></i></div>
 <p class="barra-testo" id="barra-testo"></p>
+</div>
 <p class="caricando" id="avviso-cime"></p>
 
 <section id="blocco-social" class="nascosto">
@@ -97,8 +111,8 @@
 const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
 
 const PROFILO = {
-  "nome": "Francesco Scalia",
-  "regione": "Marche",
+  "nome": "",
+  "regione": "",
   "presentazione": "",
   "foto_url": "",
   "social": [],
@@ -170,6 +184,14 @@ function mostraNonPubblico() {
   if (avviso) avviso.textContent = "Questo profilo non esiste oppure non e' stato reso pubblico.";
 }
 
+/* toglie la schermata di attesa: la usa anche il caso "profilo non disponibile" */
+function $finitoCarica() {
+  const a = document.getElementById("attesa");
+  if (a) a.classList.add("nascosto");
+  const t = document.getElementById("testata");
+  if (t) t.classList.remove("nascosto");
+}
+
 function disegnaSocial(elenco) {
   const cont = document.getElementById("social");
   cont.innerHTML = "";
@@ -194,7 +216,7 @@ async function caricaProfilo() {
     const { data } = await DB.from("profili")
       .select("nome, soprannome, regione, presentazione, social")
       .eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
-    if (!data) { mostraNonPubblico(); return; }
+    if (!data) { $finitoCarica(); mostraNonPubblico(); return; }
 
     /* il nome e cognome mostrato e' quello scritto nella pagina di modifica */
     if (data.nome && data.nome.trim()) document.getElementById("nome").textContent = data.nome;
@@ -208,7 +230,12 @@ async function caricaProfilo() {
       document.getElementById("presentazione").classList.remove("nascosto");
     }
     disegnaSocial(data.social);
-  } catch (e) { /* se il profilo non risponde, la pagina resta pulita */ }
+
+    /* i dati sono pronti: adesso si mostra la testata */
+    document.getElementById("attesa").classList.add("nascosto");
+    document.getElementById("testata").classList.remove("nascosto");
+    document.getElementById("sezione-cime").classList.remove("nascosto");
+  } catch (e) { $finitoCarica(); }
 }
 caricaProfilo();
 
