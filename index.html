@@ -305,7 +305,7 @@
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
   <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita (facoltativa)</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
   <input type="date" id="d-data">
   <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
@@ -620,8 +620,13 @@ function render() {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
-      const dettaglio = (sp && (sp.note || sp.invernale))
-        ? `<span class="dettaglio-uscita">${sp.invernale ? '<b class="badge-inv">❄️ invernale</b>' : ""}${sp.invernale && sp.note ? " · " : ""}${sp.note ? esc(sp.note) : ""}</span>`
+      /* sotto il nome: la data se c'e', il badge invernale, la nota */
+      const pezzi = [];
+      if (sp && sp.fatta_il) pezzi.push(dataIT(sp.fatta_il));
+      if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
+      if (sp && sp.note) pezzi.push(esc(sp.note));
+      const dettaglio = pezzi.length
+        ? `<span class="dettaglio-uscita">${pezzi.join(" · ")}</span>`
         : "";
       const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
         .filter(Boolean).join(" ");
