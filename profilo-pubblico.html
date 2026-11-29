@@ -7,7 +7,7 @@
 <meta name="description" content="Il mio cammino sulle cime sopra i 2000 metri dell'Appennino.">
 <meta name="robots" content="noindex, nofollow">
 <style>
-  :root { --verde:#3b7d4f; --verde-scuro:#2c5f3c; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  :root { --verde:#7a5230; --verde-scuro:#5c3d22;  /* colore principale: terra */ --sfondo:#f5f3ee; --bordo:#ddd8cc; }
   * { box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
          max-width:680px; margin:0 auto; padding:1.4rem 1.1rem 3rem; }
@@ -31,14 +31,14 @@
   .social { display:flex; gap:.55rem; flex-wrap:wrap; }
   .social a { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none;
               color:#fff; font-size:.92rem; font-weight:600; padding:.5rem .95rem;
-              border-radius:22px; background:#3b7d4f; }
+              border-radius:22px; background:#7a5230; }
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .nascosto { display:none !important; }
   /* mentre i dati arrivano non si mostra nulla: niente lampi di nomi altrui */
   .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
   .attesa p { margin:.8rem 0 0; font-size:.92rem; }
   .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
-                    border:3px solid #e3e0d8; border-top-color:var(--verde);
+                    border:3px solid #e3ded4; border-top-color:var(--verde);
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
@@ -67,7 +67,7 @@
   <div>
     <h1 id="nome"></h1>
     <div id="regione" class="regione nascosto">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="#3b7d4f" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
         <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
       </svg>
       <span id="regione-testo"></span>
@@ -137,7 +137,7 @@ const ICONE = {
 };
 const COLORI = { instagram:"#E1306C", facebook:"#1877F2", strava:"#FC4C02", youtube:"#FF0000",
                  tiktok:"#111", x:"#111", komoot:"#6AA127", linkedin:"#0A66C2",
-                 telegram:"#229ED9", whatsapp:"#25D366", altro:"#3b7d4f" };
+                 telegram:"#229ED9", whatsapp:"#25D366", altro:"#7a5230" };
 const NOMI = { instagram:"Instagram", facebook:"Facebook", strava:"Strava", youtube:"YouTube",
                tiktok:"TikTok", x:"X", komoot:"Komoot", linkedin:"LinkedIn",
                telegram:"Telegram", whatsapp:"WhatsApp", altro:"Link" };
@@ -202,7 +202,7 @@ function disegnaSocial(elenco) {
     a.href = s.link;
     a.target = "_blank";
     a.rel = "noopener";
-    a.style.background = COLORI[tipo] || "#3b7d4f";
+    a.style.background = COLORI[tipo] || "#7a5230";
     a.innerHTML = (ICONE[tipo] || ICONE.altro) + "<span>" + esc(s.nome || NOMI[tipo] || "Link") + "</span>";
     cont.appendChild(a);
   });
