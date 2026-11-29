@@ -17,12 +17,30 @@
   label { display:block; font-size:.88rem; color:#555; margin:.75rem 0 .2rem; }
   input[type=text], input[type=url], textarea, select {
     width:100%; padding:.6rem; font-size:.95rem; border:1px solid #bbb;
-    border-radius:8px; font-family:inherit; background:#fff; }
+    border-radius:12px; font-family:inherit; background:#fff;
+    box-shadow:inset 0 2px 4px rgba(120,95,70,.10); }
   textarea { min-height:80px; resize:vertical; }
-  button { padding:.5rem .95rem; border:1px solid #999; border-radius:20px;
-           background:#fff; font-size:.9rem; cursor:pointer; }
-  button.principale { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  button.mini { padding:.35rem .7rem; font-size:.82rem; border-radius:14px; }
+  /* pulsanti in rilievo, come nell'app */
+  button {
+    padding:.55rem 1.05rem; font-size:.94rem; cursor:pointer;
+    background:linear-gradient(180deg, #ffffff 0%, #f7f1e8 46%, #e6d8c6 52%, #d9c7b1 100%);
+    border:1px solid #b9a48c; border-radius:22px; color:#4a3524; font-weight:600;
+    text-shadow:0 1px 0 rgba(255,255,255,.75);
+    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95),
+               inset 0 -2px 3px rgba(150,120,90,.20);
+    transition:filter .12s ease, transform .06s ease;
+  }
+  button:hover { filter:brightness(1.04); }
+  button:active { transform:translateY(1px);
+                  box-shadow:0 1px 2px rgba(60,40,20,.16), inset 0 2px 4px rgba(150,120,90,.30); }
+  button.principale {
+    background:linear-gradient(180deg, #8d6039 0%, #7a5230 52%, #66432a 100%);
+    color:#fff; border-color:#5c3d22; font-weight:700;
+    text-shadow:0 1px 1px rgba(0,0,0,.35);
+    box-shadow:0 2px 4px rgba(60,40,20,.26), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  button.mini { padding:.5rem .95rem; font-size:.9rem; border-radius:20px; }
+  .voce .comandi button { padding:.3rem .6rem; font-size:.85rem; border-radius:14px; }
   .riga { display:flex; gap:.4rem; align-items:flex-end; flex-wrap:wrap; }
   .riga > div { flex:1; min-width:150px; }
   .voce { display:flex; align-items:center; gap:.6rem; background:#fff; border:1px solid var(--bordo);
@@ -50,9 +68,11 @@
   .aiuto { font-size:.8rem; color:#777; margin:.15rem 0 .5rem; }
   .aiuto.ok { color:var(--verde); }
   .aiuto.errore { color:#a33; }
-  .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
-               padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
-               background:#fff; }
+  .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#4a3524;
+               padding:.5rem .95rem; font-size:.9rem; border:1px solid #b9a48c; border-radius:20px;
+               font-weight:600; text-shadow:0 1px 0 rgba(255,255,255,.75);
+               background:linear-gradient(180deg, #ffffff 0%, #f7f1e8 46%, #e6d8c6 52%, #d9c7b1 100%);
+               box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
 </style>
 </head>
 <body>
