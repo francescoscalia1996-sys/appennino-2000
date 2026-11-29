@@ -149,6 +149,18 @@
   .vuoto { color:#777; padding:1rem 0; }
   /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  /* la crocetta che cancella tutto, dentro il campo */
+  .campo-con-x { position:relative; display:block; flex:1; min-width:180px; }
+  .campo-con-x input { width:100%; padding-right:3rem; }
+  .cancella { position:absolute; right:.45rem; top:0; bottom:0; margin:auto 0;
+              width:2.1rem; height:2.1rem; padding:0; border:0; border-radius:50%;
+              background:transparent; box-shadow:none; text-shadow:none;
+              font-size:1.35rem; line-height:1; color:#b0a693; cursor:pointer;
+              display:flex; align-items:center; justify-content:center; }
+  .cancella:hover { background:#f0e9e0; color:#5c5346; filter:none; }
+  .cancella:active { transform:none; box-shadow:none; }
+  .cancella.nascosto { display:none; }
+  .cancella.nascosto { display:none; }
   .riga-cerca input { flex:1; min-width:180px; margin:.55rem 0;
                       padding:1rem 1.1rem; font-size:1.08rem;
                       border:1px solid #ddd6c8; border-radius:14px;
@@ -358,9 +370,12 @@
     <p class="aiuto-utenti">Si cercano solo gli utenti che hanno reso pubblico il loro profilo.
     Puoi cercare per nome, cognome o soprannome.</p>
     <div class="riga-cerca">
-      <input type="text" id="cerca-utenti" name="cerca-utenti-persona" inputmode="search"
-             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-form-type="other" aria-autocomplete="none"
-             placeholder="per esempio: Francesco, Ilaria Tomassini…">
+      <span class="campo-con-x">
+        <input type="text" id="cerca-utenti" name="cerca-utenti-persona" inputmode="search"
+               autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-form-type="other" aria-autocomplete="none"
+               placeholder="per esempio: Francesco, Ilaria Tomassini…">
+        <button type="button" id="x-utenti" class="cancella nascosto" aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
+      </span>
       <button type="button" id="btn-cerca-utenti" class="principale">Cerca</button>
     </div>
     <p id="stato-utenti" class="avviso"></p>
@@ -379,7 +394,10 @@
     <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
     <span class="leg-fatte"><i></i>Fatta</span>
   </div>
-  <input type="text" id="cerca" inputmode="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Cerca una cima o un gruppo...">
+  <span class="campo-con-x">
+    <input type="text" id="cerca" inputmode="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Cerca una cima o un gruppo...">
+    <button type="button" id="x-cime" class="cancella nascosto" aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
+  </span>
   <div class="filtri">
     <button data-f="tutte" class="attivo">Tutte</button>
     <button data-f="da-fare">Da fare</button>
@@ -1046,6 +1064,67 @@ document.getElementById("btn-utenti").onclick = function () {
     document.getElementById("cerca-utenti").focus();
   }
 };
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* la ricerca automatica pulisce i risultati */
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* l'elenco torna completo */
+  aggiornaX("cerca", "x-cime");
+};
+
+/* la x si mostra solo quando c'e' del testo */
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca", "x-cime");
+};
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
 
 document.getElementById("btn-cerca-utenti").onclick = faiRicerca;
 
