@@ -253,12 +253,21 @@
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
   .campo-password { position:relative; margin:.35rem 0; }
-  .campo-password input { margin:0; padding-right:3rem; }
-  .occhio { position:absolute; right:.6rem; top:0; bottom:0; margin:auto 0;
-            height:100%; width:2.2rem; padding:0; border:0; background:transparent;
-            display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .occhio svg { width:21px; height:21px; fill:#b9bec4; }
-  .occhio.visibile svg { fill:#6f7a85; }
+  .campo-password input { margin:0; padding-right:3.6rem; }
+  .occhio { position:absolute; right:.45rem; top:50%; transform:translateY(-50%);
+            width:2.7rem; height:2.7rem; padding:0; border:0; background:transparent;
+            border-radius:50%; display:flex; align-items:center; justify-content:center;
+            cursor:pointer; transition:background .12s ease; -webkit-tap-highlight-color:transparent; }
+  .occhio:hover { background:#f2ece3; }
+  /* il disegno: occhio pieno, ben leggibile anche su schermo piccolo */
+  .occhio svg { width:26px; height:26px; display:block; }
+  .occhio .palpebra { fill:#a89c8d; }
+  .occhio .bianco   { fill:#ffffff; }
+  .occhio .pupilla  { fill:#5c5346; }
+  .occhio .sbarra   { stroke:#4a3524; stroke-width:2.2; stroke-linecap:round; }
+  .occhio.visibile .sbarra { display:none; }
+  .occhio.visibile .palpebra { fill:#7a5230; }
+  .occhio.visibile .pupilla { fill:#3d2a1c; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
@@ -301,7 +310,12 @@
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
     <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C7 5 3 9.5 3 12s4 7 9 7 9-4.5 9-7-4-7-9-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9z"/><circle cx="12" cy="12" r="2.3"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="palpebra" d="M12 4.8C6.9 4.8 2.9 8.6 1.6 12c1.3 3.4 5.3 7.2 10.4 7.2S21.1 15.4 22.4 12C21.1 8.6 17.1 4.8 12 4.8z"/>
+        <circle class="bianco" cx="12" cy="12" r="5.2"/>
+        <circle class="pupilla" cx="12" cy="12" r="2.6"/>
+        <line class="sbarra" x1="3.4" y1="20.6" x2="20.6" y2="3.4"/>
+      </svg>
     </button>
   </div>
   <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
