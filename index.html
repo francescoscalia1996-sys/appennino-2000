@@ -360,6 +360,7 @@
 
   <div class="azioni" id="azioni">
     <button id="btn-scheda">Scheda di viaggio</button>
+    <button id="btn-mappa">Localizza cima sulla mappa</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
@@ -807,6 +808,8 @@ campoFile.onchange = async () => {
   }
   campoFile.value = "";
 };
+
+$("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
 
 $("btn-scheda").onclick = () => {
   const fatto = CIME.filter(c => spunte.has(c.id)).sort((a, b) => b.q - a.q);
