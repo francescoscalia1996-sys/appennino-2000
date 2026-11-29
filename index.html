@@ -252,12 +252,12 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
-  .campo-password { position:relative; margin:.35rem 0; }
-  .campo-password input { margin:0; padding-right:3.6rem; }
+  .campo-password { position:relative; display:flex; margin:.35rem 0; }
+  .campo-password input { margin:0; flex:1; min-width:0; padding-right:3.4rem; }
   /* l'occhio: niente sfondo, niente area grigia, solo il disegno a destra */
-  .occhio { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
-            width:auto; height:auto; padding:.2rem; border:0; background:none;
-            box-shadow:none; display:flex; align-items:center; justify-content:center;
+  .occhio { position:absolute; right:0; top:0; bottom:0; height:100%;
+            display:flex; align-items:center; justify-content:center;
+            padding:0 .85rem; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .occhio:hover, .occhio:active { background:none; box-shadow:none; filter:none; }
   .occhio svg { width:26px; height:26px; display:block; }
