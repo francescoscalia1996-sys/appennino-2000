@@ -360,7 +360,7 @@
 
   <div class="azioni" id="azioni">
     <button id="btn-scheda">Scheda di viaggio</button>
-    <button id="btn-mappa">Localizza cima sulla mappa</button>
+    <button id="btn-mappa">Mappa delle cime</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
@@ -421,6 +421,7 @@
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
+    <button type="button" id="d-mappa">📍 Localizza sulla mappa</button>
     <button id="d-annulla">Annulla</button>
     <button id="d-salva" class="principale">Salva</button>
   </div>
@@ -625,6 +626,11 @@ function apriDiario(cimaId) {
 
 $("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
 
+$("d-mappa").onclick = () => {
+  if (!cimaInModifica) return;
+  window.location.href = "./mappa.html?cima=" + cimaInModifica;
+};
+
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
 async function salvaCima(cimaId, data, note, invernale, etichetta) {
   $("dialog-diario").close();
@@ -654,6 +660,11 @@ $("d-salva").onclick = () => {
 $("lista").addEventListener("click", e => {
   const d = e.target.closest("[data-id]");
   if (!d || d.tagName === "INPUT") return;
+  if (d.classList.contains("apri-mappa")) {
+    e.preventDefault();
+    window.location.href = "./mappa.html?cima=" + d.dataset.id;
+    return;
+  }
   if (d.classList.contains("nota-cima")) {
     e.preventDefault();
     apriDiario(Number(d.dataset.id));
@@ -744,9 +755,11 @@ function render() {
       const data = sp
         ? `<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
         : "";
+      /* localizza questa cima sulla mappa, con la sua scheda gia' aperta */
+      const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
-        <span class="nome">${esc(c.n)}${dettaglio}</span>${data}
+        <span class="nome">${esc(c.n)}${dettaglio}</span>${data}${mappaCima}
         <span class="quota">${c.q} m</span>
       </label>`;
     });
