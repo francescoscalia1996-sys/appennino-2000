@@ -1010,12 +1010,7 @@ async function mostraConfronto(u) {
     const comuni   = sueCime.filter(x => mie.has(x.cima_id));
     const mieNormali = CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length;
 
-    const elenco = (lista, quante) =>
-      "<ul>" + lista.slice(0, quante).map(x =>
-        "<li>" + x.nome + " — " + x.quota + " m</li>").join("") + "</ul>" +
-      (lista.length > quante ? "<p class=\"aiuto-utenti\">e altre " + (lista.length - quante) + "…</p>" : "");
-
-    box.innerHTML =
+box.innerHTML =
       "<h3>" + (u.nome || u.soprannome) + "</h3>" +
       "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
         "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
@@ -1024,14 +1019,8 @@ async function mostraConfronto(u) {
       "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
       "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
       "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length + "</span></div>" +
-      "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length + "</span></div>" +
+      (mostraVietate ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length + "</span></div>" : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + [...spunte.values()].filter(s => s.invernale).length + "</span></div>" +
-      "<div class='cime-fatte'>" +
-        "<b>Cime che ha fatto lui e tu no (" + soloSue.length + ")</b>" +
-        (soloSue.length ? elenco(soloSue, 60) : "<p class='aiuto-utenti'>Nessuna: le avete fatte tutte e due.</p>") +
-        "<b>Cime in comune (" + comuni.length + ")</b>" +
-        (comuni.length ? elenco(comuni, 40) : "<p class='aiuto-utenti'>Nessuna cima in comune.</p>") +
-      "</div>" +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
 
     document.getElementById("chiudi-confronto").onclick = () => {
