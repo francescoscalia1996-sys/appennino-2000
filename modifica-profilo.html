@@ -198,6 +198,18 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     <button type="button" id="esci">Esci</button>
   </div>
 
+  <h2>Cambia la password</h2>
+  <p class="aiuto">Serve solo se vuoi sostituire la password con cui entri.
+  La nuova deve avere almeno 6 caratteri.</p>
+  <label for="pass-nuova">Nuova password</label>
+  <input type="password" id="pass-nuova" placeholder="almeno 6 caratteri" autocomplete="new-password">
+  <label for="pass-bis">Ripeti la nuova password</label>
+  <input type="password" id="pass-bis" placeholder="riscrivila" autocomplete="new-password">
+  <div class="barra">
+    <button type="button" id="cambia-password" class="principale">Cambia la password</button>
+  </div>
+  <p id="avviso-password" class="avviso"></p>
+
   <h2>Zona pericolosa</h2>
   <p class="aiuto">Eliminando l'account spariscono per sempre le tue spunte, il diario,
   la foto profilo e la pagina pubblica. L'operazione non si puo' annullare.</p>
@@ -520,6 +532,41 @@ $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
   window.location.href = "./profilo-pubblico.html" + (s ? "?u=" + encodeURIComponent(s) : "");
 };
+/* cambiare la password: due campi, che devono coincidere */
+$("cambia-password").onclick = async () => {
+  const avviso = $("avviso-password");
+  const nuova = $("pass-nuova").value;
+  const bis = $("pass-bis").value;
+
+  if (nuova.length < 6) {
+    avviso.textContent = "La password deve avere almeno 6 caratteri.";
+    avviso.className = "avviso errore";
+    return;
+  }
+  if (nuova !== bis) {
+    avviso.textContent = "Le due password non sono uguali.";
+    avviso.className = "avviso errore";
+    return;
+  }
+
+  $("cambia-password").disabled = true;
+  avviso.textContent = "Cambio la password…";
+  avviso.className = "avviso";
+
+  const { error } = await DB.auth.updateUser({ password: nuova });
+  $("cambia-password").disabled = false;
+
+  if (error) {
+    avviso.textContent = "Non riuscito: " + (error.message || error);
+    avviso.className = "avviso errore";
+    return;
+  }
+  $("pass-nuova").value = "";
+  $("pass-bis").value = "";
+  avviso.textContent = "Password cambiata. Da adesso entra con quella nuova.";
+  avviso.className = "avviso ok";
+};
+
 /* eliminare l'account: doppia conferma, poi si cancellano spunte, foto, profilo e utente */
 $("elimina-account").onclick = async () => {
   const avviso = $("avviso-elimina");

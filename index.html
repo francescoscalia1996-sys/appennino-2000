@@ -269,6 +269,13 @@
   .occhio.visibile .palpebra { stroke:#7a5230; }
   .occhio.visibile .pupilla { fill:#7a5230; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
+  /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
+  #schermata-accesso button.collegamento {
+    background:none; border:0; box-shadow:none; text-shadow:none;
+    color:var(--verde); font-size:.9rem; font-weight:600; text-decoration:underline;
+    padding:.6rem 0 .1rem; margin:.3rem 0 0;
+  }
+  #schermata-accesso button.collegamento:hover { filter:none; background:none; }
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
@@ -319,6 +326,7 @@
   <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
 
   <button id="btn-accedi" class="principale">Entra</button>
+  <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
   <button id="btn-google">Continua con Google</button>
 
   <p id="msg-accesso" class="avviso"></p>
@@ -561,6 +569,26 @@ $("btn-accedi").onclick = async () => {
     messaggioAccesso(traduciErrore(e.message), "errore");
     $("btn-accedi").disabled = false;
   }
+};
+
+/* password dimenticata: Supabase manda un'email con il link per reimpostarla */
+$("btn-dimenticata").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) {
+    messaggioAccesso("Scrivi prima la tua email, poi tocca «Password dimenticata?».", "errore");
+    $("email").focus();
+    return;
+  }
+  messaggioAccesso("Mando l'email…");
+  const { error } = await DB.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+  if (error) {
+    messaggioAccesso("Non riuscito: " + traduciErrore(error.message), "errore");
+    return;
+  }
+  messaggioAccesso("Ti ho mandato un'email a " + email +
+    ": apri il link che contiene per scegliere la nuova password.", "ok");
 };
 
 $("btn-google").onclick = async () => {
