@@ -897,6 +897,7 @@ async function faiRicerca() {
   const campo = document.getElementById("cerca-utenti");
   const termine = (campo.value || "").trim();
 
+  annota("premuto Cerca con termine: «" + termine + "»");
   cont.innerHTML = "";
   document.getElementById("confronto").classList.add("nascosto");
 
@@ -917,7 +918,9 @@ async function faiRicerca() {
       return;
     }
 
+    annota("chiamo la funzione cerca_utenti…");
     const risposta = await DB.rpc("cerca_utenti", { termine: termine });
+    annota("risposta ricevuta: " + (risposta.error ? "ERRORE" : (risposta.data ? risposta.data.length + " righe" : "vuota")));
 
     /* il database risponde? e con cosa? lo diciamo in chiaro */
     if (risposta.error) {
@@ -979,6 +982,7 @@ async function faiRicerca() {
       cont.appendChild(scheda);
     });
   } catch (e) {
+    annota("eccezione: " + (e.message || e));
     stato.textContent = "Errore C: " + (e.message || e);
     stato.className = "avviso errore";
   }
@@ -1062,6 +1066,14 @@ document.getElementById("cerca-utenti").addEventListener("keydown", function (e)
    Scrive in chiaro cosa funziona e cosa no, cosi' non serve la Console.
    Si toglie quando la ricerca va.
    ========================================================================== */
+let registro = [];
+function annota(testo) {
+  const ora = new Date().toLocaleTimeString("it-IT");
+  registro.push("[" + ora + "] " + testo);
+  if (registro.length > 12) registro.shift();
+  scriviDiagnosi();
+}
+
 function scriviDiagnosi() {
   const box = document.getElementById("diagnosi");
   if (!box) return;
@@ -1075,7 +1087,8 @@ function scriviDiagnosi() {
   righe.push("funzione della ricerca: " + (typeof faiRicerca === "function" ? "<span class='ok'>definita</span>" : "<span class='ko'>NON caricata</span>"));
   righe.push("sedute: " + (utente ? "<span class='ok'>" + (utente.email || "") + "</span>" : "<span class='ko'>nessuna</span>"));
 
-  box.innerHTML = "<b>Controllo della ricerca</b><br>" + righe.join("<br>");
+  box.innerHTML = "<b>Controllo della ricerca</b><br>" + righe.join("<br>") +
+    (registro.length ? "<br><b>Registro delle prove</b><br>" + registro.join("<br>") : "");
 }
 
 /* il pannello si aggiorna quando entri, e comunque dopo un istante dall'apertura */
