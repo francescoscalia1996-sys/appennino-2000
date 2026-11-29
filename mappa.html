@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a5230">
+<title>Mappa delle cime — Appennino 2000</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222; margin:0; }
+  .testa { padding:.9rem 1rem .7rem; background:#fff; border-bottom:1px solid #e8e4da; }
+  .testa h1 { font-size:1.15rem; margin:0 0 .5rem; }
+  .filtri { display:flex; gap:.4rem; flex-wrap:wrap; }
+  .filtri button { padding:.45rem .85rem; border:1px solid #ddd8cc; border-radius:20px;
+                   background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+                   font-size:.88rem; color:#4a3524; font-weight:600; cursor:pointer;
+                   box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  .filtri button.attivo { background:linear-gradient(180deg,#8d6039,#7a5230 54%,#66432a);
+                          color:#fff; border-color:#5c3d22; }
+  #mappa { height:calc(100vh - 118px); width:100%; }
+  .nav { display:flex; gap:.5rem; padding:.6rem 1rem; background:#fff; border-top:1px solid #e8e4da; }
+  .nav a { text-decoration:none; font-size:.9rem; color:#4a3524; font-weight:600;
+           border:1px solid #b9a48c; border-radius:20px; padding:.5rem .95rem;
+           background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+           box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  .scheda-cima { font-size:.9rem; line-height:1.45; }
+  .scheda-cima b { display:block; font-size:1rem; margin-bottom:.2rem; }
+  .scheda-cima .quota { color:#7a5230; font-weight:700; }
+  .scheda-cima .tipo { font-size:.82rem; color:#777; }
+  .scheda-cima a { display:inline-block; margin-top:.5rem; font-size:.85rem; color:#7a5230; font-weight:600; }
+  .punto { border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+
+<div class="testa">
+  <h1>Mappa delle cime</h1>
+  <div class="filtri">
+    <button data-f="tutte" class="attivo">Tutte</button>
+    <button data-f="fatte">Fatte</button>
+    <button data-f="dafare">Da fare</button>
+    <button data-f="alpinistiche">Alpinistiche</button>
+    <button data-f="vietate">Riserva integrale</button>
+  </div>
+</div>
+
+<div id="mappa"></div>
+
+<div class="nav">
+  <a href="./index.html">&#8962; Torna alla Home</a>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ===========================================================================
+   Mappa di prova: le cime del Gran Sasso con le coordinate.
+   I punti sono colorati come nell'app (bianco / rosso / verde) e pieni
+   se la cima e' fra quelle che hai spuntato.
+   =========================================================================== */
+
+const CIME = [{"id":1,"n":"Monte Corno Grande, vetta occidentale","q":2912,"g":"Gran Sasso","s":"normale","lat":42.46961,"lon":13.56539},{"id":2,"n":"Monte Corno Grande, vetta orientale","q":2903,"g":"Gran Sasso","s":"normale","lat":42.47217,"lon":13.57084},{"id":3,"n":"Monte Corno Grande, vetta centrale","q":2893,"g":"Gran Sasso","s":"alpinistiche","lat":42.47108,"lon":13.5697},{"id":4,"n":"Torrione Cambi","q":2875,"g":"Gran Sasso","s":"alpinistiche","lat":42.47056,"lon":13.56892},{"id":5,"n":"Monte Corno Piccolo","q":2655,"g":"Gran Sasso","s":"normale","lat":42.47934,"lon":13.55999},{"id":6,"n":"Pizzo d'Intermesoli","q":2635,"g":"Gran Sasso","s":"normale","lat":42.47279,"lon":13.52704},{"id":7,"n":"Monte Corvo","q":2623,"g":"Gran Sasso","s":"normale","lat":42.47932,"lon":13.49331},{"id":8,"n":"Punta dei Due","q":2608,"g":"Gran Sasso","s":"alpinistiche","lat":42.47555,"lon":13.56002},{"id":9,"n":"Monte Camicia","q":2564,"g":"Gran Sasso","s":"normale","lat":42.43926,"lon":13.71835},{"id":10,"n":"Monte Prena","q":2561,"g":"Gran Sasso","s":"normale","lat":42.44238,"lon":13.68321},{"id":11,"n":"Monte Corvo, vetta occidentale","q":2533,"g":"Gran Sasso","s":"normale","lat":42.479,"lon":13.4901,"circa":true},{"id":12,"n":"Pizzo Cefalone","q":2533,"g":"Gran Sasso","s":"normale","lat":42.464,"lon":13.502,"circa":true},{"id":13,"n":"Monte Aquila","q":2494,"g":"Gran Sasso","s":"normale","lat":42.465,"lon":13.513,"circa":true},{"id":14,"n":"Pizzo d'Intermesoli, vetta settentrionale","q":2483,"g":"Gran Sasso","s":"normale","lat":42.4755,"lon":13.5245,"circa":true},{"id":15,"n":"Monte Infornace","q":2469,"g":"Gran Sasso","s":"normale","lat":42.46,"lon":13.535,"circa":true},{"id":16,"n":"Cima delle Malecoste","q":2444,"g":"Gran Sasso","s":"normale","lat":42.453,"lon":13.545,"circa":true},{"id":17,"n":"Cima Giovanni Paolo II","q":2425,"g":"Gran Sasso","s":"normale","lat":42.462,"lon":13.56,"circa":true},{"id":18,"n":"Monte Portella, anticima nord-est","q":2422,"g":"Gran Sasso","s":"normale","lat":42.448,"lon":13.61,"circa":true},{"id":19,"n":"Monte Brancastello","q":2385,"g":"Gran Sasso","s":"normale","lat":42.444,"lon":13.622,"circa":true},{"id":20,"n":"Monte Portella","q":2385,"g":"Gran Sasso","s":"normale","lat":42.447,"lon":13.608,"circa":true}];
+
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+
+const COLORI = { normale:"#ffffff", alpinistiche:"#f3d3d3", vietate:"#e8d3c2" };
+const BORDI  = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
+const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva integrale o vietata" };
+
+let spunte = new Set();
+let filtro = "tutte";
+let mappa = null;
+let segni = [];
+
+async function caricaSpunte() {
+  try {
+    const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: sess } = await DB.auth.getSession();
+    if (!sess || !sess.session) return;
+    const { data } = await DB.from("spunte").select("cima_id");
+    spunte = new Set((data || []).map(r => r.cima_id));
+  } catch (e) { /* senza accesso, nessuna spunta */ }
+}
+
+function disegna() {
+  segni.forEach(s => mappa.removeLayer(s));
+  segni = [];
+
+  const visibili = CIME.filter(c => {
+    if (filtro === "fatte") return spunte.has(c.id);
+    if (filtro === "dafare") return !spunte.has(c.id);
+    if (filtro === "alpinistiche") return c.s === "alpinistiche";
+    if (filtro === "vietate") return c.s === "vietate";
+    return true;
+  });
+
+  visibili.forEach(c => {
+    const fatta = spunte.has(c.id);
+    const raggio = fatta ? 9 : 7;
+    const segno = L.circleMarker([c.lat, c.lon], {
+      radius: raggio,
+      color: BORDI[c.s],
+      weight: fatta ? 3 : 2,
+      fillColor: COLORI[c.s],
+      fillOpacity: fatta ? 1 : 0.9
+    }).addTo(mappa);
+
+    segno.bindPopup(
+      '<div class="scheda-cima">' +
+        '<b>' + c.n + '</b>' +
+        '<span class="quota">' + c.q + ' m</span>' +
+        '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
+        (c.circa ? '<div class="tipo">coordinata approssimativa</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta</div>' : '') +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
+        '" target="_blank" rel="noopener">Portami qui</a>' +
+      '</div>'
+    );
+    segni.push(segno);
+  });
+}
+
+async function avvia() {
+  mappa = L.map("mappa");
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(mappa);
+
+  /* inquadratura: tutte le cime che abbiamo */
+  const punti = CIME.map(c => [c.lat, c.lon]);
+  mappa.fitBounds(punti, { padding: [30, 30] });
+
+  await caricaSpunte();
+  disegna();
+}
+
+document.querySelectorAll(".filtri button").forEach(b => {
+  b.onclick = () => {
+    filtro = b.dataset.f;
+    document.querySelectorAll(".filtri button").forEach(x => x.classList.toggle("attivo", x === b));
+    disegna();
+  };
+});
+
+avvia();
+</script>
+</body>
+</html>
