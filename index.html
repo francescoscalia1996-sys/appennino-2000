@@ -87,8 +87,12 @@
   }
 
   /* ------------------------------------------------------------------ elenco */
-  input[type=search] { width:100%; padding:.72rem .9rem; font-size:.98rem; margin:.5rem 0;
-                       border:1px solid #e0dbd0; border-radius:11px; background:#fff; }
+  input[type=search], input[type=text]#cerca {
+    width:100%; padding:1rem 1.1rem; font-size:1.08rem; margin:.55rem 0;
+    border:1px solid #ddd6c8; border-radius:14px; background:#fff;
+    box-shadow:inset 0 2px 4px rgba(120,95,70,.08); }
+  input[type=text]#cerca:focus, input[type=search]:focus {
+    outline:none; border-color:var(--verde); box-shadow:0 0 0 3px rgba(122,82,48,.14); }
   .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
   /* elenco: ogni catena e' un blocco, con il titolo sulla sua riga e le cime sotto, in griglia */
   .catena { margin:1.4rem 0 1.8rem; }
@@ -145,8 +149,13 @@
   .vuoto { color:#777; padding:1rem 0; }
   /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
-  .riga-cerca input { flex:1; min-width:180px; margin:.5rem 0; }
-  .riga-cerca button { flex:none; }
+  .riga-cerca input { flex:1; min-width:180px; margin:.55rem 0;
+                      padding:1rem 1.1rem; font-size:1.08rem;
+                      border:1px solid #ddd6c8; border-radius:14px;
+                      box-shadow:inset 0 2px 4px rgba(120,95,70,.08); }
+  .riga-cerca input:focus { outline:none; border-color:var(--verde);
+                            box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  .riga-cerca button { flex:none; padding:.9rem 1.4rem; font-size:1rem; border-radius:16px; }
   .aiuto-utenti { font-size:.85rem; color:#8a8578; margin:.2rem 0 .6rem; line-height:1.4; }
   .scheda-utente { display:flex; gap:.8rem; align-items:center; background:#fff;
                    border:1px solid #e8e4da; border-radius:14px; padding:.8rem .9rem; margin:.5rem 0; }
