@@ -220,9 +220,12 @@
                white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .gruppi td.num { letter-spacing:.01em; }
   /* le quattro cifre stanno su colonne larghe uguali, cosi' non sembrano un blocco unico */
-  .gruppi th:last-child, .gruppi td:last-child { width:230px; white-space:nowrap; }
-  @media (max-width:560px) {
-    .gruppi th:last-child, .gruppi td:last-child { width:190px; font-size:.8rem; letter-spacing:0; }
+  .gruppi th:last-child { white-space:nowrap; font-size:.7rem; letter-spacing:.02em; }
+  .gruppi th:last-child, .gruppi td:last-child { width:290px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .gruppi th:last-child, .gruppi td:last-child { width:auto; }
+    .gruppi th:last-child { font-size:.62rem; letter-spacing:0; }
+    .gruppi td.num span { width:2.1rem; }
   }
   .gruppi tr:last-child td { border-bottom:0; }
   .gruppi td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:#666; }
@@ -698,7 +701,7 @@ function render() {
 
   /* tabella per catena montuosa */
   let html = '<table>' +
-    '<thead><tr><th>Catena montuosa</th><th>TOT · FATTE · REST · INV</th></tr></thead><tbody>';
+    '<thead><tr><th>Catena montuosa</th><th>TOTALI / FATTE / RESTANTI / INVERNALI</th></tr></thead><tbody>';
   let tf = 0, tt = 0, ti = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
