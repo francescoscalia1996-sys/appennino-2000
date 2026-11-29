@@ -102,9 +102,12 @@
   .catena > .riga-catena > span { font-size:.82rem; color:#8a8578; }
   .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
   @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
-  label { display:flex; gap:.6rem; align-items:center; padding:.55rem .7rem .55rem .6rem;
+  /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
+     Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
+  label { display:grid; grid-template-columns:auto 1fr auto auto; gap:.55rem;
+          align-items:center; padding:.55rem .7rem .55rem .6rem;
           border:1px solid #e8e4da; border-left:5px solid #cfcabd; border-radius:11px;
-          background:#fff; cursor:pointer; min-height:3.3rem; transition:box-shadow .12s ease; }
+          background:#fff; cursor:pointer; min-height:3.4rem; transition:box-shadow .12s ease; }
   label:hover { box-shadow:0 2px 6px rgba(40,40,30,.06); }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
   label .nome { line-height:1.25; color:#000; font-size:.95rem; }
@@ -758,7 +761,8 @@ function render() {
       const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
-        <span class="nome">${esc(c.n)}${dettaglio}</span>${data}${mappaCima}
+        <span class="nome">${esc(c.n)}${dettaglio}</span>
+        <span class="icone-cima">${data}${mappaCima}</span>
         <span class="quota">${c.q} m</span>
       </label>`;
     });
