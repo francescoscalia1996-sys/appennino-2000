@@ -163,8 +163,14 @@
   .confronto { background:#fff; border:1px solid #e8e4da; border-radius:14px;
                padding:1rem 1.1rem; margin:1rem 0; }
   .confronto h3 { margin:0 0 .2rem; font-size:1.15rem; }
-  .confronto .riga-confronto { display:flex; justify-content:space-between; gap:.6rem;
-                               font-size:.9rem; padding:.35rem 0; border-bottom:1px solid #f4f1ea; }
+  .confronto .riga-confronto { display:grid; grid-template-columns:1fr auto auto;
+                               align-items:baseline; column-gap:1.1rem;
+                               font-size:.9rem; padding:.4rem 0; border-bottom:1px solid #f4f1ea; }
+  .confronto .riga-confronto > span:first-child { text-align:left; }
+  .confronto .riga-confronto .cifra { width:3.4rem; text-align:right;
+                                      font-variant-numeric:tabular-nums; font-weight:700;
+                                      color:var(--verde); font-size:1rem; }
+  .confronto .riga-confronto .cifra.mia { color:#5c5346; font-weight:600; }
   .confronto .riga-confronto:last-child { border-bottom:0; }
   .confronto .cime-fatte { margin:.8rem 0 0; }
   .confronto .cime-fatte b { display:block; font-size:.85rem; text-transform:uppercase;
@@ -991,14 +997,15 @@ async function mostraConfronto(u) {
 
     box.innerHTML =
       "<h3>" + (u.nome || u.soprannome) + "</h3>" +
-      "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.85rem'>" +
+      "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
         "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
-        "<span>lui &nbsp;·&nbsp; tu</span></div>" +
-      "<div class='riga-confronto'><span>Cime fatte</span><span><b>" + (suo.fatte || 0) + "</b> &nbsp;·&nbsp; tu " + spunte.size + "</span></div>" +
-      "<div class='riga-confronto'><span>Restanti</span><span><b>" + (suo.mancanti || 0) + "</b> &nbsp;·&nbsp; tu " + (N_NORMALE - mieNormali) + "</span></div>" +
-      "<div class='riga-confronto'><span>Alpinistiche</span><span><b>" + (suo.alpinistiche || 0) + "</b> &nbsp;·&nbsp; tu " + CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length + "</span></div>" +
-      "<div class='riga-confronto'><span>Riserva integrale</span><span><b>" + (suo.vietate || 0) + "</b> &nbsp;·&nbsp; tu " + CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length + "</span></div>" +
-      "<div class='riga-confronto'><span>Invernale</span><span><b>" + (suo.invernali || 0) + "</b> &nbsp;·&nbsp; tu " + [...spunte.values()].filter(s => s.invernale).length + "</span></div>" +
+        "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
+        "<span class='cifra mia' style='color:#8a8578'>tu</span></div>" +
+      "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
+      "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
+      "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length + "</span></div>" +
+      "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length + "</span></div>" +
+      "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + [...spunte.values()].filter(s => s.invernale).length + "</span></div>" +
       "<div class='cime-fatte'>" +
         "<b>Cime che ha fatto lui e tu no (" + soloSue.length + ")</b>" +
         (soloSue.length ? elenco(soloSue, 60) : "<p class='aiuto-utenti'>Nessuna: le avete fatte tutte e due.</p>") +
@@ -1035,6 +1042,30 @@ document.getElementById("btn-cerca-utenti").onclick = faiRicerca;
 
 document.getElementById("cerca-utenti").addEventListener("keydown", function (e) {
   if (e.key === "Enter") { e.preventDefault(); faiRicerca(); }
+});
+
+/* ------------------- ricerca mentre scrivi (con un po' di attesa) -------------
+   I risultati compaiono da soli mezzo secondo dopo che hai smesso di scrivere,
+   senza premere Cerca. Si parte da due lettere in su, per non interrogare il
+   database a ogni tasto. Se svuoti il campo, l'elenco si pulisce.
+   --------------------------------------------------------------------------- */
+let attesaRicerca = null;
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  const termine = (this.value || "").trim();
+  clearTimeout(attesaRicerca);
+
+  if (termine.length === 0) {
+    document.getElementById("risultati-utenti").innerHTML = "";
+    document.getElementById("confronto").classList.add("nascosto");
+    document.getElementById("stato-utenti").textContent =
+      "Scrivi un nome, un cognome, un soprannome o una regione.";
+    document.getElementById("stato-utenti").className = "avviso";
+    return;
+  }
+  if (termine.length < 2) return;   /* con una lettera sola si aspetta */
+
+  attesaRicerca = setTimeout(faiRicerca, 500);
 });
 
 /* =========================================== fine ricerca utenti ========= */
