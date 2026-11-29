@@ -35,6 +35,12 @@
   .avviso.ok { color:var(--verde); }
   .avviso.errore { color:#a33; }
   .nascosto { display:none !important; }
+  .attesa { text-align:center; padding:3rem 0 2rem; color:#777; }
+  .attesa p { margin:.8rem 0 0; font-size:.92rem; }
+  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
+                    border:3px solid #e3e0d8; border-top-color:var(--verde);
+                    animation:gira .8s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
   .barra { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
   .foto-blocco { display:flex; gap:.9rem; align-items:center; flex-wrap:wrap; margin:.3rem 0 .5rem; }
@@ -62,6 +68,11 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
 <div id="accesso" class="nascosto">
   <p class="avviso errore">Devi essere collegato ad Appennino 2000 per modificare il profilo.</p>
   <p><a href="./index.html">Vai all'app</a></p>
+</div>
+
+<div id="attesa-profilo" class="attesa">
+  <div class="attesa-spinner"></div>
+  <p>Carico il tuo profilo…</p>
 </div>
 
 <main id="modulo" class="nascosto">
@@ -306,9 +317,24 @@ $("copia-link").onclick = async () => {
 
 async function carica() {
   const { data: sess } = await DB.auth.getSession();
-  if (!sess || !sess.session) { $("accesso").classList.remove("nascosto"); return; }
+  if (!sess || !sess.session) {
+    $("attesa-profilo").classList.add("nascosto");
+    $("accesso").classList.remove("nascosto");
+    return;
+  }
   utente = sess.session.user;
-  $("modulo").classList.remove("nascosto");
+
+  /* si riparte da zero: nessun dato dell'account precedente nei campi */
+  social = [];
+  fotoSalvata = null;
+  fotoScelta = null;
+  fotoDaTogliere = false;
+  ["nome", "soprannome", "regione", "presentazione"].forEach(id => $(id).value = "");
+  $("pubblico").checked = false;
+  $("stato-soprannome").textContent = "";
+  $("anteprima").classList.add("nascosto");
+  $("foto-togli").classList.add("nascosto");
+  disegnaSocial();
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
@@ -327,6 +353,10 @@ async function carica() {
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
+
+  /* i dati sono pronti: adesso si mostra il modulo */
+  $("attesa-profilo").classList.add("nascosto");
+  $("modulo").classList.remove("nascosto");
 }
 
 $("salva").onclick = async () => {
@@ -391,7 +421,11 @@ $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
   window.location.href = "./profilo-pubblico.html" + (s ? "?u=" + encodeURIComponent(s) : "");
 };
-$("esci").onclick = async () => { await DB.auth.signOut(); location.reload(); };
+$("esci").onclick = async () => {
+  await DB.auth.signOut();
+  /* si ricarica da zero: non resta nulla dell'account precedente */
+  window.location.replace(window.location.pathname);
+};
 
 carica();
 </script>
