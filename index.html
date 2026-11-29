@@ -900,8 +900,21 @@ async function faiRicerca() {
   stato.className = "avviso";
 
   try {
+    /* controllo di partenza: la libreria di Supabase e' caricata? */
+    if (typeof DB === "undefined" || !DB || !DB.rpc) {
+      stato.textContent = "Errore A: la libreria di Supabase non e' caricata.";
+      stato.className = "avviso errore";
+      return;
+    }
+
     const risposta = await DB.rpc("cerca_utenti", { termine: termine });
-    if (risposta.error) throw risposta.error;
+
+    /* il database risponde? e con cosa? lo diciamo in chiaro */
+    if (risposta.error) {
+      stato.textContent = "Errore B (dal database): " + risposta.error.message;
+      stato.className = "avviso errore";
+      return;
+    }
     const utenti = risposta.data || [];
 
     if (!utenti.length) {
@@ -909,7 +922,7 @@ async function faiRicerca() {
       stato.className = "avviso errore";
       return;
     }
-    stato.textContent = utenti.length + (utenti.length === 1 ? " utente trovato" : " utenti trovati");
+    stato.textContent = "Trovati " + utenti.length + " utenti. (controllo: la funzione risponde)";
     stato.className = "avviso ok";
 
     utenti.forEach(u => {
@@ -956,7 +969,7 @@ async function faiRicerca() {
       cont.appendChild(scheda);
     });
   } catch (e) {
-    stato.textContent = "Ricerca non riuscita: " + (e.message || e);
+    stato.textContent = "Errore C: " + (e.message || e);
     stato.className = "avviso errore";
   }
 }
