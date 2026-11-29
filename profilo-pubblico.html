@@ -262,6 +262,15 @@ async function caricaConteggi() {
     document.getElementById("n-mancanti").textContent = r.mancanti;
     document.getElementById("n-alp").textContent      = r.alpinistiche;
     document.getElementById("n-viet").textContent     = r.vietate;
+
+    /* se l'utente ha scelto di non mostrare le cime in riserva integrale,
+       il contatore sparisce anche dalla sua pagina pubblica */
+    try {
+      const pref = await DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
+      const mostra = pref.error ? true : (pref.data !== false);
+      const casella = document.getElementById("n-viet");
+      if (casella) casella.closest(".numero").classList.toggle("nascosto", !mostra);
+    } catch (e) { /* in caso di dubbio, si mostra */ }
     document.getElementById("n-inv").textContent      = r.invernali;
     const perc = r.totali ? Math.round(r.fatte / r.totali * 100) : 0;
     document.getElementById("barra").style.width = perc + "%";
