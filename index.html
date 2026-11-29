@@ -171,14 +171,7 @@
                              letter-spacing:.05em; color:#8a8578; margin:.6rem 0 .3rem; }
   .confronto .cime-fatte ul { margin:0; padding-left:1.1rem; font-size:.88rem; line-height:1.5; }
   .confronto .chiudi-confronto { margin-top:.9rem; }
-  /* pannello di diagnosi: dice in chiaro cosa funziona e cosa no */
-  .diagnosi { background:#fff8e6; border:1px solid #e8d9a8; border-radius:12px;
-              padding:.8rem .9rem; margin:1.2rem 0 0; font-size:.85rem; line-height:1.6;
-              color:#5a4a20; }
-  .diagnosi b { color:#3a2f10; }
-  .diagnosi .ok { color:#2f6b3f; font-weight:700; }
-  .diagnosi .ko { color:#a33; font-weight:700; }
-  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.4rem 0 .6rem;
+.navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.4rem 0 .6rem;
                  border-top:1px solid #e3ded4; padding-top:.9rem; }
   .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
                padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
@@ -381,7 +374,6 @@
   <div id="lista"></div>
   </div>
 
-  <div id="diagnosi" class="diagnosi"></div>
 </main>
 
 <!-- ------------------------------------------------------- finestra diario -->
@@ -849,7 +841,6 @@ async function entra(utenteLoggato) {
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
-  scriviDiagnosi();
   $("statistiche").classList.remove("nascosto");
   $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
@@ -897,7 +888,6 @@ async function faiRicerca() {
   const campo = document.getElementById("cerca-utenti");
   const termine = (campo.value || "").trim();
 
-  annota("premuto Cerca con termine: «" + termine + "»");
   cont.innerHTML = "";
   document.getElementById("confronto").classList.add("nascosto");
 
@@ -912,22 +902,10 @@ async function faiRicerca() {
 
   try {
     /* controllo di partenza: la libreria di Supabase e' caricata? */
-    if (typeof DB === "undefined" || !DB || !DB.rpc) {
-      stato.textContent = "Errore A: la libreria di Supabase non e' caricata.";
-      stato.className = "avviso errore";
-      return;
-    }
-
-    annota("chiamo la funzione cerca_utenti…");
     const risposta = await DB.rpc("cerca_utenti", { termine: termine });
-    annota("risposta ricevuta: " + (risposta.error ? "ERRORE" : (risposta.data ? risposta.data.length + " righe" : "vuota")));
 
     /* il database risponde? e con cosa? lo diciamo in chiaro */
-    if (risposta.error) {
-      stato.textContent = "Errore B (dal database): " + risposta.error.message;
-      stato.className = "avviso errore";
-      return;
-    }
+    if (risposta.error) throw risposta.error;
     const utenti = risposta.data || [];
 
     if (!utenti.length) {
@@ -935,7 +913,7 @@ async function faiRicerca() {
       stato.className = "avviso errore";
       return;
     }
-    stato.textContent = "Trovati " + utenti.length + " utenti. (controllo: la funzione risponde)";
+    stato.textContent = utenti.length === 1 ? "1 utente trovato" : utenti.length + " utenti trovati";
     stato.className = "avviso ok";
 
     utenti.forEach(u => {
@@ -982,8 +960,7 @@ async function faiRicerca() {
       cont.appendChild(scheda);
     });
   } catch (e) {
-    annota("eccezione: " + (e.message || e));
-    stato.textContent = "Errore C: " + (e.message || e);
+    stato.textContent = "Ricerca non riuscita: " + (e.message || e);
     stato.className = "avviso errore";
   }
 }
@@ -1061,42 +1038,6 @@ document.getElementById("cerca-utenti").addEventListener("keydown", function (e)
 });
 
 /* =========================================== fine ricerca utenti ========= */
-
-/* ===================== pannello di diagnosi (temporaneo) ===================
-   Scrive in chiaro cosa funziona e cosa no, cosi' non serve la Console.
-   Si toglie quando la ricerca va.
-   ========================================================================== */
-let registro = [];
-function annota(testo) {
-  const ora = new Date().toLocaleTimeString("it-IT");
-  registro.push("[" + ora + "] " + testo);
-  if (registro.length > 12) registro.shift();
-  scriviDiagnosi();
-}
-
-function scriviDiagnosi() {
-  const box = document.getElementById("diagnosi");
-  if (!box) return;
-  const righe = [];
-
-  righe.push("libreria Supabase: " + (typeof window.supabase !== "undefined" ? "<span class='ok'>caricata</span>" : "<span class='ko'>MANCANTE</span>"));
-  righe.push("collegamento dati: " + (typeof DB !== "undefined" && DB ? "<span class='ok'>pronto</span>" : "<span class='ko'>assente</span>"));
-  righe.push("pulsante ricerca: " + (document.getElementById("btn-utenti") ? "<span class='ok'>c'e'</span>" : "<span class='ko'>manca</span>"));
-  righe.push("campo di ricerca: " + (document.getElementById("cerca-utenti") ? "<span class='ok'>c'e'</span>" : "<span class='ko'>manca</span>"));
-  righe.push("pulsante Cerca: " + (document.getElementById("btn-cerca-utenti") ? "<span class='ok'>c'e'</span>" : "<span class='ko'>manca</span>"));
-  righe.push("funzione della ricerca: " + (typeof faiRicerca === "function" ? "<span class='ok'>definita</span>" : "<span class='ko'>NON caricata</span>"));
-  righe.push("sedute: " + (utente ? "<span class='ok'>" + (utente.email || "") + "</span>" : "<span class='ko'>nessuna</span>"));
-
-  box.innerHTML = "<b>Controllo della ricerca</b><br>" + righe.join("<br>") +
-    (registro.length ? "<br><b>Registro delle prove</b><br>" + registro.join("<br>") : "");
-}
-
-/* il pannello si aggiorna quando entri, e comunque dopo un istante dall'apertura */
-setTimeout(scriviDiagnosi, 1200);
-setTimeout(scriviDiagnosi, 3500);
-
-/* aggiorna il pannello anche dopo l'accesso */
-const _scriviDiagnosi = scriviDiagnosi;
 
 avvia();
 </script>
