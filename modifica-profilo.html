@@ -40,6 +40,14 @@
     box-shadow:0 2px 4px rgba(60,40,20,.26), inset 0 1px 0 rgba(255,255,255,.28);
   }
   button.mini { padding:.5rem .95rem; font-size:.9rem; border-radius:20px; }
+  /* il pulsante pericoloso: rosso, per non premerlo per sbaglio */
+  button.pericolo {
+    background:linear-gradient(180deg,#c05050 0%,#a33 52%,#8c2a2a 100%);
+    color:#fff; border-color:#7d2323; font-weight:700;
+    text-shadow:0 1px 1px rgba(0,0,0,.35);
+    box-shadow:0 2px 4px rgba(60,20,20,.28), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  button.pericolo:hover { filter:brightness(1.06); }
   .voce .comandi button { padding:.3rem .6rem; font-size:.85rem; border-radius:14px; }
   .riga { display:flex; gap:.4rem; align-items:flex-end; flex-wrap:wrap; }
   .riga > div { flex:1; min-width:150px; }
@@ -189,6 +197,14 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
+
+  <h2>Zona pericolosa</h2>
+  <p class="aiuto">Eliminando l'account spariscono per sempre le tue spunte, il diario,
+  la foto profilo e la pagina pubblica. L'operazione non si puo' annullare.</p>
+  <div class="barra">
+    <button type="button" id="elimina-account" class="pericolo">Elimina account</button>
+  </div>
+  <p id="avviso-elimina" class="avviso"></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -504,6 +520,59 @@ $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
   window.location.href = "./profilo-pubblico.html" + (s ? "?u=" + encodeURIComponent(s) : "");
 };
+/* eliminare l'account: doppia conferma, poi si cancellano spunte, foto, profilo e utente */
+$("elimina-account").onclick = async () => {
+  const avviso = $("avviso-elimina");
+  const soprannome = (($("soprannome").value || "").trim()) || "il tuo account";
+
+  /* prima conferma */
+  if (!confirm("Eliminare l'account di " + soprannome + "?\n\n" +
+               "Spariranno per sempre: spunte, diario, foto profilo e pagina pubblica.")) return;
+  /* seconda conferma, per non sbagliare */
+  if (!confirm("Sei sicuro? Questa operazione non si puo' annullare.")) return;
+
+  $("elimina-account").disabled = true;
+  avviso.textContent = "Elimino i tuoi dati…";
+  avviso.className = "avviso";
+
+  try {
+    /* 1. le spunte */
+    const r1 = await DB.from("spunte").delete().eq("user_id", utente.id);
+    if (r1.error) throw r1.error;
+
+    /* 2. la foto profilo, se c'e' */
+    if (foto_salvata) {
+      await DB.storage.from("foto-profilo").remove([foto_salvata]);
+    }
+
+    /* 3. il profilo */
+    const r3 = await DB.from("profili").delete().eq("id", utente.id);
+    if (r3.error) throw r3.error;
+
+    /* 4. l'utente vero e proprio.
+       Questa chiamata puo' essere rifiutata: cancellare un utente richiede
+       i permessi di amministrazione. In quel caso i dati sono gia' via e
+       resta solo l'accesso, che si toglie da Supabase. */
+    const r4 = await DB.rpc("elimina_mio_account");
+    if (r4.error) {
+      avviso.innerHTML = "Dati eliminati. Per chiudere anche l'accesso, scrivi a chi amministra " +
+                         "il progetto Supabase: l'account risulta ancora fra gli utenti. " +
+                         "(" + r4.error.message + ")";
+      await DB.auth.signOut();
+      return;
+    }
+
+    avviso.textContent = "Account eliminato. Arrivederci.";
+    avviso.className = "avviso ok";
+    await DB.auth.signOut();
+    setTimeout(() => { window.location.replace("./index.html"); }, 1500);
+  } catch (e) {
+    avviso.textContent = "Non riesco a eliminare l'account: " + (e.message || e);
+    avviso.className = "avviso errore";
+    $("elimina-account").disabled = false;
+  }
+};
+
 $("esci").onclick = async () => {
   await DB.auth.signOut();
   /* si ricarica da zero: non resta nulla dell'account precedente */
