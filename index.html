@@ -180,6 +180,8 @@
   .scheda-utente .dati { flex:1; min-width:0; }
   .scheda-utente .dati b { display:block; font-size:1rem; }
   .scheda-utente .dati span { font-size:.84rem; color:#8a8578; }
+  .scheda-utente .comandi-utente { display:flex; flex-direction:column; gap:.35rem; flex:none; }
+  .scheda-utente .comandi-utente button { white-space:nowrap; }
   .scheda-utente .num { text-align:right; flex:none; }
   .scheda-utente .num b { display:block; font-size:1.35rem; color:var(--verde); font-variant-numeric:tabular-nums; }
   .scheda-utente .num span { font-size:.75rem; color:#8a8578; }
@@ -994,12 +996,28 @@ async function faiRicerca() {
       num.appendChild(nb); num.appendChild(ns);
       scheda.appendChild(num);
 
+      const comandi = document.createElement("div");
+      comandi.className = "comandi-utente";
+
       const bottone = document.createElement("button");
       bottone.type = "button";
       bottone.className = "mini";
       bottone.textContent = "Confronta";
       bottone.onclick = () => mostraConfronto(u);
-      scheda.appendChild(bottone);
+      comandi.appendChild(bottone);
+
+      /* apre la sua pagina pubblica: foto, regione, social e i suoi contatori */
+      const apri = document.createElement("button");
+      apri.type = "button";
+      apri.className = "mini";
+      apri.textContent = "Profilo";
+      apri.onclick = () => {
+        if (!u.soprannome) return;
+        window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(u.soprannome);
+      };
+      comandi.appendChild(apri);
+
+      scheda.appendChild(comandi);
 
       cont.appendChild(scheda);
     });
