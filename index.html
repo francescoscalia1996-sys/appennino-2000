@@ -436,6 +436,20 @@
 
 </main>
 
+<!-- --------------------------------------------- finestra password dimenticata -->
+<dialog id="dialog-password">
+  <h3>Password dimenticata</h3>
+  <p class="nota-dialog">Scrivi l'indirizzo email con cui ti sei registrato: ti mandiamo un
+  messaggio con il link per scegliere una password nuova.</p>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Il tuo indirizzo email</label>
+  <input type="email" id="email-reset" placeholder="nome@gmail.com" autocomplete="email"
+         autocapitalize="none" spellcheck="false">
+  <div class="azioni-dialog">
+    <button type="button" id="reset-annulla">Annulla</button>
+    <button type="button" id="reset-invia" class="principale">Manda l'email</button>
+  </div>
+</dialog>
+
 <!-- ------------------------------------------------------- finestra diario -->
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
@@ -546,6 +560,11 @@ $("btn-accedi").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
   if (!email || !password) { messaggioAccesso("Inserisci email e password.", "errore"); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    messaggioAccesso("«" + email + "» non e' un indirizzo email completo.", "errore");
+    $("email").focus();
+    return;
+  }
   if (password.length < 6) { messaggioAccesso("La password deve avere almeno 6 caratteri.", "errore"); return; }
   $("btn-accedi").disabled = true;
   messaggioAccesso("Un momento…");
@@ -572,21 +591,50 @@ $("btn-accedi").onclick = async () => {
 };
 
 /* password dimenticata: Supabase manda un'email con il link per reimpostarla */
-$("btn-dimenticata").onclick = async () => {
-  const email = $("email").value.trim();
+$("btn-dimenticata").onclick = () => {
+  messaggioAccesso("");
+  /* la finestra parte con l'email della schermata, se c'e' gia' */
+  $("email-reset").value = $("email").value.trim();
+  $("dialog-password").showModal();
+  setTimeout(() => $("email-reset").focus(), 60);
+};
+
+$("reset-annulla").onclick = () => $("dialog-password").close();
+
+$("reset-invia").onclick = async () => {
+  const email = $("email-reset").value.trim();
+
   if (!email) {
-    messaggioAccesso("Scrivi prima la tua email, poi tocca «Password dimenticata?».", "errore");
-    $("email").focus();
+    $("email-reset").focus();
+    $("email-reset").setCustomValidity("Scrivi il tuo indirizzo email");
+    $("email-reset").reportValidity();
     return;
   }
-  messaggioAccesso("Mando l'email…");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    $("email-reset").setCustomValidity("Questo indirizzo non e' completo: scrivilo tutto, per esempio nome@gmail.com");
+    $("email-reset").reportValidity();
+    return;
+  }
+  $("email-reset").setCustomValidity("");
+
+  const bottone = $("reset-invia");
+  const testoPrima = bottone.textContent;
+  bottone.disabled = true;
+  bottone.textContent = "Mando l'email…";
+
   const { error } = await DB.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + window.location.pathname
   });
+
+  bottone.disabled = false;
+  bottone.textContent = testoPrima;
+
   if (error) {
-    messaggioAccesso("Non riuscito: " + traduciErrore(error.message), "errore");
+    $("email-reset").setCustomValidity(traduciErrore(error.message));
+    $("email-reset").reportValidity();
     return;
   }
+  $("dialog-password").close();
   messaggioAccesso("Ti ho mandato un'email a " + email +
     ": apri il link che contiene per scegliere la nuova password.", "ok");
 };
@@ -616,6 +664,8 @@ function traduciErrore(m) {
   if (/User already registered/i.test(m)) return "Questa email è già registrata: usa Entra.";
   if (/Password should be at least/i.test(m)) return "La password è troppo corta.";
   if (/Failed to fetch|network/i.test(m)) return "Nessuna connessione: controlla la rete e riprova.";
+  if (/Unable to validate email|invalid format/i.test(m)) return "L'indirizzo email non e' completo o non e' valido.";
+  if (/User not found/i.test(m)) return "Non risulta nessun account con questo indirizzo.";
   return m;
 }
 
