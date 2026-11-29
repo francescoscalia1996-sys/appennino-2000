@@ -143,6 +143,13 @@
                      font-size:.9rem; }
 
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
+  /* mentre i dati arrivano non si mostra nessun numero: niente lampi di dati vecchi */
+  .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
+  .attesa p { margin:.8rem 0 0; font-size:.92rem; }
+  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
+                    border:3px solid #e3e0d8; border-top-color:var(--verde);
+                    animation:gira .8s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
   .avviso.ok { color:var(--verde); }
   .avviso.errore { color:var(--rosso); }
 
@@ -227,7 +234,12 @@
   <h1>⛰️ Appennino 2000</h1>
   <p id="stato-sync" class="avviso"></p>
 
-  <section class="statistiche">
+  <div id="attesa-dati" class="attesa">
+    <div class="attesa-spinner"></div>
+    <p>Carico le tue cime…</p>
+  </div>
+
+  <section class="statistiche" id="statistiche">
     <h2 class="stat-titolo">Statistiche</h2>
     <div class="stat-griglia">
       <div class="stat-card">
@@ -257,13 +269,14 @@
     </div>
   </section>
 
-  <div class="azioni">
+  <div class="azioni" id="azioni">
     <button id="btn-scheda">Scheda di viaggio</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
   </div>
 
+  <div id="blocco-elenco">
   <h2>Le cime fatte per catena montuosa</h2>
   <div id="gruppi" class="gruppi"></div>
 
@@ -284,7 +297,7 @@
   </div>
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
-
+  </div>
 </main>
 
 <!-- ------------------------------------------------------- finestra diario -->
@@ -431,13 +444,10 @@ $("btn-profilo").onclick = () => { window.location.href = "./modifica-profilo.ht
 
 $("btn-esci").onclick = async () => {
   await DB.auth.signOut();
+  /* si ricarica da zero: cosi' non resta in memoria nulla dell'account precedente */
   spunte = new Map();
   utente = null;
-  $("app").classList.add("nascosto");
-  $("schermata-accesso").classList.remove("nascosto");
-  $("password").value = "";
-  nascondiPassword();
-  messaggioAccesso("");
+  window.location.replace(window.location.pathname);
 };
 
 function traduciErrore(m) {
@@ -715,21 +725,38 @@ $("btn-sincronizza").onclick = async () => {
 /* ------------------------------------------------------------------ avvio */
 async function entra(utenteLoggato) {
   utente = utenteLoggato;
+
+  /* si riparte sempre da zero: nessun dato dell'account precedente in memoria */
+  spunte = new Map();
+  $("lista").innerHTML = "";
+  $("gruppi").innerHTML = "";
+  $("statistiche").classList.add("nascosto");
+  $("azioni").classList.add("nascosto");
+  $("blocco-elenco").classList.add("nascosto");
+  $("attesa-dati").classList.remove("nascosto");
+
   $("schermata-accesso").classList.add("nascosto");
   $("caricamento").classList.add("nascosto");
   $("app").classList.remove("nascosto");
+
   /* il nome nella barra: il nome del profilo, la parte prima della chiocciola, o l'email intera */
   const meta = (utente.user_metadata && utente.user_metadata.nome) || "";
   const prima = (utente.email || "").split("@")[0];
   const nomeBreve = meta || prima;
   $("nome-utente").textContent = nomeBreve.charAt(0).toUpperCase() + nomeBreve.slice(1);
-  avvisoStato("Carico le tue cime…");
+  avvisoStato("");
+
   try {
     await caricaSpunte();
-    avvisoStato("");
   } catch (e) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
+
+  /* i dati sono pronti: adesso si mostra tutto */
+  $("attesa-dati").classList.add("nascosto");
+  $("statistiche").classList.remove("nascosto");
+  $("azioni").classList.remove("nascosto");
+  $("blocco-elenco").classList.remove("nascosto");
   render();
 
   /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
