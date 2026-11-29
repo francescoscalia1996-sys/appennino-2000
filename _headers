@@ -1,0 +1,29 @@
+# ============================================================================
+#  Appennino 2000 — durata della cache
+#  Dice al browser di tenere i file in memoria invece di riscaricarli a ogni
+#  apertura. Riduce il traffico: il logo e le icone si scaricano una volta
+#  al giorno, gli HTML una volta al minuto (cosi' le modifiche si vedono).
+#  Da caricare su GitHub nella cartella principale: si chiama _headers
+# ============================================================================
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# le immagini: si possono tenere in memoria a lungo, cambiano di rado
+/*.jpg
+  Cache-Control: public, max-age=86400
+/*.jpeg
+  Cache-Control: public, max-age=86400
+/*.png
+  Cache-Control: public, max-age=86400
+/*.svg
+  Cache-Control: public, max-age=86400
+
+# le pagine: cache corta, cosi' quando modifichi qualcosa lo vedi subito
+/*.html
+  Cache-Control: public, max-age=60, must-revalidate
+
+# il manifest e la configurazione: una via di mezzo
+/manifest.json
+  Cache-Control: public, max-age=3600
