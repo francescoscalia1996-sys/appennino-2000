@@ -175,6 +175,14 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     <span>Rendi pubblico il profilo (cosi' i contatori si vedono sulla tua pagina)</span>
   </label>
 
+  <h2>La mia scheda di viaggio</h2>
+  <p class="aiuto">Scarica un file di testo con tutte le cime che hai fatto, dalla piu' alta,
+  con quota, catena e data. Buono da tenere, da stampare o da condividere.</p>
+  <div class="barra">
+    <button type="button" id="scheda">Scheda di viaggio</button>
+  </div>
+  <p id="avviso-scheda" class="avviso"></p>
+
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
     <button type="button" id="vedi">Guarda la pagina</button>
@@ -445,6 +453,51 @@ $("salva").onclick = async () => {
   $("foto-file").value = "";
   mostraFoto();
   avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
+};
+
+/* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
+$("scheda").onclick = async () => {
+  const avviso = $("avviso-scheda");
+  avviso.textContent = "Preparo la scheda…";
+  avviso.className = "avviso";
+  try {
+    const { data: spunte } = await DB.from("spunte").select("cima_id, fatta_il, invernale");
+    const { data: cime } = await DB.from("cime").select("id, nome, quota, gruppo");
+    if (!spunte || !spunte.length) {
+      avviso.textContent = "Non hai ancora spuntato nessuna cima.";
+      avviso.className = "avviso errore";
+      return;
+    }
+    const perId = {};
+    (cime || []).forEach(c => perId[c.id] = c);
+    const righe = spunte
+      .map(s => ({ s, c: perId[s.cima_id] }))
+      .filter(x => x.c)
+      .sort((a, b) => b.c.quota - a.c.quota);
+
+    const oggi = new Date().toISOString().slice(0, 10);
+    const testo =
+      "APPENNINO 2000 — la mia scheda di viaggio\n" +
+      righe.length + " cime · aggiornata al " + oggi.split("-").reverse().join("/") + "\n\n" +
+      "CIME FATTE, DALLA PIU' ALTA\n" +
+      righe.map(x => "- " + x.c.nome + " (" + x.c.quota + " m) — " + x.c.gruppo +
+                     (x.s.fatta_il ? ", " + String(x.s.fatta_il).split("-").reverse().join("/") : "") +
+                     (x.s.invernale ? " [invernale]" : "")).join("\n") +
+      "\n\nGenerata da Appennino 2000.";
+
+    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "scheda-appennino-2000-" + oggi + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    avviso.textContent = "Scheda scaricata: " + righe.length + " cime.";
+    avviso.className = "avviso ok";
+  } catch (e) {
+    avviso.textContent = "Non riesco a preparare la scheda: " + (e.message || e);
+    avviso.className = "avviso errore";
+  }
 };
 
 $("vedi").onclick = () => {

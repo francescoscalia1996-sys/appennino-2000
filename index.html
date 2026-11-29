@@ -359,7 +359,6 @@
   </section>
 
   <div class="azioni" id="azioni">
-    <button id="btn-scheda">Scheda di viaggio</button>
     <button id="btn-mappa">Mappa delle cime</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
@@ -823,29 +822,6 @@ campoFile.onchange = async () => {
 };
 
 $("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
-
-$("btn-scheda").onclick = () => {
-  const fatto = CIME.filter(c => spunte.has(c.id)).sort((a, b) => b.q - a.q);
-  if (!fatto.length) { avviso("Non hai ancora spuntato nessuna cima.", "errore"); return; }
-  const cimeTesto = fatto.map(c => {
-    const s = spunte.get(c.id);
-    return `- ${c.n} (${c.q} m) — ${c.g}, ${dataIT(s.fatta_il)}${s.invernale ? " [invernale]" : ""}`;
-  }).join("\n");
-  const testo = `APPENNINO 2000 — la mia scheda di viaggio
-${fatto.length} cime su ${TOT} · aggiornata al ${dataIT(oggiISO())}
-
-CIME FATTE, DALLA PIÙ ALTA
-${cimeTesto}
-
-Generata da Appennino 2000.`;
-  const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "scheda-appennino-2000-" + oggiISO() + ".txt";
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  avviso("Scheda di viaggio scaricata.", "ok");
-};
 
 $("btn-sincronizza").onclick = async () => {
   $("btn-sincronizza").disabled = true;
