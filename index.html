@@ -216,16 +216,17 @@
   .gruppi th { text-align:left; font-weight:600; color:#8a8578; font-size:.74rem; text-transform:uppercase;
                letter-spacing:.06em; padding:.75rem .9rem .55rem; border-bottom:1px solid #ece4da; }
   .gruppi th:last-child, .gruppi td:last-child { text-align:right; }
-  .gruppi td { padding:.48rem .9rem; border-bottom:1px solid #f4f1ea; font-size:.93rem; }
+  .gruppi td { padding:.48rem .9rem; border-bottom:1px solid #f4f1ea; font-size:.93rem;
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .gruppi td.num { letter-spacing:.01em; }
   /* le quattro cifre stanno su colonne larghe uguali, cosi' non sembrano un blocco unico */
-  .gruppi th:last-child, .gruppi td:last-child { width:270px; }
+  .gruppi th:last-child, .gruppi td:last-child { width:230px; white-space:nowrap; }
   @media (max-width:560px) {
-    .gruppi th:last-child, .gruppi td:last-child { width:150px; font-size:.84rem; }
+    .gruppi th:last-child, .gruppi td:last-child { width:190px; font-size:.8rem; letter-spacing:0; }
   }
   .gruppi tr:last-child td { border-bottom:0; }
   .gruppi td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:#666; }
-  .gruppi td.num span { display:inline-block; width:3.4rem; text-align:right; }
+  .gruppi td.num span { display:inline-block; width:3.1rem; text-align:right; }
   .gruppi tr.completo td.num { color:var(--verde); font-weight:700; }
   .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde); background:#faf9f5;
                      font-size:.9rem; }
@@ -697,7 +698,7 @@ function render() {
 
   /* tabella per catena montuosa */
   let html = '<table>' +
-    '<thead><tr><th>Catena montuosa</th><th>TOTALI / FATTE / RESTANTI / INVERNALI</th></tr></thead><tbody>';
+    '<thead><tr><th>Catena montuosa</th><th>TOT · FATTE · REST · INV</th></tr></thead><tbody>';
   let tf = 0, tt = 0, ti = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
