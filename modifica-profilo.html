@@ -161,6 +161,14 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <div id="elenco"></div>
   <p id="avviso" class="avviso"></p>
 
+  <h2>Cosa vedere nell'app</h2>
+  <label class="voce" style="cursor:pointer">
+    <input type="checkbox" id="mostra-vietate" style="width:1.15rem;height:1.15rem;accent-color:#7a5230">
+    <span>Mostra le cime in riserva integrale o vietate (27)</span>
+  </label>
+  <p class="aiuto">Se togli la spunta, quelle cime spariscono dall'elenco: restano contate
+  nelle statistiche e nelle spunte gia' fatte, ma non le vedi tra le schede.</p>
+
   <h2>Pubblicazione</h2>
   <label class="voce" style="cursor:pointer">
     <input type="checkbox" id="pubblico" style="width:1.15rem;height:1.15rem;accent-color:#7a5230">
@@ -363,6 +371,7 @@ async function carica() {
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
+    $("mostra-vietate").checked = data.mostra_vietate !== false;
     fotoSalvata = data.foto_path || null;
     mostraFoto();
     social = Array.isArray(data.social) ? data.social : [];
@@ -425,7 +434,8 @@ $("salva").onclick = async () => {
     presentazione: $("presentazione").value.trim() || null,
     foto_path: percorsoFoto,
     social: social,
-    pubblico: $("pubblico").checked
+    pubblico: $("pubblico").checked,
+    mostra_vietate: $("mostra-vietate").checked
   };
   const { error } = await DB.from("profili").upsert(riga, { onConflict: "id" });
   $("salva").disabled = false;

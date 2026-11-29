@@ -436,6 +436,7 @@ let spunte = new Map();
 let utente = null;
 let filtro = "tutte";
 let cimaInModifica = null;
+let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -685,6 +686,7 @@ function render() {
   let out = "";
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const lista = CIME.filter(c => c.g === g.nome).filter(c => {
+      if (!mostraVietate && c.s === "vietate") return false;
       if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
       if (filtro === "fatte") return spunte.has(c.id);
       if (filtro === "da-fare") return !spunte.has(c.id);
@@ -855,6 +857,13 @@ async function entra(utenteLoggato) {
   } catch (e) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
+
+  /* la scelta sulle cime in riserva integrale sta nel profilo */
+  try {
+    const { data: pr } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    mostraVietate = !pr || pr.mostra_vietate !== false;
+  } catch (e) { mostraVietate = true; }
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
