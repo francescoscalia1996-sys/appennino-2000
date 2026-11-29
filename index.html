@@ -111,6 +111,7 @@
   .nota-cima:hover { background:#eef1f3; }
   .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
   .badge-inv { color:#1a5ea8; font-weight:700; }
+  .aiuto-data { font-size:.78rem; color:#8a8578; margin:.25rem 0 .1rem; }
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
@@ -304,8 +305,9 @@
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
   <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita (facoltativa)</label>
   <input type="date" id="d-data">
+  <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
@@ -489,7 +491,7 @@ async function toggle(cimaId) {
       await cancellaSpunta(cimaId);
       avviso("Spunta tolta.", "ok");
     } else {
-      await salvaSpunta(cimaId, oggiISO(), "", false);
+      await salvaSpunta(cimaId, null, "", false);   /* spuntare e basta: nessuna data */
       avviso("Cima spuntata.", "ok");
     }
   } catch (e) {
@@ -504,6 +506,7 @@ function apriDiario(cimaId) {
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
+  /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
   $("d-data").value = (esistente && esistente.fatta_il) || "";
   $("d-note").placeholder = "Compagni, tempo, via seguita…";
   $("d-note").value = (esistente && esistente.note) || "";
@@ -517,7 +520,8 @@ async function salvaCima(cimaId, data, note, invernale, etichetta) {
   $("dialog-diario").close();
   cimaInModifica = null;
   try {
-    await salvaSpunta(cimaId, data || oggiISO(), note || "", invernale);
+    /* data vuota = nessuna data salvata (null), non "oggi" */
+    await salvaSpunta(cimaId, data || null, note || "", invernale);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -527,10 +531,13 @@ async function salvaCima(cimaId, data, note, invernale, etichetta) {
 
 /* salva con quello che c'e' nel modulo */
 $("d-salva").onclick = () => {
-  const data = $("d-data").value || oggiISO();
+  const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
   const inv = $("d-invernale").checked;
-  salvaCima(cimaInModifica, data, $("d-note").value.trim(), inv,
-            "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + ".");
+  const note = $("d-note").value.trim();
+  const etichetta = data
+    ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
+    : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
+  salvaCima(cimaInModifica, data, note, inv, etichetta);
 };
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
