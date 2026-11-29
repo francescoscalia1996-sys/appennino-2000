@@ -141,6 +141,33 @@
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
   .vuoto { color:#777; padding:1rem 0; }
+  /* ------------------------------------------------ ricerca degli escursionisti */
+  .aiuto-utenti { font-size:.85rem; color:#8a8578; margin:.2rem 0 .6rem; line-height:1.4; }
+  .scheda-utente { display:flex; gap:.8rem; align-items:center; background:#fff;
+                   border:1px solid #e8e4da; border-radius:14px; padding:.8rem .9rem; margin:.5rem 0; }
+  .scheda-utente img { width:52px; height:52px; border-radius:50%; object-fit:cover; flex:none;
+                       border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); background:#f5f3ee; }
+  .scheda-utente .senza-foto { width:52px; height:52px; border-radius:50%; flex:none;
+                               background:linear-gradient(180deg,#8d6039,#66432a); color:#fff;
+                               display:flex; align-items:center; justify-content:center;
+                               font-weight:700; font-size:1.1rem; }
+  .scheda-utente .dati { flex:1; min-width:0; }
+  .scheda-utente .dati b { display:block; font-size:1rem; }
+  .scheda-utente .dati span { font-size:.84rem; color:#8a8578; }
+  .scheda-utente .num { text-align:right; flex:none; }
+  .scheda-utente .num b { display:block; font-size:1.35rem; color:var(--verde); font-variant-numeric:tabular-nums; }
+  .scheda-utente .num span { font-size:.75rem; color:#8a8578; }
+  .confronto { background:#fff; border:1px solid #e8e4da; border-radius:14px;
+               padding:1rem 1.1rem; margin:1rem 0; }
+  .confronto h3 { margin:0 0 .2rem; font-size:1.15rem; }
+  .confronto .riga-confronto { display:flex; justify-content:space-between; gap:.6rem;
+                               font-size:.9rem; padding:.35rem 0; border-bottom:1px solid #f4f1ea; }
+  .confronto .riga-confronto:last-child { border-bottom:0; }
+  .confronto .cime-fatte { margin:.8rem 0 0; }
+  .confronto .cime-fatte b { display:block; font-size:.85rem; text-transform:uppercase;
+                             letter-spacing:.05em; color:#8a8578; margin:.6rem 0 .3rem; }
+  .confronto .cime-fatte ul { margin:0; padding-left:1.1rem; font-size:.88rem; line-height:1.5; }
+  .confronto .chiudi-confronto { margin-top:.9rem; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.4rem 0 .6rem;
                  border-top:1px solid #e3ded4; padding-top:.9rem; }
   .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
@@ -299,11 +326,22 @@
   </section>
 
   <div class="azioni" id="azioni">
+    <button id="btn-utenti">🔍 Cerca utente</button>
     <button id="btn-scheda">Scheda di viaggio</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
   </div>
+
+  <section id="sezione-utenti" class="nascosto">
+    <h2>Cerca utente</h2>
+    <p class="aiuto-utenti">Si cercano solo gli utenti che hanno reso pubblico il loro profilo.
+    Puoi cercare per nome, cognome, soprannome o regione.</p>
+    <input type="search" id="cerca-utenti" placeholder="per esempio: Francesco, Ilaria, Marche…">
+    <p id="stato-utenti" class="avviso"></p>
+    <div id="risultati-utenti"></div>
+    <div id="confronto" class="confronto nascosto"></div>
+  </section>
 
   <div id="blocco-elenco">
   <h2>Le cime fatte per catena montuosa</h2>
@@ -763,6 +801,127 @@ $("btn-sincronizza").onclick = async () => {
 };
 
 /* ------------------------------------------------------------------ avvio */
+/* ------------------------------------------- ricerca degli altri escursionisti */
+let utentiTrovati = [];
+
+async function cercaUtenti(termine) {
+  const stato = $("stato-utenti");
+  const cont = $("risultati-utenti");
+  if (!termine.trim()) {
+    cont.innerHTML = "";
+    stato.textContent = "Scrivi un nome, un soprannome o una regione.";
+    stato.className = "avviso";
+    return;
+  }
+  stato.textContent = "Cerco…";
+  stato.className = "avviso";
+  try {
+    const { data, error } = await DB.rpc("cerca_utenti", { termine: termine.trim() });
+    if (error) throw error;
+    utentiTrovati = data || [];
+    if (!utentiTrovati.length) {
+      cont.innerHTML = '<p class="vuoto">Nessun escursionista trovato con questo nome.</p>';
+      stato.textContent = "";
+      return;
+    }
+    cont.innerHTML = utentiTrovati.map((u, i) => {
+      const iniziali = (u.nome || u.soprannome || "?").trim().charAt(0).toUpperCase();
+      const foto = u.foto_path
+        ? `<img data-foto="${esc(u.foto_path)}" alt="">`
+        : `<span class="senza-foto">${iniziali}</span>`;
+      return `<div class="scheda-utente">
+        ${foto}
+        <div class="dati">
+          <b>${esc(u.nome || u.soprannome)}</b>
+          <span>${esc(u.regione || "")}${u.regione ? " · " : ""}@${esc(u.soprannome)}</span>
+        </div>
+        <div class="num"><b>${u.fatte}</b><span>cime</span></div>
+        <button class="mini" data-confronta="${i}">Confronta</button>
+      </div>`;
+    }).join("");
+    stato.textContent = utentiTrovati.length + (utentiTrovati.length === 1 ? " risultato" : " risultati");
+    stato.className = "avviso ok";
+
+    /* le foto sono nell'archivio pubblico: si vedono direttamente */
+    cont.querySelectorAll("img[data-foto]").forEach(im => {
+      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + im.dataset.foto;
+      im.onerror = () => { im.outerHTML = '<span class="senza-foto">' + iniziali + '</span>'; };
+    });
+    cont.querySelectorAll("[data-confronta]").forEach(b => {
+      b.onclick = () => confronta(utentiTrovati[Number(b.dataset.confronta)]);
+    });
+  } catch (e) {
+    cont.innerHTML = "";
+    stato.textContent = "Ricerca non riuscita: " + traduciErrore(e.message);
+    stato.className = "avviso errore";
+  }
+}
+
+/* confronto: i numeri e le cime dell'altro utente, accanto ai tuoi */
+async function confronta(utente) {
+  const box = $("confronto");
+  box.classList.remove("nascosto");
+  box.innerHTML = '<p class="caricando">Carico il profilo di ' + esc(utente.nome || utente.soprannome) + '…</p>';
+  try {
+    const [conteggi, cime, catene] = await Promise.all([
+      DB.rpc("conteggi_cime", { soprannome_utente: utente.soprannome }),
+      DB.rpc("cime_di",       { soprannome_utente: utente.soprannome }),
+      DB.rpc("catene_di",     { soprannome_utente: utente.soprannome })
+    ]);
+    const c = (Array.isArray(conteggi.data) ? conteggi.data[0] : conteggi.data) || {};
+    const sue = cime.data || [];
+    const sueCatene = catene.data || [];
+
+    /* cosa ha fatto lui che io non ho fatto */
+    const mie = new Set(spunte.keys());
+    const daFare = sue.filter(x => !mie.has(x.cima_id));
+    const inComune = sue.filter(x => mie.has(x.cima_id));
+
+    const riga = (etichetta, suo, mio) =>
+      `<div class="riga-confronto"><span>${etichetta}</span>
+       <span><b>${suo}</b> &nbsp;·&nbsp; tu ${mio}</span></div>`;
+
+    box.innerHTML =
+      `<h3>${esc(utente.nome || utente.soprannome)}</h3>
+       <div class="riga-confronto" style="border:0;color:#8a8578;font-size:.84rem">
+         <span>@${esc(utente.soprannome)}${utente.regione ? " · " + esc(utente.regione) : ""}</span>
+         <span>lui &nbsp;·&nbsp; tu</span>
+       </div>
+       ${riga("Cime fatte", c.fatte || 0, spunte.size)}
+       ${riga("Restanti", c.mancanti || 0, N_NORMALE - CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length)}
+       ${riga("Alpinistiche", c.alpinistiche || 0, CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length)}
+       ${riga("Riserva integrale", c.vietate || 0, CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length)}
+       ${riga("Invernale", c.invernali || 0, [...spunte.values()].filter(s => s.invernale).length)}
+       <div class="cime-fatte">
+         <b>Cime che ha fatto lui e tu no (${daFare.length})</b>
+         ${daFare.length ? "<ul>" + daFare.slice(0, 60).map(x =>
+            `<li>${esc(x.nome)} — ${x.quota} m</li>`).join("") + "</ul>"
+            + (daFare.length > 60 ? `<p class="aiuto-utenti">e altre ${daFare.length - 60}…</p>` : "")
+          : '<p class="aiuto-utenti">Le avete fatte tutte e due le stesse cime.</p>'}
+         <b>Cime in comune (${inComune.length})</b>
+         ${inComune.length ? "<ul>" + inComune.slice(0, 40).map(x =>
+            `<li>${esc(x.nome)} — ${x.quota} m</li>`).join("") + "</ul>"
+            + (inComune.length > 40 ? `<p class="aiuto-utenti">e altre ${inComune.length - 40}…</p>` : "")
+          : '<p class="aiuto-utenti">Nessuna cima in comune.</p>'}
+       </div>
+       <button type="button" id="chiudi-confronto" class="mini chiudi-confronto">Chiudi il confronto</button>`;
+    $("chiudi-confronto").onclick = () => { box.classList.add("nascosto"); box.innerHTML = ""; };
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    box.innerHTML = '<p class="avviso errore">Confronto non riuscito: ' + traduciErrore(e.message) + '</p>';
+  }
+}
+
+$("btn-utenti").onclick = () => {
+  const sez = $("sezione-utenti");
+  const aperta = !sez.classList.contains("nascosto");
+  sez.classList.toggle("nascosto", aperta);
+  if (!aperta) {
+    sez.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("cerca-utenti").focus();
+  }
+};
+
 async function entra(utenteLoggato) {
   utente = utenteLoggato;
 
