@@ -95,6 +95,15 @@
   .pass-avviso { min-height:1.3em; margin:.4rem 0 .8rem; font-size:.92rem; font-weight:600; }
   .pass-avviso.ok { color:#2f7d32; }
   .pass-avviso.errore { color:#8e1b1b; }
+  .barra-imp { position:relative; margin:1.2rem 0 0; }
+  .menu-imp { margin:.6rem 0 0; padding:1rem 1.1rem .9rem; background:#fff;
+              border:1px solid #ddd8cc; border-radius:12px;
+              box-shadow:0 6px 18px rgba(60,40,20,.10); }
+  .titolo-imp { margin:0 0 .7rem; font-size:1.05rem; letter-spacing:.04em;
+                text-transform:uppercase; color:#3a3a35;
+                border-bottom:1px solid #e3e0d8; padding-bottom:.5rem; }
+  .titolo-menu { margin:1rem 0 .3rem; font-size:1rem; color:#3a3a35; }
+  .menu-imp .aiuto { margin:.15rem 0 .5rem; }
 </style>
 </head>
 <body>
@@ -203,7 +212,15 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     <button type="button" id="esci">Esci</button>
   </div>
 
-  <h2>Cambia la password</h2>
+
+  <div class="barra-imp">
+    <button type="button" id="btn-imp" class="mini ingranaggio" aria-label="Privacy e sicurezza"
+            title="Privacy e sicurezza" aria-expanded="false">
+      <img src="icona-ingranaggio.png" alt="" width="26" height="26">
+    </button>
+    <div id="menu-imp" class="menu-imp nascosto">
+      <h2 class="titolo-imp">Privacy e sicurezza</h2>
+  <h3 class="titolo-menu">Cambia la password</h3>
   <p class="aiuto">Serve solo se vuoi sostituire la password con cui entri.
   La nuova deve avere almeno 6 caratteri.</p>
   <label for="pass-nuova">Nuova password</label>
@@ -224,13 +241,15 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   </div>
   <p id="avviso-password" class="avviso"></p>
 
-  <h2>Zona pericolosa</h2>
+  <h3 class="titolo-menu">Zona pericolosa</h3>
   <p class="aiuto">Eliminando l'account spariscono per sempre le tue spunte, il diario,
   la foto profilo e la pagina pubblica. L'operazione non si puo' annullare.</p>
   <div class="barra">
     <button type="button" id="elimina-account" class="pericolo">Elimina account</button>
   </div>
   <p id="avviso-elimina" class="avviso"></p>
+    </div>
+  </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -243,6 +262,25 @@ const COLORI = { instagram:"#E1306C", facebook:"#1877F2", strava:"#FC4C02", yout
                  tiktok:"#111", wikiloc:"#F5A623", locus:"#2E7D32", mapy:"#E4002B", outdooractive:"#009B4E", komoot:"#6AA127", linkedin:"#0A66C2",
                  telegram:"#229ED9", whatsapp:"#25D366", altro:"#7a5230" };
 const NOMI = {"instagram": "Instagram", "facebook": "Facebook", "strava": "Strava", "youtube": "YouTube", "tiktok": "TikTok", "x": "X (Twitter)", "komoot": "Komoot", "linkedin": "LinkedIn", "telegram": "Telegram", "whatsapp": "WhatsApp", "altro": "Altro (scrivo il nome)"};
+
+/* ------------------------------------------------ l'ingranaggio del profilo */
+const btnImp = document.getElementById("btn-imp");
+const menuImp = document.getElementById("menu-imp");
+
+btnImp.onclick = (e) => {
+  e.stopPropagation();
+  const aperto = !menuImp.classList.contains("nascosto");
+  menuImp.classList.toggle("nascosto", aperto);
+  btnImp.setAttribute("aria-expanded", aperto ? "false" : "true");
+};
+
+/* un clic fuori dal menu lo chiude */
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".barra-imp")) {
+    menuImp.classList.add("nascosto");
+    btnImp.setAttribute("aria-expanded", "false");
+  }
+});
 
 let utente = null;
 let social = [];
