@@ -252,18 +252,22 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
-  /* il campo password: campo e occhio uno accanto all'altro, dentro un riquadro
-     che disegna lui il bordo. Cosi' l'occhio e' sempre dalla parte giusta,
-     qualunque sia la larghezza del campo. */
-  .campo-password { display:flex; align-items:center; gap:0;
-                    width:100%; margin:.35rem 0; padding:0 .2rem 0 0;
+  /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
+     Cosi' i due combaciano e l'occhio, ancorato al contenitore,
+     finisce sul bordo destro. E' la stessa struttura della pagina
+     "Nuova password", dove funziona. */
+  .campo-password { position:relative; display:flex; align-items:center;
+                    width:100%; margin:.35rem 0;
                     border:1px solid #bbb; border-radius:8px; background:#fff; }
-  .campo-password input { flex:1; min-width:0; width:auto; margin:0;
-                          border:0; background:none; box-shadow:none;
-                          border-radius:8px; padding-right:.4rem; }
-  .campo-password input:focus { outline:none; box-shadow:none; }
-  .occhio { flex:none; display:flex; align-items:center; justify-content:center;
-            padding:.35rem .6rem; margin:0; border:0; background:none; box-shadow:none;
+  .campo-password input {
+    display:block; width:100%; flex:1; min-width:0; margin:0;
+    padding:.7rem .4rem .7rem .7rem; font-size:1rem;
+    border:0; border-radius:8px; background:none; box-shadow:none;
+    box-sizing:border-box; }
+  .campo-password input:focus { outline:none; border:0; box-shadow:none; }
+  .occhio { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
+            display:flex; align-items:center; justify-content:center;
+            padding:.25rem .5rem; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .occhio:hover, .occhio:active { background:none; box-shadow:none; filter:none; }
   .occhio svg { width:26px; height:26px; display:block; }
