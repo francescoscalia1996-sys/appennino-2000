@@ -1002,8 +1002,10 @@ function eUnRitornoDaReset() {
 }
 
 if (eUnRitornoDaReset()) {
-  /* si passa subito alla pagina della nuova password, portandosi dietro il codice.
-     Nella stessa scheda: cosi' l'utente torna indietro e ritrova la pagina. */
+  /* Arrivo da un link di reset: si passa alla pagina della nuova password
+     PORTANDO DIETRO TUTTO (codice compreso), cosi' l'utente non deve copiare
+     niente e i campi risultano gia' pronti. */
+  try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
   window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
 }
 
