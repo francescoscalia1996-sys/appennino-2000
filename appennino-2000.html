@@ -500,6 +500,7 @@ let utente = null;
 let filtro = "tutte";
 let cimaInModifica = null;
 let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
+let SOPRANNOME_MIO = "";   /* serve per leggere la preferenza con la funzione */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -969,21 +970,46 @@ async function entra(utenteLoggato) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
 
-  /* la scelta sulle cime in riserva integrale sta nel profilo.
-     Se il profilo non si legge, si prova con la funzione pubblica: cosi'
-     la spunta vale anche quando la tabella non e' accessibile. */
+  /* La scelta sulle cime in riserva integrale si legge con la FUNZIONE del
+     database, non dalla tabella: la funzione e' "security definer" e quindi
+     funziona anche quando la lettura diretta della tabella viene bloccata.
+     E' la stessa funzione che usa la pagina pubblica del profilo. */
+  let valoreLetto = "non letto";
   try {
-    const { data: pr0 } = await DB.from("profili")
+    const { data: pr0, error: ePr } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
-    if (pr0) mostraVietate = pr0.mostra_vietate !== false;
-  } catch (e) { /* si prova piu' sotto */ }
+    if (!ePr && pr0) {
+      mostraVietate = pr0.mostra_vietate !== false;
+      valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
+    }
+  } catch (e) { /* si prova con la funzione */ }
 
-  /* riga di controllo: dice a schermo quale file gira e cosa ha letto dalla spunta */
-  try {
-    let letto = "non letto";
-    if (typeof pr0 !== "undefined" && pr0) letto = String(pr0.mostra_vietate);
-    avvisoStato("preferenza riserve integrali: " + letto + " · cime nascoste: " + (!mostraVietate ? "si" : "no"), "ok");
-  } catch (e) { /* niente: e' solo un controllo */ }
+  if (valoreLetto === "non letto") {
+    /* la funzione vuole il soprannome: lo si ricava dal proprio profilo */
+    try {
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", utente.id).maybeSingle();
+      if (mio && mio.soprannome) SOPRANNOME_MIO = mio.soprannome;
+    } catch (e) { /* resta vuoto */ }
+  }
+
+  if (valoreLetto === "non letto" && SOPRANNOME_MIO) {
+    try {
+      const { data: pref, error: eFn } = await DB.rpc("mostra_vietate_di",
+        { soprannome_utente: SOPRANNOME_MIO });
+      if (!eFn && typeof pref === "boolean") {
+        mostraVietate = pref !== false;
+        valoreLetto = String(pref) + " (dalla funzione)";
+      } else if (eFn) {
+        valoreLetto = "errore: " + eFn.message;
+      }
+    } catch (e) { valoreLetto = "errore: " + (e.message || e); }
+  }
+
+  if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
+
+  avvisoStato("preferenza riserve integrali: " + valoreLetto +
+              " · cime nascoste: " + (!mostraVietate ? "si" : "no"), "ok");
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
