@@ -40,6 +40,10 @@
   .scheda-cima .quota { color:#7a5230; font-weight:700; }
   .scheda-cima .tipo { font-size:.82rem; color:#777; }
   .scheda-cima a { display:inline-block; margin-top:.55rem; font-size:.85rem; color:#7a5230; font-weight:600; }
+  .scheda-cima .spunta-cima { display:block; width:100%; margin-top:.5rem; padding:.45rem .6rem;
+    border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
+    font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
+  .scheda-cima .spunta-cima:hover { background:#efe5d6; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -192,6 +196,9 @@ function disegna() {
         (fatta ? '<div class="tipo">&#10003; fatta</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
+        '<button type="button" class="spunta-cima" data-cima="' + c.id + '">' +
+          (fatta ? 'Togli la spunta' : 'Segna come fatta') +
+        '</button>' +
       '</div>'
     );
     gruppo.addLayer(segno);
@@ -279,9 +286,52 @@ function vaiA(c) {
         (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
+        '<button type="button" class="spunta-cima" data-cima="' + c.id + '">' +
+          (spunte.has(c.id) ? 'Togli la spunta' : 'Segna come fatta') +
+        '</button>' +
       '</div>')
     .openOn(mappa);
 }
+
+/* ------------------------------------------ spuntare una cima dalla mappa */
+async function spuntaDaMappa(idCima) {
+  const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data: sess } = await DB.auth.getSession();
+  if (!sess || !sess.session) {
+    alert("Per segnare le cime devi prima fare l'accesso dall'app.");
+    return;
+  }
+  const utente = sess.session.user;
+  const cimaId = Number(idCima);
+  const gia = spunte.has(cimaId);
+
+  try {
+    if (gia) {
+      const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
+      if (error) throw error;
+      spunte.delete(cimaId);
+    } else {
+      /* oggi, nel formato che usa l'app */
+      const oggi = new Date().toISOString().slice(0, 10);
+      const { error } = await DB.from("spunte").upsert(
+        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null, invernale: false },
+        { onConflict: "user_id,cima_id" }
+      );
+      if (error) throw error;
+      spunte.add(cimaId);
+    }
+    disegna();          /* i segnalini cambiano subito */
+    mappa.closePopup();
+  } catch (e) {
+    alert("Non riuscito: " + (e.message || e));
+  }
+}
+
+/* il pulsante si collega a ogni scheda che si apre */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".spunta-cima");
+  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima); }
+});
 
 const xCerca = document.getElementById("x-cima");
 
