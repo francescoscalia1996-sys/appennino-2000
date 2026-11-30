@@ -371,6 +371,7 @@
         <button type="button" id="m-profilo">Il mio profilo</button>
         <button type="button" id="m-sincronizza">Sincronizza</button>
         <button type="button" id="m-mappa">Mappa delle cime</button>
+        <button type="button" id="m-scheda">Crea la tua scheda di viaggio</button>
         <button type="button" id="m-segnala">&#128172; Segnala un problema</button>
         <button type="button" id="m-esci">Esci</button>
       </div>
@@ -745,6 +746,7 @@ $("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./mod
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
 $("m-esci").onclick        = () => { chiudiMenu(); esci(); };
+$("m-scheda").onclick      = () => { chiudiMenu(); window.location.href = "./scheda-viaggio.html"; };
 $("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
 
 /* ------------------------------------------------ segnala un problema */

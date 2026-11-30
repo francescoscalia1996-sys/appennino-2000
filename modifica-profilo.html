@@ -104,12 +104,38 @@
                 border-bottom:1px solid #e3e0d8; padding-bottom:.5rem; }
   .titolo-menu { margin:1rem 0 .3rem; font-size:1rem; color:#3a3a35; }
   .menu-imp .aiuto { margin:.15rem 0 .5rem; }
+  .navigazione { display:flex; justify-content:space-between; align-items:center;
+                 gap:.6rem; flex-wrap:wrap; }
+  .navigazione .barra-imp { margin:0; }
+  .navigazione .comandi-testa { display:flex; gap:.45rem; align-items:center; }
+  .navigazione .ingranaggio { padding:.3rem .45rem; display:flex; align-items:center; }
+  .navigazione .ingranaggio img { width:26px; height:26px; display:block; border-radius:50%; }
+  .navigazione .menu-imp { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
+                           min-width:300px; max-width:min(92vw,420px); }
+  .voce-menu { display:block; width:100%; text-align:left; border:0; background:transparent;
+               padding:.7rem .3rem; border-bottom:1px solid #f0ede6; cursor:pointer;
+               font-family:inherit; font-size:.98rem; color:#3a3a35; }
+  .voce-menu:last-child { border-bottom:0; }
+  .voce-menu:hover { background:#f7f1e8; }
 </style>
 </head>
 <body>
 
-<div class="navigazione">
+<div class="navigazione" style="position:relative">
   <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <div class="barra-imp">
+    <button type="button" id="btn-imp" class="mini ingranaggio" aria-label="Privacy e sicurezza"
+            title="Privacy e sicurezza" aria-expanded="false">
+      <img src="icona-ingranaggio.png" alt="" width="26" height="26">
+    </button>
+    <div id="menu-imp" class="menu-imp nascosto">
+      <h2 class="titolo-imp">Privacy e sicurezza</h2>
+      <button type="button" class="voce-menu" id="m-password">Cambia la password</button>
+      <button type="button" class="voce-menu" id="m-elimina">Elimina account</button>
+      <button type="button" class="voce-menu" id="m-scheda">Crea la tua scheda di viaggio</button>
+      <button type="button" class="voce-menu" id="m-esci">Esci</button>
+    </div>
+  </div>
 </div>
 
 <h1>Il mio profilo</h1>
@@ -195,13 +221,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <p id="conteggio-social" class="aiuto"></p>
   <div id="elenco"></div>
 
-  <h2>La mia scheda di viaggio</h2>
-  <p class="aiuto">Scarica un file di testo con tutte le cime che hai fatto, dalla piu' alta,
-  con quota, catena e data. Buono da tenere, da stampare o da condividere.</p>
-  <div class="barra">
-    <button type="button" id="scheda">Scheda di viaggio</button>
-  </div>
-  <p id="avviso-scheda" class="avviso"></p>
 
   <p id="conferma-salva" class="conferma-salva">&nbsp;</p>
 
@@ -213,43 +232,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   </div>
 
 
-  <div class="barra-imp">
-    <button type="button" id="btn-imp" class="mini ingranaggio" aria-label="Privacy e sicurezza"
-            title="Privacy e sicurezza" aria-expanded="false">
-      <img src="icona-ingranaggio.png" alt="" width="26" height="26">
-    </button>
-    <div id="menu-imp" class="menu-imp nascosto">
-      <h2 class="titolo-imp">Privacy e sicurezza</h2>
-  <h3 class="titolo-menu">Cambia la password</h3>
-  <p class="aiuto">Serve solo se vuoi sostituire la password con cui entri.
-  La nuova deve avere almeno 6 caratteri.</p>
-  <label for="pass-nuova">Nuova password</label>
-  <span class="campo-occhio">
-    <input type="password" id="pass-nuova" placeholder="almeno 6 caratteri" autocomplete="new-password">
-    <button type="button" class="occhio" id="occhio-nuova" aria-label="Mostra la password"
-            title="Mostra o nascondi">&#128065;</button>
-  </span>
-  <label for="pass-bis">Ripeti la nuova password</label>
-  <span class="campo-occhio">
-    <input type="password" id="pass-bis" placeholder="riscrivila" autocomplete="new-password">
-    <button type="button" class="occhio" id="occhio-bis" aria-label="Mostra la password"
-            title="Mostra o nascondi">&#128065;</button>
-  </span>
-  <p id="pass-avviso" class="pass-avviso">&nbsp;</p>
-  <div class="barra">
-    <button type="button" id="cambia-password" class="principale">Cambia la password</button>
-  </div>
-  <p id="avviso-password" class="avviso"></p>
-
-  <h3 class="titolo-menu">Zona pericolosa</h3>
-  <p class="aiuto">Eliminando l'account spariscono per sempre le tue spunte, il diario,
-  la foto profilo e la pagina pubblica. L'operazione non si puo' annullare.</p>
-  <div class="barra">
-    <button type="button" id="elimina-account" class="pericolo">Elimina account</button>
-  </div>
-  <p id="avviso-elimina" class="avviso"></p>
-    </div>
-  </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -281,6 +263,15 @@ document.addEventListener("click", (e) => {
     btnImp.setAttribute("aria-expanded", "false");
   }
 });
+
+/* le voci del menu portano alle pagine */
+$("m-password").onclick = () => { window.location.href = "./cambia-password.html"; };
+$("m-elimina").onclick  = () => { window.location.href = "./elimina-account.html"; };
+$("m-scheda").onclick   = () => { window.location.href = "./scheda-viaggio.html"; };
+$("m-esci").onclick     = async () => {
+  await DB.auth.signOut();
+  window.location.replace("./index.html");
+};
 
 let utente = null;
 let social = [];
