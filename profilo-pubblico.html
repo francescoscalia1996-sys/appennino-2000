@@ -258,17 +258,21 @@ async function caricaProfilo() {
 }
 caricaProfilo();
 
-/* "Torna indietro" riporta alla pagina da cui sei arrivato: la ricerca utenti,
-   la pagina di modifica profilo, o quella che c'era prima. Se non c'e' una
-   pagina precedente (scheda appena aperta), va alla home. */
-document.getElementById("btn-indietro").onclick = function (e) {
-  e.preventDefault();
-  if (window.history.length > 1 && document.referrer) {
-    window.history.back();
-  } else {
-    window.location.href = "./index.html";
-  }
-};
+/* "Torna indietro": si collega SOLO se il pulsante esiste davvero.
+   Prima questa riga interrompeva lo script quando il pulsante non c'era,
+   e i contatori non venivano mai caricati. */
+(function collegaIndietro() {
+  const b = document.getElementById("btn-indietro");
+  if (!b) return;
+  b.onclick = function (e) {
+    e.preventDefault();
+    if (window.history.length > 1 && document.referrer) {
+      window.history.back();
+    } else {
+      window.location.href = "./index.html";
+    }
+  };
+})();
 
 /* ------------------------------------------------------------ i conteggi */
 async function caricaConteggi() {
@@ -305,7 +309,9 @@ async function caricaConteggi() {
     avviso.className = "avviso errore";
   }
 }
-caricaConteggi();
+/* i contatori partono per conto loro: nessun errore precedente li puo' fermare */
+window.addEventListener("DOMContentLoaded", caricaConteggi);
+if (document.readyState !== "loading") caricaConteggi();
 </script>
 </body>
 </html>
