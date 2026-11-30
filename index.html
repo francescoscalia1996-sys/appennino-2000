@@ -969,12 +969,21 @@ async function entra(utenteLoggato) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
 
-  /* la scelta sulle cime in riserva integrale sta nel profilo */
+  /* la scelta sulle cime in riserva integrale sta nel profilo.
+     Se il profilo non si legge, si prova con la funzione pubblica: cosi'
+     la spunta vale anche quando la tabella non e' accessibile. */
   try {
     const { data: pr } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
-    mostraVietate = !pr || pr.mostra_vietate !== false;
-  } catch (e) { mostraVietate = true; }
+    if (pr) mostraVietate = pr.mostra_vietate !== false;
+  } catch (e) { /* si prova piu' sotto */ }
+
+  try {
+    if (mostraVietate === true) {
+      const { data: pref } = await DB.rpc("mostra_vietate_di", { soprannome_utente: null });
+      if (pref === false) mostraVietate = false;
+    }
+  } catch (e) { /* resta com'e' */ }
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
@@ -982,6 +991,8 @@ async function entra(utenteLoggato) {
   $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
   render();
+  /* ridisegno di sicurezza: la preferenza puo' essere arrivata dopo il primo disegno */
+  setTimeout(render, 0);
 
   /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
   DB.channel("spunte-sync")
