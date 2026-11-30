@@ -256,28 +256,21 @@
      Cosi' i due combaciano e l'occhio, ancorato al contenitore,
      finisce sul bordo destro. E' la stessa struttura della pagina
      "Nuova password", dove funziona. */
-  .campo-password { position:relative; display:flex; align-items:center;
-                    width:100%; margin:.35rem 0;
-                    border:1px solid #bbb; border-radius:8px; background:#fff; }
-  .campo-password input {
-    display:block; width:100%; flex:1; min-width:0; margin:0;
-    padding:.7rem .4rem .7rem .7rem; font-size:1rem;
-    border:0; border-radius:8px; background:none; box-shadow:none;
-    box-sizing:border-box; }
-  .campo-password input:focus { outline:none; border:0; box-shadow:none; }
-  .occhio { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
+  .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
+  .campo-password input { display:block; width:100%; margin:0;
+                          padding-right:3.4rem; box-sizing:border-box; }
+  /* l'occhio della schermata di accesso: classe SUA, cosi' nessun'altra
+     regola .occhio (usata nella pagina della nuova password) la sovrascrive */
+  .occhio-accesso { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
             display:flex; align-items:center; justify-content:center;
-            padding:.25rem .5rem; margin:0; border:0; background:none; box-shadow:none;
+            padding:.25rem .4rem; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .occhio:hover, .occhio:active { background:none; box-shadow:none; filter:none; }
-  .occhio svg { width:26px; height:26px; display:block; }
-  /* occhio aperto (password visibile): pupilla e contorno ben marcati */
-  .occhio .palpebra { fill:none; stroke:#6b6154; stroke-width:2; stroke-linecap:round; }
-  .occhio .pupilla  { fill:#6b6154; }
-  /* occhio chiuso (password nascosta): contorno piu' chiaro, per distinguerlo */
-  .occhio .pupilla  { fill:#a89c8d; }
-  .occhio.visibile .palpebra { stroke:#7a5230; }
-  .occhio.visibile .pupilla { fill:#7a5230; }
+  .occhio-accesso:hover, .occhio-accesso:active { background:none; box-shadow:none; filter:none; }
+  .occhio-accesso svg { width:26px; height:26px; display:block; }
+  .occhio-accesso .palpebra { fill:none; stroke:#a89c8d; stroke-width:2; stroke-linecap:round; }
+  .occhio-accesso .pupilla  { fill:#a89c8d; }
+  .occhio-accesso.visibile .palpebra { stroke:#7a5230; }
+  .occhio-accesso.visibile .pupilla { fill:#7a5230; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
@@ -326,7 +319,7 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-    <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">
+    <button type="button" id="mostra-password" class="occhio-accesso" aria-label="Mostra la password" title="Mostra la password">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path class="palpebra" d="M2.4 12C4.6 7.8 8.1 5.4 12 5.4s7.4 2.4 9.6 6.6C19.4 16.2 15.9 18.6 12 18.6S4.6 16.2 2.4 12z"/>
         <circle class="pupilla" cx="12" cy="12" r="3"/>
@@ -1002,21 +995,49 @@ async function entra(utenteLoggato) {
    accorge e lo porta da sola alla pagina dove scegliere la password nuova:
    l'utente clicca e non deve fare altro.
    ========================================================================== */
+/* ---------------------------------------------------------------------------
+   Ritorno da un link di reset password.
+   Due casi, ed entrambi devono finire sulla pagina della nuova password:
+   1) il link e' fresco   -> c'e' un codice nell'indirizzo
+   2) il link e' gia' stato usato -> la sessione e' aperta ma il codice non c'e'
+   Senza questo, il caso 2 lascerebbe l'utente sulla home con l'accesso fatto:
+   e' la cosa che non ha senso e che qui evitiamo.
+   --------------------------------------------------------------------------- */
 function eUnRitornoDaReset() {
   const hash = window.location.hash || "";
   const cerca = window.location.search || "";
   if (!hash && !cerca) return false;
   if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
   if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
+  if (/error_description=/i.test(hash) && /recovery/i.test(hash)) return true;
   return false;
 }
 
-if (eUnRitornoDaReset()) {
-  /* Arrivo da un link di reset: si passa alla pagina della nuova password
-     PORTANDO DIETRO TUTTO (codice compreso), cosi' l'utente non deve copiare
-     niente e i campi risultano gia' pronti. */
+function vaiAllaPaginaPassword() {
   try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
   window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
+}
+
+if (eUnRitornoDaReset()) {
+  vaiAllaPaginaPassword();
+} else {
+  /* se arrivo da un reset ma il codice non c'e' piu' (link gia' usato),
+     lo segnala un piccolo contrassegno lasciato dall'app: in quel caso
+     porto comunque l'utente alla pagina della password.
+     Lo leggo dal salvataggio locale, che sopravvive al ricaricamento. */
+  let daReset = null;
+  try { daReset = sessionStorage.getItem("daReset"); } catch (e) {}
+  const inReset = /nuova-password|reset/i.test(document.referrer || "");
+
+  if (daReset === "si" || inReset) {
+    try { sessionStorage.removeItem("daReset"); } catch (e) {}
+    /* solo se non e' ancora sulla pagina giusta e se la sessione e' attiva
+       (cioe' il link l'ha gia' autenticato): allora lo riporto ai campi. */
+    DB.auth.getSession().then(function (r) {
+      const attiva = !!(r && r.data && r.data.session);
+      if (attiva) window.location.replace("./nuova-password.html");
+    }).catch(function () {});
+  }
 }
 
 async function avvia() {
