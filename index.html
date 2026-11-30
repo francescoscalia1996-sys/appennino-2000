@@ -814,9 +814,13 @@ function render() {
 
   /* elenco */
   let out = "";
+  let vietateMostrate = 0;   /* quante cime in riserva integrale finiscono in elenco */
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const lista = CIME.filter(c => c.g === g.nome).filter(c => {
-      if (!mostraVietate && c.s === "vietate") return false;
+      if (c.s === "vietate") {
+        if (mostraVietate === false) return false;   /* la spunta e' tolta: si nascondono */
+        vietateMostrate++;                           /* altrimenti si contano */
+      }
       if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
       if (filtro === "fatte") return spunte.has(c.id);
       if (filtro === "da-fare") return !spunte.has(c.id);
@@ -1008,17 +1012,17 @@ async function entra(utenteLoggato) {
 
   if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
 
+  const vietateInElenco = mostraVietate
+    ? N_VIET
+    : 0;
   avvisoStato("preferenza riserve integrali: " + valoreLetto +
-              " · cime nascoste: " + (mostraVietate ? "no" : "si"), "ok");
+              " · cime in riserva mostrate: " + vietateInElenco + " su " + N_VIET, "ok");
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
   $("statistiche").classList.remove("nascosto");
   $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
-  render();
-  /* la preferenza si applica adesso: il primo disegno puo' essere avvenuto prima
-     che fosse letta, quindi si ridisegna l'elenco immediatamente dopo */
   render();
 
   /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
