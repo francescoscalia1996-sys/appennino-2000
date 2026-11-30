@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a5230">
+<title>Appennino 2000</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<style>
+  :root { --verde:#7a5230; --verde-scuro:#5c3d22;  /* colore principale: terra */ --rosso:#a33; --sfondo:#f5f3ee; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; max-width:760px; margin:0 auto; padding:1rem;
+         background:var(--sfondo); color:#222; }
+  h1 { font-size:1.6rem; margin:.55rem 0 .9rem; letter-spacing:-.01em; }
+  /* la fascia con il logo, in cima alla pagina */
+  .testata-app { margin:.3rem 0 1.1rem; border-radius:16px; overflow:hidden;
+                 border:1px solid #e8e4da; background:#4a3122;
+                 box-shadow:0 1px 4px rgba(40,40,30,.06); }
+  .testata-app img { display:block; width:100%; height:auto; }
+  h2 { margin:1.6rem 0 .6rem; font-size:1.15rem; border-bottom:2px solid var(--verde); padding-bottom:.2rem; }
+  h3 { margin:1.8rem 0 .2rem; font-size:1.35rem; font-weight:800; }
+  h3 span { font-weight:400; font-size:.9rem; color:#555; }
+
+  /* ---------------------------------------------------------- barra utente */
+  .barra { display:flex; align-items:center; justify-content:space-between; gap:.7rem;
+           margin-bottom:.35rem; flex-wrap:wrap; }
+  .chi { font-size:.95rem; color:#8a8578; }
+  .chi b { color:#3a3a35; font-weight:600; }
+  .barra .comandi { display:flex; gap:.45rem; flex-wrap:wrap; }
+  button { padding:.55rem 1.05rem; border:1px solid #ddd8cc; border-radius:22px; background:#fff;
+           font-size:.94rem; cursor:pointer; color:#3a3a35; transition:background .12s ease; }
+  button:hover { background:#faf6f0; }
+  button.attivo {
+    background:linear-gradient(180deg, #8d6039 0%, #7a5230 54%, #66432a 100%);
+    color:#fff; border-color:#5c3d22; font-weight:700;
+    text-shadow:0 1px 1px rgba(0,0,0,.32);
+    box-shadow:0 2px 3px rgba(60,40,20,.22), inset 0 1px 0 rgba(255,255,255,.26);
+  }
+  button.attivo:hover { filter:brightness(1.06); }
+  button.principale {
+    background:linear-gradient(180deg, #8d6039 0%, #7a5230 52%, #66432a 100%);
+    color:#fff; border-color:#5c3d22; font-weight:700;
+    text-shadow:0 1px 1px rgba(0,0,0,.35);
+    box-shadow:0 2px 4px rgba(60,40,20,.26), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  button:disabled { opacity:.55; cursor:default; }
+  /* pulsanti in rilievo: luce in alto, sfumatura verso il basso, bordo netto e ombra sotto */
+  button.mini, button {
+    background:linear-gradient(180deg, #ffffff 0%, #f7f1e8 46%, #e6d8c6 52%, #d9c7b1 100%);
+    border:1px solid #b9a48c;
+    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95),
+               inset 0 -2px 3px rgba(150,120,90,.20);
+    text-shadow:0 1px 0 rgba(255,255,255,.75);
+    color:#4a3524; font-weight:600;
+    transition:filter .12s ease, transform .06s ease;
+  }
+  button.mini:hover, button:hover { filter:brightness(1.04); }
+  button.mini:active, button:active {
+    transform:translateY(1px);
+    box-shadow:0 1px 2px rgba(60,40,20,.16), inset 0 2px 4px rgba(150,120,90,.30);
+  }
+  button.mini { padding:.55rem 1.1rem; font-size:.94rem; border-radius:22px; }
+
+  /* -------------------------------------------------------------- statistiche */
+  .statistiche { background:#fff; border:1px solid #e8e4da; border-radius:16px;
+                 padding:1.1rem 1.15rem 1.15rem; margin:0 0 1.3rem;
+                 box-shadow:0 1px 3px rgba(40,40,30,.04); }
+  .stat-titolo { margin:0 0 .9rem; font-size:.82rem; letter-spacing:.09em; text-transform:uppercase;
+                 color:#8a8578; font-weight:600; border:0; padding:0; }
+  .stat-griglia { display:grid; grid-template-columns:repeat(4,1fr); gap:.65rem; }
+  .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
+               padding:.95rem .5rem .85rem; text-align:center; }
+  .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
+              line-height:1.05; letter-spacing:-.02em; }
+  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem; }
+  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem; }
+  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
+               border-top:1px solid #f1eee6; padding-top:.8rem; }
+  .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:20px;
+                      padding:.35rem .8rem; font-size:.82rem; color:#55524a; }
+  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; font-weight:700; }
+  @media (max-width:640px) {
+    .stat-griglia { grid-template-columns:repeat(2,1fr); }
+    .stat-num { font-size:1.8rem; }
+  }
+
+  /* ------------------------------------------------------------------ elenco */
+  input[type=search], input[type=text]#cerca {
+    width:100%; padding:1rem 1.1rem; font-size:1.08rem; margin:.55rem 0;
+    border:1px solid #ddd6c8; border-radius:14px; background:#fff;
+    box-shadow:inset 0 2px 4px rgba(120,95,70,.08); }
+  input[type=text]#cerca:focus, input[type=search]:focus {
+    outline:none; border-color:var(--verde); box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
+  /* elenco: ogni catena e' un blocco, con il titolo sulla sua riga e le cime sotto, in griglia */
+  .catena { margin:1.4rem 0 1.8rem; }
+  .catena > .riga-catena { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem;
+                           border-bottom:2px solid #e8e4da; padding-bottom:.5rem; margin-bottom:.85rem; }
+  .catena > .riga-catena h3 { margin:0; border:0; padding:0; font-size:1.22rem; letter-spacing:-.01em; }
+  .catena > .riga-catena > span { font-size:.82rem; color:#8a8578; }
+  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
+  @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
+  /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
+     Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
+  label { display:grid; grid-template-columns:auto 1fr auto auto; gap:.55rem;
+          align-items:center; padding:.55rem .7rem .55rem .6rem;
+          border:1px solid #e8e4da; border-left:5px solid #cfcabd; border-radius:11px;
+          background:#fff; cursor:pointer; min-height:3.4rem; transition:box-shadow .12s ease; }
+  label:hover { box-shadow:0 2px 6px rgba(40,40,30,.06); }
+  label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
+  label .nome { line-height:1.25; color:#000; font-size:.95rem; }
+  label.done { background:#fff; }
+  label.done .nome { font-weight:700; color:#000; }
+  label.done input { accent-color:var(--verde-scuro); }
+
+  /* alpinistiche: scheda rossa, come le verdi delle vietate */
+  label.alpinistica { border-color:#d98a8a; border-left-color:#8e1b1b; background:#f3d3d3; }
+  label.alpinistica .nome, label.alpinistica .quota { color:#000; }
+  /* riserva integrale o vietate: verde, bordo verde */
+  label.vietata { border-color:#c39a76; border-left-color:#7a5230; background:#e8d3c2; }
+  label.vietata .nome, label.vietata .quota { color:#000; }
+  /* fatte: mantengono il colore del tipo, con la spunta in evidenza */
+
+  /* legenda dei colori */
+  .legenda { display:flex; gap:.6rem; flex-wrap:wrap; font-size:.95rem; color:#3a3a35;
+             margin:.5rem 0 1.2rem; }
+  .legenda span { display:flex; align-items:center; gap:.5rem;
+                  background:#fff; border:1px solid #e8e4da; border-radius:22px;
+                  padding:.5rem 1rem; box-shadow:0 1px 2px rgba(60,40,20,.06); }
+  .legenda i { width:18px; height:18px; border-radius:5px; display:inline-block; flex:none; }
+  .leg-bianca i { background:#fff; border:1px solid #cfcabd; }
+  .leg-alp i { background:#f3d3d3; border:1px solid #8e1b1b; }
+  .leg-viet i { background:#e8d3c2; border:1px solid #7a5230; }
+  .note-catena { margin:.15rem 0 .8rem; padding:.5rem .75rem; background:#faf6f0;
+                 border:1px solid #ece4da; border-radius:9px; }
+  .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
+  .nota-alpinistiche { color:var(--rosso); }
+  .nota-vietate { color:var(--verde); }
+  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+  .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
+  .nota-cima:hover { background:#f0e9e0; }
+  .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
+  .badge-inv { color:#1a5ea8; font-weight:700; }
+  .aiuto-data { font-size:.78rem; color:#8a8578; margin:.25rem 0 .1rem; }
+  .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
+                    font-size:.9rem; color:#333; cursor:pointer; }
+  .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
+  .vuoto { color:#777; padding:1rem 0; }
+  /* ------------------------------------------------ ricerca degli escursionisti */
+  .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  /* la crocetta che cancella tutto, dentro il campo */
+  .campo-con-x { position:relative; display:block; flex:1; min-width:180px; }
+  .campo-con-x input { width:100%; padding-right:3rem; }
+  .cancella { position:absolute; right:.45rem; top:0; bottom:0; margin:auto 0;
+              width:2.1rem; height:2.1rem; padding:0; border:0; border-radius:50%;
+              background:transparent; box-shadow:none; text-shadow:none;
+              font-size:1.35rem; line-height:1; color:#b0a693; cursor:pointer;
+              display:flex; align-items:center; justify-content:center; }
+  .cancella:hover { background:#f0e9e0; color:#5c5346; filter:none; }
+  .cancella:active { transform:none; box-shadow:none; }
+  .cancella.nascosto { display:none; }
+  .cancella.nascosto { display:none; }
+  .riga-cerca input { flex:1; min-width:180px; margin:.55rem 0;
+                      padding:1rem 1.1rem; font-size:1.08rem;
+                      border:1px solid #ddd6c8; border-radius:14px;
+                      box-shadow:inset 0 2px 4px rgba(120,95,70,.08); }
+  .riga-cerca input:focus { outline:none; border-color:var(--verde);
+                            box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  .riga-cerca button { flex:none; padding:.9rem 1.4rem; font-size:1rem; border-radius:16px; }
+  .aiuto-utenti { font-size:.85rem; color:#8a8578; margin:.2rem 0 .6rem; line-height:1.4; }
+  .scheda-utente { display:flex; gap:.8rem; align-items:center; background:#fff;
+                   border:1px solid #e8e4da; border-radius:14px; padding:.8rem .9rem; margin:.5rem 0; }
+  .scheda-utente img { width:52px; height:52px; border-radius:50%; object-fit:cover; flex:none;
+                       border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); background:#f5f3ee; }
+  .scheda-utente .senza-foto { width:52px; height:52px; border-radius:50%; flex:none;
+                               background:linear-gradient(180deg,#8d6039,#66432a); color:#fff;
+                               display:flex; align-items:center; justify-content:center;
+                               font-weight:700; font-size:1.1rem; }
+  .scheda-utente .dati { flex:1; min-width:0; }
+  .scheda-utente .dati b { display:block; font-size:1rem; }
+  .scheda-utente .dati span { font-size:.84rem; color:#8a8578; }
+  .scheda-utente .comandi-utente { display:flex; flex-direction:column; gap:.35rem; flex:none; }
+  .scheda-utente .comandi-utente button { white-space:nowrap; }
+  .scheda-utente .num { text-align:right; flex:none; }
+  .scheda-utente .num b { display:block; font-size:1.35rem; color:var(--verde); font-variant-numeric:tabular-nums; }
+  .scheda-utente .num span { font-size:.75rem; color:#8a8578; }
+  .confronto { background:#fff; border:1px solid #e8e4da; border-radius:14px;
+               padding:1rem 1.1rem; margin:1rem 0; }
+  .confronto h3 { margin:0 0 .2rem; font-size:1.15rem; }
+  .confronto .riga-confronto { display:grid; grid-template-columns:1fr auto auto;
+                               align-items:baseline; column-gap:1.1rem;
+                               font-size:.9rem; padding:.4rem 0; border-bottom:1px solid #f4f1ea; }
+  .confronto .riga-confronto > span:first-child { text-align:left; }
+  .confronto .riga-confronto .cifra { width:3.4rem; text-align:right;
+                                      font-variant-numeric:tabular-nums; font-weight:700;
+                                      color:var(--verde); font-size:1rem; }
+  .confronto .riga-confronto .cifra.mia { color:#5c5346; font-weight:600; }
+  .confronto .riga-confronto:last-child { border-bottom:0; }
+  .confronto .cime-fatte { margin:.8rem 0 0; }
+  .confronto .cime-fatte b { display:block; font-size:.85rem; text-transform:uppercase;
+                             letter-spacing:.05em; color:#8a8578; margin:.6rem 0 .3rem; }
+  .confronto .cime-fatte ul { margin:0; padding-left:1.1rem; font-size:.88rem; line-height:1.5; }
+  .confronto .chiudi-confronto { margin-top:.9rem; }
+.navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.4rem 0 .6rem;
+                 border-top:1px solid #e3ded4; padding-top:.9rem; }
+  .link-home { display:inline-flex; align-items:center; text-decoration:none; color:#222;
+               padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
+               background:#fff; }
+
+  .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e8e4da; border-radius:14px; overflow:hidden;
+            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.04); }
+  .gruppi table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  .gruppi caption { text-align:left; font-weight:700; padding:.6rem .8rem .4rem; font-size:1rem; }
+  .gruppi th { text-align:left; font-weight:600; color:#8a8578; font-size:.74rem; text-transform:uppercase;
+               letter-spacing:.06em; padding:.75rem .9rem .55rem; border-bottom:1px solid #ece4da; }
+  .gruppi th:last-child, .gruppi td:last-child { text-align:right; }
+  .gruppi td { padding:.48rem .9rem; border-bottom:1px solid #f4f1ea; font-size:.93rem;
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gruppi td.num { letter-spacing:.01em; }
+  /* le quattro cifre stanno su colonne larghe uguali, cosi' non sembrano un blocco unico */
+  .gruppi th:last-child { white-space:nowrap; font-size:.7rem; letter-spacing:.02em; }
+  .gruppi th:last-child, .gruppi td:last-child { width:290px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .gruppi th:last-child, .gruppi td:last-child { width:auto; }
+    .gruppi th:last-child { font-size:.62rem; letter-spacing:0; }
+    .gruppi td.num span { width:2.1rem; }
+  }
+  .gruppi tr:last-child td { border-bottom:0; }
+  .gruppi td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:#666; }
+  .gruppi td.num span { display:inline-block; width:3.1rem; text-align:right; }
+  .gruppi tr.completo td.num { color:var(--verde); font-weight:700; }
+  .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde); background:#faf9f5;
+                     font-size:.9rem; }
+
+  .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
+  /* mentre i dati arrivano non si mostra nessun numero: niente lampi di dati vecchi */
+  .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
+  .attesa p { margin:.8rem 0 0; font-size:.92rem; }
+  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
+                    border:3px solid #e3ded4; border-top-color:var(--verde);
+                    animation:gira .8s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  .avviso.ok { color:var(--verde); }
+  .avviso.errore { color:var(--rosso); }
+
+  /* ------------------------------------------------------------------ accesso */
+  #schermata-accesso { max-width:420px; margin:6vh auto 0; background:rgba(255,255,255,.96);
+                      border:1px solid #ddd8cc; border-radius:16px; padding:1.4rem;
+                      box-shadow:0 4px 18px rgba(40,40,30,.10); }
+  #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
+  #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
+  #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
+  /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
+     Cosi' i due combaciano e l'occhio, ancorato al contenitore,
+     finisce sul bordo destro. E' la stessa struttura della pagina
+     "Nuova password", dove funziona. */
+  .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
+  .campo-password input { display:block; width:100%; margin:0;
+                          padding-right:3.4rem; box-sizing:border-box; }
+  /* l'occhio della schermata di accesso: classe SUA, cosi' nessun'altra
+     regola .occhio (usata nella pagina della nuova password) la sovrascrive */
+  .occhio-accesso { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
+            display:flex; align-items:center; justify-content:center;
+            padding:.25rem .4rem; margin:0; border:0; background:none; box-shadow:none;
+            cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .occhio-accesso:hover, .occhio-accesso:active { background:none; box-shadow:none; filter:none; }
+  .occhio-accesso svg { width:26px; height:26px; display:block; }
+  .occhio-accesso .palpebra { fill:none; stroke:#a89c8d; stroke-width:2; stroke-linecap:round; }
+  .occhio-accesso .pupilla  { fill:#a89c8d; }
+  .occhio-accesso.visibile .palpebra { stroke:#7a5230; }
+  .occhio-accesso.visibile .pupilla { fill:#7a5230; }
+  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
+  /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
+  #schermata-accesso button.collegamento {
+    background:none; border:0; box-shadow:none; text-shadow:none;
+    color:var(--verde); font-size:.9rem; font-weight:600; text-decoration:underline;
+    padding:.6rem 0 .1rem; margin:.3rem 0 0;
+  }
+  #schermata-accesso button.collegamento:hover { filter:none; background:none; }
+  .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
+  .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
+  .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
+  .nascosto { display:none !important; }
+  .caricamento { text-align:center; color:#666; padding:2rem 0; }
+  dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
+  dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
+  .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
+  dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
+  .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
+</style>
+</head>
+<body>
+
+<!-- ==================================================================== -->
+<!--  CONFIGURAZIONE: incolla qui i due valori del tuo progetto Supabase  -->
+<!-- ==================================================================== -->
+<script>
+  const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+</script>
+
+<div id="caricamento" class="caricamento">Caricamento…</div>
+
+<!-- ------------------------------------------------------- schermata accesso -->
+<section id="schermata-accesso" class="nascosto">
+  <figure class="testata-app">
+    <img src="logo-semplice.svg" alt="Appennino 2000 — le cime sopra i 2000 metri dell'Appennino"
+         width="900" height="400">
+  </figure>
+  <p class="sottotitolo">Le cime sopra i 2000 metri dell'Appennino</p>
+
+  <div class="link-testa">
+    <button id="tab-entra" class="attivo">Entra</button>
+    <button id="tab-registra">Crea account</button>
+  </div>
+
+  <input type="email" id="email" placeholder="La tua email" autocomplete="email">
+  <div class="campo-password">
+    <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
+    <button type="button" id="mostra-password" class="occhio-accesso" aria-label="Mostra la password" title="Mostra la password">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="palpebra" d="M2.4 12C4.6 7.8 8.1 5.4 12 5.4s7.4 2.4 9.6 6.6C19.4 16.2 15.9 18.6 12 18.6S4.6 16.2 2.4 12z"/>
+        <circle class="pupilla" cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </div>
+  <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
+
+  <button id="btn-accedi" class="principale">Entra</button>
+  <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
+  <button id="btn-google">Continua con Google</button>
+
+  <p id="msg-accesso" class="avviso"></p>
+</section>
+
+<!-- ------------------------------------------------------------------- app -->
+<main id="app" class="nascosto">
+  <div class="barra">
+    <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
+    <span class="comandi">
+      <button id="btn-utenti" class="mini">🔍 Cerca utente</button>
+      <button id="btn-profilo" class="mini">Il mio profilo</button>
+      <button id="btn-sincronizza" class="mini">Sincronizza</button>
+      <button id="btn-esci" class="mini">Esci</button>
+    </span>
+  </div>
+
+    <figure class="testata-app">
+    <img src="logo-semplice.svg" alt="Appennino 2000 — le cime sopra i 2000 metri dell'Appennino"
+         width="900" height="400">
+  </figure>
+  <p id="stato-sync" class="avviso"></p>
+
+  <div id="attesa-dati" class="attesa">
+    <div class="attesa-spinner"></div>
+    <p>Carico le tue cime…</p>
+  </div>
+
+  <section class="statistiche" id="statistiche">
+    <h2 class="stat-titolo">Statistiche</h2>
+    <div class="stat-griglia">
+      <div class="stat-card">
+        <div class="stat-num" id="s-fatte">0</div>
+        <div class="stat-lab">Le mie Cime</div>
+        <div class="stat-sub" id="s-fatte-sub">su 264</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-232">0</div>
+        <div class="stat-lab">Senza vincoli</div>
+        <div class="stat-sub" id="s-232-sub">su 232</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-mancanti">0</div>
+        <div class="stat-lab">Restanti</div>
+        <div class="stat-sub" id="s-mancanti-sub">su 232</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-inv">0</div>
+        <div class="stat-lab">In invernale</div>
+        <div class="stat-sub">ramponi e piccozza o scialpinismo</div>
+      </div>
+    </div>
+    <div class="stat-riga">
+      <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
+      <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
+    </div>
+  </section>
+
+  <div class="azioni" id="azioni">
+    <button id="btn-mappa">Mappa delle cime</button>
+    <button id="btn-esporta">Esporta spunte</button>
+    <button id="btn-importa">Importa spunte</button>
+    <input type="file" id="file-spunte" accept=".json,application/json" hidden>
+  </div>
+
+  <section id="sezione-utenti" class="nascosto">
+    <h2>Cerca utente</h2>
+    <p class="aiuto-utenti">Si cercano solo gli utenti che hanno reso pubblico il loro profilo.
+    Puoi cercare per nome, cognome o soprannome.</p>
+    <div class="riga-cerca">
+      <span class="campo-con-x">
+        <input type="text" id="cerca-utenti" name="cerca-utenti-persona" inputmode="search"
+               autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-form-type="other" aria-autocomplete="none"
+               placeholder="per esempio: Francesco, Ilaria Tomassini…">
+        <button type="button" id="x-utenti" class="cancella nascosto" aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
+      </span>
+      <button type="button" id="btn-cerca-utenti" class="principale">Cerca</button>
+    </div>
+    <p id="stato-utenti" class="avviso"></p>
+    <div id="risultati-utenti"></div>
+    <div id="confronto" class="confronto nascosto"></div>
+  </section>
+
+  <div id="blocco-elenco">
+  <h2>Le cime fatte per catena montuosa</h2>
+  <div id="gruppi" class="gruppi"></div>
+
+  <h2>Legenda</h2>
+  <div class="legenda">
+    <span class="leg-bianca"><i></i>CIME FATTE</span>
+    <span class="leg-alp"><i></i>Alpinistica</span>
+    <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
+  </div>
+  <span class="campo-con-x">
+    <input type="text" id="cerca" inputmode="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Cerca una cima o un gruppo...">
+    <button type="button" id="x-cime" class="cancella nascosto" aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
+  </span>
+  <div class="filtri">
+    <button data-f="tutte" class="attivo">Tutte</button>
+    <button data-f="da-fare">Da fare</button>
+    <button data-f="fatte">Fatte</button>
+    <button data-f="anno">Fatte quest'anno</button>
+    <button data-f="invernali">❄️ Invernale</button>
+  </div>
+  <p id="avviso" class="avviso"></p>
+  <div id="lista"></div>
+  </div>
+
+</main>
+
+<!-- --------------------------------------------- finestra password dimenticata -->
+<dialog id="dialog-password">
+  <h3>Password dimenticata</h3>
+  <p class="nota-dialog">Scrivi l'indirizzo email con cui ti sei registrato: ti mandiamo un
+  messaggio con il link per scegliere una password nuova.</p>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Il tuo indirizzo email</label>
+  <input type="email" id="email-reset" placeholder="nome@gmail.com" autocomplete="email"
+         autocapitalize="none" spellcheck="false">
+  <div class="azioni-dialog">
+    <button type="button" id="reset-annulla">Annulla</button>
+    <button type="button" id="reset-invia" class="principale">Manda l'email</button>
+  </div>
+</dialog>
+
+<!-- ------------------------------------------------------- finestra diario -->
+<dialog id="dialog-diario">
+  <h3 id="d-titolo">Cima fatta</h3>
+  <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
+  <input type="date" id="d-data">
+  <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
+  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
+  <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
+  <div class="azioni-dialog">
+    <button type="button" id="d-mappa">📍 Localizza sulla mappa</button>
+    <button id="d-annulla">Annulla</button>
+    <button id="d-salva" class="principale">Salva</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ==========================================================================
+   Appennino 2000 — frontend
+   Le cime sono fisse (seed qui sotto). Le spunte stanno su Supabase,
+   una riga per (utente, cima), e sono protette da Row Level Security.
+   ========================================================================== */
+
+const CIME = [{"id":1,"g":"Gran Sasso","n":"Monte Corno Grande, vetta occidentale","q":2912,"s":"normale"},{"id":2,"g":"Gran Sasso","n":"Monte Corno Grande, vetta orientale","q":2903,"s":"normale"},{"id":3,"g":"Gran Sasso","n":"Monte Corno Grande, vetta centrale","q":2893,"s":"alpinistiche"},{"id":4,"g":"Gran Sasso","n":"Torrione Cambi","q":2875,"s":"alpinistiche"},{"id":5,"g":"Gran Sasso","n":"Monte Corno Piccolo","q":2655,"s":"normale"},{"id":6,"g":"Gran Sasso","n":"Pizzo d'Intermesoli","q":2635,"s":"normale"},{"id":7,"g":"Gran Sasso","n":"Monte Corvo","q":2623,"s":"normale"},{"id":8,"g":"Gran Sasso","n":"Punta dei Due","q":2608,"s":"alpinistiche"},{"id":9,"g":"Gran Sasso","n":"Monte Camicia","q":2564,"s":"normale"},{"id":10,"g":"Gran Sasso","n":"Monte Prena","q":2561,"s":"normale"},{"id":11,"g":"Gran Sasso","n":"Monte Corvo, vetta occidentale","q":2533,"s":"normale"},{"id":12,"g":"Gran Sasso","n":"Pizzo Cefalone","q":2533,"s":"normale"},{"id":13,"g":"Gran Sasso","n":"Monte Aquila","q":2494,"s":"normale"},{"id":14,"g":"Gran Sasso","n":"Pizzo d'Intermesoli, vetta settentrionale","q":2483,"s":"normale"},{"id":15,"g":"Gran Sasso","n":"Monte Infornace","q":2469,"s":"normale"},{"id":16,"g":"Gran Sasso","n":"Cima delle Malecoste","q":2444,"s":"normale"},{"id":17,"g":"Gran Sasso","n":"Cima Giovanni Paolo II","q":2425,"s":"normale"},{"id":18,"g":"Gran Sasso","n":"Monte Portella, anticima nord-est","q":2422,"s":"normale"},{"id":19,"g":"Gran Sasso","n":"Monte Brancastello","q":2385,"s":"normale"},{"id":20,"g":"Gran Sasso","n":"Monte Portella","q":2385,"s":"normale"},{"id":21,"g":"Gran Sasso","n":"Pizzo Cefalone, anticima est","q":2379,"s":"normale"},{"id":22,"g":"Gran Sasso","n":"Cima Il Carabiniere o Venacquaro","q":2377,"s":"normale"},{"id":23,"g":"Gran Sasso","n":"Torri di Casanova","q":2362,"s":"normale"},{"id":24,"g":"Gran Sasso","n":"Monte Tremoggia","q":2350,"s":"normale"},{"id":25,"g":"Gran Sasso","n":"Pizzo di Camarda","q":2332,"s":"normale"},{"id":26,"g":"Gran Sasso","n":"Cima del Vado di Piaverano","q":2327,"s":"normale"},{"id":27,"g":"Gran Sasso","n":"Cima Falasca","q":2300,"s":"normale"},{"id":28,"g":"Gran Sasso","n":"Dente del Lupo","q":2297,"s":"alpinistiche"},{"id":29,"g":"Gran Sasso","n":"Cima del Mozzone","q":2290,"s":"normale"},{"id":30,"g":"Gran Sasso","n":"Cima di Iaccio del Vaduccio","q":2282,"s":"normale"},{"id":31,"g":"Gran Sasso","n":"Picco Pio XI","q":2282,"s":"normale"},{"id":32,"g":"Gran Sasso","n":"Monte della Scindarella","q":2233,"s":"normale"},{"id":33,"g":"Gran Sasso","n":"Pizzo S. Gabriele","q":2214,"s":"normale"},{"id":34,"g":"Gran Sasso","n":"Monte Ienca","q":2208,"s":"normale"},{"id":35,"g":"Gran Sasso","n":"Monte San Franco","q":2132,"s":"normale"},{"id":36,"g":"Gran Sasso","n":"Monte S. Gregorio di Paganica","q":2076,"s":"normale"},{"id":37,"g":"Gran Sasso","n":"Cima delle Veticole","q":2044,"s":"normale"},{"id":38,"g":"Gran Sasso","n":"Monte Siella","q":2027,"s":"normale"},{"id":39,"g":"Monti della Laga","n":"Monte Gorzano","q":2458,"s":"normale"},{"id":40,"g":"Monti della Laga","n":"Cima Lepri","q":2445,"s":"normale"},{"id":41,"g":"Monti della Laga","n":"Pizzo di Sevo","q":2419,"s":"normale"},{"id":42,"g":"Monti della Laga","n":"Pizzo di Moscio","q":2411,"s":"normale"},{"id":43,"g":"Monti della Laga","n":"Cima della Laghetta, anticima nord","q":2372,"s":"normale"},{"id":44,"g":"Monti della Laga","n":"Cima della Laghetta","q":2369,"s":"normale"},{"id":45,"g":"Monti della Laga","n":"Monte Spaccato","q":2283,"s":"normale"},{"id":46,"g":"Monti della Laga","n":"Cima della Laghetta, anticima sud","q":2270,"s":"normale"},{"id":47,"g":"Monti della Laga","n":"Monte Pelone meridionale","q":2259,"s":"normale"},{"id":48,"g":"Monti della Laga","n":"Monte Pizzitello","q":2221,"s":"normale"},{"id":49,"g":"Monti della Laga","n":"Monte di Mezzo di Campotosto","q":2155,"s":"normale"},{"id":50,"g":"Monti della Laga","n":"Monte di Mezzo del Sevo","q":2138,"s":"normale"},{"id":51,"g":"Monti della Laga","n":"Macera della Morte","q":2073,"s":"normale"},{"id":52,"g":"Monti della Laga","n":"Monte Pelone settentrionale","q":2057,"s":"normale"},{"id":53,"g":"Monti della Laga","n":"Monte le Vene","q":2020,"s":"normale"},{"id":54,"g":"Maiella","n":"Monte Amaro","q":2793,"s":"normale"},{"id":55,"g":"Maiella","n":"Monte Acquaviva","q":2737,"s":"normale"},{"id":56,"g":"Maiella","n":"Monte Acquaviva, anticima ovest","q":2727,"s":"normale"},{"id":57,"g":"Maiella","n":"Monte Focalone","q":2676,"s":"normale"},{"id":58,"g":"Maiella","n":"Cima dei 3 Portoni","q":2673,"s":"normale"},{"id":59,"g":"Maiella","n":"Monte S. Angelo","q":2669,"s":"normale"},{"id":60,"g":"Maiella","n":"Monte Rotondo","q":2658,"s":"normale"},{"id":61,"g":"Maiella","n":"Monte Pescofalcone","q":2657,"s":"normale"},{"id":62,"g":"Maiella","n":"Cima Pomilio","q":2656,"s":"normale"},{"id":63,"g":"Maiella","n":"Monte Macellaro","q":2646,"s":"normale"},{"id":64,"g":"Maiella","n":"Cima delle Murelle","q":2596,"s":"normale"},{"id":65,"g":"Maiella","n":"Cima di Fondo di Maiella","q":2593,"s":"normale"},{"id":66,"g":"Maiella","n":"Cima dell'Altare","q":2542,"s":"normale"},{"id":67,"g":"Maiella","n":"Cima di Fondo di Femmina Morta","q":2487,"s":"normale"},{"id":68,"g":"Maiella","n":"Tavola Rotonda","q":2404,"s":"normale"},{"id":69,"g":"Maiella","n":"Il Martellese","q":2259,"s":"normale"},{"id":70,"g":"Maiella","n":"Cima Forcone","q":2240,"s":"normale"},{"id":71,"g":"Maiella","n":"Cima Sala del Monaco (o delle Mandrelle)","q":2214,"s":"normale"},{"id":72,"g":"Maiella","n":"Monte Pizzone","q":2214,"s":"normale"},{"id":73,"g":"Maiella","n":"Monte Cavallo","q":2171,"s":"normale"},{"id":74,"g":"Maiella","n":"Blockhaus","q":2142,"s":"normale"},{"id":75,"g":"Maiella","n":"Monte Porrara","q":2137,"s":"normale"},{"id":76,"g":"Maiella","n":"Monte Rotella","q":2129,"s":"normale"},{"id":77,"g":"Maiella","n":"Cima Ogniquota","q":2100,"s":"normale"},{"id":78,"g":"Maiella","n":"Monte d'Ugni","q":2093,"s":"normale"},{"id":79,"g":"Maiella","n":"Monte Morrone","q":2061,"s":"normale"},{"id":80,"g":"Maiella","n":"Monte Rapina","q":2027,"s":"normale"},{"id":81,"g":"Maiella","n":"Cima Macirenelle","q":2017,"s":"normale"},{"id":82,"g":"Maiella","n":"Cima Sulmona o Cima di Mucchia di Pacentro","q":2001,"s":"normale"},{"id":83,"g":"Matese","n":"Monte Miletto","q":2050,"s":"normale"},{"id":84,"g":"PNALM","n":"Monte Greco","q":2283,"s":"normale"},{"id":85,"g":"PNALM","n":"Serra Rocca Chiarano","q":2262,"s":"normale"},{"id":86,"g":"PNALM","n":"Monte Marsicano, cima est","q":2253,"s":"vietate"},{"id":87,"g":"PNALM","n":"Monte Petroso","q":2249,"s":"vietate"},{"id":88,"g":"PNALM","n":"Monte Marsicano","q":2245,"s":"normale"},{"id":89,"g":"PNALM","n":"La Meta","q":2242,"s":"normale"},{"id":90,"g":"PNALM","n":"Monte Forcone","q":2226,"s":"vietate"},{"id":91,"g":"PNALM","n":"Monte Ninna","q":2220,"s":"vietate"},{"id":92,"g":"PNALM","n":"Cima di Colle Angelo","q":2217,"s":"normale"},{"id":93,"g":"PNALM","n":"Cima dello Scalone","q":2212,"s":"normale"},{"id":94,"g":"PNALM","n":"La Terratta","q":2208,"s":"normale"},{"id":95,"g":"PNALM","n":"Monte Petroso, anticima sud","q":2193,"s":"vietate"},{"id":96,"g":"PNALM","n":"Monte Tartaro","q":2191,"s":"vietate"},{"id":97,"g":"PNALM","n":"Gendarme de La Meta","q":2185,"s":"vietate"},{"id":98,"g":"PNALM","n":"Monte della Corte","q":2182,"s":"vietate"},{"id":99,"g":"PNALM","n":"Monte Chiarano","q":2178,"s":"normale"},{"id":100,"g":"PNALM","n":"Rocca Chiarano","q":2175,"s":"normale"},{"id":101,"g":"PNALM","n":"Monte Altare","q":2174,"s":"vietate"},{"id":102,"g":"PNALM","n":"Monte Genzana","q":2170,"s":"normale"},{"id":103,"g":"PNALM","n":"Monte Calanga","q":2168,"s":"vietate"},{"id":104,"g":"PNALM","n":"Monte a Mare","q":2160,"s":"normale"},{"id":105,"g":"PNALM","n":"Monte Argatone","q":2149,"s":"normale"},{"id":106,"g":"PNALM","n":"Toppe del Tesoro","q":2140,"s":"normale"},{"id":107,"g":"PNALM","n":"Serra della Terratta, cima sud","q":2122,"s":"vietate"},{"id":108,"g":"PNALM","n":"La Metuccia","q":2105,"s":"vietate"},{"id":109,"g":"PNALM","n":"Monte Capraro","q":2100,"s":"vietate"},{"id":110,"g":"PNALM","n":"Monte Rognone","q":2089,"s":"normale"},{"id":111,"g":"PNALM","n":"Cima delle Gravare di Sotto","q":2087,"s":"normale"},{"id":112,"g":"PNALM","n":"Serra del Carapale settentrionale","q":2086,"s":"normale"},{"id":113,"g":"PNALM","n":"Serra Leardi","q":2083,"s":"normale"},{"id":114,"g":"PNALM","n":"Coste dell'Altare","q":2075,"s":"normale"},{"id":115,"g":"PNALM","n":"Monte Iamiccio","q":2074,"s":"vietate"},{"id":116,"g":"PNALM","n":"Balzo della Chiesa","q":2073,"s":"vietate"},{"id":117,"g":"PNALM","n":"Monte Bellaveduta","q":2061,"s":"normale"},{"id":118,"g":"PNALM","n":"Cima Antone Rotondo Nord","q":2060,"s":"normale"},{"id":119,"g":"PNALM","n":"Monte Pratello","q":2058,"s":"normale"},{"id":120,"g":"PNALM","n":"Serra Cappella, cima sud","q":2056,"s":"vietate"},{"id":121,"g":"PNALM","n":"Monte Cavallo","q":2039,"s":"vietate"},{"id":122,"g":"PNALM","n":"Serra Cappella, cima nord","q":2038,"s":"vietate"},{"id":123,"g":"PNALM","n":"Monte Forcellone","q":2030,"s":"normale"},{"id":124,"g":"PNALM","n":"Serra del Campitello","q":2026,"s":"vietate"},{"id":125,"g":"PNALM","n":"Monte Mare","q":2020,"s":"normale"},{"id":126,"g":"PNALM","n":"Rocca Altiera","q":2018,"s":"normale"},{"id":127,"g":"PNALM","n":"Cima a Mare o Cima Campaglione","q":2014,"s":"vietate"},{"id":128,"g":"PNALM","n":"Monte del Campitello","q":2014,"s":"vietate"},{"id":129,"g":"PNALM","n":"Cappello del Prete","q":2013,"s":"normale"},{"id":130,"g":"PNALM","n":"Monte Palombo","q":2013,"s":"vietate"},{"id":131,"g":"PNALM","n":"La Navetta","q":2011,"s":"vietate"},{"id":132,"g":"PNALM","n":"Monte Godi","q":2011,"s":"vietate"},{"id":133,"g":"PNALM","n":"Cima di Serra Matarazzo","q":2007,"s":"normale"},{"id":134,"g":"PNALM","n":"La Vedetta (Cima dei Biscurri)","q":2007,"s":"vietate"},{"id":135,"g":"PNALM","n":"Monte Ferruccia","q":2005,"s":"normale"},{"id":136,"g":"PNALM","n":"Monte Cornacchia","q":2003,"s":"normale"},{"id":137,"g":"PNALM","n":"Cima Est del Passo Cavuto","q":2002,"s":"vietate"},{"id":138,"g":"PNALM","n":"Serra di Monte Canzoni","q":2000,"s":"normale"},{"id":139,"g":"Pollino","n":"Serra Dolcedorme","q":2266,"s":"normale"},{"id":140,"g":"Pollino","n":"Monte Pollino","q":2248,"s":"normale"},{"id":141,"g":"Pollino","n":"Serra del Prete","q":2180,"s":"normale"},{"id":142,"g":"Pollino","n":"Timpa Valle Piana","q":2163,"s":"normale"},{"id":143,"g":"Pollino","n":"Serra delle Ciavole","q":2130,"s":"normale"},{"id":144,"g":"Pollino","n":"Serra di Crispo","q":2053,"s":"normale"},{"id":145,"g":"Reatini","n":"Monte Terminillo","q":2216,"s":"normale"},{"id":146,"g":"Reatini","n":"Vetta Sassetelli","q":2139,"s":"normale"},{"id":147,"g":"Reatini","n":"Monte Terminilletto","q":2108,"s":"normale"},{"id":148,"g":"Reatini","n":"Monte di Cambio","q":2081,"s":"normale"},{"id":149,"g":"Reatini","n":"Cima Vall'Organo","q":2080,"s":"normale"},{"id":150,"g":"Reatini","n":"Monte Elefante","q":2015,"s":"normale"},{"id":151,"g":"Reatini","n":"Monte Valloni","q":2004,"s":"normale"},{"id":152,"g":"Simbruini-Ernici-Càntari","n":"Monte Viglio","q":2156,"s":"normale"},{"id":153,"g":"Simbruini-Ernici-Càntari","n":"I Cantari","q":2103,"s":"normale"},{"id":154,"g":"Simbruini-Ernici-Càntari","n":"Monte del Passeggio","q":2064,"s":"normale"},{"id":155,"g":"Simbruini-Ernici-Càntari","n":"Pizzo Deta","q":2041,"s":"normale"},{"id":156,"g":"Simbruini-Ernici-Càntari","n":"Monte Cotento","q":2015,"s":"normale"},{"id":157,"g":"Simbruini-Ernici-Càntari","n":"Monte Pratillo","q":2007,"s":"normale"},{"id":158,"g":"Simbruini-Ernici-Càntari","n":"Monte Fragara","q":2005,"s":"normale"},{"id":159,"g":"Simbruini-Ernici-Càntari","n":"Monte Ginepro","q":2004,"s":"normale"},{"id":160,"g":"Sibillini","n":"Monte Vettore","q":2476,"s":"normale"},{"id":161,"g":"Sibillini","n":"Cima del Redentore","q":2448,"s":"normale"},{"id":162,"g":"Sibillini","n":"Cima del Lago","q":2422,"s":"normale"},{"id":163,"g":"Sibillini","n":"Pizzo del Diavolo","q":2410,"s":"normale"},{"id":164,"g":"Sibillini","n":"Punta di Prato Pulito","q":2373,"s":"normale"},{"id":165,"g":"Sibillini","n":"Cima dell'Osservatorio","q":2350,"s":"normale"},{"id":166,"g":"Sibillini","n":"Monte Priora","q":2332,"s":"normale"},{"id":167,"g":"Sibillini","n":"Cima di Pretare o Il Pizzo","q":2281,"s":"normale"},{"id":168,"g":"Sibillini","n":"Pizzo Berro","q":2259,"s":"normale"},{"id":169,"g":"Sibillini","n":"Quarto S. Lorenzo o Cima di Castelluccio","q":2247,"s":"normale"},{"id":170,"g":"Sibillini","n":"Monte Porche","q":2233,"s":"normale"},{"id":171,"g":"Sibillini","n":"Cima di Forca Viola","q":2230,"s":"normale"},{"id":172,"g":"Sibillini","n":"Cima di Vallelunga","q":2221,"s":"normale"},{"id":173,"g":"Sibillini","n":"Monte Argentella","q":2200,"s":"normale"},{"id":174,"g":"Sibillini","n":"Monte Sibilla","q":2173,"s":"normale"},{"id":175,"g":"Sibillini","n":"Monte Bove sud","q":2169,"s":"normale"},{"id":176,"g":"Sibillini","n":"Palazzo Borghese","q":2145,"s":"normale"},{"id":177,"g":"Sibillini","n":"Sasso di Palazzo Borghese","q":2119,"s":"normale"},{"id":178,"g":"Sibillini","n":"Monte Torrone","q":2117,"s":"normale"},{"id":179,"g":"Sibillini","n":"Cima di Vallinfante","q":2113,"s":"normale"},{"id":180,"g":"Sibillini","n":"Monte Bove nord","q":2112,"s":"normale"},{"id":181,"g":"Sibillini","n":"Monte Rotondo","q":2102,"s":"normale"},{"id":182,"g":"Sibillini","n":"Sasso d'Andrè","q":2100,"s":"normale"},{"id":183,"g":"Sibillini","n":"Pizzo Tre Vescovi","q":2092,"s":"normale"},{"id":184,"g":"Sibillini","n":"Cima di Passo Cattivo","q":2065,"s":"normale"},{"id":185,"g":"Sibillini","n":"Monte Bicco","q":2052,"s":"normale"},{"id":186,"g":"Sibillini","n":"Monte Vettoretto","q":2052,"s":"normale"},{"id":187,"g":"Sibillini","n":"Monte Acuto","q":2035,"s":"normale"},{"id":188,"g":"Sirino","n":"Monte del Papa (Sirino)","q":2005,"s":"normale"},{"id":189,"g":"Tosco-Emiliano","n":"Monte Cimone","q":2165,"s":"normale"},{"id":190,"g":"Tosco-Emiliano","n":"Monte Cusna","q":2121,"s":"normale"},{"id":191,"g":"Tosco-Emiliano","n":"Monte Cimoncino","q":2118,"s":"normale"},{"id":192,"g":"Tosco-Emiliano","n":"Sasso del Morto","q":2077,"s":"normale"},{"id":193,"g":"Tosco-Emiliano","n":"Monte La Piella","q":2071,"s":"normale"},{"id":194,"g":"Tosco-Emiliano","n":"Monte Prado","q":2054,"s":"normale"},{"id":195,"g":"Tosco-Emiliano","n":"Alpe di Succiso","q":2017,"s":"normale"},{"id":196,"g":"Sirente-Velino","n":"Monte Velino","q":2486,"s":"normale"},{"id":197,"g":"Sirente-Velino","n":"Monte Cafornia","q":2424,"s":"normale"},{"id":198,"g":"Sirente-Velino","n":"Cima Avezzano","q":2378,"s":"normale"},{"id":199,"g":"Sirente-Velino","n":"Monte di Sevice","q":2355,"s":"normale"},{"id":200,"g":"Sirente-Velino","n":"Monte Sirente","q":2348,"s":"normale"},{"id":201,"g":"Sirente-Velino","n":"Costognillo","q":2339,"s":"normale"},{"id":202,"g":"Sirente-Velino","n":"Cimata Fossa dei Cavalli","q":2301,"s":"normale"},{"id":203,"g":"Sirente-Velino","n":"La Castellina","q":2277,"s":"normale"},{"id":204,"g":"Sirente-Velino","n":"Il Costone","q":2271,"s":"normale"},{"id":205,"g":"Sirente-Velino","n":"Punta Macerola","q":2258,"s":"normale"},{"id":206,"g":"Sirente-Velino","n":"Punta Trento","q":2243,"s":"normale"},{"id":207,"g":"Sirente-Velino","n":"Costone, vetta occidentale","q":2239,"s":"normale"},{"id":208,"g":"Sirente-Velino","n":"Punta Trieste","q":2230,"s":"normale"},{"id":209,"g":"Sirente-Velino","n":"Monte Magnola","q":2220,"s":"normale"},{"id":210,"g":"Sirente-Velino","n":"Monte Ocre","q":2209,"s":"normale"},{"id":211,"g":"Sirente-Velino","n":"Murolungo","q":2184,"s":"normale"},{"id":212,"g":"Sirente-Velino","n":"Costa della Tavola","q":2182,"s":"normale"},{"id":213,"g":"Sirente-Velino","n":"Capo di Pezza","q":2177,"s":"normale"},{"id":214,"g":"Sirente-Velino","n":"Monte Puzzillo","q":2174,"s":"normale"},{"id":215,"g":"Sirente-Velino","n":"Cima di Roscia Grande","q":2172,"s":"normale"},{"id":216,"g":"Sirente-Velino","n":"Monte il Bicchero","q":2161,"s":"normale"},{"id":217,"g":"Sirente-Velino","n":"Cimata della Cerasa","q":2159,"s":"normale"},{"id":218,"g":"Sirente-Velino","n":"Monte Cagno","q":2153,"s":"normale"},{"id":219,"g":"Sirente-Velino","n":"Monte di Canale","q":2151,"s":"normale"},{"id":220,"g":"Sirente-Velino","n":"Monte Cefalone","q":2142,"s":"normale"},{"id":221,"g":"Sirente-Velino","n":"Monte Morrone","q":2141,"s":"normale"},{"id":222,"g":"Sirente-Velino","n":"Cimata di Puzzillo","q":2140,"s":"normale"},{"id":223,"g":"Sirente-Velino","n":"Cimata di Pezza","q":2132,"s":"normale"},{"id":224,"g":"Sirente-Velino","n":"Cima Campitello o Cima Nord del Passo del Puzzillo","q":2131,"s":"normale"},{"id":225,"g":"Sirente-Velino","n":"Cima ZIS","q":2130,"s":"normale"},{"id":226,"g":"Sirente-Velino","n":"Monte Cornacchia","q":2128,"s":"normale"},{"id":227,"g":"Sirente-Velino","n":"Sperone Tiburtini","q":2128,"s":"normale"},{"id":228,"g":"Sirente-Velino","n":"Cimata Fossa Palomba","q":2120,"s":"normale"},{"id":229,"g":"Sirente-Velino","n":"Il Tempio","q":2099,"s":"alpinistiche"},{"id":230,"g":"Sirente-Velino","n":"Cima del Morretano","q":2098,"s":"normale"},{"id":231,"g":"Sirente-Velino","n":"Cimata di Macchia Triste","q":2090,"s":"normale"},{"id":232,"g":"Sirente-Velino","n":"Cimata di Pezza, anticima est","q":2074,"s":"normale"},{"id":233,"g":"Sirente-Velino","n":"La Torricella","q":2071,"s":"normale"},{"id":234,"g":"Sirente-Velino","n":"Monte Rozza","q":2064,"s":"normale"},{"id":235,"g":"Sirente-Velino","n":"Monte Rotondo","q":2062,"s":"normale"},{"id":236,"g":"Sirente-Velino","n":"Monte Orsello","q":2043,"s":"normale"},{"id":237,"g":"Sirente-Velino","n":"Monte S. Nicola","q":2012,"s":"normale"},{"id":238,"g":"Sirente-Velino","n":"Punta dell'Uccettù","q":2006,"s":"normale"},{"id":239,"g":"Sirente-Velino","n":"Monte Cava","q":2000,"s":"normale"},{"id":240,"g":"Gran Sasso","n":"Corno Grande, vetta or. anticima nord","q":2700,"s":"normale"},{"id":241,"g":"Gran Sasso","n":"La Cimetta","q":2266,"s":"normale"},{"id":242,"g":"Gran Sasso","n":"Monte della Scindarella, anticima nord-ovest","q":2199,"s":"normale"},{"id":243,"g":"Gran Sasso","n":"Il Morrone","q":2067,"s":"normale"},{"id":244,"g":"Monti della Laga","n":"La Cipollara","q":2125,"s":"normale"},{"id":245,"g":"Monti della Laga","n":"La Montagnola","q":2014,"s":"normale"},{"id":246,"g":"Monti della Laga","n":"Colle del Vento","q":2010,"s":"normale"},{"id":247,"g":"Maiella","n":"Cima di Femmina Morta","q":2423,"s":"normale"},{"id":248,"g":"Maiella","n":"Altare dello Stincone","q":2413,"s":"normale"},{"id":249,"g":"Maiella","n":"Colle d'Acquaviva","q":2200,"s":"normale"},{"id":250,"g":"PNALM","n":"Petrosello","q":2171,"s":"vietate"},{"id":251,"g":"PNALM","n":"Serra della Terratta","q":2163,"s":"normale"},{"id":252,"g":"PNALM","n":"Serra del Carapale meridionale","q":2106,"s":"normale"},{"id":253,"g":"PNALM","n":"Serra le Gravare","q":2104,"s":"normale"},{"id":254,"g":"PNALM","n":"Argatone, anticima nord","q":2103,"s":"normale"},{"id":255,"g":"Pollino","n":"Serra delle Ciavole, cima sud","q":2127,"s":"normale"},{"id":256,"g":"Pollino","n":"Timpa Pino di Michele","q":2069,"s":"normale"},{"id":257,"g":"Pollino","n":"Serra del Pollinello","q":2044,"s":"normale"},{"id":258,"g":"Pollino","n":"Serretta della Porticella","q":2000,"s":"normale"},{"id":259,"g":"Simbruini-Ernici-Càntari","n":"Gendarme del Viglio","q":2113,"s":"normale"},{"id":260,"g":"Sirente-Velino","n":"La Sentinella","q":2178,"s":"normale"},{"id":261,"g":"Sirente-Velino","n":"Costone della Cerasa","q":2119,"s":"normale"},{"id":262,"g":"Sirente-Velino","n":"Cima di Iaccio dei Montoni","q":2083,"s":"normale"},{"id":263,"g":"Sirente-Velino","n":"Cima dei Monti di Bagno","q":2073,"s":"normale"},{"id":264,"g":"Sirente-Velino","n":"Costa Stellata","q":2067,"s":"normale"}];
+
+const GRUPPI = [];
+CIME.forEach(c => {
+  let g = GRUPPI.find(x => x.nome === c.g);
+  if (!g) GRUPPI.push({ nome: c.g, max: c.q, totale: 1 });
+  else { if (c.q > g.max) g.max = c.q; g.totale++; }
+});
+
+const TOT = CIME.length;
+const N_NORMALE = CIME.filter(c => c.s === "normale").length;
+const N_ALP = CIME.filter(c => c.s === "alpinistiche").length;const N_VIET = CIME.filter(c => c.s === "vietate").length;
+
+/* map cima_id -> {fatta_il, note}; l'anteprima locale evita lo sfarfallio al caricamento */
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let spunte = new Map();
+let utente = null;
+let filtro = "tutte";
+let cimaInModifica = null;
+let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const oggiISO = () => new Date().toISOString().slice(0, 10);
+const dataIT = iso => iso ? iso.split("-").reverse().join("/") : "";
+
+function avviso(testo, esito) {
+  const el = $("avviso");
+  el.textContent = testo;
+  el.className = "avviso " + (esito || "");
+}
+
+function avvisoStato(testo, esito) {
+  const el = $("stato-sync");
+  el.textContent = testo;
+  el.className = "avviso " + (esito || "");
+}
+
+/* ------------------------------------------------------------------ accesso */
+let modo = "entra";
+
+$("tab-entra").onclick   = () => impostaModo("entra");
+$("tab-registra").onclick = () => impostaModo("registra");
+
+function impostaModo(m) {
+  modo = m;
+  nascondiPassword();
+  $("tab-entra").classList.toggle("attivo", m === "entra");
+  $("tab-registra").classList.toggle("attivo", m === "registra");
+  $("nome").classList.toggle("nascosto", m !== "registra");
+  $("btn-accedi").textContent = m === "registra" ? "Crea account" : "Entra";
+  $("password").autocomplete = m === "registra" ? "new-password" : "current-password";
+  messaggioAccesso("");
+}
+
+function messaggioAccesso(t, esito) {
+  const el = $("msg-accesso");
+  el.textContent = t;
+  el.className = "avviso " + (esito || "");
+}
+
+/* l'occhio accanto alla password: mostra o nasconde quello che si sta scrivendo */
+$("mostra-password").onclick = () => {
+  const campo = $("password");
+  const occhio = $("mostra-password");
+  const nascosta = campo.type === "password";     /* adesso e' nascosta: la mostriamo */
+  campo.type = nascosta ? "text" : "password";
+  occhio.classList.toggle("visibile", nascosta);
+  const testo = nascosta ? "Nascondi la password" : "Mostra la password";
+  occhio.title = testo;
+  occhio.setAttribute("aria-label", testo);
+  campo.focus();
+};
+
+/* quando si cambia scheda (Entra / Crea account) o si esce, la password torna nascosta */
+function nascondiPassword() {
+  const campo = $("password");
+  if (campo.type === "text") campo.type = "password";
+  $("mostra-password").classList.remove("visibile");
+}
+
+$("btn-accedi").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) { messaggioAccesso("Inserisci email e password.", "errore"); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    messaggioAccesso("«" + email + "» non e' un indirizzo email completo.", "errore");
+    $("email").focus();
+    return;
+  }
+  if (password.length < 6) { messaggioAccesso("La password deve avere almeno 6 caratteri.", "errore"); return; }
+  $("btn-accedi").disabled = true;
+  messaggioAccesso("Un momento…");
+  try {
+    if (modo === "registra") {
+      const nome = $("nome").value.trim();
+      const { data, error } = await DB.auth.signUp({
+        email, password, options: { data: { nome: nome || email.split("@")[0] } }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        messaggioAccesso("Account creato. Controlla la posta e conferma l'email, poi entra.", "ok");
+        $("btn-accedi").disabled = false;
+        return;
+      }
+    } else {
+      const { error } = await DB.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+  } catch (e) {
+    messaggioAccesso(traduciErrore(e.message), "errore");
+    $("btn-accedi").disabled = false;
+  }
+};
+
+/* password dimenticata: Supabase manda un'email con il link per reimpostarla */
+$("btn-dimenticata").onclick = () => {
+  messaggioAccesso("");
+  /* la finestra parte con l'email della schermata, se c'e' gia' */
+  $("email-reset").value = $("email").value.trim();
+  $("dialog-password").showModal();
+  setTimeout(() => $("email-reset").focus(), 60);
+};
+
+$("reset-annulla").onclick = () => $("dialog-password").close();
+
+$("reset-invia").onclick = async () => {
+  const email = $("email-reset").value.trim();
+
+  if (!email) {
+    $("email-reset").focus();
+    $("email-reset").setCustomValidity("Scrivi il tuo indirizzo email");
+    $("email-reset").reportValidity();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    $("email-reset").setCustomValidity("Questo indirizzo non e' completo: scrivilo tutto, per esempio nome@gmail.com");
+    $("email-reset").reportValidity();
+    return;
+  }
+  $("email-reset").setCustomValidity("");
+
+  const bottone = $("reset-invia");
+  const testoPrima = bottone.textContent;
+  bottone.disabled = true;
+  bottone.textContent = "Mando l'email…";
+
+  const { error } = await DB.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  bottone.disabled = false;
+  bottone.textContent = testoPrima;
+
+  if (error) {
+    $("email-reset").setCustomValidity(traduciErrore(error.message));
+    $("email-reset").reportValidity();
+    return;
+  }
+  $("dialog-password").close();
+  messaggioAccesso("Ti ho mandato un'email a " + email +
+    ": apri il link che contiene per scegliere la nuova password.", "ok");
+};
+
+$("btn-google").onclick = async () => {
+  const { error } = await DB.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) messaggioAccesso(traduciErrore(error.message), "errore");
+};
+
+$("btn-profilo").onclick = () => { window.location.href = "./modifica-profilo.html"; };
+
+$("btn-esci").onclick = async () => {
+  await DB.auth.signOut();
+  /* si ricarica da zero: cosi' non resta in memoria nulla dell'account precedente */
+  spunte = new Map();
+  utente = null;
+  window.location.replace(window.location.pathname);
+};
+
+function traduciErrore(m) {
+  m = String(m || "");
+  if (/Invalid login credentials/i.test(m)) return "Email o password non corretti.";
+  if (/Email not confirmed/i.test(m))     return "Devi prima confermare l'email che ti abbiamo inviato.";
+  if (/User already registered/i.test(m)) return "Questa email è già registrata: usa Entra.";
+  if (/Password should be at least/i.test(m)) return "La password è troppo corta.";
+  if (/Failed to fetch|network/i.test(m)) return "Nessuna connessione: controlla la rete e riprova.";
+  if (/Unable to validate email|invalid format/i.test(m)) return "L'indirizzo email non e' completo o non e' valido.";
+  if (/User not found/i.test(m)) return "Non risulta nessun account con questo indirizzo.";
+  return m;
+}
+
+/* ------------------------------------------------------------------- spunte */
+async function caricaSpunte() {
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
+  if (error) throw error;
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
+}
+
+async function salvaSpunta(cimaId, fattaIl, note, invernale) {
+  const { error } = await DB.from("spunte").upsert(
+    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
+    { onConflict: "user_id,cima_id" }
+  );
+  if (error) throw error;
+  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
+}
+
+async function cancellaSpunta(cimaId) {
+  const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
+  if (error) throw error;
+  spunte.delete(cimaId);
+}
+
+/* spunta o toglie la spunta. Nient'altro: data e note sono un gesto separato */
+async function toggle(cimaId) {
+  try {
+    if (spunte.has(cimaId)) {
+      await cancellaSpunta(cimaId);
+      avviso("Spunta tolta.", "ok");
+    } else {
+      await salvaSpunta(cimaId, null, "", false);   /* spuntare e basta: nessuna data */
+      avviso("Cima spuntata.", "ok");
+    }
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+
+function apriDiario(cimaId) {
+  cimaInModifica = cimaId;
+  const cima = CIME.find(c => c.id === cimaId);
+  const esistente = spunte.get(cimaId);
+  $("d-titolo").textContent = cima.n;
+  /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
+  $("d-data").value = (esistente && esistente.fatta_il) || "";
+  $("d-note").placeholder = "Compagni, tempo, via seguita…";
+  $("d-note").value = (esistente && esistente.note) || "";
+  $("dialog-diario").showModal();
+}
+
+$("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
+
+$("d-mappa").onclick = () => {
+  if (!cimaInModifica) return;
+  window.location.href = "./mappa.html?cima=" + cimaInModifica;
+};
+
+/* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
+async function salvaCima(cimaId, data, note, invernale, etichetta) {
+  $("dialog-diario").close();
+  cimaInModifica = null;
+  try {
+    /* data vuota = nessuna data salvata (null), non "oggi" */
+    await salvaSpunta(cimaId, data || null, note || "", invernale);
+    avviso(etichetta, "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+/* salva con quello che c'e' nel modulo */
+$("d-salva").onclick = () => {
+  const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
+  const inv = $("d-invernale").checked;
+  const note = $("d-note").value.trim();
+  const etichetta = data
+    ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
+    : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
+  salvaCima(cimaInModifica, data, note, inv, etichetta);
+};
+
+/* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
+$("lista").addEventListener("click", e => {
+  const d = e.target.closest("[data-id]");
+  if (!d || d.tagName === "INPUT") return;
+  if (d.classList.contains("apri-mappa")) {
+    e.preventDefault();
+    window.location.href = "./mappa.html?cima=" + d.dataset.id;
+    return;
+  }
+  if (d.classList.contains("nota-cima")) {
+    e.preventDefault();
+    apriDiario(Number(d.dataset.id));
+  }
+});
+
+
+/* --------------------------------------------------------------- rendering */
+function render() {
+  const q = $("cerca").value.trim().toLowerCase();
+  const anno = String(new Date().getFullYear());
+
+  const fatte = spunte.size;
+  const fatteNormale = CIME.filter(c => c.s === "normale" && spunte.has(c.id)).length;
+  const fatteAlp = CIME.filter(c => c.s === "alpinistiche" && spunte.has(c.id)).length;
+  const fatteViet = CIME.filter(c => c.s === "vietate" && spunte.has(c.id)).length;
+  const fatteInv  = [...spunte.values()].filter(s => s.invernale).length;
+
+  $("s-fatte").textContent = fatte;
+  $("s-fatte-sub").textContent = "su " + TOT;
+  $("s-232").textContent = fatteNormale;
+  $("s-232-sub").textContent = "su " + N_NORMALE;
+  $("s-mancanti").textContent = N_NORMALE - fatteNormale;
+  $("s-mancanti-sub").textContent = "su " + N_NORMALE;
+  $("s-alp").textContent = fatteAlp + " / " + N_ALP;
+  $("s-viet").textContent = fatteViet + " / " + N_VIET;
+  $("s-inv").textContent = fatteInv;
+
+  /* tabella per catena montuosa */
+  let html = '<table>' +
+    '<thead><tr><th>Catena montuosa</th><th>TOTALI / FATTE / RESTANTI / INVERNALI</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0;
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
+    const tot = CIME.filter(c => c.g === g.nome);
+    const f = tot.filter(c => spunte.has(c.id)).length;
+    tf += f; tt += tot.length;
+    const completo = f === tot.length && tot.length > 0;
+    const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
+    ti += invCat;
+    html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
+            `<td class="num"><span>${tot.length}</span><span>${f}</span><span>${tot.length - f}</span><span>${invCat}</span></td></tr>`;
+  });
+  html += `</tbody><tfoot><tr><td>Totale</td><td class="num"><span>${tt}</span><span>${tf}</span><span>${tt - tf}</span><span>${ti}</span></td></tr></tfoot></table>`;
+  $("gruppi").innerHTML = html;
+
+  /* elenco */
+  let out = "";
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
+    const lista = CIME.filter(c => c.g === g.nome).filter(c => {
+      if (!mostraVietate && c.s === "vietate") return false;
+      if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
+      if (filtro === "fatte") return spunte.has(c.id);
+      if (filtro === "da-fare") return !spunte.has(c.id);
+      if (filtro === "anno") return spunte.has(c.id) && String(spunte.get(c.id).fatta_il).slice(0, 4) === anno;
+      if (filtro === "invernali") return spunte.has(c.id) && spunte.get(c.id).invernale;
+      return true;
+    }).sort((a, b) => b.q - a.q);
+
+    if (!lista.length) return;
+    const fatteGruppo = CIME.filter(c => c.g === g.nome && spunte.has(c.id)).length;
+    const totGruppo = CIME.filter(c => c.g === g.nome).length;
+    out += `<div class="catena">`;
+    out += `<div class="riga-catena"><h3>${esc(g.nome)}</h3><span>${fatteGruppo} / ${totGruppo} fatte</span></div>`;
+
+    const viet = lista.filter(c => c.s === "vietate").length;
+    const alp  = lista.filter(c => c.s === "alpinistiche").length;
+    if (alp || viet) {
+      out += `<div class="note-catena">`;
+      if (alp)  out += `<p class="nota-alpinistiche">${alp} alpinistiche: richiedono attrezzatura e preparazione.</p>`;
+      if (viet) out += `<p class="nota-vietate">${viet} in riserva integrale o vietate: informati prima di partire.</p>`;
+      out += `</div>`;
+    }
+
+    out += `<div class="griglia">`;
+
+    lista.forEach(c => {
+      const sp = spunte.get(c.id);
+      /* sotto il nome: la data se c'e', il badge invernale, la nota */
+      const pezzi = [];
+      if (sp && sp.fatta_il) pezzi.push(dataIT(sp.fatta_il));
+      if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
+      if (sp && sp.note) pezzi.push(esc(sp.note));
+      const dettaglio = pezzi.length
+        ? `<span class="dettaglio-uscita">${pezzi.join(" · ")}</span>`
+        : "";
+      const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
+        .filter(Boolean).join(" ");
+      const data = sp
+        ? `<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
+        : "";
+      /* localizza questa cima sulla mappa, con la sua scheda gia' aperta */
+      const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
+      out += `<label class="${cls}">
+        <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
+        <span class="nome">${esc(c.n)}${dettaglio}</span>
+        <span class="icone-cima">${data}${mappaCima}</span>
+        <span class="quota">${c.q} m</span>
+      </label>`;
+    });
+    out += `</div></div>`;
+  });
+  $("lista").innerHTML = out || '<p class="vuoto">Nessuna cima corrisponde alla ricerca.</p>';
+
+  $("lista").querySelectorAll("input[type=checkbox]").forEach(ch => {
+    ch.onchange = () => toggle(Number(ch.dataset.id));
+  });
+
+}
+
+$("cerca").oninput = render;
+document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll(".filtri button").forEach(x => x.classList.toggle("attivo", x === b));
+  render();
+});
+
+/* ------------------------------------------------- esporta / importa / scheda */
+$("btn-esporta").onclick = () => {
+  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
+  const blob = new Blob([dati], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "appennino-2000-" + oggiISO() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  avviso(`Esportate ${spunte.size} cime nel file ${a.download}`, "ok");
+};
+
+const campoFile = $("file-spunte");
+$("btn-importa").onclick = () => campoFile.click();
+
+campoFile.onchange = async () => {
+  const file = campoFile.files && campoFile.files[0];
+  if (!file) return;
+  try {
+    const dati = JSON.parse(await file.text());
+    if (!Array.isArray(dati)) throw new Error("formato inatteso");
+    const righe = [];
+    dati.forEach(d => {
+      if (typeof d === "number") {                       // vecchio formato del file originale
+        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
+      } else if (d && typeof d.id === "number") {
+        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
+      }
+    });
+    if (!righe.length) throw new Error("nessuna spunta riconosciuta");
+    const { error } = await DB.from("spunte").upsert(righe, { onConflict: "user_id,cima_id" });
+    if (error) throw error;
+    await caricaSpunte();
+    render();
+    avviso(`Importate ${righe.length} cime da ${file.name}`, "ok");
+  } catch (e) {
+    avviso("File non valido: serve un file esportato da Appennino 2000.", "errore");
+  }
+  campoFile.value = "";
+};
+
+$("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
+
+$("btn-sincronizza").onclick = async () => {
+  $("btn-sincronizza").disabled = true;
+  avvisoStato("Sincronizzazione…");
+  try {
+    await caricaSpunte();
+    render();
+    avvisoStato("Aggiornato adesso.", "ok");
+  } catch (e) {
+    avvisoStato("Sincronizzazione non riuscita: " + traduciErrore(e.message), "errore");
+  }
+  $("btn-sincronizza").disabled = false;
+};
+
+/* ------------------------------------------------------------------ avvio */
+async function entra(utenteLoggato) {
+  utente = utenteLoggato;
+
+  /* si riparte sempre da zero: nessun dato dell'account precedente in memoria */
+  spunte = new Map();
+  $("lista").innerHTML = "";
+  $("gruppi").innerHTML = "";
+  $("statistiche").classList.add("nascosto");
+  $("azioni").classList.add("nascosto");
+  $("blocco-elenco").classList.add("nascosto");
+  $("attesa-dati").classList.remove("nascosto");
+
+  $("schermata-accesso").classList.add("nascosto");
+  $("caricamento").classList.add("nascosto");
+  $("app").classList.remove("nascosto");
+
+  /* il nome nella barra: il nome del profilo, la parte prima della chiocciola, o l'email intera */
+  const meta = (utente.user_metadata && utente.user_metadata.nome) || "";
+  const prima = (utente.email || "").split("@")[0];
+  const nomeBreve = meta || prima;
+  $("nome-utente").textContent = nomeBreve.charAt(0).toUpperCase() + nomeBreve.slice(1);
+  avvisoStato("");
+
+  try {
+    await caricaSpunte();
+  } catch (e) {
+    avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
+  }
+
+  /* la scelta sulle cime in riserva integrale sta nel profilo.
+     Se il profilo non si legge, si prova con la funzione pubblica: cosi'
+     la spunta vale anche quando la tabella non e' accessibile. */
+  try {
+    const { data: pr0 } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    if (pr0) mostraVietate = pr0.mostra_vietate !== false;
+  } catch (e) { /* si prova piu' sotto */ }
+
+  /* riga di controllo: dice a schermo quale file gira e cosa ha letto dalla spunta */
+  try {
+    let letto = "non letto";
+    if (typeof pr0 !== "undefined" && pr0) letto = String(pr0.mostra_vietate);
+    avvisoStato("preferenza riserve integrali: " + letto + " · cime nascoste: " + (!mostraVietate ? "si" : "no"), "ok");
+  } catch (e) { /* niente: e' solo un controllo */ }
+
+  /* i dati sono pronti: adesso si mostra tutto */
+  $("attesa-dati").classList.add("nascosto");
+  $("statistiche").classList.remove("nascosto");
+  $("azioni").classList.remove("nascosto");
+  $("blocco-elenco").classList.remove("nascosto");
+  render();
+  /* ridisegno di sicurezza: la preferenza puo' essere arrivata dopo il primo disegno */
+  setTimeout(render, 0);
+
+  /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
+  DB.channel("spunte-sync")
+    .on("postgres_changes", { event: "*", schema: "public", table: "spunte", filter: "user_id=eq." + utente.id },
+        () => { caricaSpunte().then(render).catch(() => {}); })
+    .subscribe();
+}
+
+/* ===========================================================================
+   Ritorno da un link di reset password.
+   Quando si clicca il link dell'email, Supabase riporta l'utente al sito con
+   un codice nell'indirizzo (#access_token=...&type=recovery). L'app se ne
+   accorge e lo porta da sola alla pagina dove scegliere la password nuova:
+   l'utente clicca e non deve fare altro.
+   ========================================================================== */
+/* ---------------------------------------------------------------------------
+   Ritorno da un link di reset password.
+   Due casi, ed entrambi devono finire sulla pagina della nuova password:
+   1) il link e' fresco   -> c'e' un codice nell'indirizzo
+   2) il link e' gia' stato usato -> la sessione e' aperta ma il codice non c'e'
+   Senza questo, il caso 2 lascerebbe l'utente sulla home con l'accesso fatto:
+   e' la cosa che non ha senso e che qui evitiamo.
+   --------------------------------------------------------------------------- */
+function eUnRitornoDaReset() {
+  const hash = window.location.hash || "";
+  const cerca = window.location.search || "";
+  if (!hash && !cerca) return false;
+  if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
+  if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
+  if (/error_description=/i.test(hash) && /recovery/i.test(hash)) return true;
+  return false;
+}
+
+function vaiAllaPaginaPassword() {
+  try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
+  window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
+}
+
+if (eUnRitornoDaReset()) {
+  vaiAllaPaginaPassword();
+} else {
+  /* se arrivo da un reset ma il codice non c'e' piu' (link gia' usato),
+     lo segnala un piccolo contrassegno lasciato dall'app: in quel caso
+     porto comunque l'utente alla pagina della password.
+     Lo leggo dal salvataggio locale, che sopravvive al ricaricamento. */
+  let daReset = null;
+  try { daReset = sessionStorage.getItem("daReset"); } catch (e) {}
+  const inReset = /nuova-password|reset/i.test(document.referrer || "");
+
+  if (daReset === "si" || inReset) {
+    try { sessionStorage.removeItem("daReset"); } catch (e) {}
+    /* solo se non e' ancora sulla pagina giusta e se la sessione e' attiva
+       (cioe' il link l'ha gia' autenticato): allora lo riporto ai campi. */
+    DB.auth.getSession().then(function (r) {
+      const attiva = !!(r && r.data && r.data.session);
+      if (attiva) window.location.replace("./nuova-password.html");
+    }).catch(function () {});
+  }
+}
+
+async function avvia() {
+  if (SUPABASE_URL.startsWith("INCOLLA")) {
+    $("caricamento").innerHTML =
+      "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
+    return;
+  }
+  const { data } = await DB.auth.getSession();
+  if (data && data.session) entra(data.session.user);
+  else {
+    $("caricamento").classList.add("nascosto");
+    $("schermata-accesso").classList.remove("nascosto");
+  }
+  DB.auth.onAuthStateChange((evento, sessione) => {
+    if (evento === "SIGNED_IN" && sessione && !utente) entra(sessione.user);
+    if (evento === "SIGNED_OUT") { utente = null; }
+  });
+}
+
+/* ====================== ricerca utenti pubblici (semplice) =================
+   Un blocco unico, tutto qui: il pulsante apre la sezione, il tasto Cerca
+   chiama la funzione del database e disegna i risultati. Nessun collegamento
+   automatico mentre si scrive, cosi' non ci sono punti dove rompersi.
+   ========================================================================== */
+
+/* le funzioni del database disponibili:
+   cerca_utenti(termine)  -> nome, soprannome, regione, foto_path, social, fatte
+   conteggi_cime(sopr)    -> fatte, totali, mancanti, alpinistiche, vietate, invernali
+   cime_di(sopr)          -> cima_id, nome, quota, gruppo, sezione               */
+
+async function faiRicerca() {
+  const stato = document.getElementById("stato-utenti");
+  const cont  = document.getElementById("risultati-utenti");
+  const campo = document.getElementById("cerca-utenti");
+  const termine = (campo.value || "").trim();
+
+  cont.innerHTML = "";
+  document.getElementById("confronto").classList.add("nascosto");
+
+  if (!termine) {
+    stato.textContent = "Scrivi un nome, un cognome o un soprannome.";
+    stato.className = "avviso errore";
+    return;
+  }
+
+  stato.textContent = "Cerco…";
+  stato.className = "avviso";
+
+  try {
+    /* controllo di partenza: la libreria di Supabase e' caricata? */
+    const risposta = await DB.rpc("cerca_utenti", { termine: termine });
+
+    /* il database risponde? e con cosa? lo diciamo in chiaro */
+    if (risposta.error) throw risposta.error;
+    const utenti = risposta.data || [];
+
+    if (!utenti.length) {
+      stato.textContent = "Nessun utente trovato con «" + termine + "».";
+      stato.className = "avviso errore";
+      return;
+    }
+    stato.textContent = utenti.length === 1 ? "1 utente trovato" : utenti.length + " utenti trovati";
+    stato.className = "avviso ok";
+
+    utenti.forEach(u => {
+      const iniziale = (u.nome || u.soprannome || "?").trim().charAt(0).toUpperCase();
+      const scheda = document.createElement("div");
+      scheda.className = "scheda-utente";
+
+      const foto = document.createElement("span");
+      foto.className = "senza-foto";
+      foto.textContent = iniziale;
+      if (u.foto_path) {
+        const im = document.createElement("img");
+        im.alt = "";
+        im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + u.foto_path;
+        im.onerror = () => im.replaceWith(foto);
+        scheda.appendChild(im);
+      } else {
+        scheda.appendChild(foto);
+      }
+
+      const dati = document.createElement("div");
+      dati.className = "dati";
+      const b = document.createElement("b");
+      b.textContent = u.nome || u.soprannome || "Senza nome";
+      const s = document.createElement("span");
+      s.textContent = (u.regione ? u.regione + " · " : "") + "@" + (u.soprannome || "");
+      dati.appendChild(b); dati.appendChild(s);
+      scheda.appendChild(dati);
+
+      const num = document.createElement("div");
+      num.className = "num";
+      const nb = document.createElement("b"); nb.textContent = u.fatte ?? 0;
+      const ns = document.createElement("span"); ns.textContent = "cime";
+      num.appendChild(nb); num.appendChild(ns);
+      scheda.appendChild(num);
+
+      const comandi = document.createElement("div");
+      comandi.className = "comandi-utente";
+
+      const bottone = document.createElement("button");
+      bottone.type = "button";
+      bottone.className = "mini";
+      bottone.textContent = "Confronta";
+      bottone.onclick = () => mostraConfronto(u);
+      comandi.appendChild(bottone);
+
+      /* apre la sua pagina pubblica: foto, regione, social e i suoi contatori */
+      const apri = document.createElement("button");
+      apri.type = "button";
+      apri.className = "mini";
+      apri.textContent = "Profilo";
+      apri.onclick = () => {
+        if (!u.soprannome) return;
+        window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(u.soprannome);
+      };
+      comandi.appendChild(apri);
+
+      scheda.appendChild(comandi);
+
+      cont.appendChild(scheda);
+    });
+  } catch (e) {
+    stato.textContent = "Ricerca non riuscita: " + (e.message || e);
+    stato.className = "avviso errore";
+  }
+}
+
+async function mostraConfronto(u) {
+  const box = document.getElementById("confronto");
+  box.classList.remove("nascosto");
+  box.innerHTML = "<p>Carico i dati di " + (u.nome || u.soprannome) + "…</p>";
+
+  try {
+    const a = await DB.rpc("conteggi_cime", { soprannome_utente: u.soprannome });
+    const b = await DB.rpc("cime_di",       { soprannome_utente: u.soprannome });
+    if (a.error) throw a.error;
+    if (b.error) throw b.error;
+
+    const suo = (Array.isArray(a.data) ? a.data[0] : a.data) || {};
+    const sueCime = b.data || [];
+
+    const mie = new Set(spunte.keys());
+    const mieiInvernali = [...spunte.values()].filter(s => s.invernale).length;
+
+    /* i miei numeri si contano dalle mie spunte: non si copiano da nessuna parte */
+    const mieNormali = CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length;
+    const mieAlp = CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length;
+    const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
+
+    box.innerHTML =
+      "<h3>" + (u.nome || u.soprannome) + "</h3>" +
+      "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
+        "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
+        "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
+        "<span class='cifra mia' style='color:#8a8578'>tu</span></div>" +
+      "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
+      "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
+      "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
+      "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>" +
+      "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
+      "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
+
+    document.getElementById("chiudi-confronto").onclick = () => {
+      box.classList.add("nascosto");
+      box.innerHTML = "";
+    };
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    box.innerHTML = "<p class='avviso errore'>Confronto non riuscito: " + (e.message || e) + "</p>";
+  }
+}
+
+/* --------- i due pulsanti: si collegano qui, alla fine del file --------- */
+document.getElementById("btn-utenti").onclick = function () {
+  const sez = document.getElementById("sezione-utenti");
+  const era = !sez.classList.contains("nascosto");
+  sez.classList.toggle("nascosto", era);
+  if (!era) {
+    sez.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("cerca-utenti").value = "";
+    document.getElementById("risultati-utenti").innerHTML = "";
+    document.getElementById("stato-utenti").textContent = "";
+    document.getElementById("cerca-utenti").focus();
+  }
+};
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* la ricerca automatica pulisce i risultati */
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* l'elenco torna completo */
+  aggiornaX("cerca", "x-cime");
+};
+
+/* la x si mostra solo quando c'e' del testo */
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca", "x-cime");
+};
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
+
+document.getElementById("btn-cerca-utenti").onclick = faiRicerca;
+
+document.getElementById("cerca-utenti").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); faiRicerca(); }
+});
+
+/* ------------------- ricerca mentre scrivi (con un po' di attesa) -------------
+   I risultati compaiono da soli mezzo secondo dopo che hai smesso di scrivere,
+   senza premere Cerca. Si parte da due lettere in su, per non interrogare il
+   database a ogni tasto. Se svuoti il campo, l'elenco si pulisce.
+   --------------------------------------------------------------------------- */
+let attesaRicerca = null;
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  const termine = (this.value || "").trim();
+  clearTimeout(attesaRicerca);
+
+  if (termine.length === 0) {
+    document.getElementById("risultati-utenti").innerHTML = "";
+    document.getElementById("confronto").classList.add("nascosto");
+    document.getElementById("stato-utenti").textContent =
+      "Scrivi un nome, un cognome o un soprannome.";
+    document.getElementById("stato-utenti").className = "avviso";
+    return;
+  }
+  if (termine.length < 2) return;   /* con una lettera sola si aspetta */
+
+  attesaRicerca = setTimeout(faiRicerca, 500);
+});
+
+/* =========================================== fine ricerca utenti ========= */
+
+avvia();
+</script>
+</body>
+</html>
