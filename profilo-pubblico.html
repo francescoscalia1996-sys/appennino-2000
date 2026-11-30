@@ -182,7 +182,7 @@ async function caricaFotoProfilo() {
 caricaFotoProfilo();
 
 /* profilo senza dati, non pubblico, o soprannome sbagliato */
-function mostraNonPubblico() {
+function mostraNonPubblico(motivo) {
   document.getElementById("nome").textContent = "Profilo non disponibile";
   document.getElementById("regione").classList.add("nascosto");
   document.getElementById("blocco-social").classList.add("nascosto");
@@ -191,7 +191,10 @@ function mostraNonPubblico() {
     if (el) el.textContent = "—";
   });
   const avviso = document.getElementById("avviso-cime");
-  if (avviso) avviso.textContent = "Questo profilo non esiste oppure non e' stato reso pubblico.";
+  if (avviso) {
+    avviso.textContent = motivo || "Questo profilo non esiste oppure non e' stato reso pubblico.";
+    avviso.className = "avviso errore";
+  }
 }
 
 /* toglie la schermata di attesa: la usa anche il caso "profilo non disponibile" */
@@ -223,10 +226,16 @@ function disegnaSocial(elenco) {
 async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data } = await DB.from("profili")
+    const { data: righe, error: eProf } = await DB.from("profili")
       .select("nome, soprannome, regione, presentazione, social")
-      .eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
-    if (!data) { $finitoCarica(); mostraNonPubblico(); return; }
+      .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
+    if (eProf) throw eProf;
+    const data = (righe && righe[0]) || null;
+    if (!data) {
+      $finitoCarica();
+      mostraNonPubblico("Stavo cercando il soprannome \"" + SOPRANNOME + "\" tra i profili pubblici e non l'ho trovato.");
+      return;
+    }
 
     /* il nome e cognome mostrato e' quello scritto nella pagina di modifica */
     if (data.nome && data.nome.trim()) document.getElementById("nome").textContent = data.nome;
