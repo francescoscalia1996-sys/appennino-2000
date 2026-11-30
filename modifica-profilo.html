@@ -84,6 +84,17 @@
                font-weight:600; text-shadow:0 1px 0 rgba(255,255,255,.75);
                background:linear-gradient(180deg, #ffffff 0%, #f7f1e8 46%, #e6d8c6 52%, #d9c7b1 100%);
                box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  .campo-occhio { position:relative; display:block; max-width:420px; }
+  .campo-occhio input { width:100%; padding-right:2.6rem; }
+  .occhio { position:absolute; right:.4rem; top:50%; transform:translateY(-50%);
+            width:2rem; height:2rem; border:0; border-radius:50%; background:#ece6db;
+            color:#4a3524; font-size:1rem; cursor:pointer; display:flex;
+            align-items:center; justify-content:center; }
+  .occhio:hover { background:#ddd4c4; }
+  .occhio.attivo { background:#7a5230; color:#fff; }
+  .pass-avviso { min-height:1.3em; margin:.4rem 0 .8rem; font-size:.92rem; font-weight:600; }
+  .pass-avviso.ok { color:#2f7d32; }
+  .pass-avviso.errore { color:#8e1b1b; }
 </style>
 </head>
 <body>
@@ -196,9 +207,18 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <p class="aiuto">Serve solo se vuoi sostituire la password con cui entri.
   La nuova deve avere almeno 6 caratteri.</p>
   <label for="pass-nuova">Nuova password</label>
-  <input type="password" id="pass-nuova" placeholder="almeno 6 caratteri" autocomplete="new-password">
+  <span class="campo-occhio">
+    <input type="password" id="pass-nuova" placeholder="almeno 6 caratteri" autocomplete="new-password">
+    <button type="button" class="occhio" id="occhio-nuova" aria-label="Mostra la password"
+            title="Mostra o nascondi">&#128065;</button>
+  </span>
   <label for="pass-bis">Ripeti la nuova password</label>
-  <input type="password" id="pass-bis" placeholder="riscrivila" autocomplete="new-password">
+  <span class="campo-occhio">
+    <input type="password" id="pass-bis" placeholder="riscrivila" autocomplete="new-password">
+    <button type="button" class="occhio" id="occhio-bis" aria-label="Mostra la password"
+            title="Mostra o nascondi">&#128065;</button>
+  </span>
+  <p id="pass-avviso" class="pass-avviso">&nbsp;</p>
   <div class="barra">
     <button type="button" id="cambia-password" class="principale">Cambia la password</button>
   </div>
