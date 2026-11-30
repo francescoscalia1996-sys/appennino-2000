@@ -697,8 +697,6 @@ $("btn-google").onclick = async () => {
   if (error) messaggioAccesso(traduciErrore(error.message), "errore");
 };
 
-$("btn-profilo").onclick = () => { window.location.href = "./modifica-profilo.html"; };
-
 /* ------------------------------------------------------- l'ingranaggio */
 const menuImp = $("menu-impostazioni");
 const btnImp = $("btn-ingranaggio");
@@ -739,9 +737,9 @@ function apriUtenti() {
 
 $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
 $("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
-$("m-sincronizza").onclick = () => { chiudiMenu(); $("btn-sincronizza").click(); };
+$("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
-$("m-esci").onclick        = () => { chiudiMenu(); $("btn-esci").click(); };
+$("m-esci").onclick        = () => { chiudiMenu(); esci(); };
 $("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
 
 /* ------------------------------------------------ segnala un problema */
@@ -787,13 +785,13 @@ $("seg-invia").onclick = async () => {
   $("seg-invia").disabled = false;
 };
 
-$("btn-esci").onclick = async () => {
+async function esci() {
   await DB.auth.signOut();
   /* si ricarica da zero: cosi' non resta in memoria nulla dell'account precedente */
   spunte = new Map();
   utente = null;
   window.location.replace(window.location.pathname);
-};
+}
 
 function traduciErrore(m) {
   m = String(m || "");
@@ -1060,8 +1058,7 @@ campoFile.onchange = async () => {
 
 $("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
 
-$("btn-sincronizza").onclick = async () => {
-  $("btn-sincronizza").disabled = true;
+async function sincronizza() {
   avvisoStato("Sincronizzazione…");
   try {
     await caricaSpunte();
@@ -1070,8 +1067,7 @@ $("btn-sincronizza").onclick = async () => {
   } catch (e) {
     avvisoStato("Sincronizzazione non riuscita: " + traduciErrore(e.message), "errore");
   }
-  $("btn-sincronizza").disabled = false;
-};
+}
 
 /* ------------------------------------------------------------------ avvio */
 async function entra(utenteLoggato) {
