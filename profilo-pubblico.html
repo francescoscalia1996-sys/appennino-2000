@@ -253,7 +253,8 @@ async function caricaProfilo() {
     /* i dati sono pronti: adesso si mostra la testata */
     document.getElementById("attesa").classList.add("nascosto");
     document.getElementById("testata").classList.remove("nascosto");
-    document.getElementById("sezione-cime").classList.remove("nascosto");
+    /* la sezione delle cime si mostra solo dopo i contatori, quando
+       la scelta sulle riserve integrali e' gia' stata applicata */
   } catch (e) { $finitoCarica(); }
 }
 caricaProfilo();
@@ -303,6 +304,8 @@ async function caricaConteggi() {
         if (casella && casella.parentElement) casella.parentElement.classList.add("nascosto");
       }
     } catch (e) { /* in caso di dubbio, si mostra */ }
+
+    document.getElementById("sezione-cime").classList.remove("nascosto");
 
     const perc = r.totali ? Math.round(r.fatte / r.totali * 100) : 0;
     const barra = document.getElementById("barra");
