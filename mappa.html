@@ -20,6 +20,8 @@
                 background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
                 box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
   .torna-home:hover { filter:brightness(1.04); }
+  .comandi-testa { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+  button.torna-home { cursor:pointer; font-family:inherit; }
   .filtri { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
   .filtri button { padding:.45rem .85rem; border:1px solid #ddd8cc; border-radius:20px;
                    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
@@ -59,7 +61,10 @@
 <div class="testa">
   <div class="riga-testa">
     <h1>Mappa delle cime</h1>
-    <a class="torna-home" href="./index.html">&#8962; Torna alla Home</a>
+    <span class="comandi-testa">
+      <button type="button" class="torna-home" id="btn-panoramica">&#9968; Panoramica</button>
+      <a class="torna-home" href="./index.html">&#8962; Torna alla Home</a>
+    </span>
   </div>
   <div class="cerca-riga">
     <input type="text" id="cerca-cima" placeholder="Cerca una cima..."
@@ -96,8 +101,9 @@ const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 
 const COLORI = { normale:"#ffffff", alpinistiche:"#f3d3d3", vietate:"#e8d3c2" };
 const BORDI  = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
-/* colore del segnalino per tipo di cima · le fatte diventano un pallino bianco */
-const PIN_COLORE = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
+/* FATTE: goccia nel colore della categoria (normale grigio, alpinistica rosso,
+   riserva integrale marrone).  DA FARE: stessa forma, ma piu' scura e spenta. */
+const PIN_COLORE = { normale:"#5a5750", alpinistiche:"#6e1414", vietate:"#3f2a18" };
 
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
 function segnalino(colore) {
@@ -274,6 +280,13 @@ campo.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   if (!e.target.closest(".cerca-riga")) boxSugg.classList.add("nascosto");
 });
+
+/* "Panoramica": torna a inquadrare tutte le 264 cime, come all'apertura */
+document.getElementById("btn-panoramica").onclick = () => {
+  mappa.closePopup();
+  mappa.fitBounds(CIME.map(c => [c.lat, c.lon]), { padding: [30, 30] });
+  /* i filtri restano quelli scelti: cambia solo l'inquadratura */
+};
 
 document.querySelectorAll(".filtri button").forEach(b => {
   b.onclick = () => {
