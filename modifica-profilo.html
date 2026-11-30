@@ -57,10 +57,8 @@
   .voce .nome { font-weight:600; font-size:.92rem; }
   .voce .link { font-size:.8rem; color:#777; word-break:break-all; }
   .voce .comandi { margin-left:auto; display:flex; gap:.25rem; flex:none; }
-  .conferma-link { min-height:1.4em; margin:.8rem 0 .1rem; font-size:.9rem;
-                   color:#555; word-break:break-all; }
-  .conferma-salva { min-height:1.4em; margin:.8rem 0 .4rem; font-size:.95rem;
-                    font-weight:600; color:var(--verde); }
+  .conferma-salva { min-height:1.4em; margin:.8rem 0 .4rem; font-size:.92rem;
+                    font-weight:600; color:var(--verde); word-break:break-all; }
   .avviso { font-size:.9rem; margin:.6rem 0; min-height:1.2em; }
   .avviso.ok { color:var(--verde); }
   .avviso.errore { color:#a33; }
@@ -195,7 +193,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   </div>
   <p id="avviso-scheda" class="avviso"></p>
 
-  <p id="conferma-link" class="conferma-link">&nbsp;</p>
   <p id="conferma-salva" class="conferma-salva">&nbsp;</p>
 
   <div class="barra">
@@ -385,12 +382,12 @@ $("copia-link").onclick = async () => {
   try {
     await navigator.clipboard.writeText(link);
     avviso("Link copiato: " + link, "ok");
-    const cl = document.getElementById("conferma-link");
-    if (cl) cl.textContent = "Link copiato: " + link;
+    const conf = document.getElementById("conferma-salva");
+    if (conf) conf.textContent = "Link copiato: " + link;
   } catch (e) {
     avviso("Il tuo link e': " + link, "ok");
-    const cl = document.getElementById("conferma-link");
-    if (cl) cl.textContent = "Il tuo link: " + link;
+    const conf = document.getElementById("conferma-salva");
+    if (conf) conf.textContent = "Il tuo link: " + link;
   }
 };
 
