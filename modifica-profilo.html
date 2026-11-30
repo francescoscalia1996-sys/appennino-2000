@@ -125,17 +125,7 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <label for="presentazione">Due righe su di te (facoltative)</label>
   <textarea id="presentazione" placeholder="Escursionista, appassionato di cime sopra i 2000 metri..."></textarea>
 
-  <label>Foto profilo (facoltativa)</label>
-  <p class="sottotitolo" style="margin:.15rem 0 .5rem">La scegli dal telefono o dal computer. Compare
-  in tondo sulla tua pagina pubblica. Se non la carichi, in pagina non si vede nessun riquadro vuoto.</p>
-  <div class="foto-blocco">
-    <img id="anteprima" class="anteprima nascosto" alt="Anteprima della foto profilo">
-    <div class="foto-comandi">
-      <input type="file" id="foto-file" accept="image/*" hidden>
-      <button type="button" id="foto-scegli" class="principale">Scegli una foto</button>
-      <button type="button" id="foto-togli" class="nascosto">Rimuovi foto</button>
-      <div id="foto-stato" class="aiuto"></div>
-    </div>
+
   </div>
 
   <h2>I miei social</h2>
@@ -236,53 +226,10 @@ const NOMI = {"instagram": "Instagram", "facebook": "Facebook", "strava": "Strav
 
 let utente = null;
 let social = [];
-let fotoScelta = null;        // file scelto, non ancora caricato
-let fotoDaTogliere = false;   // l'utente vuole rimuovere la foto salvata
-let fotoSalvata = null;       // percorso della foto attualmente nel profilo
-const BUCKET = "foto-profilo";
-const LATO = 100;             // lato lungo in pixel della foto profilo (compressione massima)
 
-async function riduci(file) {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scala = Math.min(1, LATO / Math.max(bmp.width, bmp.height));
-    if (scala === 1 && file.size < 300 * 1024) return file;
-    const cv = document.createElement("canvas");
-    cv.width = Math.round(bmp.width * scala);
-    cv.height = Math.round(bmp.height * scala);
-    const ctx = cv.getContext("2d");
-    ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
-    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.78));
-    return blob ? new File([blob], "profilo.jpg", { type: "image/jpeg" }) : file;
-  } catch (e) { return file; }
-}
 
 /* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
-function urlPubblica(percorso) {
-  return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + percorso;
-}
 
-function mostraFoto() {
-  const img = $("anteprima");
-  const togli = $("foto-togli");
-  const stato = $("foto-stato");
-  if (fotoScelta) {
-    img.src = URL.createObjectURL(fotoScelta);
-    img.classList.remove("nascosto");
-    stato.textContent = "Foto scelta: " + Math.round(fotoScelta.size / 1024) + " KB. Verra' caricata al salvataggio.";
-    togli.classList.remove("nascosto");
-  } else if (fotoSalvata && !fotoDaTogliere) {
-    img.src = urlPubblica(fotoSalvata) + "?v=" + Date.now();
-    img.classList.remove("nascosto");
-    stato.textContent = "Foto attuale del profilo.";
-    togli.classList.remove("nascosto");
-  } else {
-    img.removeAttribute("src");
-    img.classList.add("nascosto");
-    stato.textContent = fotoDaTogliere ? "La foto verra' rimossa al salvataggio." : "";
-    togli.classList.add("nascosto");
-  }
-}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -301,20 +248,6 @@ function avviso(t, tipo) {
   el.className = "conferma-salva" + (tipo === "errore" ? " errore" : "");
 }
 
-$("foto-scegli").onclick = () => $("foto-file").click();
-$("foto-file").onchange = () => {
-  const f = $("foto-file").files && $("foto-file").files[0];
-  if (!f) return;
-  fotoScelta = f;
-  fotoDaTogliere = false;
-  mostraFoto();
-};
-$("foto-togli").onclick = () => {
-  fotoScelta = null;
-  fotoDaTogliere = true;
-  $("foto-file").value = "";
-  mostraFoto();
-};
 
 function disegnaSocial() {
   const cont = $("elenco");
@@ -411,14 +344,9 @@ async function carica() {
 
   /* si riparte da zero: nessun dato dell'account precedente nei campi */
   social = [];
-  fotoSalvata = null;
-  fotoScelta = null;
-  fotoDaTogliere = false;
   ["nome", "soprannome", "regione", "presentazione"].forEach(id => $(id).value = "");
   $("pubblico").checked = false;
   $("stato-soprannome").textContent = "";
-  $("anteprima").classList.add("nascosto");
-  $("foto-togli").classList.add("nascosto");
   disegnaSocial();
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
@@ -429,8 +357,6 @@ async function carica() {
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
     $("mostra-vietate").checked = data.mostra_vietate !== false;
-    fotoSalvata = data.foto_path || null;
-    mostraFoto();
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
@@ -450,30 +376,6 @@ $("salva").onclick = async () => {
   if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
   $("salva").disabled = true;
 
-  /* la foto prima: se fallisce, non salviamo un profilo senza foto */
-  let percorsoFoto = fotoDaTogliere ? null : fotoSalvata;
-  try {
-    if (fotoScelta) {
-      avviso("Carico la foto...");
-      const ridotta = await riduci(fotoScelta);
-      const nuova = utente.id + "/profilo-" + Date.now() +
-                    (ridotta.type === "image/png" ? ".png" : ".jpg");
-      const { error: errUp } = await DB.storage.from(BUCKET)
-        .upload(nuova, ridotta, { upsert: true, contentType: ridotta.type });
-      if (errUp) throw errUp;
-      if (fotoSalvata && fotoSalvata !== nuova) await DB.storage.from(BUCKET).remove([fotoSalvata]);
-      percorsoFoto = nuova;
-      fotoSalvata = nuova;
-    } else if (fotoDaTogliere && fotoSalvata) {
-      await DB.storage.from(BUCKET).remove([fotoSalvata]);
-      fotoSalvata = null;
-    }
-  } catch (e) {
-    $("salva").disabled = false;
-    avviso("Foto non caricata: " + e.message, "errore");
-    return;
-  }
-
   avviso("Salvo...");
   const soprannome = pulisciSoprannome($("soprannome").value);
   if (!soprannome) { avviso("Scegli un soprannome per la tua pagina pubblica.", "errore"); $("salva").disabled = false; return; }
@@ -489,7 +391,6 @@ $("salva").onclick = async () => {
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
-    foto_path: percorsoFoto,
     social: social,
     pubblico: $("pubblico").checked,
     mostra_vietate: $("mostra-vietate").checked
@@ -497,10 +398,6 @@ $("salva").onclick = async () => {
   const { error } = await DB.from("profili").upsert(riga, { onConflict: "id" });
   $("salva").disabled = false;
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
-  fotoScelta = null;
-  fotoDaTogliere = false;
-  $("foto-file").value = "";
-  mostraFoto();
   /* la conferma compare SOLO in basso, non in alto */
   testoConferma("Profilo salvato. La tua pagina e' aggiornata.");
 };
@@ -609,11 +506,7 @@ $("elimina-account").onclick = async () => {
     const r1 = await DB.from("spunte").delete().eq("user_id", utente.id);
     if (r1.error) throw r1.error;
 
-    /* 2. la foto profilo, se c'e' */
-    if (fotoSalvata) {
-      await DB.storage.from("foto-profilo").remove([fotoSalvata]);
-    }
-
+  
     /* 3. il profilo */
     const r3 = await DB.from("profili").delete().eq("id", utente.id);
     if (r3.error) throw r3.error;
