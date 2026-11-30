@@ -608,8 +608,8 @@ $("elimina-account").onclick = async () => {
     if (r1.error) throw r1.error;
 
     /* 2. la foto profilo, se c'e' */
-    if (foto_salvata) {
-      await DB.storage.from("foto-profilo").remove([foto_salvata]);
+    if (fotoSalvata) {
+      await DB.storage.from("foto-profilo").remove([fotoSalvata]);
     }
 
     /* 3. il profilo */
