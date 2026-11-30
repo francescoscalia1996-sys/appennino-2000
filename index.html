@@ -1009,7 +1009,7 @@ async function entra(utenteLoggato) {
   if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
 
   avvisoStato("preferenza riserve integrali: " + valoreLetto +
-              " · cime nascoste: " + (!mostraVietate ? "si" : "no"), "ok");
+              " · cime nascoste: " + (mostraVietate ? "no" : "si"), "ok");
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
@@ -1017,8 +1017,9 @@ async function entra(utenteLoggato) {
   $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
   render();
-  /* ridisegno di sicurezza: la preferenza puo' essere arrivata dopo il primo disegno */
-  setTimeout(render, 0);
+  /* la preferenza si applica adesso: il primo disegno puo' essere avvenuto prima
+     che fosse letta, quindi si ridisegna l'elenco immediatamente dopo */
+  render();
 
   /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
   DB.channel("spunte-sync")
