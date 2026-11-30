@@ -100,8 +100,7 @@
 <div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
-  <div class="numero"><b id="n-totali">—</b><span>Cime totali</span>
-    <button type="button" class="consulta" data-elenco="totali">Vedi</button></div>
+  <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
   <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
   <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
@@ -398,19 +397,14 @@ document.querySelectorAll(".consulta").forEach(b => {
       } else if (tipo === "inv") {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale).sort((x, y) => y.quota - x.quota);
-      } else {
-        /* totali e restanti: servono tutte le cime, non solo quelle fatte */
+      } else if (tipo === "mancanti") {
+        /* le restanti: servono tutte le cime, non solo quelle fatte */
         const { data: tutte, error } = await DB.from("cime")
-          .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
+          .select("id, nome, quota, sezione").order("quota", { ascending: false });
         if (error) throw error;
-        if (tipo === "totali") {
-          titolo = "Tutte le cime sopra i 2000 m";
-          righe = (tutte || []).map(c => ({ nome: c.nome, quota: c.quota }));
-        } else {
-          titolo = "Cime che restano da fare";
-          righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                              .map(c => ({ nome: c.nome, quota: c.quota }));
-        }
+        titolo = "Cime che restano da fare";
+        righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
+                            .map(c => ({ nome: c.nome, quota: c.quota }));
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
