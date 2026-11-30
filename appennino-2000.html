@@ -420,7 +420,7 @@
 
   <h2>Legenda</h2>
   <div class="legenda">
-    <span class="leg-bianca"><i></i>CIME FATTE</span>
+    <span class="leg-bianca"><i></i>Cime fatte</span>
     <span class="leg-alp"><i></i>Alpinistica</span>
     <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
   </div>
@@ -816,7 +816,8 @@ function render() {
   let out = "";
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const lista = CIME.filter(c => c.g === g.nome).filter(c => {
-      if (!mostraVietate && c.s === "vietate") return false;
+      /* le cime in riserva integrale restano SEMPRE nell'elenco della home:
+         la spunta agisce sulla pagina pubblica, non qui */
       if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
       if (filtro === "fatte") return spunte.has(c.id);
       if (filtro === "da-fare") return !spunte.has(c.id);
@@ -1008,17 +1009,12 @@ async function entra(utenteLoggato) {
 
   if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
 
-  avvisoStato("preferenza riserve integrali: " + valoreLetto +
-              " · cime nascoste: " + (mostraVietate ? "no" : "si"), "ok");
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
   $("statistiche").classList.remove("nascosto");
   $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
-  render();
-  /* la preferenza si applica adesso: il primo disegno puo' essere avvenuto prima
-     che fosse letta, quindi si ridisegna l'elenco immediatamente dopo */
   render();
 
   /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
