@@ -814,13 +814,10 @@ function render() {
 
   /* elenco */
   let out = "";
-  let vietateMostrate = 0;   /* quante cime in riserva integrale finiscono in elenco */
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const lista = CIME.filter(c => c.g === g.nome).filter(c => {
-      if (c.s === "vietate") {
-        if (mostraVietate === false) return false;   /* la spunta e' tolta: si nascondono */
-        vietateMostrate++;                           /* altrimenti si contano */
-      }
+      /* le cime in riserva integrale restano SEMPRE nell'elenco della home:
+         la spunta agisce sulla pagina pubblica, non qui */
       if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
       if (filtro === "fatte") return spunte.has(c.id);
       if (filtro === "da-fare") return !spunte.has(c.id);
@@ -1012,11 +1009,6 @@ async function entra(utenteLoggato) {
 
   if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
 
-  const vietateInElenco = mostraVietate
-    ? N_VIET
-    : 0;
-  avvisoStato("preferenza riserve integrali: " + valoreLetto +
-              " · cime in riserva mostrate: " + vietateInElenco + " su " + N_VIET, "ok");
 
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
