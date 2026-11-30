@@ -240,6 +240,9 @@ const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/* presa rapida degli elementi: serve a tutto il resto dello script */
+const $ = id => document.getElementById(id);
+
 const COLORI = { instagram:"#E1306C", facebook:"#1877F2", strava:"#FC4C02", youtube:"#FF0000",
                  tiktok:"#111", wikiloc:"#F5A623", locus:"#2E7D32", mapy:"#E4002B", outdooractive:"#009B4E", komoot:"#6AA127", linkedin:"#0A66C2",
                  telegram:"#229ED9", whatsapp:"#25D366", altro:"#7a5230" };
@@ -280,7 +283,6 @@ let social = [];
 /* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
 
 
-const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function testoConferma(testo) {
