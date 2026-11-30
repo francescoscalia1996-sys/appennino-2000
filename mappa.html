@@ -11,7 +11,15 @@
   * { box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222; margin:0; }
   .testa { padding:.9rem 1rem .7rem; background:#fff; border-bottom:1px solid #e8e4da; }
-  .testa h1 { font-size:1.15rem; margin:0 0 .55rem; }
+  .riga-testa { display:flex; justify-content:space-between; align-items:center;
+                gap:.8rem; flex-wrap:wrap; margin:0 0 .55rem; }
+  .testa h1 { font-size:1.15rem; margin:0; }
+  .torna-home { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+                border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
+                white-space:nowrap;
+                background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+                box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  .torna-home:hover { filter:brightness(1.04); }
   .filtri { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
   .filtri button { padding:.45rem .85rem; border:1px solid #ddd8cc; border-radius:20px;
                    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
@@ -19,7 +27,7 @@
                    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
   .filtri button.attivo { background:linear-gradient(180deg,#8d6039,#7a5230 54%,#66432a);
                           color:#fff; border-color:#5c3d22; }
-  #mappa { height:calc(100vh - 124px); width:100%; }
+  #mappa { height:calc(100vh - 92px); width:100%; }
   .nav { display:flex; gap:.5rem; padding:.6rem 1rem; background:#fff; border-top:1px solid #e8e4da; }
   .nav a { text-decoration:none; font-size:.9rem; color:#4a3524; font-weight:600;
            border:1px solid #b9a48c; border-radius:20px; padding:.5rem .95rem;
@@ -36,7 +44,10 @@
 <body>
 
 <div class="testa">
-  <h1>Mappa delle cime</h1>
+  <div class="riga-testa">
+    <h1>Mappa delle cime</h1>
+    <a class="torna-home" href="./index.html">&#8962; Torna alla Home</a>
+  </div>
   <div class="filtri">
     <button data-f="tutte" class="attivo">Tutte</button>
     <button data-f="fatte">Fatte</button>
@@ -49,9 +60,7 @@
 
 <div id="mappa"></div>
 
-<div class="nav">
-  <a href="./index.html">&#8962; Torna alla Home</a>
-</div>
+
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
