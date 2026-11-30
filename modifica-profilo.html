@@ -59,6 +59,7 @@
   .voce .comandi { margin-left:auto; display:flex; gap:.25rem; flex:none; }
   .conferma-salva { min-height:1.4em; margin:.8rem 0 .4rem; font-size:.92rem;
                     font-weight:600; color:var(--verde); word-break:break-all; }
+  .conferma-salva.errore { color:#8e1b1b; }
   .avviso { font-size:.9rem; margin:.6rem 0; min-height:1.2em; }
   .avviso.ok { color:var(--verde); }
   .avviso.errore { color:#a33; }
@@ -169,7 +170,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   </div>
   <p id="conteggio-social" class="aiuto"></p>
   <div id="elenco"></div>
-  <p id="avviso" class="avviso"></p>
 
   <h2>Cosa vedere nell'app</h2>
   <label class="voce" style="cursor:pointer">
@@ -287,7 +287,19 @@ function mostraFoto() {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function avviso(t, tipo) { const el = $("avviso"); el.textContent = t; el.className = "avviso " + (tipo || ""); }
+function testoConferma(testo) {
+  const el = document.getElementById("conferma-salva");
+  if (el) el.textContent = testo;
+}
+
+/* tutti i messaggi della pagina compaiono nella zona in basso,
+   quella tra "Scheda di viaggio" e i pulsanti */
+function avviso(t, tipo) {
+  const el = document.getElementById("conferma-salva");
+  if (!el) return;
+  el.textContent = t;
+  el.className = "conferma-salva" + (tipo === "errore" ? " errore" : "");
+}
 
 $("foto-scegli").onclick = () => $("foto-file").click();
 $("foto-file").onchange = () => {
@@ -379,15 +391,12 @@ $("copia-link").onclick = async () => {
   if (!s) { avviso("Prima scegli un soprannome e salva.", "errore"); return; }
   const link = location.origin + location.pathname.replace("modifica-profilo.html", "")
              + "profilo-pubblico.html?u=" + s;
+  /* il messaggio compare SOLO in basso, nella zona tra la scheda e i pulsanti */
   try {
     await navigator.clipboard.writeText(link);
-    avviso("Link copiato: " + link, "ok");
-    const conf = document.getElementById("conferma-salva");
-    if (conf) conf.textContent = "Link copiato: " + link;
+    testoConferma("Link copiato: " + link);
   } catch (e) {
-    avviso("Il tuo link e': " + link, "ok");
-    const conf = document.getElementById("conferma-salva");
-    if (conf) conf.textContent = "Il tuo link: " + link;
+    testoConferma("Il tuo link: " + link);
   }
 };
 
@@ -492,15 +501,8 @@ $("salva").onclick = async () => {
   fotoDaTogliere = false;
   $("foto-file").value = "";
   mostraFoto();
-  avviso("Profilo salvato. La tua pagina e' aggiornata.", "ok");
-  /* la conferma si scrive sotto il pulsante della scheda, dove deve apparire */
-  try {
-    const conf = document.getElementById("conferma-salva");
-    if (conf) {
-      conf.textContent = "Profilo salvato. La tua pagina e' aggiornata.";
-      conf.classList.remove("nascosto");
-    }
-  } catch (e) {}
+  /* la conferma compare SOLO in basso, non in alto */
+  testoConferma("Profilo salvato. La tua pagina e' aggiornata.");
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
