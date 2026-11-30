@@ -78,6 +78,29 @@ const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 
 const COLORI = { normale:"#ffffff", alpinistiche:"#f3d3d3", vietate:"#e8d3c2" };
 const BORDI  = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
+/* colore del segnalino per tipo di cima · le fatte diventano un pallino bianco */
+const PIN_COLORE = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
+
+/* segnalino a goccia, disegnato qui: cambia solo il colore */
+function segnalino(colore) {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="' + colore + '" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+/* pallino bianco grande per le cime fatte */
+function pallinoBianco() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">' +
+    '<circle cx="17" cy="17" r="14" fill="#ffffff" stroke="#8a8578" stroke-width="3"/>' +
+    '<circle cx="17" cy="17" r="4.5" fill="#8a8578"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
 const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva integrale o vietata" };
 
 let spunte = new Set();
@@ -113,13 +136,15 @@ function disegna() {
 
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
-    const segno = L.circleMarker([c.lat, c.lon], {
-      radius: fatta ? 8 : 6,
-      color: BORDI[c.s],
-      weight: fatta ? 3 : 2,
-      fillColor: COLORI[c.s],
-      fillOpacity: fatta ? 1 : 0.9
+    /* segnalino a goccia per tutte le cime, col colore della categoria;
+       quelle fatte diventano un pallino bianco grande. */
+    const icona = L.icon({
+      iconUrl: fatta ? pallinoBianco() : segnalino(PIN_COLORE[c.s]),
+      iconSize:    fatta ? [34, 34] : [30, 42],
+      iconAnchor:  fatta ? [17, 17] : [15, 41],
+      popupAnchor: fatta ? [0, -14] : [0, -38]
     });
+    const segno = L.marker([c.lat, c.lon], { icon: icona });
     segno.bindPopup(
       '<div class="scheda-cima">' +
         '<b>' + c.n + '</b>' +
