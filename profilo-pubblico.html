@@ -27,6 +27,16 @@
   .numero span { font-size:.85rem; color:#555; }
   .barra { background:#e5e1d8; border-radius:20px; height:11px; overflow:hidden; margin:.7rem 0 .3rem; }
   .barra i { display:block; height:100%; background:var(--verde); width:0; transition:width .6s ease; }
+  .numero .consulta { margin-top:.55rem; padding:.3rem .6rem; font-size:.78rem;
+    border:1px solid var(--bordo); border-radius:16px; background:#faf6f0;
+    color:var(--verde); cursor:pointer; font-weight:600; }
+  .numero .consulta:hover { filter:brightness(.97); }
+  .elenco { margin:1rem 0 0; }
+  .elenco h3 { margin:.2rem 0 .6rem; font-size:1rem; color:var(--verde); }
+  .elenco ul { list-style:none; padding:0; margin:0; }
+  .elenco li { display:flex; justify-content:space-between; gap:.8rem;
+               padding:.45rem .2rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
+  .elenco .q { color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .barra-testo { font-size:.85rem; color:#666; }
   .social { display:flex; gap:.55rem; flex-wrap:wrap; }
   .social a { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none;
@@ -90,13 +100,20 @@
 <div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
-  <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
-  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span></div>
-  <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span></div>
-  <div class="numero"><b id="n-viet">—</b><span>Riserva integrale</span></div>
-  <div class="numero"><b id="n-inv">—</b><span>Invernale</span></div>
+  <div class="numero"><b id="n-totali">—</b><span>Cime totali</span>
+    <button type="button" class="consulta" data-elenco="totali">Vedi</button></div>
+  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
+    <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
+    <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
+  <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
+    <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
+  <div class="numero"><b id="n-viet">—</b><span>Riserva integrale</span>
+    <button type="button" class="consulta" data-elenco="viet">Vedi</button></div>
+  <div class="numero"><b id="n-inv">—</b><span>Invernale</span>
+    <button type="button" class="consulta" data-elenco="inv">Vedi</button></div>
 </div>
+<div id="elenco" class="elenco nascosto"></div>
 <div class="barra"><i id="barra"></i></div>
 <p class="barra-testo" id="barra-testo"></p>
 </div>
@@ -329,6 +346,79 @@ async function caricaConteggi() {
     avviso.className = "avviso errore";
   }
 }
+/* ------------------------------------------------ gli elenchi delle caselle */
+let cimeProfilo = null;   /* le cime fatte, lette una volta sola */
+
+async function leggiCime() {
+  if (cimeProfilo) return cimeProfilo;
+  const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+  const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
+  if (error) throw error;
+  cimeProfilo = data || [];
+  return cimeProfilo;
+}
+
+function disegnaElenco(titolo, righe) {
+  const box = document.getElementById("elenco");
+  if (!righe.length) {
+    box.innerHTML = "<h3>" + titolo + "</h3><p class=\"caricando\">Nessuna cima in questo elenco.</p>";
+  } else {
+    let html = "<h3>" + titolo + " (" + righe.length + ")</h3><ul>";
+    righe.forEach(c => {
+      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+    });
+    html += "</ul>";
+    box.innerHTML = html;
+  }
+  box.classList.remove("nascosto");
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.querySelectorAll(".consulta").forEach(b => {
+  b.onclick = async () => {
+    const box = document.getElementById("elenco");
+    box.classList.remove("nascosto");
+    box.innerHTML = "<p class=\"caricando\">Preparo l'elenco…</p>";
+    try {
+      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+      const fatte = await leggiCime();
+      const fatti = new Set(fatte.map(c => c.cima_id));
+      const tipo = b.dataset.elenco;
+      let righe = [], titolo = "";
+
+      if (tipo === "fatte") {
+        titolo = "Cime fatte";
+        righe = fatte.slice().sort((x, y) => y.quota - x.quota);
+      } else if (tipo === "alp") {
+        titolo = "Cime alpinistiche fatte";
+        righe = fatte.filter(c => c.sezione === "alpinistiche").sort((x, y) => y.quota - x.quota);
+      } else if (tipo === "viet") {
+        titolo = "Cime in riserva integrale o vietate fatte";
+        righe = fatte.filter(c => c.sezione === "vietate").sort((x, y) => y.quota - x.quota);
+      } else if (tipo === "inv") {
+        titolo = "Cime fatte in invernale";
+        righe = fatte.filter(c => c.invernale).sort((x, y) => y.quota - x.quota);
+      } else {
+        /* totali e restanti: servono tutte le cime, non solo quelle fatte */
+        const { data: tutte, error } = await DB.from("cime")
+          .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
+        if (error) throw error;
+        if (tipo === "totali") {
+          titolo = "Tutte le cime sopra i 2000 m";
+          righe = (tutte || []).map(c => ({ nome: c.nome, quota: c.quota }));
+        } else {
+          titolo = "Cime che restano da fare";
+          righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
+                              .map(c => ({ nome: c.nome, quota: c.quota }));
+        }
+      }
+      disegnaElenco(titolo, righe);
+    } catch (e) {
+      box.innerHTML = "<p class=\"caricando\">Elenco non disponibile: " + esc(e.message || e) + "</p>";
+    }
+  };
+});
+
 /* i contatori partono per conto loro: nessun errore precedente li puo' fermare */
 window.addEventListener("DOMContentLoaded", caricaConteggi);
 if (document.readyState !== "loading") caricaConteggi();
