@@ -1002,7 +1002,8 @@ function eUnRitornoDaReset() {
 }
 
 if (eUnRitornoDaReset()) {
-  /* si passa subito alla pagina della nuova password, portandosi dietro il codice */
+  /* si passa subito alla pagina della nuova password, portandosi dietro il codice.
+     Nella stessa scheda: cosi' l'utente torna indietro e ritrova la pagina. */
   window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
 }
 
