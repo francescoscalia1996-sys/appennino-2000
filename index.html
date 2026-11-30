@@ -413,7 +413,6 @@
   </section>
 
   <div class="azioni" id="azioni">
-    <button id="btn-mappa">Mappa delle cime</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
@@ -1055,8 +1054,6 @@ campoFile.onchange = async () => {
   }
   campoFile.value = "";
 };
-
-$("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
 
 async function sincronizza() {
   avvisoStato("Sincronizzazione…");
