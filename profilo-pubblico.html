@@ -264,31 +264,39 @@ async function caricaConteggi() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
-    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
-    if (error) throw error;
-    const r = Array.isArray(data) ? data[0] : data;
-    if (!r) { avviso.textContent = "Contatori non disponibili al momento."; return; }
-    document.getElementById("n-fatte").textContent    = r.fatte;
-    document.getElementById("n-totali").textContent   = r.totali;
-    document.getElementById("n-mancanti").textContent = r.mancanti;
-    document.getElementById("n-alp").textContent      = r.alpinistiche;
-    document.getElementById("n-viet").textContent     = r.vietate;
 
-    /* se l'utente ha scelto di non mostrare le cime in riserva integrale,
-       il contatore sparisce anche dalla sua pagina pubblica */
-    try {
-      const pref = await DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
-      const mostra = pref.error ? true : (pref.data !== false);
-      const casella = document.getElementById("n-viet");
-      if (casella) casella.closest(".numero").classList.toggle("nascosto", !mostra);
-    } catch (e) { /* in caso di dubbio, si mostra */ }
-    document.getElementById("n-inv").textContent      = r.invernali;
-    const perc = r.totali ? Math.round(r.fatte / r.totali * 100) : 0;
+    /* i numeri si contano dalle cime vere, non dal totale salvato nel profilo:
+       cosi' restano giusti anche per i profili vecchi o non aggiornati */
+    const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
+    if (error) throw error;
+    const cime = data || [];
+
+    const tot = 264;
+    const fatte = cime.length;
+    const alp = cime.filter(c => c.sezione === "alpinistiche").length;
+    const viet = cime.filter(c => c.sezione === "vietate").length;
+    const inv = cime.filter(c => c.invernale).length;
+
+    document.getElementById("n-fatte").textContent    = fatte;
+    document.getElementById("n-totali").textContent   = tot;
+    document.getElementById("n-mancanti").textContent = tot - fatte;
+    document.getElementById("n-alp").textContent      = alp;
+    document.getElementById("n-viet").textContent     = viet;
+    document.getElementById("n-inv").textContent      = inv;
+
+    /* il contatore delle cime in riserva integrale resta sempre visibile:
+       la scelta dell'utente riguarda l'elenco delle cime, non questo numero */
+    const perc = tot ? Math.round(fatte / tot * 100) : 0;
     document.getElementById("barra").style.width = perc + "%";
     document.getElementById("barra-testo").textContent =
       perc + "% delle cime sopra i 2000 m dell'Appennino";
     avviso.textContent = "";
   } catch (e) {
+    /* se il conteggio non riesce, si scrive il motivo invece di lasciare i puntini */
+    ["n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.textContent === "…") el.textContent = "—";
+    });
     avviso.textContent = "Non riesco a leggere i contatori adesso.";
   }
 }
