@@ -65,6 +65,7 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
+  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -265,13 +266,19 @@ caricaProfilo();
 (function collegaIndietro() {
   const b = document.getElementById("btn-indietro");
   if (!b) return;
+
+  /* si arriva da "Guarda la pagina" (pagina del profilo) o dalla ricerca utenti?
+     Solo nel primo caso ha senso tornare alla pagina del profilo. */
+  const da = document.referrer || "";
+  const dalMioProfilo = da.indexOf("modifica-profilo") !== -1;
+
+  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+
+  b.classList.remove("nascosto");
   b.onclick = function (e) {
     e.preventDefault();
-    if (window.history.length > 1 && document.referrer) {
-      window.history.back();
-    } else {
-      window.location.href = "./index.html";
-    }
+    if (window.history.length > 1) { window.history.back(); }
+    else { window.location.href = "./modifica-profilo.html"; }
   };
 })();
 
