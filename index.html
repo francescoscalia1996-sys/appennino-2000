@@ -985,6 +985,27 @@ async function entra(utenteLoggato) {
     .subscribe();
 }
 
+/* ===========================================================================
+   Ritorno da un link di reset password.
+   Quando si clicca il link dell'email, Supabase riporta l'utente al sito con
+   un codice nell'indirizzo (#access_token=...&type=recovery). L'app se ne
+   accorge e lo porta da sola alla pagina dove scegliere la password nuova:
+   l'utente clicca e non deve fare altro.
+   ========================================================================== */
+function eUnRitornoDaReset() {
+  const hash = window.location.hash || "";
+  const cerca = window.location.search || "";
+  if (!hash && !cerca) return false;
+  if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
+  if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
+  return false;
+}
+
+if (eUnRitornoDaReset()) {
+  /* si passa subito alla pagina della nuova password, portandosi dietro il codice */
+  window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
+}
+
 async function avvia() {
   if (SUPABASE_URL.startsWith("INCOLLA")) {
     $("caricamento").innerHTML =
