@@ -39,6 +39,19 @@
   .scheda-cima .tipo { font-size:.82rem; color:#777; }
   .scheda-cima a { display:inline-block; margin-top:.55rem; font-size:.85rem; color:#7a5230; font-weight:600; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
+  .cerca-riga { position:relative; margin:0 0 .5rem; }
+  #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
+                border:1px solid #cbbda8; border-radius:10px; background:#fff; color:#222; }
+  #cerca-cima:focus { outline:2px solid #7a5230; outline-offset:1px; }
+  .suggerimenti { position:absolute; z-index:1000; left:0; top:calc(100% + 3px);
+                  width:100%; max-width:420px; max-height:290px; overflow-y:auto;
+                  background:#fff; border:1px solid #ddd8cc; border-radius:10px;
+                  box-shadow:0 6px 16px rgba(60,40,20,.18); }
+  .suggerimenti div { padding:.5rem .75rem; font-size:.9rem; cursor:pointer;
+                      display:flex; justify-content:space-between; gap:.7rem; }
+  .suggerimenti div:hover, .suggerimenti div.scelto { background:#f7f1e8; }
+  .suggerimenti .cat { color:#8a8578; font-size:.8rem; white-space:nowrap; }
+  .suggerimenti p { margin:.6rem .75rem; font-size:.88rem; color:#8a8578; }
 </style>
 </head>
 <body>
@@ -47,6 +60,11 @@
   <div class="riga-testa">
     <h1>Mappa delle cime</h1>
     <a class="torna-home" href="./index.html">&#8962; Torna alla Home</a>
+  </div>
+  <div class="cerca-riga">
+    <input type="text" id="cerca-cima" placeholder="Cerca una cima..."
+           autocomplete="off" spellcheck="false" data-lpignore="true">
+    <div id="suggerimenti" class="suggerimenti nascosto"></div>
   </div>
   <div class="filtri">
     <button data-f="tutte" class="attivo">Tutte</button>
@@ -194,6 +212,68 @@ async function avvia() {
     }
   }
 }
+
+/* ------------------------------------------------- ricerca di una cima */
+const campo = document.getElementById("cerca-cima");
+const boxSugg = document.getElementById("suggerimenti");
+let trovate = [];       /* le cime dell'ultimo elenco mostrato */
+
+const senzaAccenti = s => String(s).toLowerCase()
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function cerca(testo) {
+  const q = senzaAccenti(testo).trim();
+  if (q.length < 2) { boxSugg.classList.add("nascosto"); trovate = []; return; }
+
+  trovate = CIME.filter(c => senzaAccenti(c.n).includes(q))
+                .sort((a, b) => b.q - a.q)
+                .slice(0, 12);
+
+  if (!trovate.length) {
+    boxSugg.innerHTML = "<p>Nessuna cima trovata.</p>";
+  } else {
+    boxSugg.innerHTML = trovate.map((c, i) =>
+      '<div data-i="' + i + '"><span>' + c.n + '</span>' +
+      '<span class="cat">' + c.g + ' · ' + c.q + ' m</span></div>').join("");
+    boxSugg.querySelectorAll("div[data-i]").forEach(d => {
+      d.onclick = () => vaiA(trovate[Number(d.dataset.i)]);
+    });
+  }
+  boxSugg.classList.remove("nascosto");
+}
+
+/* porta la mappa sulla cima e apre la sua scheda */
+function vaiA(c) {
+  if (!c) return;
+  boxSugg.classList.add("nascosto");
+  campo.value = c.n;
+  mappa.setView([c.lat, c.lon], 14);
+  L.popup({ maxWidth: 260 })
+    .setLatLng([c.lat, c.lon])
+    .setContent(
+      '<div class="scheda-cima">' +
+        '<b>' + c.n + '</b>' +
+        '<span class="quota">' + c.q + ' m</span>' +
+        '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
+        (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta</div>' : '') +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
+        '" target="_blank" rel="noopener">Portami qui</a>' +
+      '</div>')
+    .openOn(mappa);
+}
+
+campo.addEventListener("input", () => cerca(campo.value));
+
+/* Invio sceglie la prima cima dell'elenco · Esc chiude i suggerimenti */
+campo.addEventListener("keydown", e => {
+  if (e.key === "Enter" && trovate.length) { vaiA(trovate[0]); }
+  if (e.key === "Escape") { boxSugg.classList.add("nascosto"); }
+});
+
+/* un clic fuori chiude l'elenco */
+document.addEventListener("click", e => {
+  if (!e.target.closest(".cerca-riga")) boxSugg.classList.add("nascosto");
+});
 
 document.querySelectorAll(".filtri button").forEach(b => {
   b.onclick = () => {
