@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elimina account — Appennino 2000</title>
+<style>
+  :root { --verde:#7a5230; --rosso:#8e1b1b; --sfondo:#f5f3ee; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:620px; margin:0 auto; padding:1.1rem 1rem 2rem; }
+  .navigazione { display:flex; justify-content:space-between; align-items:center;
+                 gap:.6rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .link-home { text-decoration:none; font-size:.92rem; color:#4a3524; font-weight:600;
+               border:1px solid #b9a48c; border-radius:20px; padding:.5rem 1rem;
+               background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+               box-shadow:0 2px 3px rgba(60,40,20,.18); }
+  h1 { font-size:1.4rem; margin:0 0 .5rem; }
+  .riquadro { background:#fff; border:1px solid #e5c5c5; border-left:5px solid var(--rosso);
+              border-radius:12px; padding:1rem 1.1rem; margin:1rem 0; }
+  .riquadro h2 { margin:0 0 .5rem; font-size:1.05rem; color:var(--rosso); }
+  .riquadro ul { margin:.5rem 0 .8rem; padding-left:1.1rem; }
+  .riquadro li { margin:.25rem 0; font-size:.95rem; }
+  .aiuto { font-size:.92rem; color:#55524a; }
+  label { display:block; font-weight:600; font-size:.95rem; margin:1rem 0 .3rem; }
+  input[type=text] { width:100%; max-width:420px; padding:.65rem .8rem; font-size:1rem;
+                     border:1px solid #cbbda8; border-radius:10px; }
+  button.pericolo { padding:.6rem 1.2rem; font-size:1rem; font-weight:700; border:0;
+                    border-radius:22px; background:linear-gradient(180deg,#a82626,#8e1b1b 54%,#761414);
+                    color:#fff; cursor:pointer; }
+  button.pericolo:disabled { opacity:.55; cursor:default; }
+  button.annulla { padding:.6rem 1.2rem; font-size:1rem; border:1px solid #b9a48c;
+                   border-radius:22px; background:#fff; color:#4a3524; cursor:pointer;
+                   text-decoration:none; display:inline-block; }
+  .barra { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:1rem; }
+  .avviso { min-height:1.3em; margin:.8rem 0 0; font-size:.95rem; font-weight:600; }
+  .avviso.ok { color:#2f7d32; }
+  .avviso.errore { color:#8e1b1b; }
+  .nascosto { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="navigazione">
+  <a class="link-home" href="./modifica-profilo.html">&#8592; Torna al profilo</a>
+</div>
+
+<h1>Elimina account</h1>
+
+<div class="riquadro">
+  <h2>Qualcosa da sapere prima</h2>
+  <p class="aiuto">Eliminando l'account spariscono <b>per sempre</b>:</p>
+  <ul>
+    <li>tutte le tue <b>spunte</b> e il diario delle uscite</li>
+    <li>la tua <b>pagina pubblica</b> e il link che hai condiviso</li>
+    <li>il tuo <b>accesso</b> ad Appennino 2000</li>
+  </ul>
+  <p class="aiuto">L'operazione non si puo' annullare: non c'e' un modo per recuperare
+  le cime spuntate dopo la cancellazione.</p>
+</div>
+
+<button type="button" id="apri-conferma" class="pericolo">Elimina il mio account</button>
+
+<div id="conferma" class="nascosto">
+  <label for="conferma-testo">
+    Per confermare, scrivi <b>ELIMINA</b> nel campo qui sotto
+  </label>
+  <input type="text" id="conferma-testo" placeholder="ELIMINA" autocomplete="off"
+         spellcheck="false" data-lpignore="true">
+
+  <div class="barra">
+    <button type="button" id="elimina-account" class="pericolo" disabled>
+      S&igrave;, elimina tutto
+    </button>
+    <button type="button" id="annulla" class="annulla">No, torna indietro</button>
+  </div>
+</div>
+
+<p id="avviso-elimina" class="avviso"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+let utente = null;
+
+/* la doppia conferma: prima si apre, poi si scrive ELIMINA */
+$("apri-conferma").onclick = () => {
+  $("conferma").classList.remove("nascosto");
+  $("apri-conferma").classList.add("nascosto");
+  $("conferma-testo").focus();
+};
+
+$("conferma-testo").addEventListener("input", () => {
+  const giusto = $("conferma-testo").value.trim().toUpperCase() === "ELIMINA";
+  $("elimina-account").disabled = !giusto;
+});
+
+$("annulla").onclick = () => {
+  $("conferma").classList.add("nascosto");
+  $("apri-conferma").classList.remove("nascosto");
+  $("conferma-testo").value = "";
+  $("elimina-account").disabled = true;
+};
+
+$("elimina-account").onclick = async () => {
+  const avviso = $("avviso-elimina");
+  if (!utente) {
+    avviso.textContent = "Devi essere collegato per eliminare l'account.";
+    avviso.className = "avviso errore";
+    return;
+  }
+  $("elimina-account").disabled = true;
+  avviso.textContent = "Elimino i tuoi dati\u2026";
+  avviso.className = "avviso";
+
+  try {
+    /* 1. le spunte */
+    const r1 = await DB.from("spunte").delete().eq("user_id", utente.id);
+    if (r1.error) throw r1.error;
+
+    /* 2. il profilo */
+    const r3 = await DB.from("profili").delete().eq("id", utente.id);
+    if (r3.error) throw r3.error;
+
+    /* 3. l'accesso vero e proprio */
+    const r4 = await DB.rpc("elimina_mio_account");
+    if (r4.error) {
+      avviso.innerHTML = "Dati eliminati. Per chiudere anche l'accesso, scrivi a chi amministra " +
+        "l'app: <b>" + (r4.error.message || r4.error) + "</b>";
+      avviso.className = "avviso errore";
+      return;
+    }
+
+    await DB.auth.signOut();
+    avviso.textContent = "Account eliminato. Grazie di aver camminato con Appennino 2000.";
+    avviso.className = "avviso ok";
+    setTimeout(() => { window.location.href = "./index.html"; }, 2500);
+  } catch (e) {
+    avviso.textContent = "Non riuscito: " + (e.message || e);
+    avviso.className = "avviso errore";
+    $("elimina-account").disabled = false;
+  }
+};
+
+/* se non sei collegato, la pagina lo dice subito */
+(async () => {
+  const { data } = await DB.auth.getSession();
+  if (!data || !data.session) {
+    utente = null;
+    $("avviso-elimina").textContent =
+      "Devi essere collegato ad Appennino 2000 per eliminare l'account.";
+    $("avviso-elimina").className = "avviso errore";
+    $("apri-conferma").disabled = true;
+    return;
+  }
+  utente = data.session.user;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La mia scheda di viaggio — Appennino 2000</title>
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:620px; margin:0 auto; padding:1.1rem 1rem 2rem; }
+  .navigazione { display:flex; justify-content:space-between; align-items:center;
+                 gap:.6rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .link-home { text-decoration:none; font-size:.92rem; color:#4a3524; font-weight:600;
+               border:1px solid #b9a48c; border-radius:20px; padding:.5rem 1rem;
+               background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+               box-shadow:0 2px 3px rgba(60,40,20,.18); }
+  h1 { font-size:1.4rem; margin:0 0 .5rem; }
+  .aiuto { font-size:.95rem; color:#55524a; margin:.2rem 0 .9rem; }
+  .scheda { background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+            padding:1rem 1.1rem; margin:1rem 0; }
+  .scheda ul { margin:.5rem 0 0; padding-left:1.1rem; }
+  .scheda li { margin:.3rem 0; font-size:.95rem; }
+  button.principale { padding:.65rem 1.3rem; font-size:1rem; font-weight:700; border:0;
+                      border-radius:22px; background:linear-gradient(180deg,#8d6039,#7a5230 54%,#66432a);
+                      color:#fff; cursor:pointer; }
+  button.principale:disabled { opacity:.6; cursor:default; }
+  .avviso { min-height:1.3em; margin:.9rem 0 0; font-size:.95rem; font-weight:600; }
+  .avviso.ok { color:#2f7d32; }
+  .avviso.errore { color:#8e1b1b; }
+</style>
+</head>
+<body>
+
+<div class="navigazione">
+  <a class="link-home" href="./modifica-profilo.html">&#8592; Torna al profilo</a>
+  <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+</div>
+
+<h1>La mia scheda di viaggio</h1>
+<p class="aiuto">Scarica un file di testo con tutte le cime che hai fatto, dalla pi&ugrave; alta,
+con quota, catena e data. Buono da tenere, da stampare o da condividere.</p>
+
+<div class="scheda">
+  <ul>
+    <li>le cime sono ordinate <b>dalla pi&ugrave; alta</b></li>
+    <li>di ognuna trovi <b>quota, catena e data</b> in cui l'hai fatta</li>
+    <li>le uscite <b>in invernale</b> sono segnate</li>
+    <li>il file &egrave; in formato <b>testo</b>: si apre con qualsiasi programma</li>
+  </ul>
+</div>
+
+<div>
+  <button type="button" id="scheda" class="principale">Crea e scarica la scheda</button>
+</div>
+<p id="avviso-scheda" class="avviso"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+
+/* la scheda: le cime fatte, dalla piu' alta, in un file di testo */
+$("scheda").onclick = async () => {
+  const avviso = $("avviso-scheda");
+  avviso.textContent = "Preparo la scheda\u2026";
+  avviso.className = "avviso";
+  try {
+    const { data: spunte, error: e1 } = await DB.from("spunte")
+      .select("cima_id, fatta_il, invernale");
+    if (e1) throw e1;
+    const { data: cime, error: e2 } = await DB.from("cime")
+      .select("id, nome, quota, gruppo");
+    if (e2) throw e2;
+
+    if (!spunte || !spunte.length) {
+      avviso.textContent = "Non hai ancora spuntato nessuna cima.";
+      avviso.className = "avviso errore";
+      return;
+    }
+
+    const perId = {};
+    (cime || []).forEach(c => perId[c.id] = c);
+    const righe = spunte
+      .map(s => ({ s, c: perId[s.cima_id] }))
+      .filter(x => x.c)
+      .sort((a, b) => b.c.quota - a.c.quota);
+
+    const oggi = new Date().toISOString().slice(0, 10);
+    const testo =
+      "APPENNINO 2000 \u2014 la mia scheda di viaggio\n" +
+      righe.length + " cime \u00b7 aggiornata al " + oggi.split("-").reverse().join("/") + "\n\n" +
+      "CIME FATTE, DALLA PIU' ALTA\n" +
+      righe.map(x => "- " + x.c.nome + " (" + x.c.quota + " m) \u2014 " + x.c.gruppo +
+                     (x.s.fatta_il ? ", " + String(x.s.fatta_il).split("-").reverse().join("/") : "") +
+                     (x.s.invernale ? " [invernale]" : "")).join("\n") +
+      "\n\nGenerata da Appennino 2000.";
+
+    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "scheda-appennino-2000-" + oggi + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+
+    avviso.textContent = "Scheda scaricata: " + righe.length + " cime.";
+    avviso.className = "avviso ok";
+  } catch (e) {
+    avviso.textContent = "Non riesco a preparare la scheda: " + (e.message || e);
+    avviso.className = "avviso errore";
+  }
+};
+
+/* se non sei collegato, la pagina lo dice subito */
+(async () => {
+  const { data } = await DB.auth.getSession();
+  if (!data || !data.session) {
+    $("avviso-scheda").textContent =
+      "Devi essere collegato ad Appennino 2000 per creare la scheda.";
+    $("avviso-scheda").className = "avviso errore";
+    $("scheda").disabled = true;
+  }
+})();
+</script>
+</body>
+</html>
