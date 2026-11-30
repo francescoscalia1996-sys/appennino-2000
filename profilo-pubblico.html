@@ -34,6 +34,9 @@
               border-radius:22px; background:#7a5230; }
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .nascosto { display:none !important; }
+  .avviso.errore { color:#8e1b1b; background:#fdf1f1; border:1px solid #e5b8b8;
+                   border-radius:9px; padding:.7rem .85rem; font-size:.92rem;
+                   margin:.9rem 0; font-weight:600; text-align:left; }
   /* mentre i dati arrivano non si mostra nulla: niente lampi di nomi altrui */
   .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
   .attesa p { margin:.8rem 0 0; font-size:.92rem; }
@@ -266,36 +269,31 @@ async function caricaConteggi() {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    /* i contatori vengono dalla funzione del database, che li conta dalle spunte vere */
     const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
-    if (!r || r.fatte === null || r.fatte === undefined) {
-      avviso.textContent = "Questo profilo non ha ancora cime registrate.";
-    }
+    if (!r) throw new Error("la funzione non ha restituito nessun dato");
 
-    metti("n-fatte",    r ? r.fatte : "—");
-    metti("n-totali",   r ? r.totali : "—");
-    metti("n-mancanti", r ? r.mancanti : "—");
-    metti("n-alp",      r ? r.alpinistiche : "—");
-    metti("n-viet",     r ? r.vietate : "—");
-    metti("n-inv",      r ? r.invernali : "—");
+    metti("n-fatte",    r.fatte);
+    metti("n-totali",   r.totali);
+    metti("n-mancanti", r.mancanti);
+    metti("n-alp",      r.alpinistiche);
+    metti("n-viet",     r.vietate);
+    metti("n-inv",      r.invernali);
 
-    /* il contatore delle cime in riserva integrale resta sempre visibile:
-       la scelta dell'utente riguarda l'elenco, non questo numero */
-    const perc = (r && r.totali) ? Math.round(r.fatte / r.totali * 100) : 0;
+    const perc = r.totali ? Math.round(r.fatte / r.totali * 100) : 0;
     const barra = document.getElementById("barra");
     if (barra) barra.style.width = perc + "%";
     const bt = document.getElementById("barra-testo");
     if (bt) bt.textContent = perc + "% delle cime sopra i 2000 m dell'Appennino";
-    if (!avviso.textContent) avviso.textContent = "";
+    avviso.textContent = "";
+    avviso.className = "avviso";
   } catch (e) {
-    /* nessun puntino muto: si scrive sempre qualcosa di leggibile */
-    [["n-fatte","—"],["n-mancanti","—"],["n-alp","—"],["n-viet","—"],["n-inv","—"]].forEach(([id,v]) => {
-      const el = document.getElementById(id);
-      if (el && (el.textContent === "…" || el.textContent.trim() === "")) el.textContent = v;
-    });
-    avviso.textContent = "Non riesco a leggere i contatori adesso.";
+    /* qui si scrive il motivo vero: cosi' si vede subito cosa non va */
+    const motivo = (e && e.message) ? e.message : String(e);
+    ["n-fatte","n-totali","n-mancanti","n-alp","n-viet","n-inv"].forEach(id => metti(id, "—"));
+    avviso.textContent = "Contatori non leggibili: " + motivo;
+    avviso.className = "avviso errore";
   }
 }
 caricaConteggi();
