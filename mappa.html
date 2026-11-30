@@ -114,9 +114,9 @@ const BORDI  = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
    Alpinistiche rosso · riserva integrale marrone (come nell'app).
    Le cime da fare sono le stesse tinte, ma piu' scure e spente. */
 const PIN_COLORE = {
-  normale:      "#2f6fb5",   /* blu */
-  alpinistiche: "#c22b2b",   /* rosso acceso */
-  vietate:      "#8a5a2b"    /* marrone */
+  normale:      "#5a5750",   /* grigio scuro */
+  alpinistiche: "#6e1414",   /* rosso scuro */
+  vietate:      "#3f2a18"    /* marrone scuro */
 };
 
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
@@ -130,7 +130,7 @@ function segnalino(colore) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-/* cime fatte: stessa goccia delle altre, ma bianca e piu' grande */
+/* cime fatte: goccia bianca, stessa forma delle altre ma piu' grande */
 function gocciaBianca() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
