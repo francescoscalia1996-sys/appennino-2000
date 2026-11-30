@@ -41,10 +41,17 @@
   .scheda-cima .tipo { font-size:.82rem; color:#777; }
   .scheda-cima a { display:inline-block; margin-top:.55rem; font-size:.85rem; color:#7a5230; font-weight:600; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
-  .cerca-riga { position:relative; margin:0 0 .5rem; }
+  .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
                 border:1px solid #cbbda8; border-radius:10px; background:#fff; color:#222; }
   #cerca-cima:focus { outline:2px solid #7a5230; outline-offset:1px; }
+  #cerca-cima { padding-right:2.4rem; }
+  .x-cerca { position:absolute; right:.45rem; top:50%; transform:translateY(-50%);
+             width:1.7rem; height:1.7rem; border:0; border-radius:50%;
+             background:#ece6db; color:#5c4a36; font-size:1.15rem; line-height:1;
+             cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .x-cerca:hover { background:#ddd4c4; }
+  .x-cerca.nascosto { display:none; }
   .suggerimenti { position:absolute; z-index:1000; left:0; top:calc(100% + 3px);
                   width:100%; max-width:420px; max-height:290px; overflow-y:auto;
                   background:#fff; border:1px solid #ddd8cc; border-radius:10px;
@@ -69,6 +76,8 @@
   <div class="cerca-riga">
     <input type="text" id="cerca-cima" placeholder="Cerca una cima..."
            autocomplete="off" spellcheck="false" data-lpignore="true">
+    <button type="button" id="x-cima" class="x-cerca nascosto"
+            aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
     <div id="suggerimenti" class="suggerimenti nascosto"></div>
   </div>
   <div class="filtri">
@@ -101,9 +110,14 @@ const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 
 const COLORI = { normale:"#ffffff", alpinistiche:"#f3d3d3", vietate:"#e8d3c2" };
 const BORDI  = { normale:"#8a8578", alpinistiche:"#8e1b1b", vietate:"#7a5230" };
-/* FATTE: goccia nel colore della categoria (normale grigio, alpinistica rosso,
-   riserva integrale marrone).  DA FARE: stessa forma, ma piu' scura e spenta. */
-const PIN_COLORE = { normale:"#5a5750", alpinistiche:"#6e1414", vietate:"#3f2a18" };
+/* ogni categoria ha il suo colore, ben distinto dalle altre.
+   Alpinistiche rosso · riserva integrale marrone (come nell'app).
+   Le cime da fare sono le stesse tinte, ma piu' scure e spente. */
+const PIN_COLORE = {
+  normale:      "#2f6fb5",   /* blu */
+  alpinistiche: "#c22b2b",   /* rosso acceso */
+  vietate:      "#8a5a2b"    /* marrone */
+};
 
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
 function segnalino(colore) {
@@ -116,12 +130,13 @@ function segnalino(colore) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-/* pallino bianco grande per le cime fatte */
-function pallinoBianco() {
+/* cime fatte: stessa goccia delle altre, ma bianca e piu' grande */
+function gocciaBianca() {
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">' +
-    '<circle cx="17" cy="17" r="14" fill="#ffffff" stroke="#8a8578" stroke-width="3"/>' +
-    '<circle cx="17" cy="17" r="4.5" fill="#8a8578"/>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#ffffff" stroke="#8a8578" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#8a8578" opacity="0.9"/>' +
     '</svg>';
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
@@ -163,10 +178,10 @@ function disegna() {
     /* segnalino a goccia per tutte le cime, col colore della categoria;
        quelle fatte diventano un pallino bianco grande. */
     const icona = L.icon({
-      iconUrl: fatta ? pallinoBianco() : segnalino(PIN_COLORE[c.s]),
-      iconSize:    fatta ? [34, 34] : [30, 42],
-      iconAnchor:  fatta ? [17, 17] : [15, 41],
-      popupAnchor: fatta ? [0, -14] : [0, -38]
+      iconUrl: fatta ? gocciaBianca() : segnalino(PIN_COLORE[c.s]),
+      iconSize:    fatta ? [38, 52] : [30, 42],
+      iconAnchor:  fatta ? [19, 51] : [15, 41],
+      popupAnchor: fatta ? [0, -46] : [0, -38]
     });
     const segno = L.marker([c.lat, c.lon], { icon: icona });
     segno.bindPopup(
@@ -268,7 +283,25 @@ function vaiA(c) {
     .openOn(mappa);
 }
 
-campo.addEventListener("input", () => cerca(campo.value));
+const xCerca = document.getElementById("x-cima");
+
+/* la X compare solo quando c'e' qualcosa scritto */
+function aggiornaX() {
+  xCerca.classList.toggle("nascosto", !campo.value.trim());
+}
+
+/* la X ripulisce la ricerca: campo vuoto, suggerimenti chiusi, mappa in panoramica */
+xCerca.onclick = () => {
+  campo.value = "";
+  boxSugg.classList.add("nascosto");
+  trovate = [];
+  aggiornaX();
+  mappa.closePopup();
+  mappa.fitBounds(CIME.map(c => [c.lat, c.lon]), { padding: [30, 30] });
+  campo.focus();
+};
+
+campo.addEventListener("input", () => { aggiornaX(); cerca(campo.value); });
 
 /* Invio sceglie la prima cima dell'elenco · Esc chiude i suggerimenti */
 campo.addEventListener("keydown", e => {
