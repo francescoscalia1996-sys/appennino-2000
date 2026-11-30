@@ -86,12 +86,12 @@
 <div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
-  <div class="numero"><b id="n-totali">264</b><span>Cime totali</span></div>
-  <div class="numero"><b id="n-fatte">…</b><span>Cime fatte</span></div>
-  <div class="numero"><b id="n-mancanti">…</b><span>Restanti</span></div>
-  <div class="numero"><b id="n-alp">…</b><span>Alpinistiche</span></div>
-  <div class="numero"><b id="n-viet">…</b><span>Riserva integrale</span></div>
-  <div class="numero"><b id="n-inv">…</b><span>Invernale</span></div>
+  <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
+  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span></div>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span></div>
+  <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span></div>
+  <div class="numero"><b id="n-viet">—</b><span>Riserva integrale</span></div>
+  <div class="numero"><b id="n-inv">—</b><span>Invernale</span></div>
 </div>
 <div class="barra"><i id="barra"></i></div>
 <p class="barra-testo" id="barra-testo"></p>
@@ -261,41 +261,39 @@ document.getElementById("btn-indietro").onclick = function (e) {
 /* ------------------------------------------------------------ i conteggi */
 async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
+  const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    /* i numeri si contano dalle cime vere, non dal totale salvato nel profilo:
-       cosi' restano giusti anche per i profili vecchi o non aggiornati */
-    const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
+    /* i contatori vengono dalla funzione del database, che li conta dalle spunte vere */
+    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
     if (error) throw error;
-    const cime = data || [];
+    const r = Array.isArray(data) ? data[0] : data;
+    if (!r || r.fatte === null || r.fatte === undefined) {
+      avviso.textContent = "Questo profilo non ha ancora cime registrate.";
+    }
 
-    const tot = 264;
-    const fatte = cime.length;
-    const alp = cime.filter(c => c.sezione === "alpinistiche").length;
-    const viet = cime.filter(c => c.sezione === "vietate").length;
-    const inv = cime.filter(c => c.invernale).length;
-
-    document.getElementById("n-fatte").textContent    = fatte;
-    document.getElementById("n-totali").textContent   = tot;
-    document.getElementById("n-mancanti").textContent = tot - fatte;
-    document.getElementById("n-alp").textContent      = alp;
-    document.getElementById("n-viet").textContent     = viet;
-    document.getElementById("n-inv").textContent      = inv;
+    metti("n-fatte",    r ? r.fatte : "—");
+    metti("n-totali",   r ? r.totali : "—");
+    metti("n-mancanti", r ? r.mancanti : "—");
+    metti("n-alp",      r ? r.alpinistiche : "—");
+    metti("n-viet",     r ? r.vietate : "—");
+    metti("n-inv",      r ? r.invernali : "—");
 
     /* il contatore delle cime in riserva integrale resta sempre visibile:
-       la scelta dell'utente riguarda l'elenco delle cime, non questo numero */
-    const perc = tot ? Math.round(fatte / tot * 100) : 0;
-    document.getElementById("barra").style.width = perc + "%";
-    document.getElementById("barra-testo").textContent =
-      perc + "% delle cime sopra i 2000 m dell'Appennino";
-    avviso.textContent = "";
+       la scelta dell'utente riguarda l'elenco, non questo numero */
+    const perc = (r && r.totali) ? Math.round(r.fatte / r.totali * 100) : 0;
+    const barra = document.getElementById("barra");
+    if (barra) barra.style.width = perc + "%";
+    const bt = document.getElementById("barra-testo");
+    if (bt) bt.textContent = perc + "% delle cime sopra i 2000 m dell'Appennino";
+    if (!avviso.textContent) avviso.textContent = "";
   } catch (e) {
-    /* se il conteggio non riesce, si scrive il motivo invece di lasciare i puntini */
-    ["n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
+    /* nessun puntino muto: si scrive sempre qualcosa di leggibile */
+    [["n-fatte","—"],["n-mancanti","—"],["n-alp","—"],["n-viet","—"],["n-inv","—"]].forEach(([id,v]) => {
       const el = document.getElementById(id);
-      if (el && el.textContent === "…") el.textContent = "—";
+      if (el && (el.textContent === "…" || el.textContent.trim() === "")) el.textContent = v;
     });
     avviso.textContent = "Non riesco a leggere i contatori adesso.";
   }
