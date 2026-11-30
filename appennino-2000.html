@@ -26,9 +26,18 @@
   /* ---------------------------------------------------------- barra utente */
   .barra { display:flex; align-items:center; justify-content:space-between; gap:.7rem;
            margin-bottom:.35rem; flex-wrap:wrap; }
-  .chi { font-size:.95rem; color:#8a8578; }
-  .chi b { color:#3a3a35; font-weight:600; }
-  .barra .comandi { display:flex; gap:.45rem; flex-wrap:wrap; }
+  .chi { font-size:1.15rem; color:#8a8578; }
+  .chi b { color:#3a3a35; font-weight:600; font-size:1.22rem; }
+  .barra .comandi { display:flex; gap:.45rem; flex-wrap:wrap; position:relative; }
+  .ingranaggio { padding:.35rem .5rem; display:flex; align-items:center; }
+  .ingranaggio img { width:34px; height:34px; display:block; border-radius:50%; }
+  .menu-impostazioni { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
+    min-width:235px; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
+  .menu-impostazioni button { display:block; width:100%; text-align:left; border:0;
+    background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:.92rem; color:#3a3a35; }
+  .menu-impostazioni button:hover { background:#f7f1e8; }
   button { padding:.55rem 1.05rem; border:1px solid #ddd8cc; border-radius:22px; background:#fff;
            font-size:.94rem; cursor:pointer; color:#3a3a35; transition:background .12s ease; }
   button:hover { background:#faf6f0; }
@@ -131,6 +140,18 @@
                   padding:.5rem 1rem; box-shadow:0 1px 2px rgba(60,40,20,.06); }
   .legenda i { width:18px; height:18px; border-radius:5px; display:inline-block; flex:none; }
   .leg-bianca i { background:#fff; border:1px solid #cfcabd; }
+  .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
+          display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .finestra { background:#fff; border-radius:14px; padding:1.1rem 1.2rem 1rem;
+              max-width:520px; width:100%; box-shadow:0 14px 40px rgba(40,25,10,.35); }
+  .finestra h3 { margin:0 0 .4rem; font-size:1.15rem; }
+  .finestra label { display:block; font-weight:600; font-size:.9rem; margin:.75rem 0 .2rem; }
+  .finestra select, .finestra textarea { width:100%; padding:.55rem .7rem; font-size:.95rem;
+    border:1px solid #cbbda8; border-radius:9px; font-family:inherit; }
+  .finestra textarea { min-height:120px; resize:vertical; }
+  .finestra .avviso.ok { color:#2f7d32; font-weight:700; font-size:.98rem;
+                         background:#f1f8f1; border:1px solid #bcdcbc;
+                         border-radius:9px; padding:.6rem .8rem; margin:.7rem 0 .2rem; }
   .leg-alp i { background:#f3d3d3; border:1px solid #8e1b1b; }
   .leg-viet i { background:#e8d3c2; border:1px solid #7a5230; }
   .note-catena { margin:.15rem 0 .8rem; padding:.5rem .75rem; background:#faf6f0;
@@ -338,13 +359,21 @@
 
 <!-- ------------------------------------------------------------------- app -->
 <main id="app" class="nascosto">
-  <div class="barra">
+  <div class="barra" style="position:relative">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
-      <button id="btn-utenti" class="mini">🔍 Cerca utente</button>
-      <button id="btn-profilo" class="mini">Il mio profilo</button>
-      <button id="btn-sincronizza" class="mini">Sincronizza</button>
-      <button id="btn-esci" class="mini">Esci</button>
+      <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
+              title="Impostazioni" aria-expanded="false">
+        <img src="icona-ingranaggio.png" alt="" width="34" height="34">
+      </button>
+      <div id="menu-impostazioni" class="menu-impostazioni nascosto">
+        <button type="button" id="m-utenti">&#128269; Cerca utente</button>
+        <button type="button" id="m-profilo">Il mio profilo</button>
+        <button type="button" id="m-sincronizza">Sincronizza</button>
+        <button type="button" id="m-mappa">Mappa delle cime</button>
+        <button type="button" id="m-segnala">&#128172; Segnala un problema</button>
+        <button type="button" id="m-esci">Esci</button>
+      </div>
     </span>
   </div>
 
@@ -390,7 +419,6 @@
   </section>
 
   <div class="azioni" id="azioni">
-    <button id="btn-mappa">Mappa delle cime</button>
     <button id="btn-esporta">Esporta spunte</button>
     <button id="btn-importa">Importa spunte</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
@@ -440,6 +468,27 @@
   </div>
 
 </main>
+
+<div id="finestra-segnala" class="velo nascosto">
+  <div class="finestra">
+    <h3>Segnala un problema</h3>
+    <p class="aiuto">Scrivi cosa non funziona o cosa vorresti migliore. La segnalazione arriva a chi cura l'app.</p>
+    <label for="seg-tipo">Che cos'e'</label>
+    <select id="seg-tipo">
+      <option value="problema">Un problema</option>
+      <option value="consiglio">Un consiglio</option>
+      <option value="cima">Una cima sbagliata o mancante</option>
+      <option value="altro">Altro</option>
+    </select>
+    <label for="seg-testo">Il messaggio</label>
+    <textarea id="seg-testo" placeholder="Per esempio: nella mappa il Monte ... compare nel posto sbagliato."></textarea>
+    <p id="seg-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="seg-invia" class="principale">Invia la segnalazione</button>
+      <button type="button" id="seg-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
 
 <!-- --------------------------------------------- finestra password dimenticata -->
 <dialog id="dialog-password">
@@ -653,15 +702,101 @@ $("btn-google").onclick = async () => {
   if (error) messaggioAccesso(traduciErrore(error.message), "errore");
 };
 
-$("btn-profilo").onclick = () => { window.location.href = "./modifica-profilo.html"; };
+/* ------------------------------------------------------- l'ingranaggio */
+const menuImp = $("menu-impostazioni");
+const btnImp = $("btn-ingranaggio");
 
-$("btn-esci").onclick = async () => {
+btnImp.onclick = (e) => {
+  e.stopPropagation();
+  const aperto = !menuImp.classList.contains("nascosto");
+  menuImp.classList.toggle("nascosto", aperto);
+  btnImp.setAttribute("aria-expanded", aperto ? "false" : "true");
+};
+
+/* un clic fuori dal menu lo chiude */
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".comandi")) {
+    menuImp.classList.add("nascosto");
+    btnImp.setAttribute("aria-expanded", "false");
+  }
+});
+
+const chiudiMenu = () => {
+  menuImp.classList.add("nascosto");
+  btnImp.setAttribute("aria-expanded", "false");
+};
+
+/* ogni voce fa quello che faceva il pulsante corrispondente */
+function apriUtenti() {
+  const sez = $("sezione-utenti");
+  const era = !sez.classList.contains("nascosto");
+  sez.classList.toggle("nascosto", era);
+  if (!era) {
+    sez.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("cerca-utenti").value = "";
+    $("risultati-utenti").innerHTML = "";
+    $("stato-utenti").textContent = "";
+    $("cerca-utenti").focus();
+  }
+}
+
+$("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
+$("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+$("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
+$("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
+$("m-esci").onclick        = () => { chiudiMenu(); esci(); };
+$("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
+
+/* ------------------------------------------------ segnala un problema */
+function apriSegnalazione() {
+  $("seg-testo").value = "";
+  $("seg-avviso").textContent = "";
+  $("seg-avviso").className = "avviso";
+  $("finestra-segnala").classList.remove("nascosto");
+  $("seg-testo").focus();
+}
+
+$("seg-chiudi").onclick = () => $("finestra-segnala").classList.add("nascosto");
+$("finestra-segnala").onclick = (e) => {
+  if (e.target.id === "finestra-segnala") $("finestra-segnala").classList.add("nascosto");
+};
+
+$("seg-invia").onclick = async () => {
+  const testo = $("seg-testo").value.trim();
+  const av = $("seg-avviso");
+  if (testo.length < 5) {
+    av.textContent = "Scrivi almeno una frase, cosi' si capisce il problema.";
+    av.className = "avviso errore";
+    return;
+  }
+  $("seg-invia").disabled = true;
+  av.textContent = "Invio…";
+  av.className = "avviso";
+  try {
+    const { error } = await DB.from("segnalazioni").insert({
+      user_id: utente ? utente.id : null,
+      email: utente ? utente.email : null,
+      tipo: $("seg-tipo").value,
+      testo: testo,
+      pagina: location.pathname
+    });
+    if (error) throw error;
+    av.textContent = "Segnalazione inviata, grazie!";
+    av.className = "avviso ok";
+  } catch (e) {
+    av.textContent = "Non riuscito: " + (e.message || e);
+    av.className = "avviso errore";
+  }
+  $("seg-invia").disabled = false;
+};
+
+async function esci() {
   await DB.auth.signOut();
   /* si ricarica da zero: cosi' non resta in memoria nulla dell'account precedente */
   spunte = new Map();
   utente = null;
   window.location.replace(window.location.pathname);
-};
+}
 
 function traduciErrore(m) {
   m = String(m || "");
@@ -926,10 +1061,7 @@ campoFile.onchange = async () => {
   campoFile.value = "";
 };
 
-$("btn-mappa").onclick = () => { window.location.href = "./mappa.html"; };
-
-$("btn-sincronizza").onclick = async () => {
-  $("btn-sincronizza").disabled = true;
+async function sincronizza() {
   avvisoStato("Sincronizzazione…");
   try {
     await caricaSpunte();
@@ -938,8 +1070,7 @@ $("btn-sincronizza").onclick = async () => {
   } catch (e) {
     avvisoStato("Sincronizzazione non riuscita: " + traduciErrore(e.message), "errore");
   }
-  $("btn-sincronizza").disabled = false;
-};
+}
 
 /* ------------------------------------------------------------------ avvio */
 async function entra(utenteLoggato) {
@@ -1249,19 +1380,7 @@ async function mostraConfronto(u) {
   }
 }
 
-/* --------- i due pulsanti: si collegano qui, alla fine del file --------- */
-document.getElementById("btn-utenti").onclick = function () {
-  const sez = document.getElementById("sezione-utenti");
-  const era = !sez.classList.contains("nascosto");
-  sez.classList.toggle("nascosto", era);
-  if (!era) {
-    sez.scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("cerca-utenti").value = "";
-    document.getElementById("risultati-utenti").innerHTML = "";
-    document.getElementById("stato-utenti").textContent = "";
-    document.getElementById("cerca-utenti").focus();
-  }
-};
+/* la ricerca utenti si apre dalla voce dell'ingranaggio: qui non serve altro */
 
 /* ---------- la crocetta che cancella il campo ---------- */
 function aggiornaX(idCampo, idX) {
