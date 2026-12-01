@@ -445,8 +445,8 @@
   </section>
 
   <div class="azioni" id="azioni">
-    <button id="btn-esporta">Esporta spunte (file .json)</button>
-    <button id="btn-importa">Importa spunte (file .json)</button>
+    <button id="btn-esporta" title="Scarica un file .json con le tue cime spuntate, da conservare come copia">Esporta spunte (file .json)</button>
+    <button id="btn-importa" title="Carica un file .json esportato da qui e rimette le tue spunte">Importa spunte (file .json)</button>
     <input type="file" id="file-spunte" accept=".json,application/json" hidden>
   </div>
 
@@ -510,7 +510,7 @@
     <textarea id="seg-testo" placeholder="Per esempio: nella mappa il Monte ... compare nel posto sbagliato."></textarea>
     <p id="seg-avviso" class="avviso"></p>
     <div class="barra">
-      <button type="button" id="seg-invia" class="principale">Invia la segnalazione</button>
+      <button type="button" id="seg-invia" title="Manda la segnalazione a chi cura l'app" class="principale">Invia la segnalazione</button>
       <button type="button" id="seg-chiudi">Chiudi</button>
     </div>
   </div>
@@ -526,7 +526,7 @@
          autocapitalize="none" spellcheck="false">
   <div class="azioni-dialog">
     <button type="button" id="reset-annulla">Annulla</button>
-    <button type="button" id="reset-invia" class="principale">Manda l'email</button>
+    <button type="button" id="reset-invia" title="Ti manda per email il link per scegliere una password nuova" class="principale">Manda l'email</button>
   </div>
 </dialog>
 
@@ -541,9 +541,9 @@
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
-    <button type="button" id="d-mappa">📍 Localizza sulla mappa</button>
-    <button id="d-annulla">Annulla</button>
-    <button id="d-salva" class="principale">Salva</button>
+    <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
+    <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
+    <button id="d-salva" title="Salva la cima con la data, le note e il fiocco se l'hai fatta d'inverno" class="principale">Salva</button>
   </div>
 </dialog>
 
