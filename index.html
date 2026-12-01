@@ -887,6 +887,8 @@ async function controllaRichieste() {
     } else {
       pallino.classList.add("nascosto");
     }
+    /* e il titolo della scheda: "(1) Appennino 2000", come su Facebook */
+    document.title = n > 0 ? "(" + n + ") Appennino 2000" : "Appennino 2000";
   } catch (e) { /* niente pallino */ }
 }
 
