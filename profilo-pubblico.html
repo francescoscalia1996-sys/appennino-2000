@@ -113,7 +113,7 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <a href="./profili.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
+      <a href="./profili.html" id="btn-amici" class="amici">&#128101; Amici</a>
     </div>
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
@@ -254,12 +254,12 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
     const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
     const sopPagina = (SOPRANNOME || "").toLowerCase();
-    /* due casi: l'indirizzo porta il mio soprannome, oppure non ne porta nessuno
-       (profilo aperto dal proprio account): in entrambi sono io */
-    if (mioSop && (sopPagina === mioSop || sopPagina === "")) {
-      ba.classList.remove("nascosto");
-    }
-  } catch (e) { /* niente pulsante */ }
+    /* lo nascondo SOLO se e' certo che il profilo e' di un altro.
+       Se non riesco a sapere chi sono, il pulsante resta visibile:
+       meglio un pulsante in piu' che un pulsante che non si trova. */
+    const diUnAltro = mioSop && sopPagina && sopPagina !== mioSop;
+    if (diUnAltro) ba.classList.add("nascosto");
+  } catch (e) { /* dubbio: il pulsante resta visibile */ } }
 })();
 
 </script>
