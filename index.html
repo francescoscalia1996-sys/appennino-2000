@@ -281,10 +281,12 @@
   .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
   .campo-password input { display:block; width:100%; margin:0;
                           padding-right:3.4rem; box-sizing:border-box; }
-  .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem;
+  .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
                      font-size:.9rem; font-weight:600; text-align:left; }
-  .avviso-password.ok { color:#2f7d32; }
-  .avviso-password.errore { color:#8e1b1b; }
+  .avviso-password.ok { color:#2f7d32; height:auto; min-height:1.2em;
+                        margin:.1rem 0 .5rem; overflow:visible; }
+  .avviso-password.errore { color:#8e1b1b; height:auto; min-height:1.2em;
+                            margin:.1rem 0 .5rem; overflow:visible; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
