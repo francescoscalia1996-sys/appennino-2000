@@ -395,6 +395,7 @@
         <button type="button" id="m-utenti" title="Cerca un montanaro per nome, cognome o soprannome e confronta le sue cime">&#128269; Cerca utente</button>
         <button type="button" id="m-profilo" title="Il tuo profilo: nome, regione, presentazione, social e cosa mostrare sulla mappa">&#128100; Il mio profilo</button>
         <button type="button" id="m-pubblici" title="L'elenco di tutti i montanari che hanno reso pubblico il profilo">&#128101; Profili pubblici</button>
+        <button type="button" id="m-amici" title="Gli escursionisti con cui ti sei collegato: le loro cime e il confronto">&#129309; I miei amici</button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
@@ -785,6 +786,7 @@ $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
 $("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
+$("m-amici").onclick        = () => { chiudiMenu(); window.location.href = "./amici.html"; };
 $("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
 $("m-esci").onclick        = () => { chiudiMenu(); esci(); };
 $("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
