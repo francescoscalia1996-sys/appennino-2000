@@ -125,14 +125,18 @@ async function caricaTutti() {
 
 function disegna(filtro) {
   const q = (filtro || "").toLowerCase().trim();
-  const mostrati = !q ? tutti : tutti.filter(u =>
+  /* la mia riga resta fuori: e' inutile in un elenco di profili pubblici */
+  const senzaMe = tutti.filter(u => !(mioSop && u.soprannome
+    && String(u.soprannome).toLowerCase() === mioSop.toLowerCase()));
+
+  const mostrati = !q ? senzaMe : senzaMe.filter(u =>
     (u.nome || "").toLowerCase().includes(q) ||
     (u.soprannome || "").toLowerCase().includes(q) ||
     (u.regione || "").toLowerCase().includes(q));
 
   cont.innerHTML = "";
   if (!mostrati.length) {
-    stato.textContent = tutti.length
+    stato.textContent = senzaMe.length
       ? "Nessun profilo corrisponde a \u00ab" + filtro + "\u00bb."
       : "Nessun profilo pubblico disponibile.";
     stato.className = "stato";
