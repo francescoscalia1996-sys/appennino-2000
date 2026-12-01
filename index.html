@@ -39,6 +39,11 @@
     background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
     font-family:inherit; font-size:.92rem; color:#3a3a35; }
   .menu-impostazioni button:hover { background:#f7f1e8; }
+  .pallino-amici { display:inline-flex; align-items:center; justify-content:center;
+                   min-width:1.25rem; height:1.25rem; margin-left:.45rem; padding:0 .3rem;
+                   border-radius:10px; background:#c0392b; color:#fff; font-size:.72rem;
+                   font-weight:700; line-height:1; vertical-align:middle; }
+  .pallino-amici.nascosto { display:none; }
   button { padding:.55rem 1.05rem; border:1px solid #ddd8cc; border-radius:22px; background:#fff;
            font-size:.94rem; cursor:pointer; color:#3a3a35; transition:background .12s ease; }
   button:hover { background:#faf6f0; }
@@ -395,7 +400,7 @@
         <button type="button" id="m-utenti" title="Cerca un montanaro per nome, cognome o soprannome e confronta le sue cime">&#128269; Cerca utente</button>
         <button type="button" id="m-profilo" title="Il tuo profilo: nome, regione, presentazione, social e cosa mostrare sulla mappa">&#128100; Il mio profilo</button>
         <button type="button" id="m-pubblici" title="L'elenco di tutti i montanari che hanno reso pubblico il profilo">&#128101; Profili pubblici</button>
-        <button type="button" id="m-amici" title="Gli escursionisti con cui ti sei collegato: le loro cime e il confronto">&#129309; I miei amici</button>
+        <button type="button" id="m-amici" title="Gli escursionisti con cui ti sei collegato: le loro cime e il confronto">&#129309; I miei amici<span id="pallino-amici" class="pallino-amici nascosto"></span></button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
@@ -855,6 +860,25 @@ function traduciErrore(m) {
 }
 
 /* ------------------------------------------------------------------- spunte */
+
+/* il pallino rosso su "I miei amici": quante richieste hai da rispondere */
+async function controllaRichieste() {
+  const pallino = document.getElementById("pallino-amici");
+  if (!pallino || !utente) return;
+  try {
+    const { data, error } = await DB.from("amicizie")
+      .select("id").eq("riceve", utente.id).eq("stato", "in_attesa");
+    if (error) throw error;
+    const n = (data || []).length;
+    if (n > 0) {
+      pallino.textContent = n;
+      pallino.classList.remove("nascosto");
+    } else {
+      pallino.classList.add("nascosto");
+    }
+  } catch (e) { /* niente pallino */ }
+}
+
 async function caricaSpunte() {
   const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
   if (error) throw error;
@@ -1150,6 +1174,9 @@ async function entra(utenteLoggato) {
   } catch (e) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
+
+  /* le richieste di amicizia da rispondere: il pallino sul pulsante del menu */
+  controllaRichieste();
 
   /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
      Se fallisce non succede nulla: l'app funziona lo stesso. */
