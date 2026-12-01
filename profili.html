@@ -63,6 +63,21 @@
   .riga-c.testa { border-bottom:1px solid #ddd6c8; color:#8a8578; font-size:.8rem; }
   .riga-c.testa .cifra { color:#8a8578; font-weight:600; }
   .nota-tendina { font-size:.82rem; color:#6a6459; margin:.8rem 0 0; }
+  .comandi button.amicizia { border-color:#9dc0a3; background:#eef7ef; color:#2f6b3c; }
+  .comandi button.amicizia:hover { background:#e0f0e3; }
+  .comandi button.amicizia.amico { background:#dcecdf; border-color:#7fae8a; }
+  .comandi button.amicizia.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
+  .richieste { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+               padding:.8rem .9rem; margin-bottom:.9rem; }
+  .richieste h3 { margin:0 0 .5rem; font-size:1rem; }
+  .richieste .una { display:flex; align-items:center; gap:.6rem; padding:.4rem 0;
+                    border-bottom:1px solid #f0ece1; font-size:.92rem; }
+  .richieste .una:last-child { border-bottom:0; }
+  .richieste .una span { flex:1; }
+  .richieste .una button { padding:.35rem .7rem; font-family:inherit; font-size:.82rem;
+                           font-weight:600; border-radius:16px; border:1px solid #b9a48c;
+                           background:#f7f1e8; color:#4a3524; cursor:pointer; }
+  .richieste .una button.si { border-color:#7fae8a; background:#eef7ef; color:#2f6b3c; }
   @media (max-width:560px) {
     .scheda { flex-wrap:wrap; }
     .comandi { width:100%; flex-direction:row; }
@@ -80,6 +95,7 @@
 
 <input type="search" id="cerca-utenti" placeholder="Cerca per nome o soprannome...">
 <p id="stato" class="stato">Carico l'elenco...</p>
+<div id="richieste" class="richieste nascosto"></div>
 <div id="risultati" class="elenco"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -172,6 +188,17 @@ function disegna(filtro) {
     conf.onclick = () => { if (u.soprannome) apriConfronto(u.soprannome); };
     comandi.appendChild(conf);
 
+    /* l'amicizia: compare solo per chi e' collegato, e mai sul proprio profilo */
+    if (mioId && u.soprannome) {
+      const am = document.createElement("button");
+      am.type = "button";
+      am.textContent = "Aggiungi agli amici";
+      am.className = "amicizia";
+      am.onclick = () => chiediAmicizia(u.soprannome, am);
+      comandi.appendChild(am);
+      statoPulsante(u.soprannome, am);
+    }
+
     scheda.appendChild(comandi);
     cont.appendChild(scheda);
   });
@@ -188,7 +215,9 @@ function inizialeDiv(lettera) {
   try {
     await caricaTutti();
     await leggiCime();
+    await leggiMioId();
     disegna("");
+    if (mioId) mostraRichieste(true);
   } catch (e) {
     stato.textContent = "Elenco non disponibile: " + (e.message || e);
     stato.className = "stato errore";
@@ -293,6 +322,124 @@ function chiudiTendina() {
 
 /* toccando fuori dalla tendina, si chiude */
 tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
+
+/* ===========================================================================
+   Le amicizie.
+   =========================================================================== */
+
+let mioId = null;       /* chi sono io, se sono collegato */
+
+async function leggiMioId() {
+  const { data } = await DB.auth.getSession();
+  mioId = (data && data.session && data.session.user.id) || null;
+}
+
+/* cosa mostrare sul pulsante: si chiede al database, non si indovina */
+async function statoPulsante(soprannome, bottone) {
+  const { data, error } = await DB.rpc("stato_amicizia", { soprannome_utente: soprannome });
+  if (error) { bottone.classList.add("nascosto"); return; }
+  const s = data;
+  bottone.classList.remove("nascosto");
+  if (s === "io") { bottone.classList.add("nascosto"); return; }
+  if (s === "amici") {
+    bottone.textContent = "\u2713 Amici";
+    bottone.classList.add("amico");
+    bottone.disabled = true;
+  } else if (s === "in_attesa_inviata") {
+    bottone.textContent = "Richiesta inviata";
+    bottone.classList.add("attesa");
+    bottone.disabled = true;
+  } else if (s === "in_attesa_ricevuta") {
+    bottone.textContent = "Rispondi alla richiesta";
+    bottone.classList.add("attesa");
+    bottone.onclick = () => { mostraRichieste(true); };
+  } else {
+    bottone.textContent = "Aggiungi agli amici";
+    bottone.onclick = () => chiediAmicizia(soprannome, bottone);
+  }
+}
+
+async function chiediAmicizia(soprannome, bottone) {
+  bottone.disabled = true;
+  bottone.textContent = "Invio...";
+  try {
+    /* il suo identificativo si prende dal profilo pubblico */
+    const { data: prof, error } = await DB.from("profili")
+      .select("id").ilike("soprannome", soprannome).limit(1);
+    if (error) throw error;
+    const altro = prof && prof[0];
+    if (!altro) throw new Error("profilo non trovato");
+
+    const { error: eIns } = await DB.from("amicizie")
+      .insert({ chiede: mioId, riceve: altro.id, stato: "in_attesa" });
+    if (eIns) throw eIns;
+
+    bottone.textContent = "Richiesta inviata";
+    bottone.className = "amicizia attesa";
+    stato.textContent = "Richiesta inviata a @" + soprannome;
+    stato.className = "stato";
+  } catch (e) {
+    bottone.disabled = false;
+    bottone.textContent = "Aggiungi agli amici";
+    stato.textContent = "Non riesco a mandare la richiesta: " + (e.message || e);
+    stato.className = "stato errore";
+  }
+}
+
+/* le richieste ricevute, in cima all'elenco */
+let richiesteAperte = false;
+async function mostraRichieste(forza) {
+  const box = document.getElementById("richieste");
+  if (richiesteAperte && !forza) { box.classList.add("nascosto"); richiesteAperte = false; return; }
+  richiesteAperte = true;
+
+  const { data: righe } = await DB.from("amicizie")
+    .select("id, chiede, profili!amicizie_chiede_fkey(soprannome, nome)")
+    .eq("riceve", mioId).eq("stato", "in_attesa");
+
+  if (!righe || !righe.length) { box.classList.add("nascosto"); richiesteAperte = false; return; }
+
+  box.innerHTML = "<h3>Richieste di amicizia</h3>";
+  righe.forEach(r => {
+    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un escursionista";
+    const una = document.createElement("div");
+    una.className = "una";
+    const s = document.createElement("span");
+    s.textContent = chi;
+    una.appendChild(s);
+
+    const si = document.createElement("button");
+    si.type = "button"; si.className = "si"; si.textContent = "Accetta";
+    si.onclick = () => rispondi(r.id, "accettata", si);
+    una.appendChild(si);
+
+    const no = document.createElement("button");
+    no.type = "button"; no.textContent = "Rifiuta";
+    no.onclick = () => rispondi(r.id, "rifiutata", no);
+    una.appendChild(no);
+
+    box.appendChild(una);
+  });
+  box.classList.remove("nascosto");
+}
+
+async function rispondi(idRichiesta, scelta, bottone) {
+  bottone.disabled = true;
+  const { error } = await DB.from("amicizie")
+    .update({ stato: scelta, risposto_il: new Date().toISOString() })
+    .eq("id", idRichiesta);
+  if (error) {
+    bottone.disabled = false;
+    stato.textContent = "Non riesco a rispondere: " + error.message;
+    stato.className = "stato errore";
+    return;
+  }
+  stato.textContent = scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.";
+  stato.className = "stato";
+  if (mioId) await caricaTutti();
+  disegna(document.getElementById("cerca-utenti").value);
+  mostraRichieste(false);
+}
 
 document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
 </script>
