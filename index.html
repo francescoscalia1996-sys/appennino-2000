@@ -281,6 +281,10 @@
   .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
   .campo-password input { display:block; width:100%; margin:0;
                           padding-right:3.4rem; box-sizing:border-box; }
+  .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem;
+                     font-size:.9rem; font-weight:600; text-align:left; }
+  .avviso-password.ok { color:#2f7d32; }
+  .avviso-password.errore { color:#8e1b1b; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
@@ -329,9 +333,12 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-
   </div>
-  <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
+  <div class="campo-password nascosto" id="blocco-ripeti">
+    <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
+  </div>
+  <p id="avviso-password-bis" class="avviso-password nascosto"></p>
+  <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
 
   <button id="btn-accedi" class="principale">Entra</button>
   <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
@@ -564,10 +571,33 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
+  $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
+  $("avviso-password-bis").classList.toggle("nascosto", m !== "registra");
+  if (m !== "registra") { $("password-bis").value = ""; mostraAvvisoBis(); }
   $("btn-accedi").textContent = m === "registra" ? "Crea account" : "Entra";
   $("password").autocomplete = m === "registra" ? "new-password" : "current-password";
   messaggioAccesso("");
 }
+
+/* le due password devono coincidere: avviso mentre scrivi, e blocco sull'invio */
+function mostraAvvisoBis() {
+  const el = $("avviso-password-bis");
+  const a = $("password").value;
+  const b = $("password-bis").value;
+  if (!a && !b) { el.textContent = "\u00a0"; el.className = "avviso-password"; return; }
+  if (a && b && a === b) {
+    el.textContent = "Le password coincidono.";
+    el.className = "avviso-password ok";
+  } else if (b) {
+    el.textContent = "Le password non sono ancora uguali.";
+    el.className = "avviso-password errore";
+  } else {
+    el.textContent = "\u00a0";
+    el.className = "avviso-password";
+  }
+}
+$("password").addEventListener("input", mostraAvvisoBis);
+$("password-bis").addEventListener("input", mostraAvvisoBis);
 
 function messaggioAccesso(t, esito) {
   const el = $("msg-accesso");
@@ -592,6 +622,11 @@ $("btn-accedi").onclick = async () => {
     return;
   }
   if (password.length < 6) { messaggioAccesso("La password deve avere almeno 6 caratteri.", "errore"); return; }
+  if (modo === "registra" && password !== $("password-bis").value) {
+    messaggioAccesso("Le due password non sono uguali: controlla e riprova.", "errore");
+    $("password-bis").focus();
+    return;
+  }
   $("btn-accedi").disabled = true;
   messaggioAccesso("Un momento…");
   try {
