@@ -86,6 +86,7 @@
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
   <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
+  <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -308,6 +309,18 @@ caricaProfilo();
      Solo nel primo caso ha senso tornare alla pagina del profilo. */
   const da = document.referrer || "";
   const dalMioProfilo = da.indexOf("modifica-profilo") !== -1;
+
+  /* il pulsante dei profili pubblici: solo se si arriva da quella pagina */
+  const bp = document.getElementById("btn-pubblici");
+  const daiProfili = da.indexOf("profili.html") !== -1;
+  if (bp && daiProfili) {
+    bp.classList.remove("nascosto");
+    bp.onclick = function (e) {
+      e.preventDefault();
+      if (window.history.length > 1) { window.history.back(); }
+      else { window.location.href = "./profili.html"; }
+    };
+  }
 
   if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
 
