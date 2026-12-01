@@ -294,19 +294,39 @@
   .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem; font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; }
   .avviso-password.errore { color:#8e1b1b; }
-  /* l'occhio: dentro il campo, a destra, sopra il testo */
-  .campo-password { position:relative; display:block; width:100%; }
-  .campo-password input { padding-right:2.8rem !important; }
-  .campo-password .occhio { position:absolute; right:.35rem; top:50%;
-      transform:translateY(-50%); z-index:3; width:2.4rem; height:2.4rem;
-      display:flex; align-items:center; justify-content:center;
-      padding:0; margin:0; border:0; border-radius:50%; background:none;
-      box-shadow:none; font-size:1.2rem; line-height:1; color:#8a8578;
-      cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .campo-password .occhio:hover, .campo-password .occhio:active {
-      background:none; box-shadow:none; filter:none; }
-  .campo-password .occhio.visibile { color:#7a5230; }
-  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
+  /* L'occhio: posizionato a destra dentro il campo, con la precedenza
+     su qualsiasi regola generica dei pulsanti (che lo centrerebbe). */
+  #schermata-accesso .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
+  #schermata-accesso .campo-password input { padding-right:2.9rem !important; }
+  #schermata-accesso button#mostra-password {
+      position:absolute !important;
+      right:.35rem !important;
+      left:auto !important;
+      top:50% !important;
+      bottom:auto !important;
+      transform:translateY(-50%) !important;
+      width:2.4rem !important;
+      height:2.4rem !important;
+      margin:0 !important;
+      padding:0 !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      border:0 !important;
+      border-radius:50% !important;
+      background:none !important;
+      box-shadow:none !important;
+      font-size:1.15rem !important;
+      line-height:1 !important;
+      color:#8a8578 !important;
+      z-index:3 !important;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent; }
+  #schermata-accesso button#mostra-password:hover,
+  #schermata-accesso button#mostra-password:active {
+      background:none !important; box-shadow:none !important; filter:none !important; }
+  #schermata-accesso button#mostra-password.visibile { color:#7a5230 !important; }
+  #schermata-accesso button {  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
     background:none; border:0; box-shadow:none; text-shadow:none;
