@@ -194,6 +194,16 @@
   .aiuto-utenti { font-size:.85rem; color:#8a8578; margin:.2rem 0 .6rem; line-height:1.4; }
   .scheda-utente { display:flex; gap:.8rem; align-items:center; background:#fff;
                    border:1px solid #e8e4da; border-radius:14px; padding:.8rem .9rem; margin:.5rem 0; }
+  /* Da telefono la scheda si impila: nome e dati sopra, i comandi sotto.
+     Cosi' niente si sovrappone come su una riga sola. */
+  @media (max-width:640px) {
+    .scheda-utente { flex-wrap:wrap; align-items:flex-start; }
+    .scheda-utente .dati { flex:1 1 100%; order:2; }
+    .scheda-utente .comandi-utente { order:3; flex-direction:row; flex-wrap:wrap;
+                                     width:100%; margin-top:.5rem; }
+    .scheda-utente .comandi-utente button { flex:1; text-align:center; }
+    .scheda-utente .num { order:1; margin-left:auto; text-align:right; }
+  }
   .scheda-utente img { width:52px; height:52px; border-radius:50%; object-fit:cover; flex:none;
                        border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); background:#f5f3ee; }
   .scheda-utente .senza-foto { width:52px; height:52px; border-radius:50%; flex:none;
