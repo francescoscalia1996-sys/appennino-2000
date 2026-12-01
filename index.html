@@ -294,38 +294,6 @@
   .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem; font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; }
   .avviso-password.errore { color:#8e1b1b; }
-  /* L'occhio: posizionato a destra dentro il campo, con la precedenza
-     su qualsiasi regola generica dei pulsanti (che lo centrerebbe). */
-  #schermata-accesso .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
-  #schermata-accesso .campo-password input { padding-right:2.9rem !important; }
-  #schermata-accesso button#mostra-password {
-      position:absolute !important;
-      right:.35rem !important;
-      left:auto !important;
-      top:50% !important;
-      bottom:auto !important;
-      transform:translateY(-50%) !important;
-      width:2.4rem !important;
-      height:2.4rem !important;
-      margin:0 !important;
-      padding:0 !important;
-      display:flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      border:0 !important;
-      border-radius:50% !important;
-      background:none !important;
-      box-shadow:none !important;
-      font-size:1.15rem !important;
-      line-height:1 !important;
-      color:#8a8578 !important;
-      z-index:3 !important;
-      cursor:pointer;
-      -webkit-tap-highlight-color:transparent; }
-  #schermata-accesso button#mostra-password:hover,
-  #schermata-accesso button#mostra-password:active {
-      background:none !important; box-shadow:none !important; filter:none !important; }
-  #schermata-accesso button#mostra-password.visibile { color:#7a5230 !important; }
   #schermata-accesso button {  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
@@ -374,7 +342,7 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-    <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">&#128065;</button>
+
   </div>
   <div class="campo-password nascosto" id="blocco-ripeti" style="margin-top:.35rem">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
@@ -621,15 +589,6 @@ function impostaModo(m) {
   messaggioAccesso("");
 }
 
-/* l'occhio: mostra o nasconde la password */
-$("mostra-password").onclick = () => {
-  const campo = $("password");
-  const occhio = $("mostra-password");
-  const nascosta = campo.type === "password";
-  campo.type = nascosta ? "text" : "password";
-  occhio.classList.toggle("visibile", nascosta);
-  occhio.title = nascosta ? "Nascondi la password" : "Mostra la password";
-};
 
 function messaggioAccesso(t, esito) {
   const el = $("msg-accesso");
@@ -662,8 +621,7 @@ $("password-bis").addEventListener("input", mostraAvvisoBis);
 function nascondiPassword() {
   $("password-bis").value = "";
   mostraAvvisoBis();
-  const cp = $("password");
-  if (cp.type === "text") { cp.type = "password"; $("mostra-password").classList.remove("visibile"); }
+
 }
 
 $("btn-accedi").onclick = async () => {
