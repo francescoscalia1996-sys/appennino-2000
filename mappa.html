@@ -44,6 +44,11 @@
     border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
+  .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
+  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
+    font-size:.8rem; white-space:nowrap; }
+  .scheda-cima .spunta-inv { border-color:#7fb3d5; background:#eaf4fb; color:#1c5b85; }
+  .scheda-cima .spunta-inv:hover { background:#dcecf8; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -135,6 +140,19 @@ function segnalino(colore) {
 }
 
 /* cime fatte: goccia bianca, stessa forma delle altre ma piu' grande */
+/* cime fatte d'inverno: goccia bianca col fiocco di neve dentro */
+function gocciaFiocco() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#ffffff" stroke="#1c5b85" stroke-width="2.2"/>' +
+    '<g stroke="#1c5b85" stroke-width="1.9" stroke-linecap="round">' +
+    '<path d="M15 8.5v11M10.3 11.2l9.4 5.4M19.7 11.2l-9.4 5.4"/>' +
+    '<path d="M15 8.5l-2 2M15 8.5l2 2M15 19.5l-2-2M15 19.5l2-2"/>' +
+    '</g></svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
 function gocciaBianca() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
@@ -147,6 +165,7 @@ function gocciaBianca() {
 const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva integrale o vietata" };
 
 let spunte = new Set();
+let spunteInv = new Set();
 let filtro = "tutte";
 let mappa = null;
 let segni = [];
@@ -157,8 +176,10 @@ async function caricaSpunte() {
     const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: sess } = await DB.auth.getSession();
     if (!sess || !sess.session) return;
-    const { data } = await DB.from("spunte").select("cima_id");
+    const { data } = await DB.from("spunte").select("cima_id, invernale");
     spunte = new Set((data || []).map(r => r.cima_id));
+    /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
+    spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
   } catch (e) { /* senza accesso: nessuna spunta */ }
 }
 
@@ -179,10 +200,11 @@ function disegna() {
 
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
+    const inv = spunteInv.has(c.id);
     /* segnalino a goccia per tutte le cime, col colore della categoria;
-       quelle fatte diventano un pallino bianco grande. */
+       quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
     const icona = L.icon({
-      iconUrl: fatta ? gocciaBianca() : segnalino(PIN_COLORE[c.s]),
+      iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
       iconSize:    fatta ? [38, 52] : [30, 42],
       iconAnchor:  fatta ? [19, 51] : [15, 41],
       popupAnchor: fatta ? [0, -46] : [0, -38]
@@ -193,12 +215,15 @@ function disegna() {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (fatta ? '<div class="tipo">&#10003; fatta</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
-        '<button type="button" class="spunta-cima" data-cima="' + c.id + '">' +
-          (fatta ? 'Togli la spunta' : 'Segna come fatta') +
-        '</button>' +
+        (fatta
+          ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
+          : '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+            '</div>') +
       '</div>'
     );
     gruppo.addLayer(segno);
@@ -231,7 +256,7 @@ async function avvia() {
             '<b>' + c.n + '</b>' +
             '<span class="quota">' + c.q + ' m</span>' +
             '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-            (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta</div>' : '') +
+            (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta' + (spunteInv.has(c.id) ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
             '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
             '" target="_blank" rel="noopener">Portami qui</a>' +
           '</div>'
@@ -283,18 +308,21 @@ function vaiA(c) {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta</div>' : '') +
+        (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta' + (spunteInv.has(c.id) ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
-        '<button type="button" class="spunta-cima" data-cima="' + c.id + '">' +
-          (spunte.has(c.id) ? 'Togli la spunta' : 'Segna come fatta') +
-        '</button>' +
+        (spunte.has(c.id)
+          ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
+          : '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+            '</div>') +
       '</div>')
     .openOn(mappa);
 }
 
 /* ------------------------------------------ spuntare una cima dalla mappa */
-async function spuntaDaMappa(idCima) {
+async function spuntaDaMappa(idCima, invernale) {
   const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
@@ -314,7 +342,7 @@ async function spuntaDaMappa(idCima) {
       /* oggi, nel formato che usa l'app */
       const oggi = new Date().toISOString().slice(0, 10);
       const { error } = await DB.from("spunte").upsert(
-        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null, invernale: false },
+        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null, invernale: !!invernale },
         { onConflict: "user_id,cima_id" }
       );
       if (error) throw error;
@@ -330,7 +358,7 @@ async function spuntaDaMappa(idCima) {
 /* il pulsante si collega a ogni scheda che si apre */
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".spunta-cima");
-  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima); }
+  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1"); }
 });
 
 const xCerca = document.getElementById("x-cima");
