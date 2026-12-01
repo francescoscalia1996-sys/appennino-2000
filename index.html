@@ -274,6 +274,9 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
+  /* il campo password ha bisogno del suo spazio a destra per l'occhio:
+     questa regola e' piu' specifica, quindi vince sulla precedente */
+  #schermata-accesso .campo-password input { padding-right:3.4rem; }
   /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
      Cosi' i due combaciano e l'occhio, ancorato al contenitore,
      finisce sul bordo destro. E' la stessa struttura della pagina
@@ -283,9 +286,11 @@
                           padding-right:3.4rem; box-sizing:border-box; }
   /* l'occhio della schermata di accesso: classe SUA, cosi' nessun'altra
      regola .occhio (usata nella pagina della nuova password) la sovrascrive */
-  .occhio-accesso { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
+  .occhio-accesso { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
+            z-index:2;                      /* sopra il campo: il clic arriva sempre */
+            width:2.6rem; height:2.6rem;    /* area comoda per il dito */
             display:flex; align-items:center; justify-content:center;
-            padding:.25rem .4rem; margin:0; border:0; background:none; box-shadow:none;
+            padding:0; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .occhio-accesso:hover, .occhio-accesso:active { background:none; box-shadow:none; filter:none; }
   .occhio-accesso svg { width:26px; height:26px; display:block; }
