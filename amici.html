@@ -12,7 +12,8 @@
          max-width:680px; margin:0 auto; padding:1.1rem 1rem 3rem; }
   h1 { font-size:1.45rem; margin:.2rem 0 .3rem; }
   .sotto { color:#666; font-size:.92rem; margin:0 0 1rem; }
-  .riga-alta { margin-bottom:.9rem; }
+  .riga-alta { margin-bottom:.9rem; display:flex; gap:.5rem; flex-wrap:wrap; }
+  .riga-alta .nascosto { display:none; }
   .nav { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
          border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
@@ -66,6 +67,7 @@
 <body>
 <div class="riga-alta">
   <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+  <a class="nav" href="./modifica-profilo.html" id="btn-mio-profilo" class="nascosto">&#8592; Torna alla mia pagina</a>
 </div>
 
 <h1>I miei amici</h1>
@@ -313,6 +315,10 @@ async function aggiorna() {
       stato.className = "stato errore";
       return;
     }
+    /* il pulsante per tornare al proprio profilo: solo per chi e' collegato */
+    const bmp = document.getElementById("btn-mio-profilo");
+    if (bmp) bmp.classList.remove("nascosto");
+
     await leggiCime();
     await aggiorna();
   } catch (e) {
