@@ -259,6 +259,12 @@ async function avvia() {
             (spunte.has(c.id) ? '<div class="tipo">&#10003; fatta' + (spunteInv.has(c.id) ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
             '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
             '" target="_blank" rel="noopener">Portami qui</a>' +
+            (spunte.has(c.id)
+              ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
+              : '<div class="pulsanti-cima">' +
+                  '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+                '</div>') +
           '</div>'
         )
         .openOn(mappa);
