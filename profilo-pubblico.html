@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Profilo — Appennino 2000</title>
 <meta name="description" content="Il mio cammino sulle cime sopra i 2000 metri dell'Appennino.">
@@ -134,7 +137,10 @@
   <span>Appennino 2000 — le cime sopra i 2000 m dell'Appennino</span>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js">
+/* se il telefono riapre la pagina dalla memoria, la ricarico: i social possono essere cambiati */
+window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+</script>
 <script>
 /* ===========================================================================
    Profilo pubblico — legge solo i CONTEGGI dal database.
