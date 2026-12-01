@@ -241,31 +241,39 @@
                padding:.35rem .7rem; font-size:.82rem; border:1px solid #999; border-radius:14px;
                background:#fff; }
 
-  .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e8e4da; border-radius:14px; overflow:hidden;
-            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.04); }
-  .gruppi table { width:100%; border-collapse:collapse; font-size:.92rem; }
-  .gruppi caption { text-align:left; font-weight:700; padding:.6rem .8rem .4rem; font-size:1rem; }
-  .gruppi th { text-align:left; font-weight:600; color:#8a8578; font-size:.74rem; text-transform:uppercase;
-               letter-spacing:.06em; padding:.75rem .9rem .55rem; border-bottom:1px solid #ece4da; }
-  .gruppi th:last-child, .gruppi td:last-child { text-align:right; }
-  .gruppi td { padding:.48rem .9rem; border-bottom:1px solid #f4f1ea; font-size:.93rem;
-               white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .gruppi td.num { letter-spacing:.01em; }
-  /* le quattro cifre stanno su colonne larghe uguali, cosi' non sembrano un blocco unico */
-  .gruppi th:last-child { white-space:nowrap; font-size:.7rem; letter-spacing:.02em; }
-  .gruppi th:last-child, .gruppi td:last-child { width:290px; white-space:nowrap; }
-  @media (max-width:640px) {
-    .gruppi th:last-child, .gruppi td:last-child { width:auto; }
-    .gruppi th:last-child { font-size:.62rem; letter-spacing:0; }
-    .gruppi td.num span { width:2.1rem; }
-  }
-  .gruppi tr:last-child td { border-bottom:0; }
-  .gruppi td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:#666; }
-  .gruppi td.num span { display:inline-block; width:3.1rem; text-align:right; }
+  /* La tabella per catena montuosa: righe delimitate, colonne riconoscibili.
+     Sul telefono scorre in orizzontale invece di comprimere le cifre. */
+  .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e3ddd0; border-radius:14px;
+            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.05); overflow-x:auto; }
+  .gruppi table { width:100%; border-collapse:collapse; font-size:.94rem; min-width:520px; }
+  .gruppi caption { text-align:left; font-weight:700; padding:.7rem .9rem .5rem; font-size:1rem; }
+  .gruppi th { text-align:left; font-weight:700; color:#6b675e; font-size:.72rem;
+               text-transform:uppercase; letter-spacing:.06em;
+               padding:.7rem .9rem; background:#faf8f4;
+               border-bottom:1px solid #e6e0d4; white-space:nowrap; }
+  .gruppi th.col-catena { width:40%; }
+  .gruppi td { padding:.6rem .9rem; border-bottom:1px solid #efece4;
+               font-size:.94rem; white-space:nowrap; }
+  /* ogni riga ha il suo bordo: le ultime due della tabella no, per non raddoppiare */
+  .gruppi tbody tr:nth-child(even) td { background:#fcfbf8; }
+  .gruppi tbody tr:last-child td { border-bottom:1px solid #e6e0d4; }
+  /* le quattro cifre: colonne uguali, allineate a destra, ognuna col suo spazio */
+  .gruppi th.num, .gruppi td.num { text-align:right; width:15%; }
+  .gruppi td.num { font-variant-numeric:tabular-nums; color:#4d4a44; }
+  .gruppi td.num span { display:inline-block; min-width:2.6rem; text-align:right; }
+  .gruppi th.num span.rif { display:block; font-weight:400; text-transform:none;
+                            letter-spacing:0; font-size:.68rem; color:#a09a8e; }
   .gruppi tr.completo td.num { color:var(--verde); font-weight:700; }
-  .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde); background:#faf9f5;
-                     font-size:.9rem; }
-
+  .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde);
+                     background:#faf9f5; font-size:.94rem; padding:.65rem .9rem; }
+  .gruppi tfoot td:first-child { text-transform:uppercase; letter-spacing:.03em;
+                                 font-size:.82rem; color:#3a3a35; }
+  @media (max-width:640px) {
+    .gruppi table { font-size:.9rem; min-width:460px; }
+    .gruppi th, .gruppi td { padding:.55rem .7rem; }
+    .gruppi td.num span { min-width:2.2rem; }
+    .gruppi th { font-size:.66rem; letter-spacing:.03em; }
+  }
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
   /* mentre i dati arrivano non si mostra nessun numero: niente lampi di dati vecchi */
   .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
