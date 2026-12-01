@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profili pubblici — Appennino 2000</title>
+<meta name="description" content="Tutti gli escursionisti di Appennino 2000 con il profilo pubblico.">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:680px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  h1 { font-size:1.45rem; margin:.2rem 0 .3rem; }
+  .sotto { color:#666; font-size:.92rem; margin:0 0 1rem; }
+  .riga-alta { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.9rem; }
+  .nav { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+         border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
+         background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  #cerca-utenti { width:100%; padding:.65rem .8rem; font-size:.95rem;
+                  border:1px solid #cbbda8; border-radius:10px; background:#fff; color:#222; }
+  #cerca-utenti:focus { outline:2px solid var(--verde); outline-offset:1px; }
+  .stato { font-size:.88rem; color:#6a6459; min-height:1.2em; margin:.6rem 0 .4rem; }
+  .stato.errore { color:#a33; }
+  .elenco { display:flex; flex-direction:column; gap:.6rem; margin-top:.4rem; }
+  .scheda { display:flex; align-items:center; gap:.8rem; background:#fff;
+            border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
+  .foto { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none;
+          border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
+              background:var(--verde); color:#fff; display:flex; align-items:center;
+              justify-content:center; font-size:1.25rem; font-weight:700; }
+  .chi { flex:1; min-width:0; }
+  .chi b { display:block; font-size:1.02rem; }
+  .chi span { display:block; font-size:.85rem; color:#6a6459;
+              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .num { text-align:center; flex:none; }
+  .num b { display:block; font-size:1.2rem; color:var(--verde); font-variant-numeric:tabular-nums; }
+  .num span { font-size:.72rem; color:#777; text-transform:uppercase; letter-spacing:.03em; }
+  .comandi { display:flex; flex-direction:column; gap:.35rem; flex:none; }
+  .comandi button { padding:.4rem .8rem; font-size:.82rem; font-family:inherit; font-weight:600;
+                    border:1px solid #b9a48c; border-radius:16px; background:#f7f1e8;
+                    color:#4a3524; cursor:pointer; }
+  .comandi button:hover { background:#efe5d6; }
+  @media (max-width:560px) {
+    .scheda { flex-wrap:wrap; }
+    .comandi { width:100%; flex-direction:row; }
+    .comandi button { flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="riga-alta">
+  <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+</div>
+
+<h1>Profili pubblici</h1>
+<p class="sotto">Gli escursionisti di Appennino 2000 che hanno reso pubblico il profilo.</p>
+
+<input type="search" id="cerca-utenti" placeholder="Cerca per nome o soprannome...">
+<p id="stato" class="stato">Carico l'elenco...</p>
+<div id="risultati" class="elenco"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+const stato = document.getElementById("stato");
+const cont  = document.getElementById("risultati");
+let tutti = [];   /* l'elenco completo, caricato una volta sola */
+
+/* una richiesta sola: la funzione con termine vuoto restituisce tutti i profili pubblici */
+async function caricaTutti() {
+  const { data, error } = await DB.rpc("cerca_utenti", { termine: "" });
+  if (error) throw error;
+  tutti = data || [];
+}
+
+function disegna(filtro) {
+  const q = (filtro || "").toLowerCase().trim();
+  const mostrati = !q ? tutti : tutti.filter(u =>
+    (u.nome || "").toLowerCase().includes(q) ||
+    (u.soprannome || "").toLowerCase().includes(q) ||
+    (u.regione || "").toLowerCase().includes(q));
+
+  cont.innerHTML = "";
+  if (!mostrati.length) {
+    stato.textContent = tutti.length
+      ? "Nessun profilo corrisponde a \u00ab" + filtro + "\u00bb."
+      : "Nessun profilo pubblico disponibile.";
+    stato.className = "stato";
+    return;
+  }
+  stato.textContent = mostrati.length === 1 ? "1 profilo" : mostrati.length + " profili";
+  stato.className = "stato";
+
+  mostrati.forEach(u => {
+    const iniziale = ((u.nome || u.soprannome || "?").trim().charAt(0) || "?").toUpperCase();
+    const scheda = document.createElement("div");
+    scheda.className = "scheda";
+
+    /* foto profilo, se c'e'; altrimenti l'iniziale */
+    if (u.foto_path) {
+      const im = document.createElement("img");
+      im.className = "foto";
+      im.alt = "";
+      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + u.foto_path;
+      im.onerror = () => { im.replaceWith(inizialeDiv(iniziale)); };
+      scheda.appendChild(im);
+    } else {
+      scheda.appendChild(inizialeDiv(iniziale));
+    }
+
+    const chi = document.createElement("div");
+    chi.className = "chi";
+    const b = document.createElement("b");
+    b.textContent = u.nome || u.soprannome || "Senza nome";
+    const s = document.createElement("span");
+    s.textContent = (u.regione ? u.regione + " \u00b7 " : "") + "@" + (u.soprannome || "");
+    chi.appendChild(b); chi.appendChild(s);
+    scheda.appendChild(chi);
+
+    const num = document.createElement("div");
+    num.className = "num";
+    const nb = document.createElement("b"); nb.textContent = u.fatte ?? 0;
+    const ns = document.createElement("span"); ns.textContent = "cime";
+    num.appendChild(nb); num.appendChild(ns);
+    scheda.appendChild(num);
+
+    const comandi = document.createElement("div");
+    comandi.className = "comandi";
+
+    const apri = document.createElement("button");
+    apri.type = "button";
+    apri.textContent = "Profilo";
+    apri.onclick = () => {
+      if (!u.soprannome) return;
+      window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(u.soprannome);
+    };
+    comandi.appendChild(apri);
+
+    /* il confronto vive nell'app: da qui ci si arriva con il nome gia' scelto */
+    const conf = document.createElement("button");
+    conf.type = "button";
+    conf.textContent = "Confronta";
+    conf.onclick = () => {
+      if (!u.soprannome) return;
+      window.location.href = "./index.html?confronta=" + encodeURIComponent(u.soprannome);
+    };
+    comandi.appendChild(conf);
+
+    scheda.appendChild(comandi);
+    cont.appendChild(scheda);
+  });
+}
+
+function inizialeDiv(lettera) {
+  const d = document.createElement("div");
+  d.className = "iniziale";
+  d.textContent = lettera;
+  return d;
+}
+
+(async () => {
+  try {
+    await caricaTutti();
+    disegna("");
+  } catch (e) {
+    stato.textContent = "Elenco non disponibile: " + (e.message || e);
+    stato.className = "stato errore";
+  }
+})();
+
+document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
+</script>
+</body>
+</html>
