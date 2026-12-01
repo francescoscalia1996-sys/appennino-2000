@@ -356,9 +356,10 @@ async function statoPulsante(soprannome, bottone) {
     bottone.classList.add("amico");
     bottone.disabled = true;
   } else if (s === "in_attesa_inviata") {
-    bottone.textContent = "Richiesta inviata";
+    bottone.textContent = "Annulla richiesta";
     bottone.classList.add("attesa");
-    bottone.disabled = true;
+    bottone.disabled = false;
+    bottone.onclick = () => annullaRichiesta(soprannome, bottone);
   } else if (s === "in_attesa_ricevuta") {
     bottone.textContent = "Rispondi alla richiesta";
     bottone.classList.add("attesa");
@@ -366,6 +367,35 @@ async function statoPulsante(soprannome, bottone) {
   } else {
     bottone.textContent = "Aggiungi agli amici";
     bottone.onclick = () => chiediAmicizia(soprannome, bottone);
+  }
+}
+
+
+async function annullaRichiesta(soprannome, bottone) {
+  bottone.disabled = true;
+  bottone.textContent = "Annullo...";
+  try {
+    const { data: prof } = await DB.from("profili")
+      .select("id").ilike("soprannome", soprannome).limit(1);
+    const altro = prof && prof[0];
+    if (!altro) throw new Error("profilo non trovato");
+
+    const { error } = await DB.from("amicizie")
+      .delete()
+      .eq("chiede", mioId).eq("riceve", altro.id).eq("stato", "in_attesa");
+    if (error) throw error;
+
+    bottone.textContent = "Aggiungi agli amici";
+    bottone.className = "amicizia";
+    bottone.disabled = false;
+    bottone.onclick = () => chiediAmicizia(soprannome, bottone);
+    stato.textContent = "Richiesta annullata.";
+    stato.className = "stato";
+  } catch (e) {
+    bottone.disabled = false;
+    bottone.textContent = "Annulla richiesta";
+    stato.textContent = "Non riesco ad annullare: " + (e.message || e);
+    stato.className = "stato errore";
   }
 }
 
