@@ -190,8 +190,9 @@ function disegna(filtro) {
     conf.onclick = () => { if (u.soprannome) apriConfronto(u.soprannome); };
     comandi.appendChild(conf);
 
-    /* l'amicizia: compare solo per chi e' collegato, e mai sul proprio profilo */
-    if (mioId && u.soprannome) {
+    /* l'amicizia: solo per chi e' collegato, e mai sulla propria riga */
+    const sonoIo = mioId && u.id === mioId;
+    if (mioId && u.soprannome && !sonoIo) {
       const am = document.createElement("button");
       am.type = "button";
       am.textContent = "Aggiungi agli amici";

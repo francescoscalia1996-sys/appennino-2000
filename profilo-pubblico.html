@@ -65,6 +65,14 @@
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
+  .amicizia-blocco { margin:.9rem 0 .2rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+  .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
+                            border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef;
+                            color:#2f6b3c; cursor:pointer; }
+  .amicizia-blocco button:hover { background:#e0f0e3; }
+  .amicizia-blocco button.amico { background:#dcecdf; border-color:#7fae8a; }
+  .amicizia-blocco button.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
+  .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .navigazione button, .navigazione a {
     font:inherit; font-size:.9rem; cursor:pointer; text-decoration:none;
@@ -108,6 +116,11 @@
   </div>
 </header>
 
+<div id="blocco-amicizia" class="amicizia-blocco nascosto">
+  <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
+  <span id="amicizia-nota" class="amicizia-nota"></span>
+</div>
+
 <div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
@@ -141,6 +154,83 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js">
 /* se il telefono riapre la pagina dalla memoria, la ricarico: i social possono essere cambiati */
 window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+/* ===========================================================================
+   L'amicizia, dal profilo pubblico.
+   Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
+   =========================================================================== */
+(async () => {
+  const blocco = document.getElementById("blocco-amicizia");
+  const bottone = document.getElementById("btn-amicizia");
+  const nota = document.getElementById("amicizia-nota");
+  if (!blocco || !SOPRANNOME) return;
+
+  try {
+    const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB2.auth.getSession();
+    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
+
+    const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
+    if (error || !stato || stato === "io" || stato === "non_trovato") return;
+
+    blocco.classList.remove("nascosto");
+
+    if (stato === "amici") {
+      bottone.textContent = "\u2713 Amici";
+      bottone.classList.add("amico");
+      bottone.disabled = true;
+      nota.textContent = "Siete amici: le sue cime sono visibili.";
+    } else if (stato === "in_attesa_inviata") {
+      bottone.textContent = "Richiesta inviata";
+      bottone.classList.add("attesa");
+      bottone.disabled = true;
+      nota.textContent = "Aspetti che risponda.";
+    } else if (stato === "in_attesa_ricevuta") {
+      bottone.textContent = "Accetta l'amicizia";
+      bottone.classList.add("attesa");
+      bottone.onclick = () => rispondi(DB2, "accettata");
+      nota.textContent = "Ti ha mandato una richiesta.";
+    } else {
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.onclick = () => chiedi(DB2);
+    }
+
+    async function chiedi(DB2) {
+      bottone.disabled = true;
+      bottone.textContent = "Invio...";
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { bottone.textContent = "Aggiungi agli amici"; bottone.disabled = false; return; }
+      const { error: e } = await DB2.from("amicizie")
+        .insert({ chiede: sess.session.user.id, riceve: altro.id, stato: "in_attesa" });
+      if (e) {
+        bottone.textContent = "Aggiungi agli amici";
+        bottone.disabled = false;
+        nota.textContent = "Non riesco a mandare la richiesta: " + e.message;
+        return;
+      }
+      bottone.textContent = "Richiesta inviata";
+      bottone.className = "attesa";
+      nota.textContent = "Aspetti che risponda.";
+    }
+
+    async function rispondi(DB2, scelta) {
+      bottone.disabled = true;
+      const { data: riga } = await DB2.from("amicizie")
+        .select("id").eq("riceve", sess.session.user.id).eq("stato", "in_attesa");
+      const mia = (riga || []).map(r => r.id);
+      if (!mia.length) { bottone.disabled = false; return; }
+      const { error: e } = await DB2.from("amicizie")
+        .update({ stato: scelta, risposto_il: new Date().toISOString() })
+        .in("id", mia);
+      if (e) { bottone.disabled = false; nota.textContent = "Non riesco a rispondere: " + e.message; return; }
+      bottone.textContent = "\u2713 Amici";
+      bottone.className = "amico";
+      nota.textContent = "Siete amici: le sue cime sono visibili.";
+    }
+  } catch (e) { /* senza pulsante: la pagina resta come prima */ }
+})();
+
 </script>
 <script>
 /* ===========================================================================
