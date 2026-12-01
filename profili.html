@@ -67,6 +67,8 @@
   .comandi button.amicizia:hover { background:#e0f0e3; }
   .comandi button.amicizia.amico { background:#dcecdf; border-color:#7fae8a; }
   .comandi button.amicizia.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
+  .comandi button.amicizia.annulla { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .comandi button.amicizia.annulla:hover { background:#f6dede; }
   .richieste { background:#fff; border:1px solid var(--bordo); border-radius:12px;
                padding:.8rem .9rem; margin-bottom:.9rem; }
   .richieste h3 { margin:0 0 .5rem; font-size:1rem; }
@@ -357,7 +359,7 @@ async function statoPulsante(soprannome, bottone) {
     bottone.disabled = true;
   } else if (s === "in_attesa_inviata") {
     bottone.textContent = "Annulla richiesta";
-    bottone.classList.add("attesa");
+    bottone.classList.add("annulla");
     bottone.disabled = false;
     bottone.onclick = () => annullaRichiesta(soprannome, bottone);
   } else if (s === "in_attesa_ricevuta") {
@@ -414,8 +416,11 @@ async function chiediAmicizia(soprannome, bottone) {
       .insert({ chiede: mioId, riceve: altro.id, stato: "in_attesa" });
     if (eIns) throw eIns;
 
-    bottone.textContent = "Richiesta inviata";
-    bottone.className = "amicizia attesa";
+    /* subito, senza aggiornare la pagina */
+    bottone.disabled = false;
+    bottone.textContent = "Annulla richiesta";
+    bottone.className = "amicizia annulla";
+    bottone.onclick = () => annullaRichiesta(soprannome, bottone);
     stato.textContent = "Richiesta inviata a @" + soprannome;
     stato.className = "stato";
   } catch (e) {
