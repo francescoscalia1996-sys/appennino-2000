@@ -219,7 +219,12 @@ function disegna() {
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
-          ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
+          ? '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
+                '" data-inv="' + (inv ? '0' : '1') + '">' +
+                (inv ? '&#10052; Togli il fiocco' : '&#10052; Aggiungi il fiocco') + '</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
+            '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
@@ -318,7 +323,12 @@ function vaiA(c) {
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (spunte.has(c.id)
-          ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
+          ? '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
+                '" data-inv="' + (inv ? '0' : '1') + '">' +
+                (inv ? '&#10052; Togli il fiocco' : '&#10052; Aggiungi il fiocco') + '</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
+            '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
@@ -333,6 +343,17 @@ async function spuntaDaMappa(idCima, invernale) {
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
     alert("Per segnare le cime devi prima fare l'accesso dall'app.");
+    return;
+  }
+  /* se la cima e' gia' spuntata, il pulsante del fiocco cambia solo quello:
+     la spunta resta, cosi' la cima non esce dal conto delle fatte */
+  if (spunte.has(idCima)) {
+    const { error: erroreInv } = await DB.from("spunte")
+      .update({ invernale: !!invernale })
+      .eq("cima_id", idCima);
+    if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
+    if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
+    disegna();
     return;
   }
   const utente = sess.session.user;
