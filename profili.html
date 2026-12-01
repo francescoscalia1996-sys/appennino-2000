@@ -104,6 +104,8 @@ const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let mioId = null;   /* chi sono io, se sono collegato */
+
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
@@ -213,9 +215,9 @@ function inizialeDiv(lettera) {
 
 (async () => {
   try {
+    await leggiMioId();     /* per prima: il disegno la usa */
     await caricaTutti();
     await leggiCime();
-    await leggiMioId();
     disegna("");
     if (mioId) mostraRichieste(true);
   } catch (e) {
@@ -326,8 +328,6 @@ tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
 /* ===========================================================================
    Le amicizie.
    =========================================================================== */
-
-let mioId = null;       /* chi sono io, se sono collegato */
 
 async function leggiMioId() {
   const { data } = await DB.auth.getSession();
