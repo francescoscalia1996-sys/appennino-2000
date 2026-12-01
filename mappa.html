@@ -131,7 +131,7 @@ const PIN_COLORE = {
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
 function segnalino(colore) {
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
     '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
     'fill="' + colore + '" stroke="#ffffff" stroke-width="2.2"/>' +
     '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
@@ -205,9 +205,9 @@ function disegna() {
        quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
     const icona = L.icon({
       iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
-      iconSize:    fatta ? [38, 52] : [30, 42],
-      iconAnchor:  fatta ? [19, 51] : [15, 41],
-      popupAnchor: fatta ? [0, -46] : [0, -38]
+      iconSize:    [38, 52],
+      iconAnchor:  [19, 51],
+      popupAnchor: [0, -46]
     });
     const segno = L.marker([c.lat, c.lon], { icon: icona });
     segno.bindPopup(
