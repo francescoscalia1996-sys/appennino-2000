@@ -1102,6 +1102,14 @@ async function entra(utenteLoggato) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
 
+  /* la mia scelta sulle riserve integrali: serve all'avvio, non solo quando
+     apro le impostazioni, perche' il confronto deve sapere se mostrarle */
+  try {
+    const { data: prMV, error: eMV } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    if (!eMV && prMV) mostraVietate = prMV.mostra_vietate !== false;
+  } catch (e) { /* resta true */ }
+
   /* La scelta sulle cime in riserva integrale si legge con la FUNZIONE del
      database, non dalla tabella: la funzione e' "security definer" e quindi
      funziona anche quando la lettura diretta della tabella viene bloccata.
