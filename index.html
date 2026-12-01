@@ -274,9 +274,6 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
-  /* il campo password ha bisogno del suo spazio a destra per l'occhio:
-     questa regola e' piu' specifica, quindi vince sulla precedente */
-  #schermata-accesso .campo-password input { padding-right:3.4rem; }
   /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
      Cosi' i due combaciano e l'occhio, ancorato al contenitore,
      finisce sul bordo destro. E' la stessa struttura della pagina
@@ -286,15 +283,17 @@
                           padding-right:3.4rem; box-sizing:border-box; }
   /* l'occhio della schermata di accesso: classe SUA, cosi' nessun'altra
      regola .occhio (usata nella pagina della nuova password) la sovrascrive */
-            z-index:2;                      /* sopra il campo: il clic arriva sempre */
-            width:2.6rem; height:2.6rem;    /* area comoda per il dito */
+  .occhio-accesso { position:absolute; right:.7rem; top:50%; transform:translateY(-50%);
             display:flex; align-items:center; justify-content:center;
-            padding:0; margin:0; border:0; background:none; box-shadow:none;
+            padding:.25rem .4rem; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem; font-size:.9rem; font-weight:600; text-align:left; }
-  .avviso-password.ok { color:#2f7d32; }
-  .avviso-password.errore { color:#8e1b1b; }
-  #schermata-accesso button {  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
+  .occhio-accesso:hover, .occhio-accesso:active { background:none; box-shadow:none; filter:none; }
+  .occhio-accesso svg { width:26px; height:26px; display:block; }
+  .occhio-accesso .palpebra { fill:none; stroke:#a89c8d; stroke-width:2; stroke-linecap:round; }
+  .occhio-accesso .pupilla  { fill:#a89c8d; }
+  .occhio-accesso.visibile .palpebra { stroke:#7a5230; }
+  .occhio-accesso.visibile .pupilla { fill:#7a5230; }
+  #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
     background:none; border:0; box-shadow:none; text-shadow:none;
@@ -342,13 +341,14 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-
+    <button type="button" id="mostra-password" class="occhio-accesso" aria-label="Mostra la password" title="Mostra la password">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="palpebra" d="M2.4 12C4.6 7.8 8.1 5.4 12 5.4s7.4 2.4 9.6 6.6C19.4 16.2 15.9 18.6 12 18.6S4.6 16.2 2.4 12z"/>
+        <circle class="pupilla" cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
   </div>
-  <div class="campo-password nascosto" id="blocco-ripeti" style="margin-top:.35rem">
-    <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
-  </div>
-  <p id="avviso-password-bis" class="avviso-password nascosto"></p>
-  <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
+  <input type="text" id="nome" placeholder="Come ti chiami" class="nascosto" autocomplete="name">
 
   <button id="btn-accedi" class="principale">Entra</button>
   <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
@@ -581,14 +581,10 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
-  $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
-  $("avviso-password-bis").classList.toggle("nascosto", m !== "registra");
-  if (m !== "registra") { $("password-bis").value = ""; mostraAvvisoBis(); }
   $("btn-accedi").textContent = m === "registra" ? "Crea account" : "Entra";
   $("password").autocomplete = m === "registra" ? "new-password" : "current-password";
   messaggioAccesso("");
 }
-
 
 function messaggioAccesso(t, esito) {
   const el = $("msg-accesso");
@@ -596,32 +592,24 @@ function messaggioAccesso(t, esito) {
   el.className = "avviso " + (esito || "");
 }
 
-/* le due password devono coincidere: avviso mentre scrivi, e blocco sull'invio */
-function mostraAvvisoBis() {
-  const el = $("avviso-password-bis");
-  const a = $("password").value;
-  const b = $("password-bis").value;
-  if (!a && !b) { el.textContent = "\u00a0"; el.className = "avviso-password"; return; }
-  if (a && b && a === b) {
-    el.textContent = "Le password coincidono.";
-    el.className = "avviso-password ok";
-  } else if (b) {
-    el.textContent = "Le password non sono ancora uguali.";
-    el.className = "avviso-password errore";
-  } else {
-    el.textContent = "\u00a0";
-    el.className = "avviso-password";
-  }
-}
-$("password").addEventListener("input", mostraAvvisoBis);
-$("password-bis").addEventListener("input", mostraAvvisoBis);
-
+/* l'occhio accanto alla password: mostra o nasconde quello che si sta scrivendo */
+$("mostra-password").onclick = () => {
+  const campo = $("password");
+  const occhio = $("mostra-password");
+  const nascosta = campo.type === "password";     /* adesso e' nascosta: la mostriamo */
+  campo.type = nascosta ? "text" : "password";
+  occhio.classList.toggle("visibile", nascosta);
+  const testo = nascosta ? "Nascondi la password" : "Mostra la password";
+  occhio.title = testo;
+  occhio.setAttribute("aria-label", testo);
+  campo.focus();
+};
 
 /* quando si cambia scheda (Entra / Crea account) o si esce, la password torna nascosta */
 function nascondiPassword() {
-  $("password-bis").value = "";
-  mostraAvvisoBis();
-
+  const campo = $("password");
+  if (campo.type === "text") campo.type = "password";
+  $("mostra-password").classList.remove("visibile");
 }
 
 $("btn-accedi").onclick = async () => {
@@ -634,11 +622,6 @@ $("btn-accedi").onclick = async () => {
     return;
   }
   if (password.length < 6) { messaggioAccesso("La password deve avere almeno 6 caratteri.", "errore"); return; }
-  if (modo === "registra" && password !== $("password-bis").value) {
-    messaggioAccesso("Le due password non sono uguali: controlla e riprova.", "errore");
-    $("password-bis").focus();
-    return;
-  }
   $("btn-accedi").disabled = true;
   messaggioAccesso("Un momento…");
   try {
@@ -1190,10 +1173,8 @@ async function entra(utenteLoggato) {
    e' la cosa che non ha senso e che qui evitiamo.
    --------------------------------------------------------------------------- */
 function eUnRitornoDaReset() {
-  /* l'indirizzo puo' non essere ancora leggibile: in quel caso non e' un ritorno */
-  let hash = "", cerca = "";
-  try { hash = (window.location && window.location.hash) || ""; } catch (e) {}
-  try { cerca = (window.location && window.location.search) || ""; } catch (e) {}
+  const hash = window.location.hash || "";
+  const cerca = window.location.search || "";
   if (!hash && !cerca) return false;
   if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
   if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
@@ -1202,11 +1183,8 @@ function eUnRitornoDaReset() {
 }
 
 function vaiAllaPaginaPassword() {
-  let cerca = "", hash = "";
   try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
-  try { cerca = (window.location && window.location.search) || ""; } catch (e) {}
-  try { hash = (window.location && window.location.hash) || ""; } catch (e) {}
-  window.location.replace("./nuova-password.html" + cerca + hash);
+  window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
 }
 
 if (eUnRitornoDaReset()) {
