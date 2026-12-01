@@ -41,6 +41,27 @@
                     border:1px solid #b9a48c; border-radius:16px; background:#f7f1e8;
                     color:#4a3524; cursor:pointer; }
   .comandi button:hover { background:#efe5d6; }
+  .tendina { position:fixed; z-index:50; inset:0; background:rgba(40,30,20,.35);
+             display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .tendina.nascosto { display:none; }
+  .tendina-box { background:#fff; border:1px solid var(--bordo); border-radius:14px;
+                 max-width:420px; width:100%; padding:1rem 1.1rem 1.1rem;
+                 max-height:88vh; overflow-y:auto; box-shadow:0 10px 30px rgba(60,40,20,.25); }
+  .tendina-box .chiudi-x { float:right; border:0; background:#ece6db; color:#5c4a36;
+                           width:1.9rem; height:1.9rem; border-radius:50%; font-size:1.15rem;
+                           line-height:1; cursor:pointer; }
+  .tendina-box h3 { margin:0 0 .1rem; font-size:1.15rem; }
+  .tendina-box .sotto-nome { color:#6a6459; font-size:.86rem; margin:0 0 .9rem; }
+  .riga-c { display:grid; grid-template-columns:1fr auto auto; gap:.5rem;
+            align-items:baseline; padding:.5rem 0; border-bottom:1px solid #efe9de;
+            font-size:.93rem; }
+  .riga-c:last-of-type { border-bottom:0; }
+  .riga-c .cifra { width:3.2rem; text-align:right; font-weight:700;
+                   font-variant-numeric:tabular-nums; color:var(--verde); }
+  .riga-c .mia { color:#5c5346; font-weight:600; }
+  .riga-c.testa { border-bottom:1px solid #ddd6c8; color:#8a8578; font-size:.8rem; }
+  .riga-c.testa .cifra { color:#8a8578; font-weight:600; }
+  .nota-tendina { font-size:.82rem; color:#6a6459; margin:.8rem 0 0; }
   @media (max-width:560px) {
     .scheda { flex-wrap:wrap; }
     .comandi { width:100%; flex-direction:row; }
@@ -147,10 +168,7 @@ function disegna(filtro) {
     const conf = document.createElement("button");
     conf.type = "button";
     conf.textContent = "Confronta";
-    conf.onclick = () => {
-      if (!u.soprannome) return;
-      window.location.href = "./index.html?confronta=" + encodeURIComponent(u.soprannome);
-    };
+    conf.onclick = () => { if (u.soprannome) apriConfronto(u.soprannome); };
     comandi.appendChild(conf);
 
     scheda.appendChild(comandi);
@@ -168,6 +186,7 @@ function inizialeDiv(lettera) {
 (async () => {
   try {
     await caricaTutti();
+    await leggiCime();
     disegna("");
   } catch (e) {
     stato.textContent = "Elenco non disponibile: " + (e.message || e);
@@ -175,7 +194,110 @@ function inizialeDiv(lettera) {
   }
 })();
 
+/* ===========================================================================
+   Il confronto, dentro la pagina: si aprono i numeri di quella persona e,
+   se sei collegato, accanto i tuoi. Nessun cambio di pagina.
+   =========================================================================== */
+
+const tendina = document.getElementById("tendina");
+const tendinaBox = document.getElementById("tendina-box");
+
+/* i tuoi numeri: si leggono solo se sei collegato; altrimenti restano vuoti */
+let mieiDati = null;
+
+async function leggiMiei() {
+  const { data: sess } = await DB.auth.getSession();
+  if (!sess || !sess.session) return null;
+  const mioId = sess.session.user.id;
+
+  const { data: prof } = await DB.from("profili")
+    .select("mostra_vietate").eq("id", mioId).maybeSingle();
+  const { data: sp } = await DB.from("spunte").select("cima_id, invernale").eq("user_id", mioId);
+
+  const righe = sp || [];
+  const idFatte = new Set(righe.map(r => r.cima_id));
+  /* le mie cime stanno nell'elenco CIME_DI_MAPPA caricato qui sotto */
+  const tipo = id => (CIME_TIPO[id] || "normale");
+  return {
+    fatte: righe.length,
+    alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
+    vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
+    invernali: righe.filter(r => r.invernale).length,
+    mostra_vietate: (prof && prof.mostra_vietate) !== false
+  };
+}
+
+/* le cime: servono per sapere a quale categoria appartiene ciascuna spunta */
+let CIME_TIPO = {};
+async function leggiCime() {
+  const { data } = await DB.from("cime").select("id, sezione");
+  (data || []).forEach(c => { CIME_TIPO[c.id] = c.sezione; });
+}
+
+function rigaC(nome, suo, mio) {
+  return "<div class='riga-c'><span>" + nome + "</span>" +
+         "<span class='cifra'>" + suo + "</span>" +
+         (mieiDati ? "<span class='cifra mia'>" + mio + "</span>" : "") + "</div>";
+}
+
+async function apriConfronto(soprannome) {
+  tendina.classList.remove("nascosto");
+  tendinaBox.innerHTML = "<p>Carico i dati…</p>";
+
+  try {
+    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: soprannome });
+    if (error) throw error;
+    const suo = (Array.isArray(data) ? data[0] : data) || {};
+
+    if (!mieiDati) mieiDati = await leggiMiei();
+
+    /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
+    const mostraViet = (suo.io_mostro_vietate === true || suo.io_mostro_vietate === null)
+                     && (suo.mostra_vietate !== false)
+                     && (!mieiDati || mieiDati.mostra_vietate !== false);
+
+    let html = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
+      "<h3>" + esc(soprannome) + "</h3>" +
+      (mieiDati ? "" : "<p class='sotto-nome'>Entra nell'app per confrontare le tue cime.</p>") +
+      "<div class='riga-c testa'><span></span><span class='cifra'>lui/lei</span>" +
+        (mieiDati ? "<span class='cifra mia'>tu</span>" : "") + "</div>";
+
+    html += rigaC("Cime fatte", suo.fatte || 0, mieiDati ? mieiDati.fatte : 0);
+    html += rigaC("Restanti", suo.mancanti || 0, mieiDati ? (232 - mieiDati.fatte) : 0);
+    html += rigaC("Alpinistiche", suo.alpinistiche || 0, mieiDati ? mieiDati.alpinistiche : 0);
+    if (mostraViet) {
+      html += rigaC("Riserva integrale", suo.vietate || 0, mieiDati ? mieiDati.vietate : 0);
+    }
+    html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
+
+    html += "<button type='button' class='chiudi-confronto' id='chiudi-tendina' " +
+      "style='margin-top:.9rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
+      "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
+      "color:#4a3524;cursor:pointer'>Chiudi il confronto</button>";
+
+    tendinaBox.innerHTML = html;
+    document.getElementById("x-tendina").onclick = chiudiTendina;
+    document.getElementById("chiudi-tendina").onclick = chiudiTendina;
+  } catch (e) {
+    tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
+      "<p>Confronto non disponibile: " + esc(e.message || e) + "</p>";
+    document.getElementById("x-tendina").onclick = chiudiTendina;
+  }
+}
+
+function chiudiTendina() {
+  tendina.classList.add("nascosto");
+  tendinaBox.innerHTML = "";
+}
+
+/* toccando fuori dalla tendina, si chiude */
+tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
+
 document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
 </script>
+<div id="tendina" class="tendina nascosto">
+  <div class="tendina-box" id="tendina-box"></div>
+</div>
+
 </body>
 </html>
