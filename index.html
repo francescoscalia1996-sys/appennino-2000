@@ -39,6 +39,8 @@
     background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
     font-family:inherit; font-size:.92rem; color:#3a3a35; }
   .menu-impostazioni button:hover { background:#f7f1e8; }
+  #btn-campanello { position:relative; }
+  #btn-campanello .pallino-amici { position:absolute; top:-2px; right:-2px; margin:0; }
   .pallino-amici { display:inline-flex; align-items:center; justify-content:center;
                    min-width:1.25rem; height:1.25rem; margin-left:.45rem; padding:0 .3rem;
                    border-radius:10px; background:#c0392b; color:#fff; font-size:.72rem;
@@ -392,6 +394,15 @@
   <div class="barra" style="position:relative">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
+      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e richieste"
+              title="Amici e richieste di amicizia">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a3524"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span id="pallino-amici" class="pallino-amici nascosto"></span>
+      </button>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -400,7 +411,6 @@
         <button type="button" id="m-utenti" title="Cerca un montanaro per nome, cognome o soprannome e confronta le sue cime">&#128269; Cerca utente</button>
         <button type="button" id="m-profilo" title="Il tuo profilo: nome, regione, presentazione, social e cosa mostrare sulla mappa">&#128100; Il mio profilo</button>
         <button type="button" id="m-pubblici" title="L'elenco di tutti i montanari che hanno reso pubblico il profilo">&#128101; Profili pubblici</button>
-        <button type="button" id="m-amici" title="Gli escursionisti con cui ti sei collegato: le loro cime e il confronto">&#129309; I miei amici<span id="pallino-amici" class="pallino-amici nascosto"></span></button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
@@ -751,6 +761,8 @@ $("btn-google").onclick = async () => {
 
 /* ------------------------------------------------------- l'ingranaggio */
 const menuImp = $("menu-impostazioni");
+$("btn-campanello").onclick = () => { window.location.href = "./amici.html"; };
+
 const btnImp = $("btn-ingranaggio");
 
 btnImp.onclick = (e) => {
@@ -791,7 +803,6 @@ $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
 $("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
-$("m-amici").onclick        = () => { chiudiMenu(); window.location.href = "./amici.html"; };
 $("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
 $("m-esci").onclick        = () => { chiudiMenu(); esci(); };
 $("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
