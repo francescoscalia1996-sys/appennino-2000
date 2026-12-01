@@ -495,6 +495,10 @@ $("esci").onclick = async () => {
 };
 
 carica();
+/* se il telefono/browser riapre questa pagina dalla memoria, la ricarico:
+   cosi' quello che hai appena salvato si vede subito, senza aggiornare a mano */
+window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
 </script>
 </body>
 </html>

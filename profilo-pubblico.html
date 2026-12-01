@@ -72,6 +72,8 @@
   .amicizia-blocco button:hover { background:#e0f0e3; }
   .amicizia-blocco button.amico { background:#dcecdf; border-color:#7fae8a; }
   .amicizia-blocco button.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
+  .amicizia-blocco button.annulla { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .amicizia-blocco button.annulla:hover { background:#f6dede; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
@@ -189,9 +191,10 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.disabled = true;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
     } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Richiesta inviata";
-      bottone.classList.add("attesa");
-      bottone.disabled = true;
+      bottone.textContent = "Annulla richiesta";
+      bottone.classList.add("annulla");
+      bottone.disabled = false;
+      bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
     } else if (stato === "in_attesa_ricevuta") {
       bottone.textContent = "Accetta l'amicizia";
@@ -201,6 +204,29 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     } else {
       bottone.textContent = "Aggiungi agli amici";
       bottone.onclick = () => chiedi(DB2);
+    }
+
+    async function annulla(DB2) {
+      bottone.disabled = true;
+      bottone.textContent = "Annullo...";
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { bottone.disabled = false; bottone.textContent = "Annulla richiesta"; return; }
+      const { error: e } = await DB2.from("amicizie").delete()
+        .eq("chiede", sess.session.user.id).eq("riceve", altro.id).eq("stato", "in_attesa");
+      if (e) {
+        bottone.disabled = false;
+        bottone.textContent = "Annulla richiesta";
+        nota.textContent = "Non riesco ad annullare: " + e.message;
+        return;
+      }
+      /* subito, senza ricaricare */
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.className = "";
+      bottone.disabled = false;
+      bottone.onclick = () => chiedi(DB2);
+      nota.textContent = "Richiesta annullata.";
     }
 
     async function chiedi(DB2) {
@@ -218,8 +244,11 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
         nota.textContent = "Non riesco a mandare la richiesta: " + e.message;
         return;
       }
-      bottone.textContent = "Richiesta inviata";
-      bottone.className = "attesa";
+      /* subito, senza ricaricare la pagina */
+      bottone.textContent = "Annulla richiesta";
+      bottone.className = "annulla";
+      bottone.disabled = false;
+      bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
     }
 
