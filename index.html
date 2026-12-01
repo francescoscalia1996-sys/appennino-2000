@@ -294,6 +294,18 @@
   .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem; font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; }
   .avviso-password.errore { color:#8e1b1b; }
+  /* l'occhio: dentro il campo, a destra, sopra il testo */
+  .campo-password { position:relative; display:block; width:100%; }
+  .campo-password input { padding-right:2.8rem !important; }
+  .campo-password .occhio { position:absolute; right:.35rem; top:50%;
+      transform:translateY(-50%); z-index:3; width:2.4rem; height:2.4rem;
+      display:flex; align-items:center; justify-content:center;
+      padding:0; margin:0; border:0; border-radius:50%; background:none;
+      box-shadow:none; font-size:1.2rem; line-height:1; color:#8a8578;
+      cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .campo-password .occhio:hover, .campo-password .occhio:active {
+      background:none; box-shadow:none; filter:none; }
+  .campo-password .occhio.visibile { color:#7a5230; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
   #schermata-accesso button.collegamento {
@@ -342,9 +354,9 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-
+    <button type="button" id="mostra-password" class="occhio" aria-label="Mostra la password" title="Mostra la password">&#128065;</button>
   </div>
-  <div class="campo-password nascosto" id="blocco-ripeti">
+  <div class="campo-password nascosto" id="blocco-ripeti" style="margin-top:.35rem">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
   </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
@@ -589,6 +601,16 @@ function impostaModo(m) {
   messaggioAccesso("");
 }
 
+/* l'occhio: mostra o nasconde la password */
+$("mostra-password").onclick = () => {
+  const campo = $("password");
+  const occhio = $("mostra-password");
+  const nascosta = campo.type === "password";
+  campo.type = nascosta ? "text" : "password";
+  occhio.classList.toggle("visibile", nascosta);
+  occhio.title = nascosta ? "Nascondi la password" : "Mostra la password";
+};
+
 function messaggioAccesso(t, esito) {
   const el = $("msg-accesso");
   el.textContent = t;
@@ -620,6 +642,8 @@ $("password-bis").addEventListener("input", mostraAvvisoBis);
 function nascondiPassword() {
   $("password-bis").value = "";
   mostraAvvisoBis();
+  const cp = $("password");
+  if (cp.type === "text") { cp.type = "password"; $("mostra-password").classList.remove("visibile"); }
 }
 
 $("btn-accedi").onclick = async () => {
@@ -1188,8 +1212,10 @@ async function entra(utenteLoggato) {
    e' la cosa che non ha senso e che qui evitiamo.
    --------------------------------------------------------------------------- */
 function eUnRitornoDaReset() {
-  const hash = window.location.hash || "";
-  const cerca = window.location.search || "";
+  /* l'indirizzo puo' non essere ancora leggibile: in quel caso non e' un ritorno */
+  let hash = "", cerca = "";
+  try { hash = (window.location && window.location.hash) || ""; } catch (e) {}
+  try { cerca = (window.location && window.location.search) || ""; } catch (e) {}
   if (!hash && !cerca) return false;
   if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
   if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
@@ -1198,8 +1224,11 @@ function eUnRitornoDaReset() {
 }
 
 function vaiAllaPaginaPassword() {
+  let cerca = "", hash = "";
   try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
-  window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
+  try { cerca = (window.location && window.location.search) || ""; } catch (e) {}
+  try { hash = (window.location && window.location.hash) || ""; } catch (e) {}
+  window.location.replace("./nuova-password.html" + cerca + hash);
 }
 
 if (eUnRitornoDaReset()) {
