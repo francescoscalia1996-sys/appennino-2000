@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amici — Appennino 2000</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:680px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  h1 { font-size:1.45rem; margin:.2rem 0 .3rem; }
+  .sotto { color:#666; font-size:.92rem; margin:0 0 1rem; }
+  .riga-alta { margin-bottom:.9rem; }
+  .nav { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+         border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
+         background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  .stato { font-size:.9rem; color:#6a6459; margin:.6rem 0 .4rem; }
+  .stato.errore { color:#a33; }
+  .elenco { display:flex; flex-direction:column; gap:.6rem; }
+  .scheda { display:flex; align-items:center; gap:.8rem; background:#fff;
+            border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
+  .foto { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none;
+          border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
+              background:var(--verde); color:#fff; display:flex; align-items:center;
+              justify-content:center; font-size:1.25rem; font-weight:700; }
+  .chi { flex:1; min-width:0; }
+  .chi b { display:block; font-size:1.02rem; }
+  .chi span { display:block; font-size:.85rem; color:#6a6459;
+              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .num { text-align:center; flex:none; }
+  .num b { display:block; font-size:1.2rem; color:var(--verde); font-variant-numeric:tabular-nums; }
+  .num span { font-size:.72rem; color:#777; text-transform:uppercase; letter-spacing:.03em; }
+  .comandi { display:flex; flex-direction:column; gap:.35rem; flex:none; }
+  .comandi button { padding:.4rem .8rem; font-size:.82rem; font-family:inherit; font-weight:600;
+                    border:1px solid #b9a48c; border-radius:16px; background:#f7f1e8;
+                    color:#4a3524; cursor:pointer; }
+  .comandi button:hover { background:#efe5d6; }
+  .confronto { position:fixed; z-index:50; inset:0; background:rgba(40,30,20,.35);
+               display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .confronto.nascosto { display:none; }
+  .confronto-box { background:#fff; border:1px solid var(--bordo); border-radius:14px;
+                   max-width:420px; width:100%; padding:1rem 1.1rem 1.1rem;
+                   max-height:88vh; overflow-y:auto; }
+  .confronto-box .chiudi-x { float:right; border:0; background:#ece6db; color:#5c4a36;
+                             width:1.9rem; height:1.9rem; border-radius:50%; font-size:1.15rem;
+                             line-height:1; cursor:pointer; }
+  .confronto-box h3 { margin:0 0 .9rem; font-size:1.15rem; }
+  .riga-c { display:grid; grid-template-columns:1fr auto auto; gap:.5rem;
+            align-items:baseline; padding:.5rem 0; border-bottom:1px solid #efe9de; font-size:.93rem; }
+  .riga-c:last-of-type { border-bottom:0; }
+  .riga-c .cifra { width:3.2rem; text-align:right; font-weight:700;
+                   font-variant-numeric:tabular-nums; color:var(--verde); }
+  .riga-c .mia { color:#5c5346; font-weight:600; }
+  .riga-c.testa { border-bottom:1px solid #ddd6c8; color:#8a8578; font-size:.8rem; }
+  .riga-c.testa .cifra { color:#8a8578; font-weight:600; }
+  @media (max-width:560px) {
+    .scheda { flex-wrap:wrap; }
+    .comandi { width:100%; flex-direction:row; }
+    .comandi button { flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="riga-alta">
+  <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+</div>
+
+<h1>I miei amici</h1>
+<p class="sotto">Gli escursionisti con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
+
+<div id="richieste" class=""></div>
+<p id="stato" class="stato">Carico i tuoi amici...</p>
+<div id="elenco" class="elenco"></div>
+
+<div id="confronto" class="confronto nascosto">
+  <div class="confronto-box" id="confronto-box"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+const stato = document.getElementById("stato");
+const cont  = document.getElementById("elenco");
+const boxRic = document.getElementById("richieste");
+const conf  = document.getElementById("confronto");
+const confBox = document.getElementById("confronto-box");
+
+let mioId = null;
+let mieiDati = null;
+let CIME_TIPO = {};
+
+/* i miei numeri: servono per la colonna "tu" del confronto */
+async function leggiMiei() {
+  const { data: prof } = await DB.from("profili")
+    .select("mostra_vietate").eq("id", mioId).maybeSingle();
+  const { data: sp } = await DB.from("spunte").select("cima_id, invernale").eq("user_id", mioId);
+  const righe = sp || [];
+  const tipo = id => CIME_TIPO[id] || "normale";
+  return {
+    fatte: righe.length,
+    alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
+    vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
+    invernali: righe.filter(r => r.invernale).length,
+    mostra_vietate: (prof && prof.mostra_vietate) !== false
+  };
+}
+
+async function leggiCime() {
+  const { data } = await DB.from("cime").select("id, sezione");
+  (data || []).forEach(c => { CIME_TIPO[c.id] = c.sezione; });
+}
+
+function inizialeDiv(lettera) {
+  const d = document.createElement("div");
+  d.className = "iniziale";
+  d.textContent = lettera;
+  return d;
+}
+
+/*--------------------------------------------------------------- gli amici */
+async function caricaAmici() {
+  const { data, error } = await DB.rpc("amici_miei");
+  if (error) throw error;
+  return data || [];
+}
+
+function disegna(amici) {
+  cont.innerHTML = "";
+  if (!amici.length) {
+    stato.textContent = "Non hai ancora amici. Puoi aggiungerne dall'elenco dei profili pubblici.";
+    stato.className = "stato";
+    return;
+  }
+  stato.textContent = amici.length === 1 ? "1 amico" : amici.length + " amici";
+  stato.className = "stato";
+
+  amici.forEach(a => {
+    const iniziale = ((a.nome || a.soprannome || "?").trim().charAt(0) || "?").toUpperCase();
+    const scheda = document.createElement("div");
+    scheda.className = "scheda";
+
+    if (a.foto_path) {
+      const im = document.createElement("img");
+      im.className = "foto"; im.alt = "";
+      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + a.foto_path;
+      im.onerror = () => { im.replaceWith(inizialeDiv(iniziale)); };
+      scheda.appendChild(im);
+    } else {
+      scheda.appendChild(inizialeDiv(iniziale));
+    }
+
+    const chi = document.createElement("div");
+    chi.className = "chi";
+    const b = document.createElement("b");
+    b.textContent = a.nome || a.soprannome || "Senza nome";
+    const s = document.createElement("span");
+    s.textContent = (a.regione ? a.regione + " \u00b7 " : "") + "@" + (a.soprannome || "");
+    chi.appendChild(b); chi.appendChild(s);
+    scheda.appendChild(chi);
+
+    const num = document.createElement("div");
+    num.className = "num";
+    const nb = document.createElement("b"); nb.textContent = a.fatte ?? 0;
+    const ns = document.createElement("span"); ns.textContent = "cime";
+    num.appendChild(nb); num.appendChild(ns);
+    scheda.appendChild(num);
+
+    const comandi = document.createElement("div");
+    comandi.className = "comandi";
+
+    const apri = document.createElement("button");
+    apri.type = "button"; apri.textContent = "Profilo";
+    apri.onclick = () => { window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(a.soprannome); };
+    comandi.appendChild(apri);
+
+    const cc = document.createElement("button");
+    cc.type = "button"; cc.textContent = "Confronta";
+    cc.onclick = () => apriConfronto(a.soprannome);
+    comandi.appendChild(cc);
+
+    /* togliere l'amicizia: e' un gesto definitivo, quindi si chiede conferma */
+    const togli = document.createElement("button");
+    togli.type = "button"; togli.textContent = "Togli amicizia";
+    togli.onclick = () => togliAmicizia(a.soprannome, scheda);
+    comandi.appendChild(togli);
+
+    scheda.appendChild(comandi);
+    cont.appendChild(scheda);
+  });
+}
+
+async function togliAmicizia(soprannome, scheda) {
+  if (!confirm("Togliere l'amicizia con @" + soprannome + "?")) return;
+  try {
+    const { data: prof } = await DB.from("profili")
+      .select("id").ilike("soprannome", soprannome).limit(1);
+    const altro = prof && prof[0];
+    if (!altro) throw new Error("profilo non trovato");
+    /* si cancella la riga in un verso o nell'altro: qualunque sia, e' la nostra */
+    const { error: e1 } = await DB.from("amicizie").delete()
+      .eq("chiede", mioId).eq("riceve", altro.id).eq("stato", "accettata");
+    if (e1) throw e1;
+    const { error: e2 } = await DB.from("amicizie").delete()
+      .eq("chiede", altro.id).eq("riceve", mioId).eq("stato", "accettata");
+    if (e2) throw e2;
+    scheda.remove();
+    stato.textContent = "Amicizia tolta.";
+    stato.className = "stato";
+  } catch (e) {
+    stato.textContent = "Non riesco a togliere l'amicizia: " + (e.message || e);
+    stato.className = "stato errore";
+  }
+}
+
+/*----------------------------------------------------------- le richieste */
+async function mostraRichieste() {
+  const { data: righe } = await DB.from("amicizie")
+    .select("id, profili!amicizie_chiede_fkey(soprannome, nome)")
+    .eq("riceve", mioId).eq("stato", "in_attesa");
+  if (!righe || !righe.length) { boxRic.innerHTML = ""; return; }
+
+  boxRic.innerHTML = "<h3 style='font-size:1rem;margin:.2rem 0 .5rem'>Richieste di amicizia</h3>";
+  righe.forEach(r => {
+    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un escursionista";
+    const una = document.createElement("div");
+    una.className = "scheda";
+    const s = document.createElement("span");
+    s.className = "chi"; s.textContent = chi;
+    una.appendChild(s);
+
+    const si = document.createElement("button");
+    si.type = "button"; si.textContent = "Accetta";
+    si.style.cssText = "padding:.4rem .8rem;font-family:inherit;font-size:.82rem;font-weight:600;border:1px solid #7fae8a;border-radius:16px;background:#eef7ef;color:#2f6b3c;cursor:pointer";
+    si.onclick = () => rispondi(r.id, "accettata");
+    una.appendChild(si);
+
+    const no = document.createElement("button");
+    no.type = "button"; no.textContent = "Rifiuta";
+    no.style.cssText = "padding:.4rem .8rem;font-family:inherit;font-size:.82rem;font-weight:600;border:1px solid #c9b79b;border-radius:16px;background:#f7f1e8;color:#6a5a44;cursor:pointer";
+    no.onclick = () => rispondi(r.id, "rifiutata");
+    una.appendChild(no);
+
+    boxRic.appendChild(una);
+  });
+}
+
+async function rispondi(id, scelta) {
+  const { error } = await DB.from("amicizie")
+    .update({ stato: scelta, risposto_il: new Date().toISOString() }).eq("id", id);
+  if (error) { stato.textContent = "Non riesco a rispondere: " + error.message; stato.className = "stato errore"; return; }
+  await aggiorna();
+}
+
+/*------------------------------------------------------------ confronto */
+async function apriConfronto(soprannome) {
+  conf.classList.remove("nascosto");
+  confBox.innerHTML = "<p>Carico i dati…</p>";
+  try {
+    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: soprannome });
+    if (error) throw error;
+    const suo = (Array.isArray(data) ? data[0] : data) || {};
+    if (!mieiDati) mieiDati = await leggiMiei();
+
+    const mostraViet = (suo.io_mostro_vietate === true)
+                    && (suo.mostra_vietate !== false)
+                    && (mieiDati.mostra_vietate !== false);
+
+    const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
+      "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
+
+    let html = "<button type='button' class='chiudi-x' id='x-confronto'>&#10005;</button>" +
+      "<h3>" + esc(soprannome) + "</h3>" +
+      "<div class='riga-c testa'><span></span><span class='cifra'>lui/lei</span>" +
+      "<span class='cifra mia'>tu</span></div>";
+    html += riga("Cime fatte", suo.fatte || 0, mieiDati.fatte);
+    html += riga("Restanti", suo.mancanti || 0, 232 - mieiDati.fatte);
+    html += riga("Alpinistiche", suo.alpinistiche || 0, mieiDati.alpinistiche);
+    if (mostraViet) html += riga("Riserva integrale", suo.vietate || 0, mieiDati.vietate);
+    html += riga("Invernale", suo.invernali || 0, mieiDati.invernali);
+    confBox.innerHTML = html;
+    document.getElementById("x-confronto").onclick = chiudiConfronto;
+  } catch (e) {
+    confBox.innerHTML = "<button type='button' class='chiudi-x' id='x-confronto'>&#10005;</button>" +
+      "<p>Confronto non disponibile: " + esc(e.message || e) + "</p>";
+    document.getElementById("x-confronto").onclick = chiudiConfronto;
+  }
+}
+function chiudiConfronto() { conf.classList.add("nascosto"); confBox.innerHTML = ""; }
+conf.onclick = e => { if (e.target === conf) chiudiConfronto(); };
+
+/*------------------------------------------------------------ avvio */
+async function aggiorna() {
+  const amici = await caricaAmici();
+  disegna(amici);
+  await mostraRichieste();
+}
+
+(async () => {
+  try {
+    const { data } = await DB.auth.getSession();
+    mioId = (data && data.session && data.session.user.id) || null;
+    if (!mioId) {
+      stato.textContent = "Devi essere collegato per vedere i tuoi amici.";
+      stato.className = "stato errore";
+      return;
+    }
+    await leggiCime();
+    await aggiorna();
+  } catch (e) {
+    stato.textContent = "Non riesco a leggere gli amici: " + (e.message || e);
+    stato.className = "stato errore";
+  }
+})();
+</script>
+</body>
+</html>
