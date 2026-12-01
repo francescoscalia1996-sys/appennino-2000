@@ -286,18 +286,11 @@
                           padding-right:3.4rem; box-sizing:border-box; }
   /* l'occhio della schermata di accesso: classe SUA, cosi' nessun'altra
      regola .occhio (usata nella pagina della nuova password) la sovrascrive */
-  .occhio-accesso { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
             z-index:2;                      /* sopra il campo: il clic arriva sempre */
             width:2.6rem; height:2.6rem;    /* area comoda per il dito */
             display:flex; align-items:center; justify-content:center;
             padding:0; margin:0; border:0; background:none; box-shadow:none;
             cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .occhio-accesso:hover, .occhio-accesso:active { background:none; box-shadow:none; filter:none; }
-  .occhio-accesso svg { width:26px; height:26px; display:block; }
-  .occhio-accesso .palpebra { fill:none; stroke:#a89c8d; stroke-width:2; stroke-linecap:round; }
-  .occhio-accesso .pupilla  { fill:#a89c8d; }
-  .occhio-accesso.visibile .palpebra { stroke:#7a5230; }
-  .occhio-accesso.visibile .pupilla { fill:#7a5230; }
   .avviso-password { min-height:1.2em; margin:.1rem 0 .5rem; font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; }
   .avviso-password.errore { color:#8e1b1b; }
@@ -349,12 +342,7 @@
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
   <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-    <button type="button" id="mostra-password" class="occhio-accesso" aria-label="Mostra la password" title="Mostra la password">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path class="palpebra" d="M2.4 12C4.6 7.8 8.1 5.4 12 5.4s7.4 2.4 9.6 6.6C19.4 16.2 15.9 18.6 12 18.6S4.6 16.2 2.4 12z"/>
-        <circle class="pupilla" cx="12" cy="12" r="3"/>
-      </svg>
-    </button>
+
   </div>
   <div class="campo-password nascosto" id="blocco-ripeti">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
@@ -627,26 +615,11 @@ function mostraAvvisoBis() {
 $("password").addEventListener("input", mostraAvvisoBis);
 $("password-bis").addEventListener("input", mostraAvvisoBis);
 
-/* l'occhio accanto alla password: mostra o nasconde quello che si sta scrivendo */
-$("mostra-password").onclick = () => {
-  const campo = $("password");
-  const occhio = $("mostra-password");
-  const nascosta = campo.type === "password";     /* adesso e' nascosta: la mostriamo */
-  campo.type = nascosta ? "text" : "password";
-  occhio.classList.toggle("visibile", nascosta);
-  const testo = nascosta ? "Nascondi la password" : "Mostra la password";
-  occhio.title = testo;
-  occhio.setAttribute("aria-label", testo);
-  campo.focus();
-};
 
 /* quando si cambia scheda (Entra / Crea account) o si esce, la password torna nascosta */
 function nascondiPassword() {
   $("password-bis").value = "";
   mostraAvvisoBis();
-  const campo = $("password");
-  if (campo.type === "text") campo.type = "password";
-  $("mostra-password").classList.remove("visibile");
 }
 
 $("btn-accedi").onclick = async () => {
