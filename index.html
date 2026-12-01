@@ -1148,6 +1148,10 @@ async function entra(utenteLoggato) {
     avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
   }
 
+  /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
+     Se fallisce non succede nulla: l'app funziona lo stesso. */
+  try { await DB.rpc("segnala_accesso"); } catch (e) { /* niente */ }
+
   /* La scelta sulle cime in riserva integrale si legge con la FUNZIONE del
      database, non dalla tabella: la funzione e' "security definer" e quindi
      funziona anche quando la lettura diretta della tabella viene bloccata.
