@@ -32,7 +32,22 @@
   .barra .comandi { display:flex; gap:.45rem; flex-wrap:wrap; position:relative; }
   .ingranaggio { padding:.35rem .5rem; display:flex; align-items:center; }
   .ingranaggio img { width:34px; height:34px; display:block; border-radius:50%; }
-  .menu-impostazioni { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
+  .menu-impostazioni { position:absolute;
+  .menu-notifiche { position:absolute; z-index:20; right:.6rem; top:3.1rem; min-width:255px;
+    max-width:88vw; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem; text-align:left; }
+  .menu-notifiche.nascosto { display:none; }
+  .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
+    letter-spacing:.04em; color:#8a8578; }
+  .notifica { display:flex; align-items:center; gap:.5rem; padding:.45rem .3rem;
+    border-top:1px solid #f2eee4; font-size:.9rem; }
+  .notifica:first-child { border-top:0; }
+  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
+    border-radius:14px; cursor:pointer; }
+  .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
+  .notifica .rifiuta { border:1px solid #c9b79b; background:#f7f1e8; color:#6a5a44; }
+  .notifica .vuoto { color:#777; font-size:.86rem; } right:0; top:calc(100% + 6px); z-index:1200;
     min-width:235px; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
   .menu-impostazioni button { display:block; width:100%; text-align:left; border:0;
@@ -403,6 +418,10 @@
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
+      <div id="menu-notifiche" class="menu-notifiche nascosto">
+        <p class="notifiche-titolo">Richieste di amicizia</p>
+        <div id="notifiche-elenco"></div>
+      </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -761,7 +780,7 @@ $("btn-google").onclick = async () => {
 
 /* ------------------------------------------------------- l'ingranaggio */
 const menuImp = $("menu-impostazioni");
-$("btn-campanello").onclick = () => { window.location.href = "./amici.html"; };
+$("btn-campanello").onclick = (e) => { e.stopPropagation(); mostraNotifiche(); };
 
 const btnImp = $("btn-ingranaggio");
 
@@ -873,6 +892,75 @@ function traduciErrore(m) {
 /* ------------------------------------------------------------------- spunte */
 
 /* il pallino rosso su "I miei amici": quante richieste hai da rispondere */
+
+/* la tendina delle notifiche: le richieste di amicizia, con accetta o rifiuta */
+async function mostraNotifiche() {
+  const box = document.getElementById("menu-notifiche");
+  const elenco = document.getElementById("notifiche-elenco");
+  if (!box || !elenco) return;
+
+  if (!box.classList.contains("nascosto")) { box.classList.add("nascosto"); return; }
+  box.classList.remove("nascosto");
+  elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
+
+  try {
+    const { data, error } = await DB.from("amicizie")
+      .select("id, profili!amicizie_chiede_fkey(soprannome, nome)")
+      .eq("riceve", utente.id).eq("stato", "in_attesa");
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      elenco.innerHTML = "<p class='vuoto'>Nessuna richiesta da rispondere.</p>";
+      return;
+    }
+    elenco.innerHTML = "";
+    data.forEach(r => {
+      const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un montanaro";
+      const riga = document.createElement("div");
+      riga.className = "notifica";
+
+      const nome = document.createElement("span");
+      nome.className = "chi";
+      nome.textContent = chi;
+      riga.appendChild(nome);
+
+      const si = document.createElement("button");
+      si.type = "button"; si.className = "accetta"; si.textContent = "Accetta";
+      si.onclick = () => rispondiNotifica(r.id, "accettata");
+      riga.appendChild(si);
+
+      const no = document.createElement("button");
+      no.type = "button"; no.className = "rifiuta"; no.textContent = "Rifiuta";
+      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
+      riga.appendChild(no);
+
+      elenco.appendChild(riga);
+    });
+  } catch (e) {
+    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+  }
+}
+
+async function rispondiNotifica(id, scelta) {
+  const { error } = await DB.from("amicizie")
+    .update({ stato: scelta, risposto_il: new Date().toISOString() }).eq("id", id);
+  if (error) { avviso("Non salvato: " + traduciErrore(error.message), "errore"); return; }
+  avviso(scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.", "ok");
+  await controllaRichieste();     /* il pallino e il titolo si aggiornano */
+  await mostraNotifiche();       /* e la tendina si riempie di nuovo */
+  await mostraNotifiche();       /* si chiude, perche' era aperta */
+}
+
+
+/* toccando fuori dalla tendina delle notifiche, si chiude */
+document.addEventListener("click", (e) => {
+  const box = document.getElementById("menu-notifiche");
+  if (!box || box.classList.contains("nascosto")) return;
+  if (box.contains(e.target)) return;
+  if (e.target.closest && e.target.closest("#btn-campanello")) return;
+  box.classList.add("nascosto");
+});
+
 async function controllaRichieste() {
   const pallino = document.getElementById("pallino-amici");
   if (!pallino || !utente) return;
