@@ -104,7 +104,8 @@ const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-let mioId = null;   /* chi sono io, se sono collegato */
+let mioId = null;     /* chi sono io, se sono collegato */
+let mioSop = "";      /* il mio soprannome: serve a riconoscere la mia riga */
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -191,7 +192,8 @@ function disegna(filtro) {
     comandi.appendChild(conf);
 
     /* l'amicizia: solo per chi e' collegato, e mai sulla propria riga */
-    const sonoIo = mioId && u.id === mioId;
+    const sonoIo = mioSop && u.soprannome
+      && String(u.soprannome).toLowerCase() === mioSop.toLowerCase();
     if (mioId && u.soprannome && !sonoIo) {
       const am = document.createElement("button");
       am.type = "button";
@@ -333,6 +335,13 @@ tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
 async function leggiMioId() {
   const { data } = await DB.auth.getSession();
   mioId = (data && data.session && data.session.user.id) || null;
+  if (!mioId) return;
+  /* il mio soprannome: e' quello che distingue la mia riga nell'elenco */
+  try {
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome").eq("id", mioId).maybeSingle();
+    mioSop = (mio && mio.soprannome) || "";
+  } catch (e) { mioSop = ""; }
 }
 
 /* cosa mostrare sul pulsante: si chiede al database, non si indovina */
