@@ -248,11 +248,17 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: sess } = await DB3.auth.getSession();
     if (!sess || !sess.session) return;
-    /* il mio soprannome: se coincide con quello della pagina, sono io */
+    /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
+       Il pulsante si mostra quando la pagina e' il MIO profilo. */
     const { data: mio } = await DB3.from("profili")
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
-    const mioSop = (mio && mio.soprannome) || "";
-    if (mioSop && mioSop.toLowerCase() === SOPRANNOME) ba.classList.remove("nascosto");
+    const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
+    const sopPagina = (SOPRANNOME || "").toLowerCase();
+    /* due casi: l'indirizzo porta il mio soprannome, oppure non ne porta nessuno
+       (profilo aperto dal proprio account): in entrambi sono io */
+    if (mioSop && (sopPagina === mioSop || sopPagina === "")) {
+      ba.classList.remove("nascosto");
+    }
   } catch (e) { /* niente pulsante */ }
 })();
 
