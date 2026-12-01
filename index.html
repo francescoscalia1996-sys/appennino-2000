@@ -245,7 +245,8 @@
      Sul telefono scorre in orizzontale invece di comprimere le cifre. */
   .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e3ddd0; border-radius:14px;
             background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.05); overflow-x:auto; }
-  .gruppi table { width:100%; border-collapse:collapse; font-size:.94rem; min-width:520px; }
+  .gruppi table { width:100%; border-collapse:collapse; font-size:.94rem; }
+  @media (min-width:641px) { .gruppi table { min-width:520px; } }
   .gruppi caption { text-align:left; font-weight:700; padding:.7rem .9rem .5rem; font-size:1rem; }
   .gruppi th { text-align:left; font-weight:700; color:#6b675e; font-size:.72rem;
                text-transform:uppercase; letter-spacing:.06em;
@@ -275,9 +276,17 @@
   .gruppi tfoot td:first-child { text-transform:uppercase; letter-spacing:.03em;
                                  font-size:.82rem; color:#3a3a35; }
   @media (max-width:640px) {
-    .gruppi table { font-size:.9rem; min-width:460px; }
-    .gruppi th, .gruppi td { padding:.55rem .7rem; }
-    .gruppi th { font-size:.66rem; letter-spacing:.03em; }
+    /* la tabella sta tutta nella larghezza del telefono: niente barra orizzontale */
+    .gruppi { overflow-x:visible; }
+    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed; }
+    .gruppi th, .gruppi td { padding:.5rem .3rem; white-space:normal; }
+    .gruppi th { font-size:.58rem; letter-spacing:0; line-height:1.2; text-align:left; }
+    .gruppi th.num, .gruppi td.num { text-align:right; }
+    .gruppi th.col-catena, .gruppi td:first-child { width:32%; }
+    .gruppi th.num, .gruppi td.num { width:17%; }
+    .gruppi td { font-size:.84rem; }
+    .gruppi tfoot td { padding:.55rem .3rem; }
+    .gruppi tfoot td:first-child { font-size:.7rem; }
   }
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
   /* mentre i dati arrivano non si mostra nessun numero: niente lampi di dati vecchi */
