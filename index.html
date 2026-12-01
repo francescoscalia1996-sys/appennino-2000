@@ -260,9 +260,13 @@
   /* le quattro cifre: colonne uguali, allineate a destra, ognuna col suo spazio */
   .gruppi th.num, .gruppi td.num { text-align:right; width:15%; }
   /* separatori verticali fra le colonne dei numeri: leggeri, in trasparenza */
-  .gruppi th.num, .gruppi td.num { border-left:1px solid rgba(122,82,48,.14); }
-  .gruppi th:first-child, .gruppi td:first-child { border-left:0; }
-  .gruppi tfoot td.num { border-left-color:rgba(122,82,48,.20); }
+  /* una riga verticale fra OGNI colonna: catena | totali | fatte | restanti | invernali */
+  .gruppi th, .gruppi td { border-left:1px solid rgba(122,82,48,.14); }
+  /* la primissima colonna non ha riga a sinistra: sarebbe attaccata al bordo */
+  .gruppi tr > *:first-child { border-left:0; }
+  /* nel totale le righe sono un filo piu' marcate */
+  .gruppi tfoot td { border-left-color:rgba(122,82,48,.18); }
+  .gruppi tfoot td:first-child { border-left:0; }
   .gruppi td.num { font-variant-numeric:tabular-nums; color:#4d4a44; }
   .gruppi td.num span { display:inline-block; min-width:2.6rem; text-align:right; }
   .gruppi th.num span.rif { display:block; font-weight:400; text-transform:none;
