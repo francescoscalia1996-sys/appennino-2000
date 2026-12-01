@@ -268,9 +268,7 @@
   .gruppi tfoot td { border-left-color:rgba(122,82,48,.18); }
   .gruppi tfoot td:first-child { border-left:0; }
   .gruppi td.num { font-variant-numeric:tabular-nums; color:#4d4a44; }
-  .gruppi td.num span { display:inline-block; min-width:2.6rem; text-align:right; }
-  .gruppi th.num span.rif { display:block; font-weight:400; text-transform:none;
-                            letter-spacing:0; font-size:.68rem; color:#a09a8e; }
+
   .gruppi tr.completo td.num { color:var(--verde); font-weight:700; }
   .gruppi tfoot td { font-weight:700; border-top:2px solid var(--verde);
                      background:#faf9f5; font-size:.94rem; padding:.65rem .9rem; }
@@ -279,7 +277,6 @@
   @media (max-width:640px) {
     .gruppi table { font-size:.9rem; min-width:460px; }
     .gruppi th, .gruppi td { padding:.55rem .7rem; }
-    .gruppi td.num span { min-width:2.2rem; }
     .gruppi th { font-size:.66rem; letter-spacing:.03em; }
   }
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
@@ -967,7 +964,9 @@ function render() {
 
   /* tabella per catena montuosa */
   let html = '<table>' +
-    '<thead><tr><th>Catena montuosa</th><th>TOTALI / FATTE / RESTANTI / INVERNALI</th></tr></thead><tbody>';
+    '<thead><tr><th class="col-catena">Catena montuosa</th>' +
+    '<th class="num">Totali</th><th class="num">Fatte</th>' +
+    '<th class="num">Restanti</th><th class="num">Invernali</th></tr></thead><tbody>';
   let tf = 0, tt = 0, ti = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
@@ -977,9 +976,12 @@ function render() {
     const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
     ti += invCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
-            `<td class="num"><span>${tot.length}</span><span>${f}</span><span>${tot.length - f}</span><span>${invCat}</span></td></tr>`;
+            `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
+            `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td></tr>`;
   });
-  html += `</tbody><tfoot><tr><td>Totale</td><td class="num"><span>${tt}</span><span>${tf}</span><span>${tt - tf}</span><span>${ti}</span></td></tr></tfoot></table>`;
+  html += `</tbody><tfoot><tr><td>Totale</td>` +
+          `<td class="num">${tt}</td><td class="num">${tf}</td>` +
+          `<td class="num">${tt - tf}</td><td class="num">${ti}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
   /* elenco */
