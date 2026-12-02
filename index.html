@@ -47,7 +47,17 @@
   .menu-notifiche { position:absolute; z-index:20; right:.6rem; top:3.1rem; min-width:255px;
     max-width:88vw; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem; text-align:left; }
-  .menu-notifiche.nascosto { display:none; }
+  /* apertura morbida: i menu compaiono con una piccola dissolvenza invece
+     di scattare. Non si usa piu' display:none, che li faceva saltare. */
+  .menu-notifiche, .menu-impostazioni {
+    opacity:1; transform:translateY(0) scale(1);
+    transition:opacity .16s ease, transform .16s ease;
+    transform-origin:top right;
+  }
+  .menu-notifiche.nascosto, .menu-impostazioni.nascosto {
+    display:block; opacity:0; transform:translateY(-6px) scale(.97);
+    pointer-events:none; visibility:hidden;
+  }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
   .notifica { display:flex; align-items:center; gap:.5rem; padding:.45rem .3rem;
