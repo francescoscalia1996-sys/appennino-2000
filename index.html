@@ -946,7 +946,9 @@ async function mostraNotifiche() {
         if (Array.isArray(a)) return a[0] || {};
         return a || {};
       })(r);
-      const chi = prof.nome || prof.soprannome || "Un montanaro";
+      /* il nome e' obbligatorio, il soprannome no: si mostra il nome e cognome.
+         Se manca, un testo leggibile invece di un soprannome grezzo. */
+      const chi = (prof.nome || "").trim() || "Un montanaro";
       const riga = document.createElement("div");
       riga.className = "notifica";
 
