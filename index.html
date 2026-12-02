@@ -917,8 +917,10 @@ async function mostraNotifiche() {
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   try {
+    /* si chiedono i dati di CHI HA MANDATO la richiesta: senza, resta
+       solo il ripiego "un montanaro" */
     const { data, error } = await DB.from("amicizie")
-      .select("id, profili!amicizie_chiede_fkey(soprannome, nome)")
+      .select("id, profili!amicizie_chiede_fkey(nome, soprannome)")
       .eq("riceve", utente.id).eq("stato", "in_attesa");
     if (error) throw error;
 
@@ -928,7 +930,13 @@ async function mostraNotifiche() {
     }
     elenco.innerHTML = "";
     data.forEach(r => {
-      const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un montanaro";
+      /* il nome e cognome di chi ha mandato la richiesta, poi la frase */
+      const prof = (function (r) {
+        const a = r.profili;
+        if (Array.isArray(a)) return a[0] || {};
+        return a || {};
+      })(r);
+      const chi = prof.nome || prof.soprannome || "Un montanaro";
       const riga = document.createElement("div");
       riga.className = "notifica";
 
