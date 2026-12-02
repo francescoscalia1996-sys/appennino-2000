@@ -74,6 +74,10 @@
   .amicizia-blocco button.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
   .amicizia-blocco button.annulla { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .amicizia-blocco button.annulla:hover { background:#f6dede; }
+  .amicizia-blocco button.accetta { background:#eef7ef; border-color:#7fae8a; color:#2f6b3c; }
+  .amicizia-blocco button.accetta:hover { background:#e0f0e3; }
+  .amicizia-blocco button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .amicizia-blocco button.rifiuta:hover { background:#f6dede; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
@@ -180,9 +184,20 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
 
     const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
-    if (error || !stato || stato === "io" || stato === "non_trovato") return;
+
+    /* se la lettura fallisce, NON resto senza pulsante: mostro comunque
+       "Aggiungi agli amici", che e' il caso piu' comune. Meglio un pulsante
+       in piu' che una pagina muta. */
+    if (stato === "io" || stato === "non_trovato") return;
 
     blocco.classList.remove("nascosto");
+
+    if (error || !stato) {
+      /* dubbio: si mostra "Aggiungi agli amici" e si lascia provare */
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.onclick = () => chiedi(DB2);
+      return;
+    }
 
     if (stato === "amici") {
       bottone.textContent = "\u2713 Amici";
@@ -196,10 +211,21 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
     } else if (stato === "in_attesa_ricevuta") {
-      bottone.textContent = "Accetta l'amicizia";
-      bottone.classList.add("attesa");
+      /* ti ha scritto lui: due pulsanti, accetta o rifiuta */
+      bottone.textContent = "Accetta";
+      bottone.className = "accetta";
       bottone.onclick = () => rispondi(DB2, "accettata");
-      nota.textContent = "Ti ha mandato una richiesta.";
+      /* il secondo pulsante, "Rifiuta", accanto al primo */
+      if (!document.getElementById("btn-rifiuta")) {
+        const no = document.createElement("button");
+        no.type = "button";
+        no.id = "btn-rifiuta";
+        no.className = "rifiuta";
+        no.textContent = "Rifiuta";
+        no.onclick = () => rispondi(DB2, "rifiutata");
+        bottone.parentNode.insertBefore(no, bottone.nextSibling);
+      }
+      nota.textContent = "Ti ha inviato una richiesta d\'amicizia";
     } else {
       bottone.textContent = "Aggiungi agli amici";
       bottone.onclick = () => chiedi(DB2);
