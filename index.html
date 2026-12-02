@@ -57,8 +57,9 @@
     text-align:left; box-sizing:border-box; overflow-wrap:anywhere; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
-  .notifica .chi { flex:1 1 auto; min-width:0; overflow:hidden;
-                   text-overflow:ellipsis; white-space:nowrap; }
+  .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+  .notifica .pulsanti-notifica { display:flex; gap:.45rem; }
+  .notifica .pulsanti-notifica button { flex:1; }
   .notifica button { flex:none; }
   /* apertura morbida: i menu compaiono con una piccola dissolvenza invece
      di scattare. Non si usa piu' display:none, che li faceva saltare. */
@@ -73,8 +74,10 @@
   }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
-  .notifica { display:flex; align-items:center; gap:.5rem; padding:.45rem .3rem;
-    border-top:1px solid #f2eee4; font-size:.9rem; }
+  /* la riga va a CAPO: la frase sopra, i due pulsanti sotto larghi uguali.
+     Cosi' niente puo' spingere la tendina oltre il bordo dello schermo. */
+  .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
+    padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
   .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
@@ -957,9 +960,28 @@ async function mostraNotifiche() {
     const idChi = data.map(r => r.chiede).filter(Boolean);
     const nomi = {};
     if (idChi.length) {
+      /* i nomi si chiedono a parte, per identificativo, SENZA filtro sul
+         profilo pubblico: chi ti manda una richiesta si e' fatto conoscere,
+         quindi il suo nome si mostra anche se il profilo e' privato. */
       const { data: prof, error: eProf } = await DB.from("profili")
-        .select("id, nome").in("id", idChi);
-      if (!eProf) (prof || []).forEach(x => { nomi[x.id] = x.nome || ""; });
+        .select("id, nome, cognome").in("id", idChi);
+      if (eProf) {
+        /* se la lettura diretta non basta, si usa la funzione del database,
+           che legge i profili senza dipendere dalle regole di sicurezza */
+        const { data: viaFn } = await DB.rpc("nomi_di", { ids: idChi });
+        (viaFn || []).forEach(x => {
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          nomi[x.id] = c ? (n + " " + c).trim() : n;
+        });
+      } else {
+        (prof || []).forEach(x => {
+          /* nome e cognome uniti. Se il cognome manca, si mostra solo il nome */
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          nomi[x.id] = c ? (n + " " + c).trim() : n;
+        });
+      }
     }
     data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
     elenco.innerHTML = "";
