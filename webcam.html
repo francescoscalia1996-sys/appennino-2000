@@ -14,6 +14,7 @@
   .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; line-height:1.5; }
   .avviso { background:#fff; border:1px solid var(--bordo); border-radius:12px;
             padding:.8rem .9rem; font-size:.88rem; color:#555; line-height:1.5; margin-bottom:1.3rem; }
+  .riga-alta { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
   .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
          border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem; margin-bottom:1rem;
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
@@ -39,7 +40,10 @@
 </style>
 </head>
 <body>
-<a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+<div class="riga-alta">
+  <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+  <a class="nav" href="./meteo.html">&#127780;&#65039; Consulta Meteo</a>
+</div>
 
 <h1>Consulta Webcam d'Appennino</h1>
 <p class="sotto">Qui puoi trovare le webcam diffuse in Appennino, divise per catena montuosa:
@@ -102,37 +106,6 @@
 <div class="griglia"><div class="wcam"><p class="wcam-titolo">Campo di Giove — Maiella occidentale<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/campo-di-giove-majella-occidentale/webcam/wcn59107/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Passolanciano — Majelletta<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/passolanciano/webcam/wcy1741/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Majelletta — Prowebcam<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.prowebcam.it/webcam/majelletta" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Pescocostanzo — Bosco S. Antonio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/pescocostanzo.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Pescocostanzo — diretta<span class="wcam-tipo diretta">diretta</span></p><div class="video"><iframe src="https://www.youtube.com/embed/8RgsqHKmDUw" title="Webcam" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div><div class="wcam"><p class="wcam-titolo">Passo San Leonardo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/passosanleonardo.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Guado di Coccia<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/guadodicoccia.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
 </section>
 
-<section class="catena">
-<h2>Portali meteo principali</h2>
-<p class="sotto" style="margin-bottom:.9rem">I portali da consultare prima di partire:
-  previsioni, vento in quota e bollettini di montagna.</p>
-<div class="griglia">
-  <div class="wcam">
-    <p class="wcam-titolo">Meteoblue</p>
-    <a class="wcam-link" href="https://www.meteoblue.com/it/tempo/settimana/index" target="_blank" rel="noopener">Apri Meteoblue &#8599;</a>
-  </div>
-  <div class="wcam">
-    <p class="wcam-titolo">ARPA Abruzzo</p>
-    <a class="wcam-link" href="https://www.regione.abruzzo.it/content/previsioni-meteo" target="_blank" rel="noopener">Apri ARPA Abruzzo &#8599;</a>
-  </div>
-  <div class="wcam">
-    <p class="wcam-titolo">Meteo Aeronautica Militare</p>
-    <a class="wcam-link" href="https://www.meteoam.it" target="_blank" rel="noopener">Apri Meteo AM &#8599;</a>
-  </div>
-  <div class="wcam">
-    <p class="wcam-titolo">Meteo Regione Lazio</p>
-    <a class="wcam-link" href="https://www.arpalazio.it" target="_blank" rel="noopener">Apri ARPA Lazio &#8599;</a>
-  </div>
-  <div class="wcam">
-    <p class="wcam-titolo">Meteo Regione Marche</p>
-    <a class="wcam-link" href="https://www.regione.marche.it/Regione-Utile/Protezione-Civile" target="_blank" rel="noopener">Apri Protezione Civile Marche &#8599;</a>
-  </div>
-  <div class="wcam">
-    <p class="wcam-titolo">Meteo Regione Campania</p>
-    <a class="wcam-link" href="https://www.arpacampania.it" target="_blank" rel="noopener">Apri ARPA Campania &#8599;</a>
-  </div>
-</div>
-</section>
 
 <p class="sotto" style="margin-top:2rem">Appennino 2000 &#8212; le cime sopra i 2000 m dell'Appennino</p>
 </body>

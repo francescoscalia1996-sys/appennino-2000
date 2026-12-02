@@ -12,6 +12,7 @@
          max-width:760px; margin:0 auto; padding:1.1rem 1rem 3rem; }
   h1 { font-size:1.5rem; margin:.2rem 0 .3rem; }
   .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; line-height:1.5; }
+  .riga-alta { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
   .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
          border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem; margin-bottom:1rem;
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
@@ -41,7 +42,10 @@
 </style>
 </head>
 <body>
-<a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+<div class="riga-alta">
+  <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+  <a class="nav" href="./webcam.html">&#127909; Consulta Webcam</a>
+</div>
 
 <h1>Meteo e bollettini</h1>
 <p class="sotto">Le previsioni sulle cime principali di ogni catena, con il collegamento
@@ -144,17 +148,18 @@
 </div>
 </section>
 
+
 <section class="catena">
 <h2>Portali meteo principali</h2>
 <p class="sotto" style="margin-bottom:.9rem">I portali da consultare prima di partire:
   previsioni, vento in quota e bollettini di montagna.</p>
 <div class="griglia-portali">
-  <a href="https://www.meteoblue.com/it/tempo/settimana/index" target="_blank" rel="noopener">Meteoblue</a>
-  <a href="https://www.regione.abruzzo.it/content/previsioni-meteo" target="_blank" rel="noopener">ARPA Abruzzo</a>
-  <a href="https://www.meteoam.it" target="_blank" rel="noopener">Meteo Aeronautica Militare</a>
-  <a href="https://www.arpalazio.it" target="_blank" rel="noopener">ARPA Lazio</a>
-  <a href="https://www.regione.marche.it/Regione-Utile/Protezione-Civile" target="_blank" rel="noopener">Protezione Civile Marche</a>
-  <a href="https://www.arpacampania.it" target="_blank" rel="noopener">ARPA Campania</a>
+  <a href="https://www.meteoblue.com/it/tempo/settimana/index" target="_blank" rel="noopener">Apri Meteoblue &#8599;</a>
+  <a href="https://www.regione.abruzzo.it/content/previsioni-meteo" target="_blank" rel="noopener">Apri ARPA Abruzzo &#8599;</a>
+  <a href="https://www.meteoam.it" target="_blank" rel="noopener">Apri Meteo AM &#8599;</a>
+  <a href="https://www.arpalazio.it" target="_blank" rel="noopener">Apri ARPA Lazio &#8599;</a>
+  <a href="https://www.regione.marche.it/Regione-Utile/Protezione-Civile" target="_blank" rel="noopener">Apri Protezione Civile Marche &#8599;</a>
+  <a href="https://www.arpacampania.it" target="_blank" rel="noopener">Apri ARPA Campania &#8599;</a>
 </div>
 </section>
 
