@@ -100,6 +100,10 @@
 <div id="richieste" class="richieste nascosto"></div>
 <div id="risultati" class="elenco"></div>
 
+<div id="tendina" class="tendina nascosto">
+  <div class="tendina-box" id="tendina-box"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
@@ -491,9 +495,5 @@ async function rispondi(idRichiesta, scelta, bottone) {
 
 document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
 </script>
-<div id="tendina" class="tendina nascosto">
-  <div class="tendina-box" id="tendina-box"></div>
-</div>
-
 </body>
 </html>
