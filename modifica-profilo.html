@@ -118,6 +118,8 @@
   .voce-menu { display:block; width:100%; text-align:left; border:0; background:transparent;
                padding:.7rem .3rem; border-bottom:1px solid #f0ede6; cursor:pointer;
                font-family:inherit; font-size:.98rem; color:#3a3a35; }
+  .voce-menu.rosso { color:#a33; }
+  .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
@@ -153,8 +155,8 @@
     <div id="menu-imp" class="menu-imp nascosto">
       <h2 class="titolo-imp">Privacy e sicurezza</h2>
       <button type="button" class="voce-menu" id="m-password">Cambia la password</button>
-      <button type="button" class="voce-menu" id="m-elimina">Elimina account</button>
       <button type="button" class="voce-menu" id="m-scheda">Crea la tua scheda di viaggio</button>
+      <button type="button" class="voce-menu rosso" id="m-elimina">Elimina account</button>
       <button type="button" class="voce-menu" id="m-esci">Esci</button>
     </div>
   </div>
