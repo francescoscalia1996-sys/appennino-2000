@@ -285,9 +285,13 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     /* si mostra SOLO se e' il mio profilo:
        l'indirizzo porta il mio soprannome, oppure non ne porta nessuno
        (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
-    const eMio = mioSop && (sopPagina === "" || sopPagina === mioSop);
+    /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
+    const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
     if (eMio) ba.classList.remove("nascosto");
-  } catch (e) { /* dubbio: il pulsante resta visibile */ } }
+    /* se per qualche motivo non riesco a leggere il mio soprannome,
+       ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
+    if (!mioSop && sopPagina === "") ba.classList.remove("nascosto");
+  } catch (e) { /* dubbio: nessun pulsante */ }
 })();
 
 </script>
