@@ -943,7 +943,7 @@ async function mostraNotifiche() {
     /* si chiedono i dati di CHI HA MANDATO la richiesta: senza, resta
        solo il ripiego "un montanaro" */
     const { data, error } = await DB.from("amicizie")
-      .select("id, profili!amicizie_chiede_fkey(nome, soprannome)")
+      .select("id, chiede")
       .eq("riceve", utente.id).eq("stato", "in_attesa");
     if (error) throw error;
 
@@ -951,17 +951,21 @@ async function mostraNotifiche() {
       elenco.innerHTML = "<p class='vuoto'>Nessuna richiesta da rispondere.</p>";
       return;
     }
+
+    /* i nomi di chi ha mandato le richieste: si chiedono a parte, per
+       identificativo. Cosi' non dipende dal nome del collegamento. */
+    const idChi = data.map(r => r.chiede).filter(Boolean);
+    const nomi = {};
+    if (idChi.length) {
+      const { data: prof, error: eProf } = await DB.from("profili")
+        .select("id, nome").in("id", idChi);
+      if (!eProf) (prof || []).forEach(x => { nomi[x.id] = x.nome || ""; });
+    }
+    data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
     elenco.innerHTML = "";
     data.forEach(r => {
-      /* il nome e cognome di chi ha mandato la richiesta, poi la frase */
-      const prof = (function (r) {
-        const a = r.profili;
-        if (Array.isArray(a)) return a[0] || {};
-        return a || {};
-      })(r);
-      /* il nome e' obbligatorio, il soprannome no: si mostra il nome e cognome.
-         Se manca, un testo leggibile invece di un soprannome grezzo. */
-      const chi = (prof.nome || "").trim() || "Un montanaro";
+      /* il nome preso dalla lettura fatta sopra */
+      const chi = (r._nome || "").trim() || "Un montanaro";
       const riga = document.createElement("div");
       riga.className = "notifica";
 
