@@ -45,6 +45,8 @@
     border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
+  .scheda-cima .dubbio { font-size:.78rem; color:#7a6a3c; cursor:help;
+                        opacity:.85; }
   .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
   .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
     font-size:.8rem; white-space:nowrap; }
@@ -224,11 +226,11 @@ function disegna() {
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
-                (inv ? '&#10052; Togli il fiocco' : '&#10052; Invernale') + '</button>' +
+                (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
             '</div>') +
       '</div>'
     );
@@ -269,7 +271,7 @@ async function avvia() {
               ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
               : '<div class="pulsanti-cima">' +
                   '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
                 '</div>') +
           '</div>'
         )
@@ -328,17 +330,51 @@ function vaiA(c) {
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
-                (inv ? '&#10052; Togli il fiocco' : '&#10052; Invernale') + '</button>' +
+                (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Invernale</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
 }
 
 /* ------------------------------------------ spuntare una cima dalla mappa */
+
+/* ridisegna la scheda di una cima, con i pulsanti aggiornati.
+   Serve dopo ogni spunta: la scheda resta aperta e si puo' correggere subito. */
+function mostraScheda(idCima) {
+  const c = CIME.find(x => String(x.id) === String(idCima));
+  if (!c) return;
+  const fatta = spunte.has(c.id);
+  const inv = spunteInv.has(c.id);
+
+  L.popup({ maxWidth: 260 })
+    .setLatLng([c.lat, c.lon])
+    .setContent(
+      '<div class="scheda-cima">' +
+        '<b>' + c.n + '</b>' +
+        '<span class="quota">' + c.q + ' m</span>' +
+        '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
+        '" target="_blank" rel="noopener">Portami qui</a>' +
+        (fatta
+          ? '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
+                '" data-inv="' + (inv ? '0' : '1') + '">' +
+                (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
+            '</div>'
+          : '<div class="pulsanti-cima">' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
+            '</div>') +
+      '</div>')
+    .openOn(mappa);
+}
+
 async function spuntaDaMappa(idCima, invernale) {
   const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: sess } = await DB.auth.getSession();
@@ -377,7 +413,8 @@ async function spuntaDaMappa(idCima, invernale) {
       spunte.add(cimaId);
     }
     disegna();          /* i segnalini cambiano subito */
-    mappa.closePopup();
+    /* la scheda resta aperta, aggiornata: si puo' correggere subito */
+    mostraScheda(cimaId);
   } catch (e) {
     alert("Non riuscito: " + (e.message || e));
   }
