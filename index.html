@@ -967,7 +967,8 @@ async function mostraNotifiche() {
 
       const nome = document.createElement("span");
       nome.className = "chi";
-      nome.textContent = chi;
+      /* la frase intera, col nome di chi l'ha mandata */
+      nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
       riga.appendChild(nome);
 
       const si = document.createElement("button");
