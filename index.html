@@ -1018,9 +1018,7 @@ async function cancellaSpunta(cimaId) {
 /* mette SOLO il fiocco: la cima resta fra le fatte */
 async function mettiSoloFiocco(cimaId) {
   try {
-    const sp = spunte.get(cimaId);
-    if (!sp) return;
-    await salvaSpunta(cimaId, sp.fatta_il || null, sp.note || "", true);
+    await cambiaSoloFiocco(cimaId, true);
     avviso("Segnata anche come fatta in invernale.", "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -1028,13 +1026,21 @@ async function mettiSoloFiocco(cimaId) {
   render();
 }
 
-/* toglie SOLO il fiocco: la cima resta fra le fatte.
-   Serve quando il fiocco l'hai messo per sbaglio. */
+/* Cambia SOLO la colonna "invernale", senza toccare data e note.
+   Cosi' togliere o mettere il fiocco non fa mai uscire la cima dalle fatte. */
+async function cambiaSoloFiocco(cimaId, valore) {
+  const { error } = await DB.from("spunte")
+    .update({ invernale: !!valore })
+    .eq("cima_id", cimaId);
+  if (error) throw error;
+  const sp = spunte.get(cimaId) || {};
+  spunte.set(cimaId, { fatta_il: sp.fatta_il || null, note: sp.note || null, invernale: !!valore });
+}
+
+/* toglie SOLO il fiocco: la cima resta fra le fatte */
 async function togliSoloFiocco(cimaId) {
   try {
-    const sp = spunte.get(cimaId);
-    if (!sp) return;
-    await salvaSpunta(cimaId, sp.fatta_il || null, sp.note || "", false);
+    await cambiaSoloFiocco(cimaId, false);
     avviso("Fiocco invernale tolto. La cima resta fra le fatte.", "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
