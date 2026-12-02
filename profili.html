@@ -249,22 +249,21 @@ let mieiDati = null;
 async function leggiMiei() {
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) return null;
-  const mioId = sess.session.user.id;
 
-  const { data: prof } = await DB.from("profili")
-    .select("mostra_vietate").eq("id", mioId).maybeSingle();
-  const { data: sp } = await DB.from("spunte").select("cima_id, invernale").eq("user_id", mioId);
-
-  const righe = sp || [];
-  const idFatte = new Set(righe.map(r => r.cima_id));
-  /* le mie cime stanno nell'elenco CIME_DI_MAPPA caricato qui sotto */
-  const tipo = id => (CIME_TIPO[id] || "normale");
+  /* i miei numeri li conta il DATABASE, con la stessa funzione che serve
+     gli altri profili: cosi' le categorie sono giuste anche se la lettura
+     diretta delle tabelle viene bloccata dalle regole di sicurezza */
+  if (!mioSop) return null;
+  const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: mioSop });
+  if (error) return null;
+  const mio = (Array.isArray(data) ? data[0] : data) || {};
   return {
-    fatte: righe.length,
-    alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
-    vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
-    invernali: righe.filter(r => r.invernale).length,
-    mostra_vietate: (prof && prof.mostra_vietate) !== false
+    fatte: mio.fatte || 0,
+    alpinistiche: mio.alpinistiche || 0,
+    vietate: mio.vietate || 0,
+    invernali: mio.invernali || 0,
+    /* la mia casella: la da' la funzione, non la si indovina */
+    mostra_vietate: mio.io_mostro_vietate !== false
   };
 }
 
@@ -293,7 +292,7 @@ async function apriConfronto(soprannome) {
     if (!mieiDati) mieiDati = await leggiMiei();
 
     /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
-    const mostraViet = (suo.io_mostro_vietate === true || suo.io_mostro_vietate === null)
+    const mostraViet = (suo.io_mostro_vietate === true)
                      && (suo.mostra_vietate !== false)
                      && (!mieiDati || mieiDati.mostra_vietate !== false);
 
