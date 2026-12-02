@@ -245,6 +245,7 @@ const tendinaBox = document.getElementById("tendina-box");
 
 /* i tuoi numeri: si leggono solo se sei collegato; altrimenti restano vuoti */
 let mieiDati = null;
+let richiesteAperte = false;   /* la tendina delle richieste e' aperta? */
 
 async function leggiMiei() {
   const { data: sess } = await DB.auth.getSession();
@@ -331,7 +332,7 @@ function chiudiTendina() {
 }
 
 /* toccando fuori dalla tendina, si chiude */
-tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
+if (tendina) tendina.onclick = e => { if (e.target === tendina) chiudiTendina(); };
 
 /* ===========================================================================
    Le amicizie.
@@ -435,7 +436,6 @@ async function chiediAmicizia(soprannome, bottone) {
 }
 
 /* le richieste ricevute, in cima all'elenco */
-let richiesteAperte = false;
 async function mostraRichieste(forza) {
   const box = document.getElementById("richieste");
   if (richiesteAperte && !forza) { box.classList.add("nascosto"); richiesteAperte = false; return; }
