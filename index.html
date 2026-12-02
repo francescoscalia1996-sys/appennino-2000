@@ -44,9 +44,17 @@
   .ingranaggio { padding:.35rem .5rem; display:flex; align-items:center; }
   .ingranaggio img { width:34px; height:34px; display:block; border-radius:50%; }
   .menu-impostazioni { position:absolute;
-  .menu-notifiche { position:absolute; z-index:20; right:.6rem; top:3.1rem; min-width:255px;
-    max-width:88vw; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem; text-align:left; }
+  /* la tendina sta dentro lo schermo: si ancora al bordo destro della BARRA,
+     non al campanello, e non supera mai la larghezza del telefono */
+  .menu-notifiche { position:absolute; z-index:20; right:-.4rem; top:3.1rem;
+    width:min(300px, calc(100vw - 1.6rem)); background:#fff; border:1px solid #ddd8cc;
+    border-radius:12px; box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem;
+    text-align:left; box-sizing:border-box; }
+
+  /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
+  .notifica .chi { flex:1 1 auto; min-width:0; overflow:hidden;
+                   text-overflow:ellipsis; white-space:nowrap; }
+  .notifica button { flex:none; }
   /* apertura morbida: i menu compaiono con una piccola dissolvenza invece
      di scattare. Non si usa piu' display:none, che li faceva saltare. */
   .menu-notifiche, .menu-impostazioni {
