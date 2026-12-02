@@ -96,6 +96,7 @@
     <button data-f="dafare">Da fare</button>
     <button data-f="alpinistiche">Alpinistiche</button>
     <button data-f="vietate">Riserva integrale</button>
+    <button data-f="invernali">&#10052; Invernale</button>
     <span class="contatore" id="contatore"></span>
   </div>
 </div>
@@ -193,6 +194,8 @@ function disegna() {
     if (filtro === "dafare") return !spunte.has(c.id);
     if (filtro === "alpinistiche") return c.s === "alpinistiche";
     if (filtro === "vietate") return c.s === "vietate";
+    /* il filtro "invernale": solo le cime che HAI FATTO d'inverno */
+    if (filtro === "invernali") return spunteInv.has(c.id);
     return true;
   });
 
