@@ -46,10 +46,15 @@
   .menu-impostazioni { position:absolute;
   /* la tendina sta dentro lo schermo: si ancora al bordo destro della BARRA,
      non al campanello, e non supera mai la larghezza del telefono */
-  .menu-notifiche { position:absolute; z-index:20; right:-.4rem; top:3.1rem;
-    width:min(300px, calc(100vw - 1.6rem)); background:#fff; border:1px solid #ddd8cc;
-    border-radius:12px; box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem;
-    text-align:left; box-sizing:border-box; }
+  /* la tendina si ancora al bordo DESTRO della BARRA, non al campanello:
+     il campanello non e' l'ultimo pulsante, e ancorata li' usciva dallo schermo.
+     Ora parte dal bordo destro e si allarga verso sinistra, restando dentro. */
+  .barra { position:relative; }
+  .menu-notifiche { position:absolute; z-index:20; top:calc(100% + 4px); right:0; left:auto;
+    width:min(320px, calc(100vw - 1.5rem)); max-width:calc(100vw - 1.5rem);
+    background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.5rem;
+    text-align:left; box-sizing:border-box; overflow-wrap:anywhere; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
   .notifica .chi { flex:1 1 auto; min-width:0; overflow:hidden;
