@@ -45,8 +45,6 @@
     border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
-  .scheda-cima .dubbio { font-size:.78rem; color:#7a6a3c; cursor:help;
-                        opacity:.85; }
   .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
   .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
     font-size:.8rem; white-space:nowrap; }
@@ -230,7 +228,7 @@ function disegna() {
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
             '</div>') +
       '</div>'
     );
@@ -271,7 +269,7 @@ async function avvia() {
               ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
               : '<div class="pulsanti-cima">' +
                   '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
+                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
                 '</div>') +
           '</div>'
         )
@@ -334,7 +332,7 @@ function vaiA(c) {
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
@@ -369,7 +367,7 @@ function mostraScheda(idCima) {
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
-              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale <span class="dubbio" title="Segna la cima come fatta d'inverno (ramponi e piccozza o scialpinismo). La spunta da sola resta, se c'e' gia'.">(?)</span></button>' +
+              '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
