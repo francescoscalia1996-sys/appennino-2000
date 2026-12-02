@@ -179,8 +179,11 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome e cognome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome Cognome">
+  <label for="nome">Nome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
+
+  <label for="cognome">Cognome (obbligatorio)</label>
+  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
@@ -417,6 +420,7 @@ async function carica() {
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
     $("nome").value = data.nome || "";
+    $("cognome").value = data.cognome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
@@ -438,7 +442,9 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  const cognome = $("cognome").value.trim();
+  if (!nome) { avviso("Il nome e' obbligatorio.", "errore"); return; }
+  if (!cognome) { avviso("Il cognome e' obbligatorio.", "errore"); return; }
   $("salva").disabled = true;
 
   avviso("Salvo...");
@@ -453,6 +459,7 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
+    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
