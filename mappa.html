@@ -178,11 +178,20 @@ async function caricaSpunte() {
     const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: sess } = await DB.auth.getSession();
     if (!sess || !sess.session) return;
-    const { data } = await DB.from("spunte").select("cima_id, invernale");
+
+    /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
+       una mappa vuota senza spiegazione sembra un guasto della mappa. */
+    const { data, error } = await DB.from("spunte").select("cima_id, invernale");
+    if (error) throw error;
+
     spunte = new Set((data || []).map(r => r.cima_id));
     /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
     spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
-  } catch (e) { /* senza accesso: nessuna spunta */ }
+  } catch (e) {
+    /* la lettura e' fallita: lo si scrive nel contatore, in chiaro */
+    const c = document.getElementById("contatore");
+    if (c) c.textContent = "non riesco a leggere le tue cime: " + (e.message || e);
+  }
 }
 
 function disegna() {

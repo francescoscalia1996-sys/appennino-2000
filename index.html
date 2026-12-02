@@ -199,6 +199,8 @@
   .nota-cima:hover { background:#f0e9e0; }
   .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
   .badge-inv { color:#1a5ea8; font-weight:700; }
+  .nota-cima.apri-fiocco { color:#c9d2d9; }
+  .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
   .aiuto-data { font-size:.78rem; color:#8a8578; margin:.25rem 0 .1rem; }
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
@@ -1013,6 +1015,33 @@ async function cancellaSpunta(cimaId) {
 }
 
 /* spunta o toglie la spunta. Nient'altro: data e note sono un gesto separato */
+/* mette SOLO il fiocco: la cima resta fra le fatte */
+async function mettiSoloFiocco(cimaId) {
+  try {
+    const sp = spunte.get(cimaId);
+    if (!sp) return;
+    await salvaSpunta(cimaId, sp.fatta_il || null, sp.note || "", true);
+    avviso("Segnata anche come fatta in invernale.", "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+/* toglie SOLO il fiocco: la cima resta fra le fatte.
+   Serve quando il fiocco l'hai messo per sbaglio. */
+async function togliSoloFiocco(cimaId) {
+  try {
+    const sp = spunte.get(cimaId);
+    if (!sp) return;
+    await salvaSpunta(cimaId, sp.fatta_il || null, sp.note || "", false);
+    avviso("Fiocco invernale tolto. La cima resta fra le fatte.", "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
 async function toggle(cimaId) {
   try {
     if (spunte.has(cimaId)) {
@@ -1180,10 +1209,14 @@ function render() {
         : "";
       /* localizza questa cima sulla mappa, con la sua scheda gia' aperta */
       const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
+      /* il fiocco da solo: si mette e si toglie senza toccare la spunta della cima */
+      const fiocco = sp
+        ? `<button type="button" class="nota-cima apri-fiocco${sp.invernale ? " acceso" : ""}" data-id="${c.id}" title="${sp.invernale ? "Togli il fiocco invernale (la cima resta fra le fatte)" : "Segna anche come fatta in invernale"}">❄</button>`
+        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
         <span class="nome">${esc(c.n)}${dettaglio}</span>
-        <span class="icone-cima">${data}${mappaCima}</span>
+        <span class="icone-cima">${fiocco}${data}${mappaCima}</span>
         <span class="quota">${c.q} m</span>
       </label>`;
     });
@@ -1193,6 +1226,17 @@ function render() {
 
   $("lista").querySelectorAll("input[type=checkbox]").forEach(ch => {
     ch.onchange = () => toggle(Number(ch.dataset.id));
+  });
+
+  /* il fiocco: un clic lo toglie se c'e', lo mette se non c'e'.
+     Non tocca mai la spunta della cima. */
+  $("#lista").querySelectorAll(".apri-fiocco").forEach(b => {
+    b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const id = Number(b.dataset.id);
+      const s2 = spunte.get(id);
+      if (s2 && s2.invernale) togliSoloFiocco(id); else mettiSoloFiocco(id);
+    };
   });
 
 }
