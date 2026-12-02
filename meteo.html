@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meteo e bollettini — Appennino 2000</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:760px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  h1 { font-size:1.5rem; margin:.2rem 0 .3rem; }
+  .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; line-height:1.5; }
+  .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+         border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem; margin-bottom:1rem;
+         background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  h2 { font-size:1.15rem; margin:1.6rem 0 .8rem; border-bottom:2px solid var(--verde); padding-bottom:.3rem; }
+  .scheda { background:#fff; border:1px solid var(--bordo); border-radius:12px; padding:.8rem .9rem; }
+  .testa { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem;
+           flex-wrap:wrap; margin-bottom:.55rem; }
+  .testa b { font-size:1.02rem; }
+  .testa span { color:#7a5230; font-weight:700; font-variant-numeric:tabular-nums; }
+  .carico { color:#8a8578; font-size:.88rem; margin:.2rem 0; }
+  .giorni { display:flex; gap:.4rem; overflow-x:auto; padding-bottom:.2rem; }
+  .giorno { flex:1 0 auto; min-width:72px; text-align:center; border:1px solid #eee9df;
+            border-radius:10px; padding:.4rem .3rem; background:#faf8f4; }
+  .giorno .g { font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; color:#8a8578; }
+  .giorno .ic { font-size:1.3rem; line-height:1.3; }
+  .giorno .mx { font-weight:700; font-variant-numeric:tabular-nums; font-size:.9rem; }
+  .giorno .mn { color:#7a5230; font-variant-numeric:tabular-nums; font-size:.85rem; }
+  .dettaglio { display:inline-block; margin-top:.6rem; text-decoration:none; font-size:.85rem;
+               font-weight:600; color:#4a3524; border:1px solid #b9a48c; border-radius:18px;
+               padding:.38rem .8rem; background:#f7f1e8; }
+  .dettaglio:hover { background:#efe5d6; }
+</style>
+</head>
+<body>
+<a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+
+<h1>Meteo e bollettini</h1>
+<p class="sotto">Le previsioni sulle cime principali di ogni catena, con il collegamento
+  al dettaglio su Meteoblue. Guarda il tempo prima di partire.</p>
+
+<section class="catena">
+<h2>Gran Sasso</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Corno Grande</b><span>2912 m</span></div>
+  <div class="previsione" data-lat="42.4693746" data-lon="13.5650575"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/webcams/monte-corno-grande_italia_3178117" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Maiella</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Amaro</b><span>2793 m</span></div>
+  <div class="previsione" data-lat="42.0864" data-lon="14.0859"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/webcams/monte-amaro_italia_3183134" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Sirente-Velino</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Velino</b><span>2486 m</span></div>
+  <div class="previsione" data-lat="42.1385" data-lon="13.3756"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-velino" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Sibillini</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Vettore</b><span>2476 m</span></div>
+  <div class="previsione" data-lat="42.8252" data-lon="13.2736"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/webcams/monte-vettore_italia_3164450" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Monti della Laga</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Gorzano</b><span>2458 m</span></div>
+  <div class="previsione" data-lat="42.6184" data-lon="13.39548"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-gorzano" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>PNALM — Parco Nazionale d'Abruzzo, Lazio e Molise</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Marsicano</b><span>2245 m</span></div>
+  <div class="previsione" data-lat="41.80275" data-lon="13.86023"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-marsicano" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Reatini</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Terminillo</b><span>2216 m</span></div>
+  <div class="previsione" data-lat="42.4723" data-lon="12.9573"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/webcams/monte-terminillo_italia_3165778" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Simbruini-Ernici-Càntari</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Viglio</b><span>2156 m</span></div>
+  <div class="previsione" data-lat="41.8567" data-lon="13.3594"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/webcams/monte-viglio_italia_3164366" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Tosco-Emiliano</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Cimone</b><span>2165 m</span></div>
+  <div class="previsione" data-lat="44.1936" data-lon="10.7006"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-cimone" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Pollino</h2>
+<div class="scheda">
+  <div class="testa"><b>Serra Dolcedorme</b><span>2266 m</span></div>
+  <div class="previsione" data-lat="39.8941" data-lon="16.1966"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/serra-dolcedorme" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Matese</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Miletto</b><span>2050 m</span></div>
+  <div class="previsione" data-lat="41.44961" data-lon="14.37191"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-miletto" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+<section class="catena">
+<h2>Sirino</h2>
+<div class="scheda">
+  <div class="testa"><b>Monte Sirino</b><span>2005 m</span></div>
+  <div class="previsione" data-lat="40.1205" data-lon="15.8346"><p class="carico">Carico le previsioni…</p></div>
+  <a class="dettaglio" href="https://www.meteoblue.com/it/tempo/settimana/monte-sirino" target="_blank" rel="noopener">Dettaglio su Meteoblue &#8599;</a>
+</div>
+</section>
+
+<p class="sotto" style="margin-top:2rem">Appennino 2000 &#8212; le cime sopra i 2000 m dell'Appennino</p>
+
+<script>
+/* Le previsioni arrivano da Open-Meteo (aperto, senza registrazione).
+   Se il servizio non risponde, la scheda resta con la cima e il pulsante:
+   la pagina non si rompe e non resta vuota. */
+
+const ICONE = {
+  0:"\u2600\uFE0F", 1:"\u{1F324}\uFE0F", 2:"\u26C5", 3:"\u2601\uFE0F",
+  45:"\u{1F32B}\uFE0F", 48:"\u{1F32B}\uFE0F",
+  51:"\u{1F326}\uFE0F", 53:"\u{1F326}\uFE0F", 55:"\u{1F326}\uFE0F",
+  61:"\u{1F327}\uFE0F", 63:"\u{1F327}\uFE0F", 65:"\u{1F327}\uFE0F",
+  71:"\u{1F328}\uFE0F", 73:"\u{1F328}\uFE0F", 75:"\u{1F328}\uFE0F", 77:"\u{1F328}\uFE0F",
+  80:"\u{1F327}\uFE0F", 81:"\u{1F327}\uFE0F", 82:"\u{1F327}\uFE0F",
+  85:"\u{1F328}\uFE0F", 86:"\u{1F328}\uFE0F",
+  95:"\u26C8\uFE0F", 96:"\u26C8\uFE0F", 99:"\u26C8\uFE0F"
+};
+const GIORNI = ["dom","lun","mar","mer","gio","ven","sab"];
+
+async function caricaCima(box) {
+  const lat = box.dataset.lat, lon = box.dataset.lon;
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
+              "&longitude=" + lon +
+              "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+              "&timezone=Europe%2FRome&forecast_days=5";
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("risposta " + r.status);
+    const d = await r.json();
+    const g = d.daily;
+    if (!g || !g.time) throw new Error("nessun dato");
+
+    let html = '<div class="giorni">';
+    for (let i = 0; i < g.time.length; i++) {
+      const dt = new Date(g.time[i] + "T12:00:00");
+      const nome = (i === 0) ? "oggi" : GIORNI[dt.getDay()];
+      html += '<div class="giorno">' +
+              '<div class="g">' + nome + '</div>' +
+              '<div class="ic">' + (ICONE[g.weather_code[i]] || "\u{1F324}\uFE0F") + '</div>' +
+              '<div class="mx">' + Math.round(g.temperature_2m_max[i]) + '\u00B0</div>' +
+              '<div class="mn">' + Math.round(g.temperature_2m_min[i]) + '\u00B0</div>' +
+              '</div>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = '<p class="carico">Previsioni non disponibili in questo momento: ' +
+                    'usa il pulsante qui sotto per il dettaglio.</p>';
+  }
+}
+
+document.querySelectorAll(".previsione").forEach(caricaCima);
+</script>
+</body>
+</html>
