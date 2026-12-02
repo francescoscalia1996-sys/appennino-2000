@@ -160,13 +160,11 @@
       <button type="button" class="voce-menu" id="m-esci">Esci</button>
     </div>
   </div>
-
-  </div>
 </div>
 
 <h1>Il mio profilo</h1>
 <p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina se la rendi pubblica. Nome e cognome sono obbligatori,
-tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
+tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.</p>
 
 <div id="accesso" class="nascosto">
   <p class="avviso errore">Devi essere collegato ad Appennino 2000 per modificare il profilo.</p>
@@ -185,8 +183,8 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <input type="text" id="nome" placeholder="Nome Cognome">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
-  <p class="aiuto" id="aiuto-soprannome">E' il nome che identifica il tuo account nell'indirizzo
-  della tua pagina. Compaiono solo lettere e numeri minuscoli. In pagina si legge comunque
+  <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
+  della tua pagina. Compaiono solo lettere e numeri minuscoli. Sulla pagina si legge comunque
   il tuo nome e cognome.</p>
   <input type="text" id="soprannome" placeholder="per esempio: francescoscalia" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="aiuto" id="stato-soprannome"></p>
@@ -196,9 +194,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
 
   <label for="presentazione">Due righe su di te (facoltative)</label>
   <textarea id="presentazione" placeholder="Escursionista, appassionato di cime sopra i 2000 metri..."></textarea>
-
-
-  </div>
 
   <h2>Pubblicazione</h2>
   <label class="voce" style="cursor:pointer">
@@ -247,7 +242,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
   <p id="conteggio-social" class="aiuto"></p>
   <div id="elenco"></div>
 
-
   <p id="conferma-salva" class="conferma-salva">&nbsp;</p>
 
   <div class="barra">
@@ -256,9 +250,6 @@ tutto il resto e' facoltativo: quello che lasci vuoto non si vede in pagina.</p>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
-
-
-
 
 </main>
 
@@ -305,9 +296,7 @@ if (btnImp && menuImp) {
 let utente = null;
 let social = [];
 
-
 /* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
-
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -324,7 +313,6 @@ function avviso(t, tipo) {
   el.textContent = t;
   el.className = "conferma-salva" + (tipo === "errore" ? " errore" : "");
 }
-
 
 function disegnaSocial() {
   const cont = $("elenco");
@@ -344,7 +332,7 @@ function disegnaSocial() {
       '<div class="link">' + esc(s.link) + '</div></div>' +
       '<div class="comandi">' +
         '<button class="mini" data-su="' + i + '" title="Sposta su">&#8593;</button>' +
-        '<button class="mini" data-giu="' + i + '" title="Sposta giu">&#8595;</button>' +
+        '<button class="mini" data-giu="' + i + '" title="Sposta giù">&#8595;</button>' +
         '<button class="mini" data-togli="' + i + '" title="Rimuovi">&#10005;</button>' +
       '</div>';
     cont.appendChild(d);
@@ -376,7 +364,7 @@ $("aggiungi").onclick = () => {
 /* il soprannome: solo minuscole, numeri e trattini */
 function pulisciSoprannome(v) {
   return String(v || "").toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9-]/g, "");
 }
 
@@ -388,10 +376,10 @@ $("soprannome").oninput = async () => {
   if (!pulito) { stato.textContent = ""; stato.className = "aiuto"; return; }
   const { data } = await DB.from("profili").select("id").ilike("soprannome", pulito).maybeSingle();
   if (data && data.id !== utente.id) {
-    stato.textContent = "Questo soprannome e' gia' usato da un altro profilo: scegline un altro.";
+    stato.textContent = "Questo soprannome è già usato da un altro profilo: scegline un altro.";
     stato.className = "aiuto errore";
   } else {
-    stato.textContent = "Disponibile. La tua pagina sara': .../profilo-pubblico.html?u=" + pulito;
+    stato.textContent = "Disponibile. La tua pagina sarà: .../profilo-pubblico.html?u=" + pulito;
     stato.className = "aiuto ok";
   }
 };
@@ -458,7 +446,7 @@ $("salva").onclick = async () => {
   if (!soprannome) { avviso("Scegli un soprannome per la tua pagina pubblica.", "errore"); $("salva").disabled = false; return; }
   const { data: occupato } = await DB.from("profili").select("id").ilike("soprannome", soprannome).maybeSingle();
   if (occupato && occupato.id !== utente.id) {
-    avviso("Il soprannome '" + soprannome + "' e' gia' usato: scegline un altro.", "errore");
+    avviso("Il soprannome '" + soprannome + "' è già usato: scegline un altro.", "errore");
     $("salva").disabled = false; return;
   }
 
@@ -476,11 +464,10 @@ $("salva").onclick = async () => {
   $("salva").disabled = false;
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
   /* la conferma compare SOLO in basso, non in alto */
-  testoConferma("Profilo salvato. La tua pagina e' aggiornata.");
+  testoConferma("Profilo salvato. La tua pagina è aggiornata.");
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
-
 
 $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
