@@ -1236,7 +1236,8 @@ function render() {
 
   /* il fiocco: un clic lo toglie se c'e', lo mette se non c'e'.
      Non tocca mai la spunta della cima. */
-  $("#lista").querySelectorAll(".apri-fiocco").forEach(b => {
+  const elenco = $("lista");
+  if (elenco) elenco.querySelectorAll(".apri-fiocco").forEach(b => {
     b.onclick = (e) => {
       e.preventDefault(); e.stopPropagation();
       const id = Number(b.dataset.id);
