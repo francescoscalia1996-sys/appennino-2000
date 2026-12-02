@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta Meteo &amp; Webcam — Appennino 2000</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:760px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  h1 { font-size:1.5rem; margin:.2rem 0 .3rem; }
+  .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; line-height:1.5; }
+  .avviso { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+            padding:.8rem .9rem; font-size:.88rem; color:#555; line-height:1.5; margin-bottom:1.3rem; }
+  .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+         border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem; margin-bottom:1rem;
+         background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  .catena { margin:0 0 1.6rem; }
+  h2 { font-size:1.15rem; margin:1.6rem 0 .8rem; border-bottom:2px solid var(--verde); padding-bottom:.3rem; }
+  .meteo { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+           padding:.7rem .85rem; margin-bottom:.8rem; }
+  .meteo-titolo { margin:0 0 .4rem; font-size:.85rem; text-transform:uppercase;
+                  letter-spacing:.04em; color:#8a8578; }
+  .griglia { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.6rem; }
+  .wcam { background:#fff; border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
+  .wcam-titolo { margin:0 0 .5rem; font-size:.95rem; font-weight:600; line-height:1.35; }
+  .wcam-tipo { display:inline-block; margin-left:.4rem; font-size:.7rem; font-weight:600;
+               text-transform:uppercase; letter-spacing:.03em; color:#8a8578;
+               border:1px solid #e0dbd0; border-radius:10px; padding:.1rem .45rem; vertical-align:middle; }
+  .wcam-tipo.diretta { color:#2f6b3c; border-color:#9dc0a3; background:#eef7ef; }
+  .video { position:relative; width:100%; padding-top:56.25%; border-radius:8px; overflow:hidden; background:#000; }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .wcam-link { display:inline-block; text-decoration:none; font-size:.86rem; font-weight:600;
+               color:#4a3524; border:1px solid #b9a48c; border-radius:18px;
+               padding:.4rem .8rem; background:#f7f1e8; }
+  .wcam-link:hover { background:#efe5d6; }
+</style>
+</head>
+<body>
+<a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+
+<h1>Consulta Meteo &amp; Webcam</h1>
+<p class="sotto">Le webcam dell'Appennino e le previsioni, divise per catena montuosa:
+  per pianificare l'uscita guardando il tempo che c'&#232; davvero.</p>
+
+<div class="avviso">
+  <b>Come funziona questa pagina.</b> Le webcam sono di siti esterni: alcune si possono
+  mostrare qui dentro, altre si aprono solo sul loro sito. Dove si apre dentro trovi il
+  riquadro qui sotto; negli altri casi c'&#232; il pulsante <i>&#171;Apri la webcam&#187;</i>, che porta
+  alla pagina originale. I collegamenti sono quelli curati nella community delle webcam.
+</div>
+
+<section class="catena">
+<h2>Gran Sasso</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-corno-grande_italia_3178117" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Corno Grande — Rifugio Duca degli Abruzzi<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.weathercam.it/webcam/rifugioducaabruzzi" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Campo Imperatore — Osservatorio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/gran-sasso-campo-imperatore/webcam/wcn68937/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Campo Imperatore — parcheggio osservatorio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ081" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Franchetti / Madonnina<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/rete-meteo/franchetti/webcam.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Franchetti (dettaglio)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/webcam.php?id=TE013" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Montecristo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ015" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Racollo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ174" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Isola del Gran Sasso d&#x27;Italia (TE)<span class="wcam-tipo diretta">diretta</span></p><div class="video"><iframe src="https://www.youtube.com/embed/QgwdLaf5ong" title="Webcam" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div><div class="wcam"><p class="wcam-titolo">Forca di Valle (Camicia, Dente del Lupo)<span class="wcam-tipo diretta">diretta</span></p><div class="video"><iframe src="https://www.youtube.com/embed/WaZmmxcPxug" title="Webcam" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div><div class="wcam"><p class="wcam-titolo">Prati di Tivo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/prati-di-tivo/webcam/wcn68753/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Corno Piccolo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.pratiditivo.it/webcam/corno-piccolo-gran-sasso/78-1.html" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Prati di Tivo — parcheggio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=TE037" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Lago di Campotosto (Intermesoli / Corvo)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ011" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Il Ceppo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=TE106" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Accumoli (RI)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.weathercam.it/webcam/accumolivalle" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>PNALM — Parco Nazionale d&#x27;Abruzzo, Lazio e Molise</h2>
+
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Pescasseroli<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skylinewebcams.com/it/webcam/italia/abruzzo/laquila/panoramica-di-pescasseroli.html" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Passo Godi (Scanno)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/passo-godi-scanno/webcam/wcn55737/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Passo Godi — stazione meteo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ064" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Barrea<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.turismometeo.it/webcam/barrea-panorama-vista-lago-bar-il-chioschetto-aq" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Roccaraso (AQ)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.turismometeo.it/webcam/roccaraso-aremogna-hotel-principessa-giovanna-pallottieri-macchione" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Roccaraso — impianti<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.scuolasci.com/webcam/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Opi (AQ) — Monte Marsicano<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.meteoregioneabruzzo.it/rete-meteo/opi/webcamtab.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Reatini</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-terminillo_italia_3165778" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Terminillo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://ramsat.it/webcam-terminillo/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Terminillo — altre webcam<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://trekking360.it/webcam/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Rinaldi<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.weathercam.it/webcam/rifugiorinaldi" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Monte di Cambio (2081 m)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.turismometeo.it/webcam/monte-di-cambio-2081-m-visto-da-albaneto-di-leonessa-ri" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Simbruini-Ernici-Càntari</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-viglio_italia_3164366" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Webcam in montagna nel Lazio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.tesoridellazio.it/scopri-le-webcam-in-montagna-nel-lazio/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Viperella / Campo Staffi<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/campo-staffi/webcam/wcn61923/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Tosco-Emiliano</h2>
+
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Webcam dell&#x27;Appennino — Meteosestola<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="http://www.meteosestola.it/webcam/appennino/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Monte Cusna<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.reggioemiliameteo.it/webcam-cusna.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Alpe di Succiso<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://valledeicavalieri.it/wp/webcam.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Cesare Battisti Nord<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.reggioemiliameteo.it/webcam-rifugio-battisti-nord.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Cesare Battisti Sud<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.reggioemiliameteo.it/webcam-rifugio-battisti-sud.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Monte Orsaro<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.reggioemiliameteo.it/webcam-rifugio-monte-orsaro.php" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Sirino</h2>
+
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Monte Sirino — Lago Laudemio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.campanialive.it/webcam.asp?localita=lagolaudemio" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Lauria<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.weathercam.it/webcam/lauria" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Lago Sirino<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.campanialive.it/webcam.asp?localita=lagosirino" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Monte Papa<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.campanialive.it/webcam.asp?localita=sirinomontepapa" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Pollino</h2>
+
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Panoramica del Massiccio del Pollino (886 m)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.meteosanseverino.it/index.php/2-uncategorised/3-webcam-in-diretta-886-metri-s-l-m-panoramica-massiccio-del-pollino-2" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Sibillini</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-vettore_italia_3164450" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Webcam sui Monti Sibillini<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.sibilliniweb.it/webcam-sui-monti-sibillini/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Castelluccio (Redentore)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.panoramiweb.it/castelluccio-di-norcia/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Frontignano (Bove)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.frontignano360.it/estate/webcams" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Bolognola<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://bolognolaski.it/ski/webcam-ski/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Matese</h2>
+
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Campitello Matese (Miletto)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.turismometeo.it/webcam/campitello-matese-vista-panoramica-impianti-e-monte-miletto-cb" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Sirente-Velino</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-sirente_italia_3166502" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Capanna di Sevice (Velino)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ125" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Piani di Pezza<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ021" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Monte Magnola — Ovindoli<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/monte-magnola-ovindoli/webcam/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Forme (AQ)<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.caputfrigoris.it/station.php?id=AQ150" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+<section class="catena">
+<h2>Maiella</h2>
+<div class="meteo"><p class="meteo-titolo">Meteo e webcam della zona</p><a class="wcam-link" href="https://www.meteoblue.com/it/tempo/webcams/monte-amaro_italia_3183134" target="_blank" rel="noopener">Apri il meteo su Meteoblue &#8599;</a></div>
+<div class="griglia"><div class="wcam"><p class="wcam-titolo">Campo di Giove — Maiella occidentale<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/campo-di-giove-majella-occidentale/webcam/wcn59107/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Passolanciano — Majelletta<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.skiresort.it/comprensorio-sciistico/passolanciano/webcam/wcy1741/" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Majelletta — Prowebcam<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.prowebcam.it/webcam/majelletta" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Pescocostanzo — Bosco S. Antonio<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/pescocostanzo.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Pescocostanzo — diretta<span class="wcam-tipo diretta">diretta</span></p><div class="video"><iframe src="https://www.youtube.com/embed/8RgsqHKmDUw" title="Webcam" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div><div class="wcam"><p class="wcam-titolo">Passo San Leonardo<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/passosanleonardo.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div><div class="wcam"><p class="wcam-titolo">Rifugio Guado di Coccia<span class="wcam-tipo">apri il sito</span></p><a class="wcam-link" href="https://www.chietimeteo.it/guadodicoccia.htm" target="_blank" rel="noopener">Apri la webcam &#8599;</a></div></div>
+</section>
+
+<p class="sotto" style="margin-top:2rem">Appennino 2000 &#8212; le cime sopra i 2000 m dell'Appennino</p>
+</body>
+</html>
