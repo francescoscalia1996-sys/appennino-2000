@@ -125,6 +125,15 @@ async function caricaTutti() {
   const { data, error } = await DB.rpc("cerca_utenti", { termine: "" });
   if (error) throw error;
   tutti = data || [];
+
+  /* il cognome sta in una colonna a parte: si chiede per identificativo,
+     cosi' ogni riga puo' mostrare nome E cognome uniti */
+  const ids = tutti.map(u => u.id).filter(Boolean);
+  if (!ids.length) return;
+  const { data: prof } = await DB.from("profili").select("id, nome, cognome").in("id", ids);
+  const cognomi = {};
+  (prof || []).forEach(x => { cognomi[x.id] = (x.cognome || "").trim(); });
+  tutti.forEach(u => { u.cognome = cognomi[u.id] || ""; });
 }
 
 function disegna(filtro) {
@@ -169,7 +178,9 @@ function disegna(filtro) {
     const chi = document.createElement("div");
     chi.className = "chi";
     const b = document.createElement("b");
-    b.textContent = u.nome || u.soprannome || "Senza nome";
+    /* nome e cognome uniti: se il cognome manca, si mostra solo il nome */
+    const nomeIntero = ((u.nome || "").trim() + " " + (u.cognome || "").trim()).trim();
+    b.textContent = nomeIntero || u.soprannome || "Senza nome";
     const s = document.createElement("span");
     s.textContent = (u.regione ? u.regione + " \u00b7 " : "") + "@" + (u.soprannome || "");
     chi.appendChild(b); chi.appendChild(s);
@@ -446,14 +457,27 @@ async function mostraRichieste(forza) {
   richiesteAperte = true;
 
   const { data: righe } = await DB.from("amicizie")
-    .select("id, chiede, profili!amicizie_chiede_fkey(soprannome, nome)")
+    .select("id, chiede")
     .eq("riceve", mioId).eq("stato", "in_attesa");
 
   if (!righe || !righe.length) { box.classList.add("nascosto"); richiesteAperte = false; return; }
 
+  /* i nomi si chiedono a parte, per identificativo: nome E cognome,
+     e senza dipendere dal nome del collegamento */
+  const idChi = righe.map(r => r.chiede).filter(Boolean);
+  const nomi = {};
+  if (idChi.length) {
+    const { data: prof } = await DB.from("profili").select("id, nome, cognome").in("id", idChi);
+    (prof || []).forEach(x => {
+      const n = (x.nome || "").trim();
+      const c = (x.cognome || "").trim();
+      nomi[x.id] = c ? (n + " " + c).trim() : n;
+    });
+  }
+
   box.innerHTML = "<h3>Richieste di amicizia</h3>";
   righe.forEach(r => {
-    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un escursionista";
+    const chi = (nomi[r.chiede] || "").trim() || "un escursionista";
     const una = document.createElement("div");
     una.className = "una";
     const s = document.createElement("span");

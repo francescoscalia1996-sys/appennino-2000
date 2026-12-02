@@ -13,6 +13,11 @@
   h1 { font-size:1.45rem; margin:.2rem 0 .3rem; }
   .sotto { color:#666; font-size:.92rem; margin:0 0 1rem; }
   .riga-alta { margin-bottom:.9rem; display:flex; gap:.5rem; flex-wrap:wrap; }
+  .pallino-amici { display:inline-flex; align-items:center; justify-content:center;
+                   min-width:1.3rem; height:1.3rem; margin-left:.45rem; padding:0 .32rem;
+                   border-radius:10px; background:#c0392b; color:#fff; font-size:.75rem;
+                   font-weight:700; line-height:1; vertical-align:middle; }
+  .pallino-amici.nascosto { display:none; }
   .riga-alta .nascosto { display:none; }
   .nav { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
          border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
@@ -70,7 +75,7 @@
   <a class="nav" href="./modifica-profilo.html" id="btn-mio-profilo" class="nascosto">&#8592; Torna alla mia pagina</a>
 </div>
 
-<h1>I miei amici</h1>
+<h1>I miei amici<span id="pallino-amici" class="pallino-amici nascosto"></span></h1>
 <p class="sotto">Gli escursionisti con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
 
 <div id="richieste" class=""></div>
@@ -228,6 +233,15 @@ async function mostraRichieste() {
   const { data: righe } = await DB.from("amicizie")
     .select("id, profili!amicizie_chiede_fkey(soprannome, nome)")
     .eq("riceve", mioId).eq("stato", "in_attesa");
+  const pallino = document.getElementById("pallino-amici");
+  if (pallino) {
+    if (righe && righe.length) {
+      pallino.textContent = righe.length;
+      pallino.classList.remove("nascosto");
+    } else {
+      pallino.classList.add("nascosto");
+    }
+  }
   if (!righe || !righe.length) { boxRic.innerHTML = ""; return; }
 
   boxRic.innerHTML = "<h3 style='font-size:1rem;margin:.2rem 0 .5rem'>Richieste di amicizia</h3>";
