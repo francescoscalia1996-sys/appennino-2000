@@ -69,6 +69,9 @@
   .comandi button.amicizia.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
   .comandi button.amicizia.annulla { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .comandi button.amicizia.annulla:hover { background:#f6dede; }
+  .comandi button.togli-amico { border-color:#d49a9a; background:#fbeaea; color:#a33; }
+  .comandi button.togli-amico:hover { background:#f6dede; }
+  .comandi button.togli-amico:disabled { opacity:.65; }
   .richieste { background:#fff; border:1px solid var(--bordo); border-radius:12px;
                padding:.8rem .9rem; margin-bottom:.9rem; }
   .richieste h3 { margin:0 0 .5rem; font-size:1rem; }
@@ -376,6 +379,17 @@ async function statoPulsante(soprannome, bottone) {
     bottone.textContent = "\u2713 Amici";
     bottone.classList.add("amico");
     bottone.disabled = true;
+    /* accanto, il pulsante rosso per troncare l'amicizia */
+    const comandi = bottone.parentNode;
+    if (comandi && !comandi.querySelector(".togli-amico")) {
+      const togli = document.createElement("button");
+      togli.type = "button";
+      togli.className = "togli-amico";
+      togli.textContent = "Rimuovi dagli amici";
+      togli.title = "Tronca l\u2019amicizia con @" + soprannome;
+      togli.onclick = () => togliAmico(soprannome, togli);
+      comandi.appendChild(togli);
+    }
   } else if (s === "in_attesa_inviata") {
     bottone.textContent = "Annulla richiesta";
     bottone.classList.add("annulla");
@@ -391,6 +405,47 @@ async function statoPulsante(soprannome, bottone) {
   }
 }
 
+
+/* Tronca l'amicizia: si cancellano le righe che ci legano, nei due versi.
+   La conferma c'e' perche' non si torna indietro con un tocco sbagliato. */
+async function togliAmico(soprannome, bottone) {
+  if (!confirm("Vuoi togliere @" + soprannome + " dai tuoi amici?")) return;
+  bottone.disabled = true;
+  bottone.textContent = "Rimuovo...";
+  try {
+    const { data: prof, error } = await DB.from("profili")
+      .select("id").ilike("soprannome", soprannome).limit(1);
+    if (error) throw error;
+    const altro = prof && prof[0];
+    if (!altro) throw new Error("profilo non trovato");
+
+    /* l'amicizia puo' essere scritta nei due versi: si tolgono entrambe le righe */
+    const { error: e1 } = await DB.from("amicizie")
+      .delete().eq("chiede", mioId).eq("riceve", altro.id);
+    if (e1) throw e1;
+    const { error: e2 } = await DB.from("amicizie")
+      .delete().eq("chiede", altro.id).eq("riceve", mioId);
+    if (e2) throw e2;
+
+    /* il verde torna ad "Aggiungi agli amici", il rosso sparisce */
+    const comandi = bottone.parentNode;
+    bottone.remove();
+    const verde = comandi && comandi.querySelector("button.amicizia");
+    if (verde) {
+      verde.textContent = "Aggiungi agli amici";
+      verde.className = "amicizia";
+      verde.disabled = false;
+      verde.onclick = () => chiediAmicizia(soprannome, verde);
+    }
+    stato.textContent = "@" + soprannome + " non e' piu' fra i tuoi amici.";
+    stato.className = "stato";
+  } catch (e) {
+    bottone.disabled = false;
+    bottone.textContent = "Rimuovi dagli amici";
+    stato.textContent = "Non riesco a togliere l'amicizia: " + (e.message || e);
+    stato.className = "stato errore";
+  }
+}
 
 async function annullaRichiesta(soprannome, bottone) {
   bottone.disabled = true;
