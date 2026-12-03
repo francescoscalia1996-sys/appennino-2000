@@ -488,6 +488,22 @@
   .scelte-condizioni label { display:inline-flex; align-items:center; gap:.35rem;
                              font-size:.9rem; color:#4a3524; font-weight:600; }
   .scelte-condizioni input { margin:0; }
+  .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+               padding:.8rem .9rem .9rem; margin:0 0 1rem; }
+  .condizioni.nascosto { display:none; }
+  .condizioni-testa { display:flex; align-items:baseline; justify-content:space-between;
+                      gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .condizioni-titolo { font-size:1rem; margin:0; }
+  .condizioni-altro { text-decoration:none; font-size:.86rem; font-weight:600; color:#7a5230; }
+  .condizioni-altro:hover { text-decoration:underline; }
+  .condizioni-nota { font-size:.86rem; color:#6a6459; margin:.2rem 0 0; }
+  .c-riga { display:flex; gap:.5rem; align-items:baseline; padding:.45rem 0;
+            border-bottom:1px solid #f0ece1; font-size:.9rem; }
+  .c-riga:last-child { border-bottom:0; }
+  .c-cima { font-weight:600; color:#3a2a18; flex:none; }
+  .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
+  .c-testo { flex:1; min-width:0; color:#333; }
+  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
 </head>
@@ -624,6 +640,16 @@
     <div class="attesa-spinner"></div>
     <p>Carico le tue cime…</p>
   </div>
+
+  <!-- le condizioni delle cime, segnalate dagli utenti negli ultimi tre giorni -->
+  <section class="condizioni" id="condizioni">
+    <div class="condizioni-testa">
+      <h2 class="condizioni-titolo">Ultime condizioni sulle cime</h2>
+      <a class="condizioni-altro" href="./condizioni-cime.html">Vedi altro &#8594;</a>
+    </div>
+    <div id="condizioni-elenco"></div>
+    <p class="condizioni-nota" id="condizioni-nota"></p>
+  </section>
 
   <section class="statistiche" id="statistiche">
     <h2 class="stat-titolo">Statistiche</h2>
@@ -1726,6 +1752,48 @@ async function sincronizza() {
   }
 }
 
+/* --------------------------------------------- le condizioni, in home
+   Si mostrano le segnalazioni degli ultimi TRE GIORNI. Se non ce ne sono,
+   la fascia sparisce: meglio del vuoto con un titolo sopra.
+   La pagina completa (condizioni-cime.html) ha tutto il resto. */
+async function caricaCondizioni() {
+  const fascia = document.getElementById("condizioni");
+  const elenco = document.getElementById("condizioni-elenco");
+  const nota = document.getElementById("condizioni-nota");
+  if (!fascia || !elenco) return;
+  try {
+    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 3, p_catena: null });
+    if (error) throw error;
+    const righe = data || [];
+    if (!righe.length) { fascia.classList.add("nascosto"); return; }
+    elenco.innerHTML = righe.slice(0, 4).map(r =>
+      "<div class='c-riga'>" +
+        "<span class='c-cima'>" + esc(r.nome) + "</span>" +
+        "<span class='c-catena'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
+        "<span class='c-testo'>" + esc(r.condizioni) + "</span>" +
+        "<span class='c-quando'>" + daQuanto(r.scritto_il) + "</span>" +
+      "</div>").join("");
+    if (nota) {
+      nota.textContent = righe.length > 4
+        ? "E altre " + (righe.length - 4) + " negli ultimi tre giorni."
+        : "";
+    }
+    fascia.classList.remove("nascosto");
+  } catch (e) {
+    /* senza la funzione del database, la fascia resta nascosta e la home e' come prima */
+    fascia.classList.add("nascosto");
+  }
+}
+
+/* "oggi", "ieri", "3 giorni fa": si dice a parole, non con la data */
+function daQuanto(iso) {
+  if (!iso) return "";
+  const giorni = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (giorni <= 0) return "oggi";
+  if (giorni === 1) return "ieri";
+  return giorni + " giorni fa";
+}
+
 /* ------------------------------------------------------------------ avvio */
 async function entra(utenteLoggato) {
   utente = utenteLoggato;
@@ -1757,6 +1825,8 @@ async function entra(utenteLoggato) {
 
   /* le richieste di amicizia da rispondere: il pallino sul pulsante del menu */
   controllaRichieste();
+  /* le condizioni delle cime: si caricano per conto loro, senza fermare il resto */
+  caricaCondizioni();
 
   /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
      Se fallisce non succede nulla: l'app funziona lo stesso. */
