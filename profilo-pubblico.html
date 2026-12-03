@@ -66,6 +66,10 @@
                     border:3px solid #e3ded4; border-top-color:var(--verde);
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
+  .pallino-ok { display:inline-block; width:.62rem; height:.62rem; border-radius:50%;
+                background:#3f8f4f; margin-right:.45rem; vertical-align:middle; }
+  .legenda-comune { background:#eef7ef; border:1px solid #9dc0a3; border-radius:10px;
+                    padding:.5rem .7rem; font-size:.86rem; color:#2f6b3c; margin:.3rem 0 .7rem; }
   .caricando { color:#777; font-size:.92rem; }
   .amicizia-blocco { margin:.9rem 0 .2rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
@@ -650,7 +654,22 @@ async function leggiCime() {
   return cimeProfilo;
 }
 
-function disegnaElenco(titolo, righe) {
+/* le cime restanti a tutti e due: le calcola il database, con i due soprannomi.
+   E' la stessa funzione che usa il confronto nella home. */
+let cimeInComune = null;
+async function caricaCimeInComune() {
+  if (cimeInComune) return cimeInComune;
+  cimeInComune = new Set();
+  if (!SOPRANNOME_MIO || SOPRANNOME_MIO === SOPRANNOME) return cimeInComune;
+  try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data, error } = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: SOPRANNOME });
+    if (!error) cimeInComune = new Set((data || []).map(c => c.cima_id || c.id));
+  } catch (e) { /* senza i dati, l'elenco si mostra senza pallini */ }
+  return cimeInComune;
+}
+
+function disegnaElenco(titolo, righe, comuni) {
   const box = document.getElementById("elenco");
   if (!righe.length) {
     box.innerHTML = "<h3>" + titolo + "</h3><p class=\"caricando\">Nessuna cima in questo elenco.</p>";
@@ -674,13 +693,21 @@ function disegnaElenco(titolo, righe) {
     return maxB - maxA;
   });
 
-  let html = "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
+  /* con le restanti si segnano le cime che mancano anche a chi guarda */
+  const segna = comuni instanceof Set && comuni.size > 0;
+  let html = "";
+  if (segna) {
+    html += "<div class='legenda-comune'><span class='pallino-ok'></span>" +
+            "Le cime col pallino verde mancano anche a te: sono quelle da fare insieme.</div>";
+  }
+  html += "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
     html += "<div class=\"catena\">" +
               "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
-      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+      const segnata = segna && comuni.has(c.id) ? "<span class='pallino-ok'></span>" : "";
+      html += "<li><span>" + segnata + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
     });
     html += "</ul></div>";
   });
@@ -715,15 +742,18 @@ document.querySelectorAll(".consulta").forEach(b => {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
-        /* le restanti: servono tutte le cime, non solo quelle fatte */
+        /* le restanti: servono tutte le cime, non solo quelle fatte.
+           i nomi servono anche per sapere quali portano il pallino verde */
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime che restano da fare";
         righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+                            .map(c => ({ id: c.id, nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+        /* le cime restanti a tutti e due: quelle col pallino */
+        await caricaCimeInComune();
       }
-      disegnaElenco(titolo, righe);
+      disegnaElenco(titolo, righe, tipo === "mancanti" ? cimeInComune : null);
     } catch (e) {
       box.innerHTML = "<p class=\"caricando\">Elenco non disponibile: " + esc(e.message || e) + "</p>";
     }
