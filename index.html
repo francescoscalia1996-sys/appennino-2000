@@ -81,7 +81,12 @@
   }
   .menu-notifiche, .menu-impostazioni { flex:none; }
   .richieste-app { background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-                   padding:.9rem 1rem; margin:0 0 1.2rem; }
+                   padding:.9rem 1rem; margin:1.4rem 0 1rem; }
+  .riga-torna-su { display:flex; justify-content:center; margin:.6rem 0 1.6rem; }
+  .riga-torna-su button { padding:.5rem 1rem; font-family:inherit; font-size:.88rem;
+                          font-weight:600; color:#4a3524; border:1px solid #b9a48c;
+                          border-radius:20px; background:#f7f1e8; cursor:pointer; }
+  .riga-torna-su button:hover { background:#efe5d6; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
   /* la riga va a CAPO: la frase sopra, i due pulsanti sotto larghi uguali.
@@ -554,12 +559,7 @@
 
   <div id="blocco-elenco">
   <h2>Le cime fatte per catena montuosa</h2>
-  <section id="sezione-richieste" class="richieste-app">
-  <h2 class="notifiche-titolo">Richieste di amicizia</h2>
-  <div id="notifiche-elenco"></div>
-</section>
-
-<div id="gruppi" class="gruppi"></div>
+  <div id="gruppi" class="gruppi"></div>
 
   <h2>Legenda</h2>
   <div class="legenda">
@@ -567,6 +567,20 @@
     <span class="leg-alp"><i></i>Alpinistica</span>
     <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
   </div>
+
+  <section id="sezione-richieste" class="richieste-app">
+    <h2 class="notifiche-titolo">&#128276; Richieste di amicizia</h2>
+    <div id="notifiche-elenco"></div>
+  </section>
+
+  <!-- il pulsante per tornare in cima: sta accanto alle richieste, cosi'
+       dopo aver risposto non si deve scorrere a mano fino in alto -->
+  <p id="riga-torna-su" class="riga-torna-su nascosto">
+    <button type="button" id="btn-torna-su" title="Torna all'inizio della pagina">
+      &#8593; Torna all&#8217;inizio
+    </button>
+  </p>
+
   <span class="campo-con-x">
     <input type="text" id="cerca" inputmode="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Cerca una cima o un gruppo...">
     <button type="button" id="x-cime" class="cancella nascosto" aria-label="Cancella la ricerca" title="Cancella">&#215;</button>
@@ -834,6 +848,11 @@ $("btn-google").onclick = async () => {
 
 /* ------------------------------------------------------- l'ingranaggio */
 const menuImp = $("menu-impostazioni");
+$("btn-torna-su").onclick = (e) => {
+  e.stopPropagation();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
 $("btn-campanello").onclick = (e) => {
   e.stopPropagation();
   /* il campanello non apre piu' una tendina: porta alla sezione delle richieste */
@@ -1002,6 +1021,8 @@ async function mostraNotifiche() {
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
          situazione e dove si va per cercare qualcuno */
+      const rigaSu = document.getElementById("riga-torna-su");
+      if (rigaSu) rigaSu.classList.add("nascosto");
       elenco.innerHTML =
         "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
         "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
@@ -1037,6 +1058,9 @@ async function mostraNotifiche() {
         });
       }
     }
+    /* ci sono richieste: compare anche il pulsante per risalire */
+    const rigaSu = document.getElementById("riga-torna-su");
+    if (rigaSu) rigaSu.classList.remove("nascosto");
     data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
     elenco.innerHTML = "";
     data.forEach(r => {
@@ -1830,6 +1854,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
