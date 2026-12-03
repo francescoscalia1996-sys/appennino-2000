@@ -383,10 +383,6 @@ async function apriConfronto(soprannome) {
 
     if (!mieiDati) mieiDati = await leggiMiei();
 
-    /* le cime in comune si preparano ADESSO, prima di disegnare la finestra:
-       cosi' il contenuto si scrive una volta sola e i pulsanti si collegano dopo */
-    const blocco = mieiDati ? await bloccoComuniHTML(soprannome, suo) : "";
-
     /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
     const mostraViet = (suo.io_mostro_vietate === true)
                      && (suo.mostra_vietate !== false)
@@ -406,13 +402,13 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    /* il blocco c'e' solo se sei collegato e se c'e' almeno una cima in comune */
-    if (blocco) {
-      html += "<div id='blocco-comuni'>" + blocco + "</div>" +
-        "<button type='button' id='mostra-comuni' style='margin-top:.8rem;padding:.45rem .9rem;" +
-        "font-family:inherit;font-size:.88rem;font-weight:600;border:1px solid #b9a48c;" +
-        "border-radius:18px;background:#f7f1e8;color:#4a3524;cursor:pointer'>" +
-        "Vedi le cime restanti in comune</button>";
+    /* il posto per le cime in comune: parte vuoto e nascosto */
+    if (mieiDati) {
+      html += "<div id='blocco-comuni' class='nascosto'></div>" +
+        "<button type='button' id='mostra-comuni' class='nascosto' " +
+        "style='margin-top:.8rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
+        "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
+        "color:#4a3524;cursor:pointer'>Vedi le cime restanti in comune</button>";
     }
 
     html += "<button type='button' class='chiudi-confronto' id='chiudi-tendina' "
@@ -428,18 +424,25 @@ async function apriConfronto(soprannome) {
     const bChiudi = document.getElementById("chiudi-tendina");
     if (bChiudi) bChiudi.onclick = chiudiTendina;
 
-    /* l'elenco delle cime comuni parte chiuso: si apre col pulsante */
+    /* le cime in comune si aggiungono ADESSO, con la finestra gia' disegnata.
+       Se qualcosa non va, la finestra resta con la sola tabella. */
     const mostraComuni = document.getElementById("mostra-comuni");
     const bloccoEl = document.getElementById("blocco-comuni");
     if (mostraComuni && bloccoEl) {
-      bloccoEl.classList.add("nascosto");
-      mostraComuni.onclick = () => {
-        const chiuso = bloccoEl.classList.contains("nascosto");
-        bloccoEl.classList.toggle("nascosto", !chiuso);
-        mostraComuni.textContent = chiuso
-          ? "Nascondi le cime restanti in comune"
-          : "Vedi le cime restanti in comune";
-      };
+      try {
+        const blocco = await bloccoComuniHTML(soprannome, suo);
+        if (blocco) {
+          bloccoEl.innerHTML = blocco;
+          mostraComuni.classList.remove("nascosto");
+          mostraComuni.onclick = () => {
+            const chiuso = bloccoEl.classList.contains("nascosto");
+            bloccoEl.classList.toggle("nascosto", !chiuso);
+            mostraComuni.textContent = chiuso
+              ? "Nascondi le cime restanti in comune"
+              : "Vedi le cime restanti in comune";
+          };
+        }
+      } catch (e) { /* senza le cime in comune, la tabella resta */ }
     }
   } catch (e) {
     tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
