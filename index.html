@@ -1765,7 +1765,13 @@ async function caricaCondizioni() {
     const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 3, p_catena: null });
     if (error) throw error;
     const righe = data || [];
-    if (!righe.length) { fascia.classList.add("nascosto"); return; }
+    if (!righe.length) {
+      /* la fascia resta, col titolo e una riga che spiega: meglio del vuoto */
+      elenco.innerHTML = "";
+      if (nota) nota.textContent = "Nessuna segnalazione negli ultimi tre giorni.";
+      fascia.classList.remove("nascosto");
+      return;
+    }
     elenco.innerHTML = righe.slice(0, 4).map(r =>
       "<div class='c-riga'>" +
         "<span class='c-cima'>" + esc(r.nome) + "</span>" +
@@ -1780,8 +1786,12 @@ async function caricaCondizioni() {
     }
     fascia.classList.remove("nascosto");
   } catch (e) {
-    /* senza la funzione del database, la fascia resta nascosta e la home e' come prima */
-    fascia.classList.add("nascosto");
+    /* se la lettura non riesce, la fascia resta col titolo e lo dice */
+    elenco.innerHTML = "";
+    if (nota) {
+      nota.textContent = "Non riesco a leggere le condizioni: " + (e.message || e);
+    }
+    fascia.classList.remove("nascosto");
   }
 }
 
