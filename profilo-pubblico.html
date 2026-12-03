@@ -116,7 +116,6 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
   <a href="./modifica-profilo.html" id="btn-modifica" class="nascosto">&#9998; Modifica profilo</a>
 </div>
@@ -407,11 +406,9 @@ async function leggiChiSono() {
 /* il pulsante di modifica compare solo se questa e' la mia pagina */
 function mostraPulsantiMiei() {
   const modifica = document.getElementById("btn-modifica");
-  const indietro = document.getElementById("btn-indietro");
   const pubblici = document.getElementById("btn-pubblici");
   const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
 
-  if (indietro) indietro.classList.toggle("nascosto", !mia);
   if (modifica) modifica.classList.toggle("nascosto", !mia);
   if (pubblici) pubblici.classList.toggle("nascosto", mia);
 }
@@ -577,19 +574,8 @@ async function caricaProfilo() {
 }
 caricaProfilo();
 
-/* "Torna indietro": si collega SOLO se il pulsante esiste davvero.
-   Prima questa riga interrompeva lo script quando il pulsante non c'era,
-   e i contatori non venivano mai caricati. */
-(function collegaIndietro() {
-  const b = document.getElementById("btn-indietro");
-  if (!b) return;
-
-  /* si arriva da "Guarda la pagina" (pagina del profilo) o dalla ricerca utenti?
-     Solo nel primo caso ha senso tornare alla pagina del profilo. */
-  const da = document.referrer || "";
-  const dalMioProfilo = da.indexOf("modifica-profilo") !== -1;
-
-  /* il pulsante dei profili pubblici: solo se si arriva da quella pagina */
+/* il pulsante dei profili pubblici: solo se si arriva da quella pagina */
+(function (){
   const bp = document.getElementById("btn-pubblici");
   const daiProfili = da.indexOf("profili.html") !== -1;
   if (bp && daiProfili) {
@@ -600,15 +586,6 @@ caricaProfilo();
       else { window.location.href = "./profili.html"; }
     };
   }
-
-  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
-
-  b.classList.remove("nascosto");
-  b.onclick = function (e) {
-    e.preventDefault();
-    if (window.history.length > 1) { window.history.back(); }
-    else { window.location.href = "./modifica-profilo.html"; }
-  };
 })();
 
 /* ------------------------------------------------------------ i conteggi */

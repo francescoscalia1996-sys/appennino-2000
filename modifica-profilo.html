@@ -153,6 +153,7 @@
 
 <div class="navigazione">
   <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <a class="link-home" href="./profilo-pubblico.html" id="btn-mia-pagina" class="nascosto">&#128100; La mia pagina</a>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -302,6 +303,16 @@ if (btnImp && menuImp) {
 
 let utente = null;
 let social = [];
+let mioSoprannome = "";   /* il mio soprannome: indirizzo della mia pagina pubblica */
+
+/* il pulsante "La mia pagina" si accende solo quando l'indirizzo e' completo */
+function aggiornaPulsanteMiaPagina() {
+  const b = document.getElementById("btn-mia-pagina");
+  if (!b) return;
+  if (!mioSoprannome) { b.classList.add("nascosto"); return; }
+  b.href = "./profilo-pubblico.html?u=" + encodeURIComponent(mioSoprannome);
+  b.classList.remove("nascosto");
+}
 
 /* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
 
@@ -423,6 +434,8 @@ async function carica() {
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
+    /* il mio soprannome: serve al pulsante "La mia pagina" */
+    mioSoprannome = data.soprannome || "";
     $("nome").value = data.nome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
@@ -434,11 +447,13 @@ async function carica() {
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
+    mioSoprannome = "";
     $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
     /* primo accesso: propongo un soprannome ricavato dal nome */
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
+  aggiornaPulsanteMiaPagina();
 
   /* i dati sono pronti: adesso si mostra il modulo */
   $("attesa-profilo").classList.add("nascosto");
@@ -474,6 +489,9 @@ $("salva").onclick = async () => {
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
   /* la conferma compare SOLO in basso, non in alto */
   testoConferma("Profilo salvato. La tua pagina è aggiornata.");
+  /* il soprannome puo' essere cambiato: si riallinea il pulsante */
+  mioSoprannome = soprannome;
+  aggiornaPulsanteMiaPagina();
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
