@@ -162,6 +162,7 @@
     <div id="menu-imp" class="menu-imp nascosto">
       <h2 class="titolo-imp">Privacy e sicurezza</h2>
       <button type="button" class="voce-menu" id="m-password">Cambia la password</button>
+      <button type="button" class="voce-menu" id="m-copia">&#128190; Salva una copia delle tue cime</button>
       <button type="button" class="voce-menu" id="m-scheda">Crea la tua scheda di viaggio</button>
       <button type="button" class="voce-menu rosso" id="m-elimina">Elimina account</button>
       <button type="button" class="voce-menu" id="m-esci">Esci</button>
@@ -295,6 +296,7 @@ if (btnImp && menuImp) {
   document.getElementById("m-password").onclick = () => { window.location.href = "./cambia-password.html"; };
   document.getElementById("m-elimina").onclick  = () => { window.location.href = "./elimina-account.html"; };
   document.getElementById("m-scheda").onclick   = () => { window.location.href = "./scheda-viaggio.html"; };
+  document.getElementById("m-copia").onclick    = () => apriCopia();
   document.getElementById("m-esci").onclick     = async () => {
     await DB.auth.signOut();
     window.location.replace("./index.html");
@@ -560,5 +562,19 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<div id="finestra-copia" class="velo nascosto">
+  <div class="finestra">
+    <h3>Salva una copia delle tue cime</h3>
+    <p class="aiuto">Scarichi un file con tutte le cime che hai spuntato, con le date. Tienilo
+    da parte: ti serve se cambi telefono o se qualcosa va storto. È una lettura sola, non
+    cambia niente qui dentro.</p>
+    <p id="copia-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
+      <button type="button" id="copia-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
