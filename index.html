@@ -1923,7 +1923,9 @@ async function faiRicerca() {
       const dati = document.createElement("div");
       dati.className = "dati";
       const b = document.createElement("b");
-      b.textContent = u.nome || u.soprannome || "Senza nome";
+      /* nome e cognome uniti: se il cognome manca, resta il solo nome */
+      const nomeIntero = ((u.nome || "").trim() + " " + (u.cognome || "").trim()).trim();
+      b.textContent = nomeIntero || u.soprannome || "Senza nome";
       const s = document.createElement("span");
       s.textContent = (u.regione ? u.regione + " · " : "") + "@" + (u.soprannome || "");
       dati.appendChild(b); dati.appendChild(s);
@@ -1967,10 +1969,58 @@ async function faiRicerca() {
   }
 }
 
+/* le mie cime fatte: si leggono una volta sola, servono per sapere quali
+   mancano a tutti e due */
+let mieiFatti = null;
+async function leggiMieFatte() {
+  if (mieiFatti) return mieiFatti;
+  mieiFatti = new Set(spunte.keys());
+  return mieiFatti;
+}
+
+/* le cime che mancano a tutti e due: quelle da fare insieme */
+async function bloccoComuniHTML(soprannome) {
+  const m = await DB.rpc("cime_mancanti", { soprannome_utente: soprannome });
+  if (m.error) return { html: "", errore: m.error.message || "lettura non riuscita" };
+  const mancano = m.data || [];
+  const mie = await leggiMieFatte();
+  const comuni = mancano.filter(c => !mie.has(c.cima_id || c.id));
+  if (!comuni.length) return { html: "", errore: "" };
+
+  const perCatena = new Map();
+  comuni.forEach(c => {
+    const cat = c.gruppo || "Altre cime";
+    if (!perCatena.has(cat)) perCatena.set(cat, []);
+    perCatena.get(cat).push(c);
+  });
+  const catene = [...perCatena.keys()].sort((x, y) => {
+    const maxX = Math.max(...perCatena.get(x).map(c => c.quota || 0));
+    const maxY = Math.max(...perCatena.get(y).map(c => c.quota || 0));
+    return maxY - maxX;
+  });
+
+  let html = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Mancano a tutti e due (" +
+    comuni.length + ")</h4>" +
+    "<p style='font-size:.82rem;color:#6a6459;margin:0 0 .5rem'>" +
+    "Le stesse cime che non hai fatto tu e non ha fatto lui/lei: le candidate per una uscita insieme.</p>";
+  catene.forEach(cat => {
+    const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
+    html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
+            " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+    cime.forEach(c => {
+      html += "<div style='display:flex;justify-content:space-between;gap:.6rem;padding:.18rem 0;" +
+              "border-bottom:1px solid #efe9de;font-size:.88rem'><span>" + esc(c.nome) + "</span>" +
+              "<span style='color:#6a6459'>" + (c.quota || "") + " m</span></div>";
+    });
+  });
+  return { html: html, errore: "" };
+}
+
 async function mostraConfronto(u) {
   const box = document.getElementById("confronto");
   box.classList.remove("nascosto");
-  box.innerHTML = "<p>Carico i dati di " + (u.nome || u.soprannome) + "…</p>";
+  const mioNome = ((u.nome || "").trim() + " " + (u.cognome || "").trim()).trim() || u.soprannome || "Senza nome";
+  box.innerHTML = "<p>Carico i dati di " + esc(mioNome) + "…</p>";
 
   try {
     const a = await DB.rpc("conteggi_cime", { soprannome_utente: u.soprannome });
@@ -1990,7 +2040,7 @@ async function mostraConfronto(u) {
     const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
 
     box.innerHTML =
-      "<h3>" + (u.nome || u.soprannome) + "</h3>" +
+      "<h3>" + esc(mioNome) + "</h3>" +
       "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
         "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
         "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
@@ -2003,6 +2053,18 @@ async function mostraConfronto(u) {
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
+
+    /* le cime restanti in comune: si aggiungono DOPO, cosi' la tabella c'e' sempre */
+    try {
+      const blocco = await bloccoComuniHTML(u.soprannome);
+      const zona = document.createElement("div");
+      zona.innerHTML = blocco.html ||
+        "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Mancano a tutti e due</h4>" +
+        "<p style='font-size:.88rem;color:#6a6459;margin:.2rem 0 0'>" +
+        "Nessuna cima restante in comune" +
+        (blocco.errore ? " (" + esc(blocco.errore) + ")" : "") + ".</p>";
+      document.getElementById("chiudi-confronto").parentNode.insertBefore(zona, document.getElementById("chiudi-confronto"));
+    } catch (e) { /* senza le cime in comune, resta la tabella */ }
 
     document.getElementById("chiudi-confronto").onclick = () => {
       box.classList.add("nascosto");
