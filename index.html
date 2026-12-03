@@ -329,7 +329,7 @@
   }
   .scheda-utente img { width:52px; height:52px; border-radius:50%; object-fit:cover; flex:none;
                        border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); background:#f5f3ee; }
-  .scheda-utente .senza-foto { width:52px; height:52px; border-radius:50%; flex:none;
+  .scheda-utente .iniziale-utente { width:52px; height:52px; border-radius:50%; flex:none;
                                background:linear-gradient(180deg,#8d6039,#66432a); color:#fff;
                                display:flex; align-items:center; justify-content:center;
                                font-weight:700; font-size:1.1rem; }
@@ -1833,7 +1833,7 @@ async function avvia() {
    ========================================================================== */
 
 /* le funzioni del database disponibili:
-   cerca_utenti(termine)  -> nome, soprannome, regione, foto_path, social, fatte
+   cerca_utenti(termine)  -> nome, cognome, soprannome, regione, social, fatte
    conteggi_cime(sopr)    -> fatte, totali, mancanti, alpinistiche, vietate, invernali
    cime_di(sopr)          -> cima_id, nome, quota, gruppo, sezione               */
 
@@ -1876,18 +1876,11 @@ async function faiRicerca() {
       const scheda = document.createElement("div");
       scheda.className = "scheda-utente";
 
-      const foto = document.createElement("span");
-      foto.className = "senza-foto";
-      foto.textContent = iniziale;
-      if (u.foto_path) {
-        const im = document.createElement("img");
-        im.alt = "";
-        im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + u.foto_path;
-        im.onerror = () => im.replaceWith(foto);
-        scheda.appendChild(im);
-      } else {
-        scheda.appendChild(foto);
-      }
+      const inizialeBox = document.createElement("span");
+      inizialeBox.className = "iniziale-utente";
+      inizialeBox.textContent = iniziale;
+      /* nel sito non si caricano immagini: si mostra l'iniziale del nome */
+      scheda.appendChild(inizialeBox);
 
       const dati = document.createElement("div");
       dati.className = "dati";
@@ -1915,7 +1908,7 @@ async function faiRicerca() {
       bottone.onclick = () => mostraConfronto(u);
       comandi.appendChild(bottone);
 
-      /* apre la sua pagina pubblica: foto, regione, social e i suoi contatori */
+      /* apre la sua pagina pubblica: regione, social e i suoi contatori */
       const apri = document.createElement("button");
       apri.type = "button";
       apri.className = "mini";
