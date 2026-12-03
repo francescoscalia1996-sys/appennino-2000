@@ -134,7 +134,6 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
     </div>
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
@@ -366,10 +365,8 @@ async function annulla(DB2) {
        (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
     /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
     const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
-    if (eMio) ba.classList.remove("nascosto");
     /* se per qualche motivo non riesco a leggere il mio soprannome,
        ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
-    if (!mioSop && sopPagina === "") ba.classList.remove("nascosto");
   } catch (e) { /* dubbio: nessun pulsante */ }
 })();
 
@@ -505,7 +502,7 @@ async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: righe, error: eProf } = await DB.from("profili")
-      .select("nome, soprannome, regione, presentazione, social")
+      .select("nome, cognome, soprannome, regione, presentazione, social")
       .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
@@ -515,8 +512,11 @@ async function caricaProfilo() {
       return;
     }
 
-    /* il nome e cognome mostrato e' quello scritto nella pagina di modifica */
-    if (data.nome && data.nome.trim()) document.getElementById("nome").textContent = data.nome;
+    /* il nome e cognome mostrato e' quello scritto nella pagina di modifica:
+       si uniscono i due campi, con il soprannome solo come ripiego */
+    const nomeIntero = ((data.nome || "").trim() + " " + (data.cognome || "").trim()).trim();
+    document.getElementById("nome").textContent =
+      nomeIntero || data.soprannome || "Senza nome";
 
     if (data.regione && data.regione.trim()) {
       document.getElementById("regione-testo").textContent = data.regione;
