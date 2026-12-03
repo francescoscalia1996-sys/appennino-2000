@@ -279,9 +279,9 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <div id="finestra-copia" class="velo nascosto">
   <div class="finestra">
     <h3>Salva una copia delle tue cime</h3>
-    <p class="aiuto">Scarichi un file con tutte le cime che hai spuntato, con le date. Tienilo
-    da parte: ti serve se cambi telefono o se qualcosa va storto. È una lettura sola, non
-    cambia niente qui dentro.</p>
+    <p class="aiuto">Scarichi un file in formato <b>JSON</b> con tutte le cime che hai
+    spuntato, con le date e le note. Tienilo da parte: ti serve se cambi telefono o se
+    qualcosa va storto. È una lettura sola, non cambia niente qui dentro.</p>
     <p id="copia-avviso" class="avviso"></p>
     <div class="barra">
       <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
@@ -597,6 +597,8 @@ function collegaCopia() {
   document.getElementById("copia-scarica").onclick = async () => {
     try {
       if (!utente) throw new Error("devi essere collegato");
+      /* le spunte si rileggono adesso dal database: cosi' il file e' completo
+         anche se la pagina era aperta da un po' */
       const { data, error } = await DB.from("spunte")
         .select("cima_id, fatta_il, note, invernale").eq("user_id", utente.id);
       if (error) throw error;
