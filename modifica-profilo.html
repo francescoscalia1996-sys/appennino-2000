@@ -527,20 +527,6 @@ $("salva").onclick = async () => {
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
 
-$("vedi").onclick = () => {
-  const s = pulisciSoprannome($("soprannome").value);
-  /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
-     prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
-  if (!$("pubblico").checked) {
-    mostraAvvisoPrivato();
-    return;
-  }
-  if (!s) {
-    mostraAvviso("Scegli un soprannome e salva, poi la tua pagina sarà raggiungibile.", "errore");
-    return;
-  }
-  window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
-};
 
 /* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
 function mostraAvvisoPrivato() {
