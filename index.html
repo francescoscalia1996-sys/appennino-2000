@@ -832,6 +832,13 @@ btnImp.onclick = (e) => {
   const aperto = !menuImp.classList.contains("nascosto");
   menuImp.classList.toggle("nascosto", aperto);
   btnImp.setAttribute("aria-expanded", aperto ? "false" : "true");
+  /* se era aperta la tendina delle notifiche, si chiude */
+  const boxN = document.getElementById("menu-notifiche");
+  if (boxN && !boxN.classList.contains("nascosto")) {
+    boxN.classList.add("nascosto");
+    const b = document.getElementById("btn-campanello");
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
 };
 
 /* un clic fuori dal menu lo chiude */
@@ -839,6 +846,13 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".comandi")) {
     menuImp.classList.add("nascosto");
     btnImp.setAttribute("aria-expanded", "false");
+    /* anche la tendina delle notifiche si chiude, come l'ingranaggio */
+    const boxN = document.getElementById("menu-notifiche");
+    if (boxN && !boxN.classList.contains("nascosto")) {
+      boxN.classList.add("nascosto");
+      const b = document.getElementById("btn-campanello");
+      if (b) b.setAttribute("aria-expanded", "false");
+    }
   }
 });
 
@@ -944,8 +958,24 @@ async function mostraNotifiche() {
   const elenco = document.getElementById("notifiche-elenco");
   if (!box || !elenco) return;
 
-  if (!box.classList.contains("nascosto")) { box.classList.add("nascosto"); return; }
+  /* si apre come la tendina dell'ingranaggio: si tocca il campanello per
+     aprirla, e si richiude toccandolo di nuovo o toccando fuori */
+  if (!box.classList.contains("nascosto")) {
+    box.classList.add("nascosto");
+    const b = document.getElementById("btn-campanello");
+    if (b) b.setAttribute("aria-expanded", "false");
+    return;
+  }
   box.classList.remove("nascosto");
+  const bottoneCamp = document.getElementById("btn-campanello");
+  if (bottoneCamp) bottoneCamp.setAttribute("aria-expanded", "true");
+  /* l'ingranaggio si chiude: due tendine aperte insieme no */
+  const impAperto = document.getElementById("menu-impostazioni");
+  if (impAperto && !impAperto.classList.contains("nascosto")) {
+    impAperto.classList.add("nascosto");
+    const bi = document.getElementById("btn-ingranaggio");
+    if (bi) bi.setAttribute("aria-expanded", "false");
+  }
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   try {
