@@ -1535,8 +1535,7 @@ function render() {
       out += `<div class="note-catena">`;
       if (alp)  out += `<p class="nota-alpinistiche">${alp} alpinistiche: richiedono attrezzatura e preparazione.</p>`;
       if (viet) out += `<p class="nota-vietate">${viet} in riserva integrale o vietate: informati prima di partire.</p>`;
-      out += `</div>`;   /* chiude il corpo della catena */
-    out += `</div>`;
+      out += `</div>`;
     }
 
     out += `<div class="griglia">`;
@@ -1569,7 +1568,7 @@ function render() {
         <span class="quota">${c.q} m</span>
       </label>`;
     });
-    out += `</div></div>`;
+    out += `</div></div></div>`;   /* griglia, corpo, catena */
   });
   $("lista").innerHTML = out || '<p class="vuoto">Nessuna cima corrisponde alla ricerca.</p>';
 
