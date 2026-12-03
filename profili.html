@@ -383,6 +383,10 @@ async function apriConfronto(soprannome) {
 
     if (!mieiDati) mieiDati = await leggiMiei();
 
+    /* le cime in comune si preparano ADESSO, prima di disegnare la finestra:
+       cosi' il contenuto si scrive una volta sola e i pulsanti si collegano dopo */
+    const blocco = mieiDati ? await bloccoComuniHTML(soprannome, suo) : "";
+
     /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
     const mostraViet = (suo.io_mostro_vietate === true)
                      && (suo.mostra_vietate !== false)
@@ -402,8 +406,7 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    /* le cime mancanti si preparano solo se sono collegato */
-    const blocco = mieiDati ? await bloccoComuniHTML(soprannome, suo) : "";
+    /* il blocco c'e' solo se sei collegato e se c'e' almeno una cima in comune */
     if (blocco) {
       html += "<div id='blocco-comuni'>" + blocco + "</div>" +
         "<button type='button' id='mostra-comuni' style='margin-top:.8rem;padding:.45rem .9rem;" +
@@ -417,14 +420,18 @@ async function apriConfronto(soprannome) {
       "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
       "color:#4a3524;cursor:pointer'>Chiudi il confronto</button>";
 
+    /* la finestra esiste da qui in poi: qualunque cosa vada storta piu' avanti,
+       la crocetta c'e' e il confronto si puo' sempre chiudere */
     tendinaBox.innerHTML = html;
-    document.getElementById("x-tendina").onclick = chiudiTendina;
-    document.getElementById("chiudi-tendina").onclick = chiudiTendina;
+    const xChiudi = document.getElementById("x-tendina");
+    if (xChiudi) xChiudi.onclick = chiudiTendina;
+    const bChiudi = document.getElementById("chiudi-tendina");
+    if (bChiudi) bChiudi.onclick = chiudiTendina;
 
     /* l'elenco delle cime comuni parte chiuso: si apre col pulsante */
     const mostraComuni = document.getElementById("mostra-comuni");
-    if (mostraComuni) {
-      const bloccoEl = document.getElementById("blocco-comuni");
+    const bloccoEl = document.getElementById("blocco-comuni");
+    if (mostraComuni && bloccoEl) {
       bloccoEl.classList.add("nascosto");
       mostraComuni.onclick = () => {
         const chiuso = bloccoEl.classList.contains("nascosto");
