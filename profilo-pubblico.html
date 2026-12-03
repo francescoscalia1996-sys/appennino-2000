@@ -574,19 +574,22 @@ async function caricaProfilo() {
 }
 caricaProfilo();
 
-/* il pulsante dei profili pubblici: solo se si arriva da quella pagina */
-(function (){
-  const bp = document.getElementById("btn-pubblici");
-  const daiProfili = da.indexOf("profili.html") !== -1;
-  if (bp && daiProfili) {
+/* ------------------------------------------- il ritorno ai profili pubblici
+   Si collega per conto suo, senza fermare il resto della pagina. */
+function collegaProfiliPubblici() {
+  try {
+    const bp = document.getElementById("btn-pubblici");
+    if (!bp) return;
+    const da = document.referrer || "";
+    if (da.indexOf("profili.html") === -1) return;
     bp.classList.remove("nascosto");
     bp.onclick = function (e) {
       e.preventDefault();
       if (window.history.length > 1) { window.history.back(); }
       else { window.location.href = "./profili.html"; }
     };
-  }
-})();
+  } catch (e) { /* se non riesce, resta solo "Torna alla Home" */ }
+}
 
 /* ------------------------------------------------------------ i conteggi */
 async function caricaConteggi() {
@@ -727,9 +730,14 @@ document.querySelectorAll(".consulta").forEach(b => {
   };
 });
 
-/* i contatori partono per conto loro: nessun errore precedente li puo' fermare */
-window.addEventListener("DOMContentLoaded", caricaConteggi);
-if (document.readyState !== "loading") caricaConteggi();
+/* PRIMA i contatori, da soli: nessun errore precedente li puo' fermare.
+   Poi, quando hanno finito, le cose accessorie. */
+window.addEventListener("DOMContentLoaded", function () {
+  caricaConteggi().then(collegaProfiliPubblici).catch(collegaProfiliPubblici);
+});
+if (document.readyState !== "loading") {
+  caricaConteggi().then(collegaProfiliPubblici).catch(collegaProfiliPubblici);
+}
 
 </script>
 <div class="piede-pagina">
