@@ -61,7 +61,12 @@
     text-align:left; box-sizing:border-box; overflow-wrap:anywhere; word-break:break-word; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
-  .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+  .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+                   word-break:break-word; max-width:100%; }
+  /* le richieste: il riquadro non supera mai lo schermo */
+  .richieste-app { max-width:100%; box-sizing:border-box; }
+  .richieste-app #notifiche-elenco { display:flex; flex-direction:column; gap:.6rem; }
+  .richieste-app .notifica { padding:.6rem .1rem; }
   .menu-notifiche .vuoto { margin:.15rem 0; }
   .menu-notifiche .vuoto.piccolo { font-size:.82rem; color:#8a7a66; line-height:1.4;
                                    margin-top:.35rem; }
@@ -75,13 +80,22 @@
     transition:opacity .16s ease, transform .16s ease;
     transform-origin:top right;
   }
+  /* LA TENDA CHIUSA NON ESISTE: display:none. Cosi' non puo' comparire
+     all'avvio in nessun modo, nemmeno se una regola precedente la rimettesse
+     in mostra. La dissolvenza si perde: conta che non resti aperta. */
   .menu-notifiche.nascosto, .menu-impostazioni.nascosto {
-    display:block !important; opacity:0; transform:translateY(-6px) scale(.97);
-    pointer-events:none; visibility:hidden; height:0; overflow:hidden;
+    display:none !important;
   }
   .menu-notifiche, .menu-impostazioni { flex:none; }
   .richieste-app { background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-                   padding:.9rem 1rem; margin:1.4rem 0 1rem; }
+                   padding:.9rem 1rem 1rem; margin:1.4rem 0 1rem; max-width:100%;
+                   box-sizing:border-box; }
+  /* l'intestazione della sezione: stessa forma degli altri titoli della pagina,
+     NON la classe della vecchia tendina, che la faceva sembrare un menu */
+  .titolo-richieste { font-size:1.15rem; font-weight:700; color:#222;
+                      margin:0 0 .7rem; padding-bottom:.3rem;
+                      border-bottom:2px solid #7a5230; letter-spacing:0;
+                      text-transform:none; background:none; box-shadow:none; }
   .riga-torna-su { display:flex; justify-content:center; margin:.6rem 0 1.6rem; }
   .riga-torna-su button { padding:.5rem 1rem; font-family:inherit; font-size:.88rem;
                           font-weight:600; color:#4a3524; border:1px solid #b9a48c;
@@ -413,9 +427,7 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  /* la regola generica non tocca le due tendine: hanno la loro, con la
-     dissolvenza. Prima questa le spegneva di colpo e vinceva su tutto. */
-  .nascosto:not(.menu-notifiche):not(.menu-impostazioni) { display:none !important; }
+  .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
@@ -610,7 +622,7 @@
   <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
        La campanella porta qui, sotto l'ultima catena. -->
   <section id="sezione-richieste" class="richieste-app">
-    <h2 class="notifiche-titolo">&#128276; Richieste di amicizia</h2>
+    <h2 class="titolo-richieste">&#128276; Richieste di amicizia</h2>
     <div id="notifiche-elenco"></div>
   </section>
 
