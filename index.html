@@ -484,10 +484,20 @@
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
   .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
   dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
-  .scelte-condizioni { display:flex; flex-wrap:wrap; gap:.4rem .9rem; margin:.3rem 0 .6rem; }
-  .scelte-condizioni label { display:inline-flex; align-items:center; gap:.35rem;
-                             font-size:.9rem; color:#4a3524; font-weight:600; }
-  .scelte-condizioni input { margin:0; }
+  /* le quattro scelte: due colonne, ogni voce su una riga sola */
+  .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.45rem;
+                       margin:.4rem 0 .7rem; }
+  .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
+                             font-size:.9rem; color:#4a3524; font-weight:600;
+                             border:1px solid #ddd8cc; border-radius:10px;
+                             padding:.5rem .6rem; background:#faf8f4;
+                             white-space:nowrap; overflow:hidden;
+                             text-overflow:ellipsis; cursor:pointer; }
+  .scelte-condizioni label:hover { background:#f3eee6; }
+  .scelte-condizioni label:has(input:checked) { background:#eef7ef;
+                                                border-color:#9dc0a3; color:#2f6b3c; }
+  .scelte-condizioni input { margin:0; flex:none; }
+  @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
   .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
                padding:.8rem .9rem .9rem; margin:0 0 1rem; }
   .condizioni.nascosto { display:none; }
@@ -808,6 +818,16 @@
     <label><input type="checkbox" value="sentiero chiuso"> Sentiero chiuso</label>
     <label><input type="checkbox" value="acqua presente"> Acqua presente</label>
   </div>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni neve nei canali</label>
+  <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
+  <div class="scelte-condizioni" id="d-neve">
+    <label><input type="checkbox" value="farinosa"> &#10052;&#65039; Farinosa</label>
+    <label><input type="checkbox" value="mista"> Mista</label>
+    <label><input type="checkbox" value="ghiacciata"> Ghiacciata</label>
+    <label><input type="checkbox" value="canale"> Canale fatto</label>
+  </div>
+  <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
+
   <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
 
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note private (facoltative)</label>
@@ -1494,6 +1514,20 @@ function apriDiario(cimaId) {
   const testoLibero = cond.replace(/^(Neve|Sentiero libero|Sentiero chiuso|Acqua presente)(,\s*|\s*·\s*)*/g, "").trim();
   caselle.forEach(c => { c.checked = cond.includes(c.value); });
   $("d-condizioni").value = cond && !testoLibero ? "" : testoLibero;
+
+  /* le scelte della neve e il canale: si rileggono dal testo salvato */
+  const neveBox = document.querySelectorAll("#d-neve input");
+  neveBox.forEach(c => {
+    c.checked = /neve\s+farinosa/i.test(cond) && c.value === "farinosa"
+             || /neve\s+mista/i.test(cond) && c.value === "mista"
+             || /neve\s+ghiacciata/i.test(cond) && c.value === "ghiacciata"
+             || /neve[^—]*\bmista\b/i.test(cond) && c.value === "mista"
+             || /neve[^—]*\bghiacciata\b/i.test(cond) && c.value === "ghiacciata";
+  });
+  const trovatoCanale = cond.match(/canale:\s*([^—]+)/i);
+  const campoCanale = $("d-canale");
+  if (campoCanale) campoCanale.value = trovatoCanale ? trovatoCanale[1].trim() : "";
+  if (campoCanale) campoCanale.placeholder = "Quale canale: per esempio Canale Sivitilli…";
   $("d-condizioni").placeholder = "Neve dai 1800 in su, sentiero libero fino al rifugio…";
 
   /* se la cima e' stata fatta da piu' di 15 giorni, le condizioni non si aggiornano piu':
@@ -1501,7 +1535,8 @@ function apriDiario(cimaId) {
   const troppoTempo = !!(esistente && esistente.fatta_il &&
     (Date.now() - new Date(esistente.fatta_il).getTime()) > 15 * 86400000);
   const bloccoCond = document.getElementById("d-scelte");
-  [bloccoCond, $("d-condizioni")].forEach(el => {
+  [bloccoCond, $("d-condizioni"), document.getElementById("d-neve"),
+   $("d-canale")].forEach(el => {
     if (!el) return;
     el.disabled = troppoTempo;
     el.style.opacity = troppoTempo ? ".55" : "1";
@@ -1536,6 +1571,14 @@ function condizioniDalDiario() {
   const pezzi = [];
   if (scelte.length) pezzi.push(scelte.join(", "));
   if (testo) pezzi.push(testo);
+
+  /* la neve nei canali: le qualita' spuntate e il nome del canale fatto */
+  const neve = [...document.querySelectorAll("#d-neve input:checked")]
+    .map(c => c.value).filter(v => v !== "canale");
+  const canale = ($("d-canale") || {}).value ? $("d-canale").value.trim() : "";
+  if (neve.length) pezzi.push("neve " + neve.join(" e "));
+  if (canale) pezzi.push("canale: " + canale);
+
   return pezzi.join(" — ");
 }
 
