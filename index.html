@@ -115,6 +115,11 @@
                   align-items:center; gap:1.4rem; flex-wrap:wrap;
                   width:100% !important; max-width:100%; text-align:center;
                   margin:.2rem auto .3rem !important; padding:0; }
+  /* le tre voci del piede sempre centrate */
+  .piede-pagina { display:flex !important; justify-content:center !important;
+                  align-items:center; gap:1.4rem; flex-wrap:wrap;
+                  width:100% !important; margin:.2rem auto .3rem !important;
+                  padding:0; text-align:center; }
   main .piede-pagina a,
   .piede-pagina a {
     text-decoration:none !important; color:#7a5230 !important;
@@ -304,7 +309,7 @@
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
   .vuoto { color:#777; padding:1rem 0; }
-  /* ------------------------------------------------ ricerca dei montanari */
+  /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
   /* la crocetta che cancella tutto, dentro il campo */
   .campo-con-x { position:relative; display:block; flex:1; min-width:180px; }
@@ -484,6 +489,35 @@
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
   .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
   dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
+  .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+               padding:.8rem .9rem .9rem; margin:0 0 1rem; }
+  .condizioni.nascosto { display:none; }
+  .condizioni-testa { display:flex; align-items:baseline; justify-content:space-between;
+                      gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .condizioni-titolo { font-size:1rem; margin:0; }
+  .condizioni-altro { text-decoration:none; font-size:.86rem; font-weight:600; color:#7a5230; }
+  .condizioni-altro:hover { text-decoration:underline; }
+  .condizioni-nota { font-size:.86rem; color:#6a6459; margin:.2rem 0 0; }
+  .c-riga { display:flex; gap:.5rem; align-items:baseline; padding:.45rem 0;
+            border-bottom:1px solid #f0ece1; font-size:.9rem; }
+  .c-riga:last-child { border-bottom:0; }
+  .c-cima { font-weight:600; color:#3a2a18; flex:none; }
+  .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
+  .c-testo { flex:1; min-width:0; color:#333; }
+  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
+  .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.45rem;
+                       margin:.4rem 0 .7rem; }
+  .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
+                             font-size:.9rem; color:#4a3524; font-weight:600;
+                             border:1px solid #ddd8cc; border-radius:10px;
+                             padding:.5rem .6rem; background:#faf8f4;
+                             white-space:nowrap; overflow:hidden;
+                             text-overflow:ellipsis; cursor:pointer; }
+  .scelte-condizioni label:hover { background:#f3eee6; }
+  .scelte-condizioni label:has(input:checked) { background:#eef7ef;
+                                                border-color:#9dc0a3; color:#2f6b3c; }
+  .scelte-condizioni input { margin:0; flex:none; }
+  @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
 </head>
@@ -571,7 +605,7 @@
 <!-- ------------------------------------------------------------------- app -->
 <main id="app" class="nascosto">
   <div class="barra" style="position:relative">
-    <span class="chi">Ciao, <b id="nome-utente">montanaro</b></span>
+    <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
       <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e richieste"
               title="Amici e richieste di amicizia">
@@ -621,6 +655,16 @@
     <p>Carico le tue cime…</p>
   </div>
 
+  <!-- le condizioni delle cime, segnalate dagli utenti -->
+  <section class="condizioni" id="condizioni">
+    <div class="condizioni-testa">
+      <h2 class="condizioni-titolo">Ultime condizioni sulle cime</h2>
+      <a class="condizioni-altro" href="./condizioni-cime.html">Vedi altro &#8594;</a>
+    </div>
+    <div id="condizioni-elenco"></div>
+    <p class="condizioni-nota" id="condizioni-nota"></p>
+  </section>
+
   <section class="statistiche" id="statistiche">
     <h2 class="stat-titolo">Statistiche</h2>
     <div class="stat-griglia">
@@ -650,12 +694,6 @@
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
     </div>
   </section>
-
-  <div class="azioni" id="azioni">
-    <button id="btn-esporta" title="Scarica un file .json con le tue cime spuntate, da conservare come copia">Esporta spunte (file .json)</button>
-    <button id="btn-importa" title="Carica un file .json esportato da qui e rimette le tue spunte">Importa spunte (file .json)</button>
-    <input type="file" id="file-spunte" accept=".json,application/json" hidden>
-  </div>
 
   <section id="sezione-utenti" class="nascosto">
     <h2>Cerca utente</h2>
@@ -774,7 +812,29 @@
   <input type="date" id="d-data">
   <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni attuali (le vedono tutti)</label>
+  <p class="aiuto-data">Scrivi come hai trovato la cima: le condizioni si vedono nella pagina delle condizioni e le legge chiunque abbia un account.</p>
+  <div class="scelte-condizioni" id="d-scelte">
+    <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
+    <label><input type="checkbox" value="sentiero libero"> Sentiero libero</label>
+    <label><input type="checkbox" value="sentiero chiuso"> Sentiero chiuso</label>
+    <label><input type="checkbox" value="acqua presente"> Acqua presente</label>
+  </div>
+
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni neve nei canali</label>
+  <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
+  <div class="scelte-condizioni" id="d-neve">
+    <label><input type="checkbox" value="farinosa"> &#10052;&#65039; Farinosa</label>
+    <label><input type="checkbox" value="mista"> Mista</label>
+    <label><input type="checkbox" value="ghiacciata"> Ghiacciata</label>
+    <label><input type="checkbox" value="canale"> Canale fatto</label>
+  </div>
+  <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
+
+  <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
+
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note private (facoltative)</label>
+  <p class="aiuto-data">Restano solo tue: non compaiono da nessuna parte nel sito.</p>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
@@ -1120,7 +1180,27 @@ function apriUtenti() {
 }
 
 $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
-$("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+/* il mio profilo: si apre la MIA pagina pubblica, e da li' si va a modificare */
+$("m-profilo").onclick     = () => { chiudiMenu(); apriMioProfilo(); };
+
+async function apriMioProfilo() {
+  try {
+    if (!SOPRANNOME_MIO) {
+      const { data: sess } = await DB.auth.getSession();
+      const io = sess && sess.session && sess.session.user;
+      if (io) {
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", io.id).maybeSingle();
+        SOPRANNOME_MIO = ((mio && mio.soprannome) || "").trim();
+      }
+    }
+    window.location.href = SOPRANNOME_MIO
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO)
+      : "./modifica-profilo.html";
+  } catch (e) {
+    window.location.href = "./modifica-profilo.html";
+  }
+}
 $("m-facebook").onclick = () => { chiudiMenu(); };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
@@ -1337,18 +1417,28 @@ async function controllaRichieste() {
 }
 
 async function caricaSpunte() {
-  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, condizioni, invernale");
   if (error) throw error;
-  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni, invernale: !!r.invernale }]));
 }
 
-async function salvaSpunta(cimaId, fattaIl, note, invernale) {
-  const { error } = await DB.from("spunte").upsert(
-    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
-    { onConflict: "user_id,cima_id" }
-  );
+async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni) {
+  const testo = (condizioni || "").trim() || null;
+  const riga = {
+    user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl,
+    note: note || null, invernale: !!invernale
+  };
+  if (testo) {
+    riga.condizioni = testo;
+    riga.condizioni_il = new Date().toISOString();
+  }
+  const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
   if (error) throw error;
-  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
+  const prima = spunte.get(cimaId) || {};
+  spunte.set(cimaId, {
+    fatta_il: fattaIl, note: note || null, invernale: !!invernale,
+    condizioni: testo || prima.condizioni || null
+  });
 }
 
 async function cancellaSpunta(cimaId) {
@@ -1416,6 +1506,42 @@ function apriDiario(cimaId) {
   $("d-data").value = (esistente && esistente.fatta_il) || "";
   $("d-note").placeholder = "Compagni, tempo, via seguita…";
   $("d-note").value = (esistente && esistente.note) || "";
+
+  /* le condizioni pubbliche: si rileggono dal testo salvato */
+  const cond = (esistente && esistente.condizioni) || "";
+  document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
+  document.querySelectorAll("#d-neve input").forEach(c => {
+    if (c.value === "canale") return;
+    c.checked = new RegExp("neve[^—]*" + c.value, "i").test(cond);
+  });
+  const trovatoCanale = cond.match(/canale:\s*([^—]+)/i);
+  const testoLibero = cond
+    .replace(/^(neve|sentiero libero|sentiero chiuso|acqua presente)(,\s*|\s*—\s*)*/gi, "")
+    .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
+    .replace(/canale:\s*[^—]+/gi, "")
+    .replace(/\s*—\s*/g, " ").trim();
+  $("d-condizioni").value = testoLibero;
+  if ($("d-canale")) $("d-canale").value = trovatoCanale ? trovatoCanale[1].trim() : "";
+
+  /* se la cima e' di piu' di 15 giorni fa, le condizioni non si aggiornano piu' */
+  const troppoTempo = !!(esistente && esistente.fatta_il &&
+    (Date.now() - new Date(esistente.fatta_il).getTime()) > 15 * 86400000);
+  [$("d-scelte"), $("d-condizioni"), $("d-neve"), $("d-canale")].forEach(el => {
+    if (!el) return;
+    el.disabled = troppoTempo;
+    el.style.opacity = troppoTempo ? ".55" : "1";
+  });
+  let notaT = document.getElementById("d-nota-tempo");
+  if (troppoTempo) {
+    if (!notaT) {
+      notaT = document.createElement("p");
+      notaT.id = "d-nota-tempo";
+      notaT.className = "aiuto-data";
+      $("d-condizioni").parentNode.insertBefore(notaT, $("d-condizioni"));
+    }
+    notaT.textContent = "Questa cima l'hai fatta piu' di 15 giorni fa: le condizioni non si possono piu' aggiornare. Le note private invece si.";
+  } else if (notaT) { notaT.remove(); }
+
   $("dialog-diario").showModal();
 }
 
@@ -1426,13 +1552,28 @@ $("d-mappa").onclick = () => {
   window.location.href = "./mappa.html?cima=" + cimaInModifica;
 };
 
+/* le condizioni: le quattro scelte, il testo, la neve nei canali e il nome del canale */
+function condizioniDalDiario() {
+  const pezzi = [];
+  const scelte = [...document.querySelectorAll("#d-scelte input:checked")].map(c => c.value);
+  if (scelte.length) pezzi.push(scelte.join(", "));
+  const testo = ($("d-condizioni") || {}).value ? $("d-condizioni").value.trim() : "";
+  if (testo) pezzi.push(testo);
+  const neve = [...document.querySelectorAll("#d-neve input:checked")]
+    .map(c => c.value).filter(v => v !== "canale");
+  if (neve.length) pezzi.push("neve " + neve.join(" e "));
+  const canale = ($("d-canale") || {}).value ? $("d-canale").value.trim() : "";
+  if (canale) pezzi.push("canale: " + canale);
+  return pezzi.join(" — ");
+}
+
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
-async function salvaCima(cimaId, data, note, invernale, etichetta) {
+async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
   $("dialog-diario").close();
   cimaInModifica = null;
   try {
     /* data vuota = nessuna data salvata (null), non "oggi" */
-    await salvaSpunta(cimaId, data || null, note || "", invernale);
+    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -1445,10 +1586,11 @@ $("d-salva").onclick = () => {
   const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
   const inv = $("d-invernale").checked;
   const note = $("d-note").value.trim();
+  const condizioni = condizioniDalDiario();
   const etichetta = data
     ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
     : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
-  salvaCima(cimaInModifica, data, note, inv, etichetta);
+  salvaCima(cimaInModifica, data, note, inv, etichetta, condizioni);
 };
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
@@ -1628,47 +1770,6 @@ document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
 });
 
 /* ------------------------------------------------- esporta / importa / scheda */
-$("btn-esporta").onclick = () => {
-  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
-  const blob = new Blob([dati], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "appennino-2000-" + oggiISO() + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  avviso(`Esportate ${spunte.size} cime nel file ${a.download}`, "ok");
-};
-
-const campoFile = $("file-spunte");
-$("btn-importa").onclick = () => campoFile.click();
-
-campoFile.onchange = async () => {
-  const file = campoFile.files && campoFile.files[0];
-  if (!file) return;
-  try {
-    const dati = JSON.parse(await file.text());
-    if (!Array.isArray(dati)) throw new Error("formato inatteso");
-    const righe = [];
-    dati.forEach(d => {
-      if (typeof d === "number") {                       // vecchio formato del file originale
-        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
-      } else if (d && typeof d.id === "number") {
-        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
-      }
-    });
-    if (!righe.length) throw new Error("nessuna spunta riconosciuta");
-    const { error } = await DB.from("spunte").upsert(righe, { onConflict: "user_id,cima_id" });
-    if (error) throw error;
-    await caricaSpunte();
-    render();
-    avviso(`Importate ${righe.length} cime da ${file.name}`, "ok");
-  } catch (e) {
-    avviso("File non valido: serve un file esportato da Appennino 2000.", "errore");
-  }
-  campoFile.value = "";
-};
-
 async function sincronizza() {
   avvisoStato("Sincronizzazione…");
   try {
@@ -1680,6 +1781,47 @@ async function sincronizza() {
   }
 }
 
+/* --------------------------------------------- le condizioni, in home */
+async function caricaCondizioni() {
+  const fascia = document.getElementById("condizioni");
+  const elenco = document.getElementById("condizioni-elenco");
+  const nota = document.getElementById("condizioni-nota");
+  if (!fascia || !elenco) return;
+  try {
+    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 3, p_catena: null });
+    if (error) throw error;
+    const righe = data || [];
+    if (!righe.length) {
+      elenco.innerHTML = "";
+      if (nota) nota.textContent = "Nessuna segnalazione negli ultimi tre giorni.";
+      fascia.classList.remove("nascosto");
+      return;
+    }
+    elenco.innerHTML = righe.slice(0, 4).map(r =>
+      "<div class='c-riga'>" +
+        "<span class='c-cima'>" + esc(r.nome) + "</span>" +
+        "<span class='c-catena'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
+        "<span class='c-testo'>" + esc(r.condizioni) + "</span>" +
+        "<span class='c-quando'>" + daQuanto(r.scritto_il) + "</span>" +
+      "</div>").join("");
+    if (nota) nota.textContent = righe.length > 4
+      ? "E altre " + (righe.length - 4) + " negli ultimi tre giorni." : "";
+    fascia.classList.remove("nascosto");
+  } catch (e) {
+    elenco.innerHTML = "";
+    if (nota) nota.textContent = "Non riesco a leggere le condizioni: " + (e.message || e);
+    fascia.classList.remove("nascosto");
+  }
+}
+
+function daQuanto(iso) {
+  if (!iso) return "";
+  const giorni = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (giorni <= 0) return "oggi";
+  if (giorni === 1) return "ieri";
+  return giorni + " giorni fa";
+}
+
 /* ------------------------------------------------------------------ avvio */
 async function entra(utenteLoggato) {
   utente = utenteLoggato;
@@ -1689,7 +1831,6 @@ async function entra(utenteLoggato) {
   $("lista").innerHTML = "";
   $("gruppi").innerHTML = "";
   $("statistiche").classList.add("nascosto");
-  $("azioni").classList.add("nascosto");
   $("blocco-elenco").classList.add("nascosto");
   $("attesa-dati").classList.remove("nascosto");
 
@@ -1712,6 +1853,8 @@ async function entra(utenteLoggato) {
 
   /* le richieste di amicizia da rispondere: il pallino sul pulsante del menu */
   controllaRichieste();
+  /* le condizioni delle cime: si caricano per conto loro, senza fermare il resto */
+  caricaCondizioni();
 
   /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
      Se fallisce non succede nulla: l'app funziona lo stesso. */
@@ -1759,7 +1902,6 @@ async function entra(utenteLoggato) {
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
   $("statistiche").classList.remove("nascosto");
-  $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
   render();
 
@@ -1899,7 +2041,9 @@ async function faiRicerca() {
       const dati = document.createElement("div");
       dati.className = "dati";
       const b = document.createElement("b");
-      b.textContent = u.nome || u.soprannome || "Senza nome";
+      /* nome e cognome uniti: se il cognome manca, resta il solo nome */
+      const nomeIntero = ((u.nome || "").trim() + " " + (u.cognome || "").trim()).trim();
+      b.textContent = nomeIntero || u.soprannome || "Senza nome";
       const s = document.createElement("span");
       s.textContent = (u.regione ? u.regione + " · " : "") + "@" + (u.soprannome || "");
       dati.appendChild(b); dati.appendChild(s);
@@ -1946,16 +2090,55 @@ async function faiRicerca() {
 async function mostraConfronto(u) {
   const box = document.getElementById("confronto");
   box.classList.remove("nascosto");
-  box.innerHTML = "<p>Carico i dati di " + (u.nome || u.soprannome) + "…</p>";
+  const nomeIntero = ((u.nome || "").trim() + " " + (u.cognome || "").trim()).trim() || u.soprannome || "Senza nome";
+  box.innerHTML = "<p>Carico i dati di " + esc(nomeIntero) + "…</p>";
 
   try {
     const a = await DB.rpc("conteggi_cime", { soprannome_utente: u.soprannome });
-    const b = await DB.rpc("cime_di",       { soprannome_utente: u.soprannome });
     if (a.error) throw a.error;
-    if (b.error) throw b.error;
-
     const suo = (Array.isArray(a.data) ? a.data[0] : a.data) || {};
-    const sueCime = b.data || [];
+
+    /* le cime restanti ad ENTRAMBI: le calcola il database, con i due soprannomi */
+    let comuniHTML = "";
+    try {
+      if (!SOPRANNOME_MIO) {
+        const { data: sess } = await DB.auth.getSession();
+        const io = sess && sess.session && sess.session.user;
+        if (io) {
+          const { data: mio } = await DB.from("profili")
+            .select("soprannome").eq("id", io.id).maybeSingle();
+          SOPRANNOME_MIO = ((mio && mio.soprannome) || "").trim();
+        }
+      }
+      if (SOPRANNOME_MIO) {
+        const r = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: u.soprannome });
+        const comuni = (r.error ? [] : (r.data || []));
+        if (comuni.length) {
+          const perCatena = new Map();
+          comuni.forEach(c => {
+            const cat = c.gruppo || "Altre cime";
+            if (!perCatena.has(cat)) perCatena.set(cat, []);
+            perCatena.get(cat).push(c);
+          });
+          const catene = [...perCatena.keys()].sort((x, y) => {
+            const mx = Math.max(...perCatena.get(x).map(c => c.quota || 0));
+            const my = Math.max(...perCatena.get(y).map(c => c.quota || 0));
+            return my - mx;
+          });
+          comuniHTML = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Cime restanti ad entrambi (" +
+            comuni.length + ")</h4>";
+          catene.forEach(cat => {
+            const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
+            comuniHTML += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
+                          " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+            cime.forEach(c => {
+              comuniHTML += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
+                            esc(c.nome) + "</div>";
+            });
+          });
+        }
+      }
+    } catch (e) { comuniHTML = ""; }
 
     const mie = new Set(spunte.keys());
     const mieiInvernali = [...spunte.values()].filter(s => s.invernale).length;
@@ -1966,7 +2149,7 @@ async function mostraConfronto(u) {
     const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
 
     box.innerHTML =
-      "<h3>" + (u.nome || u.soprannome) + "</h3>" +
+      "<h3>" + esc(nomeIntero) + "</h3>" +
       "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
         "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
         "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
@@ -1978,6 +2161,7 @@ async function mostraConfronto(u) {
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
+      (comuniHTML ? "<div class='cime-comuni'>" + comuniHTML + "</div>" : "") +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
 
     document.getElementById("chiudi-confronto").onclick = () => {
