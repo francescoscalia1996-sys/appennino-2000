@@ -107,13 +107,24 @@
   .riga-torna-su button:hover { background:#efe5d6; }
   /* il piede sta al centro della pagina: il contenitore e' a tutta larghezza
      e il testo dentro e' centrato, non allineato a sinistra */
-  .piede-pagina { display:flex; justify-content:center; align-items:center;
-                  gap:1.4rem; flex-wrap:wrap; width:100%; text-align:center;
-                  margin:.2rem 0 .3rem; }
-  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
-  .piede-pagina a:hover { text-decoration:underline; }
-  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 .8rem; line-height:1.5; }
+  /* il piede: centrato per davvero, e i tre collegamenti con lo stile
+     del sito (marrone, senza sottolineatura). Le regole sono forzate perche'
+     dentro <main> valgono anche gli stili generali, che li rendevano viola
+     e li tiravano a sinistra. */
+  main .piede-pagina { display:flex !important; justify-content:center !important;
+                  align-items:center; gap:1.4rem; flex-wrap:wrap;
+                  width:100% !important; max-width:100%; text-align:center;
+                  margin:.2rem auto .3rem !important; padding:0; }
+  main .piede-pagina a,
+  .piede-pagina a {
+    text-decoration:none !important; color:#7a5230 !important;
+    font-weight:600 !important; font-size:.9rem !important;
+    background:none; border:0; padding:0; display:inline-block; text-align:center; }
+  main .piede-pagina a:hover,
+  .piede-pagina a:hover { text-decoration:underline !important; }
+  main .avviso-visite, .avviso-visite {
+    text-align:center !important; font-size:.8rem; color:#8a7a66;
+    margin:.2rem 0 .8rem; line-height:1.5; width:100%; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
