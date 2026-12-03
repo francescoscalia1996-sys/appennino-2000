@@ -1131,7 +1131,29 @@ function apriUtenti() {
 }
 
 $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
-$("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+/* il mio profilo: si apre la MIA pagina pubblica, e da li' si va a modificare */
+$("m-profilo").onclick     = () => { chiudiMenu(); apriMioProfilo(); };
+
+async function apriMioProfilo() {
+  try {
+    /* il soprannome: se e' gia' in memoria si usa subito, senza chiedere al database */
+    if (!SOPRANNOME_MIO) {
+      const { data: sess } = await DB.auth.getSession();
+      const io = sess && sess.session && sess.session.user;
+      if (io) {
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", io.id).maybeSingle();
+        SOPRANNOME_MIO = (mio && mio.soprannome) || "";
+      }
+    }
+    /* senza soprannome la pagina pubblica non esiste: si va dove si sceglie */
+    window.location.href = SOPRANNOME_MIO
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO)
+      : "./modifica-profilo.html";
+  } catch (e) {
+    window.location.href = "./modifica-profilo.html";
+  }
+}
 $("m-facebook").onclick = () => { chiudiMenu(); };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };

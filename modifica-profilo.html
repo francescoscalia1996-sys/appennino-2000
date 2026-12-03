@@ -340,8 +340,11 @@ let mioSoprannome = "";   /* il mio soprannome: indirizzo della mia pagina pubbl
 function aggiornaPulsanteMiaPagina() {
   const b = document.getElementById("btn-mia-pagina");
   if (!b) return;
-  if (!mioSoprannome) { b.classList.add("nascosto"); return; }
-  b.href = "./profilo-pubblico.html?u=" + encodeURIComponent(mioSoprannome);
+  /* si usa il soprannome salvato; se non c'e', quello scritto nel campo adesso */
+  const dalCampo = pulisciSoprannome(($("soprannome") || {}).value || "");
+  const nome = mioSoprannome || dalCampo;
+  if (!nome) { b.classList.add("nascosto"); return; }
+  b.href = "./profilo-pubblico.html?u=" + encodeURIComponent(nome);
   b.classList.remove("nascosto");
 }
 
@@ -432,6 +435,9 @@ $("soprannome").oninput = async () => {
     stato.className = "aiuto ok";
   }
 };
+/* il pulsante in alto si aggiorna mentre si sceglie il soprannome */
+$("soprannome").addEventListener("input", aggiornaPulsanteMiaPagina);
+
 
 $("copia-link").onclick = async () => {
   const s = pulisciSoprannome($("soprannome").value);
