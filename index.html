@@ -74,8 +74,8 @@
     transform-origin:top right;
   }
   .menu-notifiche.nascosto, .menu-impostazioni.nascosto {
-    display:block; opacity:0; transform:translateY(-6px) scale(.97);
-    pointer-events:none; visibility:hidden;
+    display:block !important; opacity:0; transform:translateY(-6px) scale(.97);
+    pointer-events:none; visibility:hidden; height:0; overflow:hidden;
   }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -397,7 +397,9 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  .nascosto { display:none !important; }
+  /* la regola generica non tocca le due tendine: hanno la loro, con la
+     dissolvenza. Prima questa le spegneva di colpo e vinceva su tutto. */
+  .nascosto:not(.menu-notifiche):not(.menu-impostazioni) { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
@@ -995,7 +997,7 @@ async function mostraNotifiche() {
       elenco.innerHTML =
         "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
         "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
-        "Puoi cercare montanari in <b>Profili pubblici</b>.</p>";
+        "Puoi cercare escursionisti in <b>Profili pubblici</b>.</p>";
       return;
     }
 
