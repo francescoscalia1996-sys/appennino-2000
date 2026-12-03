@@ -25,6 +25,8 @@
   .elenco { display:flex; flex-direction:column; gap:.6rem; margin-top:.4rem; }
   .scheda { display:flex; align-items:center; gap:.8rem; background:#fff;
             border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
+  .foto { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none;
+          border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); }
   .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
               background:var(--verde); color:#fff; display:flex; align-items:center;
               justify-content:center; font-size:1.25rem; font-weight:700; }
@@ -170,8 +172,17 @@ function disegna(filtro) {
     const scheda = document.createElement("div");
     scheda.className = "scheda";
 
-    /* nel sito non si caricano immagini: si mostra l'iniziale del nome */
-    scheda.appendChild(inizialeDiv(iniziale));
+    /* foto profilo, se c'e'; altrimenti l'iniziale */
+    if (u.foto_path) {
+      const im = document.createElement("img");
+      im.className = "foto";
+      im.alt = "";
+      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + u.foto_path;
+      im.onerror = () => { im.replaceWith(inizialeDiv(iniziale)); };
+      scheda.appendChild(im);
+    } else {
+      scheda.appendChild(inizialeDiv(iniziale));
+    }
 
     const chi = document.createElement("div");
     chi.className = "chi";
@@ -271,7 +282,14 @@ async function leggiMiei() {
   const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: mioSop });
   if (error) return null;
   const mio = (Array.isArray(data) ? data[0] : data) || {};
+  /* le mie cime fatte: servono per sapere quali mancano a tutti e due */
+  let fatteIds = new Set();
+  try {
+    const f = await DB.rpc("cime_di", { soprannome_utente: mioSop });
+    if (!f.error) fatteIds = new Set((f.data || []).map(c => c.cima_id));
+  } catch (e) { /* senza questo elenco, il pulsante delle cime mancanti non compare */ }
   return {
+    fatte_ids: fatteIds,
     fatte: mio.fatte || 0,
     alpinistiche: mio.alpinistiche || 0,
     vietate: mio.vietate || 0,
@@ -292,6 +310,66 @@ function rigaC(nome, suo, mio) {
   return "<div class='riga-c'><span>" + nome + "</span>" +
          "<span class='cifra'>" + suo + "</span>" +
          (mieiDati ? "<span class='cifra mia'>" + mio + "</span>" : "") + "</div>";
+}
+
+/* ------------------------------------------------------------------ le cime
+   La mia lista di cime: si legge una volta sola e resta li'. Serve a togliere
+   dall'elenco dei mancanti quelle che ho gia' fatto io. */
+let mieiFatti = null;
+async function leggiMieFatte() {
+  if (mieiFatti) return mieiFatti;
+  mieiFatti = new Set();
+  try {
+    const f = await DB.rpc("cime_di", { soprannome_utente: mioSop });
+    if (!f.error) mieiFatti = new Set((f.data || []).map(c => c.cima_id));
+  } catch (e) { /* resta vuoto: il blocco non si mostra */ }
+  return mieiFatti;
+}
+
+/* le cime che mancano a tutti e due: quelle che si possono fare insieme */
+async function bloccoComuniHTML(soprannome, suo) {
+  if (!mioSop) return "";
+  try {
+    const m = await DB.rpc("cime_mancanti", { soprannome_utente: soprannome });
+    if (m.error) return "";
+    const mancano = m.data || [];
+    if (!mancano.length) return "";
+
+    const mie = await leggiMieFatte();
+    const comuni = mancano.filter(c => !mie.has(c.cima_id || c.id));
+    if (!comuni.length) return "";
+
+    /* per catena, e dentro ogni catena dalla cima piu' alta */
+    const perCatena = new Map();
+    comuni.forEach(c => {
+      const cat = c.gruppo || "Altre cime";
+      if (!perCatena.has(cat)) perCatena.set(cat, []);
+      perCatena.get(cat).push(c);
+    });
+    const catene = [...perCatena.keys()].sort((x, y) => {
+      const maxX = Math.max(...perCatena.get(x).map(c => c.quota || 0));
+      const maxY = Math.max(...perCatena.get(y).map(c => c.quota || 0));
+      return maxY - maxX;
+    });
+
+    let html = "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Mancano a tutti e due (" +
+      comuni.length + ")</h4>" +
+      "<p style='font-size:.82rem;color:#6a6459;margin:0 0 .5rem'>" +
+        "Le stesse cime che non hai fatto tu e non ha fatto " + esc(soprannome) +
+        ": le candidate per una uscita insieme.</p>";
+    catene.forEach(cat => {
+      const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
+      html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
+              " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+      cime.forEach(c => {
+        html += "<div style='display:flex;justify-content:space-between;gap:.6rem;padding:.18rem 0;" +
+                "border-bottom:1px solid #efe9de;font-size:.88rem'><span>" + esc(c.nome) + "</span>" +
+                "<span style='color:#6a6459;font-variant-numeric:tabular-nums'>" +
+                (c.quota || "") + " m</span></div>";
+      });
+    });
+    return html;
+  } catch (e) { return ""; }
 }
 
 async function apriConfronto(soprannome) {
@@ -324,7 +402,17 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    html += "<button type='button' class='chiudi-confronto' id='chiudi-tendina' " +
+    /* le cime mancanti si preparano solo se sono collegato */
+    const blocco = mieiDati ? await bloccoComuniHTML(soprannome, suo) : "";
+    if (blocco) {
+      html += "<div id='blocco-comuni'>" + blocco + "</div>" +
+        "<button type='button' id='mostra-comuni' style='margin-top:.8rem;padding:.45rem .9rem;" +
+        "font-family:inherit;font-size:.88rem;font-weight:600;border:1px solid #b9a48c;" +
+        "border-radius:18px;background:#f7f1e8;color:#4a3524;cursor:pointer'>" +
+        "Vedi le cime restanti in comune</button>";
+    }
+
+    html += "<button type='button' class='chiudi-confronto' id='chiudi-tendina' "
       "style='margin-top:.9rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
       "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
       "color:#4a3524;cursor:pointer'>Chiudi il confronto</button>";
@@ -332,6 +420,20 @@ async function apriConfronto(soprannome) {
     tendinaBox.innerHTML = html;
     document.getElementById("x-tendina").onclick = chiudiTendina;
     document.getElementById("chiudi-tendina").onclick = chiudiTendina;
+
+    /* l'elenco delle cime comuni parte chiuso: si apre col pulsante */
+    const mostraComuni = document.getElementById("mostra-comuni");
+    if (mostraComuni) {
+      const bloccoEl = document.getElementById("blocco-comuni");
+      bloccoEl.classList.add("nascosto");
+      mostraComuni.onclick = () => {
+        const chiuso = bloccoEl.classList.contains("nascosto");
+        bloccoEl.classList.toggle("nascosto", !chiuso);
+        mostraComuni.textContent = chiuso
+          ? "Nascondi le cime restanti in comune"
+          : "Vedi le cime restanti in comune";
+      };
+    }
   } catch (e) {
     tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
       "<p>Confronto non disponibile: " + esc(e.message || e) + "</p>";
