@@ -328,19 +328,18 @@ async function leggiMieFatte() {
 
 /* le cime che mancano a tutti e due: quelle che si possono fare insieme */
 async function bloccoComuniHTML(soprannome, suo) {
-  /* il mio soprannome: si legge adesso. Prima ci si fidava di quello in memoria,
-     e se era vuoto la funzione non trovava nessuno e tornava un elenco vuoto. */
-  if (!mioSop) {
-    try {
-      const { data: sess } = await DB.auth.getSession();
-      const io = sess && sess.session && sess.session.user;
-      if (io) {
-        const { data: mio } = await DB.from("profili")
-          .select("soprannome").eq("id", io.id).maybeSingle();
-        mioSop = ((mio && mio.soprannome) || "").trim();
-      }
-    } catch (e) { /* resta vuoto: si dice sotto che non si riesce */ }
-  }
+  /* il mio soprannome: si legge SEMPRE adesso, dal database. Prima ci si fidava
+     di quello letto all'avvio: se non era pronto, la funzione non trovava
+     nessuno dei due utenti e tornava un elenco vuoto, senza dare errore. */
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session && sess.session.user;
+    if (io) {
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", io.id).maybeSingle();
+      mioSop = ((mio && mio.soprannome) || "").trim();
+    }
+  } catch (e) { /* resta com'e': lo dice il riquadro sotto */ }
   if (!mioSop) return "";
   try {
     /* le cime restanti a tutti e due: le calcola il database con i due soprannomi */
@@ -362,10 +361,9 @@ async function bloccoComuniHTML(soprannome, suo) {
       return maxY - maxX;
     });
 
+    /* il titolo resta, la frase sparisce: al suo posto il pulsante che apre l'elenco */
     let html = "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
-      comuni.length + ")</h4>" +
-      "<p style='font-size:.86rem;color:#6a6459;margin:.2rem 0 .6rem'>" +
-        "Le cime che restano da fare a tutti e due: sono quelle da mettere in programma insieme.</p>";
+      comuni.length + ")</h4>";
     catene.forEach(cat => {
       const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
       html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
