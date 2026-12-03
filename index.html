@@ -446,6 +446,29 @@
 <script>
   const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+
+  /* ------------------------------------------------------------------------
+     Annota QUESTA visita. Una sola per apertura: senza il controllo su
+     sessionStorage, ogni ricaricamento scriverebbe una riga in piu' e il
+     registro si riempirebbe di rumore.
+     Il .catch finale serve perche' se la funzione del database non c'e'
+     ancora, la pagina non deve dare errore: continua a funzionare come prima.
+     ------------------------------------------------------------------------ */
+  if (!sessionStorage.getItem("visita-annotata")) {
+    sessionStorage.setItem("visita-annotata", "1");
+    fetch(SUPABASE_URL + "/rest/v1/rpc/annota_visita", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({
+        p_pagina: location.pathname,
+        p_browser: navigator.userAgent
+      })
+    }).catch(() => {});
+  }
 </script>
 
 <div id="caricamento" class="caricamento">Caricamento…</div>
