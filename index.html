@@ -1786,7 +1786,7 @@ async function entra(utenteLoggato) {
   $("lista").innerHTML = "";
   $("gruppi").innerHTML = "";
   $("statistiche").classList.add("nascosto");
-  $("azioni").classList.add("nascosto");
+  /* il riquadro dei pulsanti esporta/importa non c'e' piu': niente da nascondere */
   $("blocco-elenco").classList.add("nascosto");
   $("attesa-dati").classList.remove("nascosto");
 
@@ -1858,7 +1858,6 @@ async function entra(utenteLoggato) {
   /* i dati sono pronti: adesso si mostra tutto */
   $("attesa-dati").classList.add("nascosto");
   $("statistiche").classList.remove("nascosto");
-  $("azioni").classList.remove("nascosto");
   $("blocco-elenco").classList.remove("nascosto");
   render();
 
