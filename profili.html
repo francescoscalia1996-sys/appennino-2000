@@ -383,6 +383,14 @@ async function apriConfronto(soprannome) {
 
     if (!mieiDati) mieiDati = await leggiMiei();
 
+    /* le cime in comune: si provano a leggere ADESSO. Se la funzione del database
+       non risponde, resta una stringa vuota e la finestra mostra solo la tabella. */
+    let blocco = "";
+    if (mieiDati) {
+      try { blocco = await bloccoComuniHTML(soprannome, suo); }
+      catch (e) { blocco = ""; }
+    }
+
     /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
     const mostraViet = (suo.io_mostro_vietate === true)
                      && (suo.mostra_vietate !== false)
@@ -402,10 +410,11 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    /* il posto per le cime in comune: parte vuoto e nascosto */
-    if (mieiDati) {
-      html += "<div id='blocco-comuni' class='nascosto'></div>" +
-        "<button type='button' id='mostra-comuni' class='nascosto' " +
+    /* il pulsante e l'elenco nascono insieme: se l'elenco non c'e', non c'e' nemmeno
+       il pulsante, cosi' non resta mai un pulsante che non fa niente */
+    if (blocco) {
+      html += "<div id='blocco-comuni' class='nascosto'>" + blocco + "</div>" +
+        "<button type='button' id='mostra-comuni' " +
         "style='margin-top:.8rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
         "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
         "color:#4a3524;cursor:pointer'>Vedi le cime restanti in comune</button>";
@@ -424,25 +433,17 @@ async function apriConfronto(soprannome) {
     const bChiudi = document.getElementById("chiudi-tendina");
     if (bChiudi) bChiudi.onclick = chiudiTendina;
 
-    /* le cime in comune si aggiungono ADESSO, con la finestra gia' disegnata.
-       Se qualcosa non va, la finestra resta con la sola tabella. */
+    /* il clic sull'elenco: si collega subito, il contenuto e' gia' dentro */
     const mostraComuni = document.getElementById("mostra-comuni");
     const bloccoEl = document.getElementById("blocco-comuni");
     if (mostraComuni && bloccoEl) {
-      try {
-        const blocco = await bloccoComuniHTML(soprannome, suo);
-        if (blocco) {
-          bloccoEl.innerHTML = blocco;
-          mostraComuni.classList.remove("nascosto");
-          mostraComuni.onclick = () => {
-            const chiuso = bloccoEl.classList.contains("nascosto");
-            bloccoEl.classList.toggle("nascosto", !chiuso);
-            mostraComuni.textContent = chiuso
-              ? "Nascondi le cime restanti in comune"
-              : "Vedi le cime restanti in comune";
-          };
-        }
-      } catch (e) { /* senza le cime in comune, la tabella resta */ }
+      mostraComuni.onclick = () => {
+        const chiuso = bloccoEl.classList.contains("nascosto");
+        bloccoEl.classList.toggle("nascosto", !chiuso);
+        mostraComuni.textContent = chiuso
+          ? "Nascondi le cime restanti in comune"
+          : "Vedi le cime restanti in comune";
+      };
     }
   } catch (e) {
     tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
