@@ -2071,18 +2071,26 @@ async function leggiMieFatte() {
 /* le cime che mancano a tutti e due: si prendono le due liste delle restanti
    (la sua e la mia) e si tiene quello che sta in entrambe. */
 async function bloccoComuniHTML(soprannome) {
+  /* il mio soprannome: si legge adesso, dal database. Prima si sperava che fosse
+     gia' in memoria, e se non lo era il confronto si arrendeva. */
+  if (!SOPRANNOME_MIO) {
+    try {
+      const { data: sess } = await DB.auth.getSession();
+      const io = sess && sess.session && sess.session.user;
+      if (io) {
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", io.id).maybeSingle();
+        SOPRANNOME_MIO = ((mio && mio.soprannome) || "").trim();
+      }
+    } catch (e) { /* resta vuoto: si dice sotto che non si sa chi sei */ }
+  }
   if (!SOPRANNOME_MIO) return { html: "", errore: "non so chi sei" };
 
-  /* le sue restanti e le mie, dalla stessa funzione */
-  const [suoRes, mioRes] = await Promise.all([
-    DB.rpc("cime_mancanti", { soprannome_utente: soprannome }),
-    DB.rpc("cime_mancanti", { soprannome_utente: SOPRANNOME_MIO })
-  ]);
-  if (suoRes.error) return { html: "", errore: suoRes.error.message || "lettura non riuscita" };
-  if (mioRes.error)  return { html: "", errore: mioRes.error.message || "lettura non riuscita" };
-
-  const sueRestanti = new Set((suoRes.data || []).map(c => c.cima_id || c.id));
-  const comuni = (mioRes.data || []).filter(c => sueRestanti.has(c.cima_id || c.id));
+  /* le cime restanti a TUTTI E DUE: le calcola il database, in un colpo solo,
+     passandogli i due soprannomi. Cosi' non c'e' niente da incrociare qui. */
+  const r = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: soprannome });
+  if (r.error) return { html: "", errore: r.error.message || "lettura non riuscita" };
+  const comuni = r.data || [];
   if (!comuni.length) return { html: "", errore: "" };
 
   const perCatena = new Map();
