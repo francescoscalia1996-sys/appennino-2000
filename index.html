@@ -655,12 +655,6 @@
     </div>
   </section>
 
-  <div class="azioni" id="azioni">
-    <button id="btn-esporta" title="Scarica un file .json con le tue cime spuntate, da conservare come copia">Esporta spunte (file .json)</button>
-    <button id="btn-importa" title="Carica un file .json esportato da qui e rimette le tue spunte">Importa spunte (file .json)</button>
-    <input type="file" id="file-spunte" accept=".json,application/json" hidden>
-  </div>
-
   <section id="sezione-utenti" class="nascosto">
     <h2>Cerca utente</h2>
     <p class="aiuto-utenti">Si cercano solo gli utenti che hanno reso pubblico il loro profilo.
@@ -1698,48 +1692,6 @@ document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".filtri button").forEach(x => x.classList.toggle("attivo", x === b));
   render();
 });
-
-/* ------------------------------------------------- esporta / importa / scheda */
-$("btn-esporta").onclick = () => {
-  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
-  const blob = new Blob([dati], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "appennino-2000-" + oggiISO() + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  avviso(`Esportate ${spunte.size} cime nel file ${a.download}`, "ok");
-};
-
-const campoFile = $("file-spunte");
-$("btn-importa").onclick = () => campoFile.click();
-
-campoFile.onchange = async () => {
-  const file = campoFile.files && campoFile.files[0];
-  if (!file) return;
-  try {
-    const dati = JSON.parse(await file.text());
-    if (!Array.isArray(dati)) throw new Error("formato inatteso");
-    const righe = [];
-    dati.forEach(d => {
-      if (typeof d === "number") {                       // vecchio formato del file originale
-        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
-      } else if (d && typeof d.id === "number") {
-        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
-      }
-    });
-    if (!righe.length) throw new Error("nessuna spunta riconosciuta");
-    const { error } = await DB.from("spunte").upsert(righe, { onConflict: "user_id,cima_id" });
-    if (error) throw error;
-    await caricaSpunte();
-    render();
-    avviso(`Importate ${righe.length} cime da ${file.name}`, "ok");
-  } catch (e) {
-    avviso("File non valido: serve un file esportato da Appennino 2000.", "errore");
-  }
-  campoFile.value = "";
-};
 
 async function sincronizza() {
   avvisoStato("Sincronizzazione…");
