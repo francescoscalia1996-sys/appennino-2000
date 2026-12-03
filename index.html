@@ -2162,13 +2162,29 @@ async function mostraConfronto(u) {
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
-      (comuniHTML ? "<div class='cime-comuni'>" + comuniHTML + "</div>" : "") +
+      "<div id='comuni-zona' class='nascosto'>" + comuniHTML + "</div>" +
+      (comuniHTML && comuniHTML.indexOf("Mancano a tutti e due (") !== -1
+        ? "<button type='button' id='mostra-comuni' class='mini'>" +
+          "Vedi le cime restanti in comune</button>" : "") +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
 
     document.getElementById("chiudi-confronto").onclick = () => {
       box.classList.add("nascosto");
       box.innerHTML = "";
     };
+
+    /* l'elenco delle cime in comune: si apre e si chiude col pulsante */
+    const bComuni = document.getElementById("mostra-comuni");
+    const zonaComuni = document.getElementById("comuni-zona");
+    if (bComuni && zonaComuni) {
+      bComuni.onclick = () => {
+        const chiuso = zonaComuni.classList.contains("nascosto");
+        zonaComuni.classList.toggle("nascosto", !chiuso);
+        bComuni.textContent = chiuso
+          ? "Nascondi le cime restanti in comune"
+          : "Vedi le cime restanti in comune";
+      };
+    }
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
     box.innerHTML = "<p class='avviso errore'>Confronto non riuscito: " + (e.message || e) + "</p>";
