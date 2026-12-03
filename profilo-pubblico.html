@@ -74,6 +74,9 @@
   .amicizia-blocco button.attesa { background:#f6f1e3; border-color:#d3c49b; color:#7a6a3c; }
   .amicizia-blocco button.annulla { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .amicizia-blocco button.annulla:hover { background:#f6dede; }
+  .amicizia-blocco button.rimuovi { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .amicizia-blocco button.rimuovi:hover { background:#f6dede; }
+  .amicizia-blocco button.rimuovi:disabled { opacity:.65; }
   .amicizia-blocco button.accetta { background:#eef7ef; border-color:#7fae8a; color:#2f6b3c; }
   .amicizia-blocco button.accetta:hover { background:#e0f0e3; }
   .amicizia-blocco button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
@@ -204,6 +207,16 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.classList.add("amico");
       bottone.disabled = true;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
+      /* accanto, il pulsante rosso per troncare l'amicizia */
+      if (!document.getElementById("btn-rimuovi")) {
+        const togli = document.createElement("button");
+        togli.type = "button";
+        togli.id = "btn-rimuovi";
+        togli.className = "rimuovi";
+        togli.textContent = "Rimuovi dagli amici";
+        togli.onclick = () => togliAmico(DB2);
+        blocco.appendChild(togli);
+      }
     } else if (stato === "in_attesa_inviata") {
       bottone.textContent = "Annulla richiesta";
       bottone.classList.add("annulla");
@@ -231,7 +244,35 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.onclick = () => chiedi(DB2);
     }
 
-    async function annulla(DB2) {
+    /* Tronca l'amicizia dal profilo pubblico: si cancellano le righe che ci
+   legano, nei due versi. La conferma c'e' perche' non si torna indietro. */
+    async function togliAmico(DB2) {
+      if (!confirm("Vuoi togliere @" + SOPRANNOME + " dai tuoi amici?")) return;
+      const togli = document.getElementById("btn-rimuovi");
+      if (togli) { togli.disabled = true; togli.textContent = "Rimuovo..."; }
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; } return; }
+      const { error: e1 } = await DB2.from("amicizie").delete()
+        .eq("chiede", sess.session.user.id).eq("riceve", altro.id);
+      const { error: e2 } = await DB2.from("amicizie").delete()
+        .eq("chiede", altro.id).eq("riceve", sess.session.user.id);
+      if (e1 || e2) {
+        if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; }
+        nota.textContent = "Non riesco a togliere l'amicizia.";
+        return;
+      }
+      /* il verde torna ad "Aggiungi agli amici", il rosso sparisce */
+      if (togli) togli.remove();
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.className = "";
+      bottone.disabled = false;
+      bottone.onclick = () => chiedi(DB2);
+      nota.textContent = "@" + SOPRANNOME + " non e' piu' fra i tuoi amici.";
+    }
+
+async function annulla(DB2) {
       bottone.disabled = true;
       bottone.textContent = "Annullo...";
       const { data: prof } = await DB2.from("profili")
