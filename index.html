@@ -102,6 +102,12 @@
   .notifica .vuoto { color:#777; font-size:.86rem; } right:0; top:calc(100% + 6px); z-index:1200;
     min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
+  .menu-impostazioni a.voce-facebook { display:flex; align-items:center; gap:.45rem;
+      width:100%; text-align:left; text-decoration:none; padding:.6rem .7rem;
+      font-family:inherit; font-size:.94rem; color:#222; border-radius:8px; }
+  .menu-impostazioni a.voce-facebook:hover { background:#f7f1e8; }
+  .icona-fb { display:inline-flex; align-items:center; justify-content:center;
+              width:20px; height:20px; flex:none; background:#1877f2; border-radius:5px; }
   .menu-impostazioni button { display:block; width:100%; text-align:left; border:0;
     background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
     font-family:inherit; font-size:.92rem; color:#3a3a35; }
@@ -485,6 +491,16 @@
         <button type="button" id="m-webcam" title="Le webcam dell&#39;Appennino, divise per catena montuosa">🎥 Consulta Webcam d&#39;Appennino</button>
         <button type="button" id="m-meteo" title="Previsioni e bollettini meteo, cima per cima">&#127780;&#65039; Meteo e bollettini</button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
+        <a class="voce-facebook" href="https://www.facebook.com/groups/1696994639104672"
+           target="_blank" rel="noopener" id="m-facebook"
+           title="Apri il gruppo Appennino 2000 su Facebook">
+          <span class="icona-fb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="#fff">
+              <path d="M15.5 8.5h-2V7.2c0-.6.4-.8.7-.8h1.3V4.1L13.9 4c-2 0-3.1 1.4-3.1 3v1.5H9v2.6h1.8V20h3v-8.9h2.1l.6-2.6z"/>
+            </svg>
+          </span>
+          Appennino 2000
+        </a>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
         <button type="button" id="m-esci" title="Chiudi la sessione su questo dispositivo">Esci</button>
@@ -575,8 +591,19 @@
 
   <!-- il pulsante per tornare in cima: sta accanto alle richieste, cosi'
        dopo aver risposto non si deve scorrere a mano fino in alto -->
-  <p id="riga-torna-su" class="riga-torna-su nascosto">
-    <button type="button" id="btn-torna-su" title="Torna all'inizio della pagina">
+  <p class="riga-collegamenti">
+    <a class="collegamento-esterno" href="https://www.facebook.com/groups/1696994639104672"
+       target="_blank" rel="noopener"
+       title="Apri il gruppo Appennino 2000 su Facebook">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="#1877f2" aria-hidden="true">
+        <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9
+                 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7
+                 A10 10 0 0 0 22 12z"/>
+      </svg>
+      Gruppo Facebook &#8599;
+    </a>
+    <button type="button" id="btn-torna-su" class="nascosto"
+            title="Torna all'inizio della pagina">
       &#8593; Torna all&#8217;inizio
     </button>
   </p>
@@ -927,6 +954,7 @@ function apriUtenti() {
 
 $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
 $("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+$("m-facebook").onclick = () => { chiudiMenu(); };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
 $("m-webcam").onclick       = () => { chiudiMenu(); window.location.href = "./webcam.html"; };
@@ -1021,7 +1049,7 @@ async function mostraNotifiche() {
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
          situazione e dove si va per cercare qualcuno */
-      const rigaSu = document.getElementById("riga-torna-su");
+      const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.add("nascosto");
       elenco.innerHTML =
         "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
@@ -1059,8 +1087,8 @@ async function mostraNotifiche() {
       }
     }
     /* ci sono richieste: compare anche il pulsante per risalire */
-    const rigaSu = document.getElementById("riga-torna-su");
-    if (rigaSu) rigaSu.classList.remove("nascosto");
+    const pulsanteSu = document.getElementById("btn-torna-su");
+    if (pulsanteSu) pulsanteSu.classList.remove("nascosto");
     data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
     elenco.innerHTML = "";
     data.forEach(r => {
