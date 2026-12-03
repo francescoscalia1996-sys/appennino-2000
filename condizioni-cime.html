@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condizioni delle cime — Appennino 2000</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:760px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  h1 { font-size:1.5rem; margin:.2rem 0 .3rem; }
+  .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; line-height:1.5; }
+  .riga-alta { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .nav { text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
+         border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem;
+         background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  .avviso { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+            padding:.8rem .9rem; font-size:.88rem; color:#555; line-height:1.5; margin-bottom:1.2rem; }
+  .avviso.errore { border-color:#e2bcbc; color:#a33; }
+  .filtri { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 .6rem; }
+  .filtri select { font-family:inherit; font-size:.88rem; padding:.45rem .6rem;
+                   border:1px solid #cbbda8; border-radius:10px; background:#fff; color:#222; }
+  .giorno h2 { font-size:.92rem; text-transform:uppercase; letter-spacing:.04em;
+               color:#8a8578; margin:1.2rem 0 .5rem; border-bottom:1px solid var(--bordo);
+               padding-bottom:.3rem; }
+  .nota { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+          padding:.7rem .85rem; margin-bottom:.6rem; }
+  .nota-testa { display:flex; align-items:baseline; justify-content:space-between;
+                gap:.6rem; flex-wrap:wrap; margin-bottom:.25rem; }
+  .nota-cima { font-weight:700; color:#3a2a18; font-size:.98rem; }
+  .nota-dove { color:#8a8578; font-size:.8rem; }
+  .nota-testo { font-size:.92rem; line-height:1.5; margin:.15rem 0 0; white-space:pre-wrap; }
+  .nota-chi { font-size:.8rem; color:#6a6459; margin:.3rem 0 0; }
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
+                  margin:1.6rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
+  .piede-pagina a:hover { text-decoration:underline; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+                   margin:.2rem 0 2rem; line-height:1.5; }
+  .caricando { color:#777; font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="riga-alta">
+  <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
+</div>
+
+<h1>Condizioni delle cime</h1>
+<p class="sotto">Quello che gli escursionisti hanno trovato in montagna: neve, sentieri,
+  acqua, vento. Dalla pi&ugrave; recente alla pi&ugrave; vecchia.</p>
+
+<div class="avviso" id="spiegazione">
+  <b>Come funziona.</b> Le note le scrive chi ha fatto quella cima negli ultimi
+  <b>15 giorni</b>, dentro il diario della cima. Le condizioni sono pubbliche: le legge
+  chiunque abbia un account. Le note private restano di chi le ha scritte e non
+  compaiono qui.
+</div>
+
+<div class="filtri">
+  <select id="f-catena" aria-label="Catena montuosa">
+    <option value="">Tutte le catene</option>
+  </select>
+  <select id="f-periodo" aria-label="Periodo">
+    <option value="7">Ultimi 7 giorni</option>
+    <option value="30">Ultimo mese</option>
+    <option value="0">Tutto</option>
+  </select>
+</div>
+
+<p class="caricando" id="stato">Carico le condizioni…</p>
+<div id="elenco"></div>
+
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+const stato = document.getElementById("stato");
+const elenco = document.getElementById("elenco");
+const fCatena = document.getElementById("f-catena");
+const fPeriodo = document.getElementById("f-periodo");
+
+/* le date a parole: "oggi", "ieri", poi la data intera */
+function quando(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const giorni = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (giorni <= 0) return "oggi";
+  if (giorni === 1) return "ieri";
+  if (giorni < 7) return giorni + " giorni fa";
+  return d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/* il giorno per raggruppare: oggi / ieri / la data */
+function giornoTitolo(iso) {
+  if (!iso) return "Senza data";
+  const d = new Date(iso);
+  const giorni = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (giorni <= 0) return "Oggi";
+  if (giorni === 1) return "Ieri";
+  return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+/* le catene del filtro: si leggono dalle cime, non si scrivono a mano */
+async function caricaCatene() {
+  try {
+    const { data, error } = await DB.from("cime").select("gruppo");
+    if (error) throw error;
+    const catene = [...new Set((data || []).map(c => c.gruppo).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "it"));
+    catene.forEach(nome => {
+      const o = document.createElement("option");
+      o.value = nome; o.textContent = nome;
+      fCatena.appendChild(o);
+    });
+  } catch (e) { /* senza le catene resta "Tutte le catene" */ }
+}
+
+async function carica() {
+  elenco.innerHTML = "";
+  stato.className = "caricando";
+  stato.textContent = "Carico le condizioni…";
+
+  try {
+    /* le condizioni le legge solo chi ha un account */
+    const { data: sess } = await DB.auth.getSession();
+    if (!sess || !sess.session) {
+      stato.className = "avviso errore";
+      stato.textContent = "Per leggere le condizioni devi entrare con il tuo account.";
+      elenco.innerHTML = "<p><a class='nav' href='./index.html'>Accedi dalla Home</a></p>";
+      return;
+    }
+
+    const giorni = Number(fPeriodo.value) || null;
+    const catena = fCatena.value || null;
+    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: giorni, p_catena: catena });
+    if (error) throw error;
+    const righe = data || [];
+
+    if (!righe.length) {
+      stato.textContent = "";
+      elenco.innerHTML = "<p class='caricando'>Nessuna condizione segnalata in questo periodo. " +
+        "Se hai fatto una cima negli ultimi giorni, scrivi come l'hai trovata: il diario " +
+        "della cima si apre dalla Home, col simbolo del libro accanto al nome.</p>";
+      return;
+    }
+
+    stato.textContent = righe.length === 1 ? "1 segnalazione" : righe.length + " segnalazioni";
+
+    /* si raggruppa per giorno: cosi' si vede subito cos'e' di oggi e cosa e' vecchio */
+    const perGiorno = new Map();
+    righe.forEach(r => {
+      const g = giornoTitolo(r.scritto_il);
+      if (!perGiorno.has(g)) perGiorno.set(g, []);
+      perGiorno.get(g).push(r);
+    });
+
+    let html = "";
+    perGiorno.forEach((note, giorno) => {
+      html += "<div class='giorno'><h2>" + esc(giorno) + "</h2>";
+      note.forEach(r => {
+        const chi = r.soprannome ? "@" + r.soprannome : (r.nome_utente || "un escursionista");
+        html += "<div class='nota'>" +
+          "<div class='nota-testa'>" +
+            "<span class='nota-cima'>" + esc(r.nome) + "</span>" +
+            "<span class='nota-dove'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
+          "</div>" +
+          "<p class='nota-testo'>" + esc(r.condizioni) + "</p>" +
+          "<p class='nota-chi'>" + esc(chi) + " · " + esc(quando(r.scritto_il)) + "</p>" +
+        "</div>";
+      });
+      html += "</div>";
+    });
+    elenco.innerHTML = html;
+  } catch (e) {
+    stato.className = "avviso errore";
+    stato.textContent = "Condizioni non leggibili: " + (e.message || e);
+  }
+}
+
+fCatena.onchange = carica;
+fPeriodo.onchange = carica;
+
+caricaCatene();
+carica();
+</script>
+</body>
+</html>

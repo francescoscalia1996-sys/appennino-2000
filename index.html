@@ -193,6 +193,22 @@
   button.mini { padding:.55rem 1.1rem; font-size:.94rem; border-radius:22px; }
 
   /* -------------------------------------------------------------- statistiche */
+  .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+               padding:.8rem .9rem .9rem; margin:0 0 1rem; }
+  .condizioni.nascosto { display:none; }
+  .condizioni-testa { display:flex; align-items:baseline; justify-content:space-between;
+                      gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .condizioni-titolo { font-size:1rem; margin:0; }
+  .condizioni-altro { text-decoration:none; font-size:.86rem; font-weight:600; color:#7a5230; }
+  .condizioni-altro:hover { text-decoration:underline; }
+  .condizioni-nota { font-size:.86rem; color:#6a6459; margin:.2rem 0 0; }
+  .c-riga { display:flex; gap:.5rem; align-items:baseline; padding:.45rem 0;
+            border-bottom:1px solid #f0ece1; font-size:.9rem; }
+  .c-riga:last-child { border-bottom:0; }
+  .c-cima { font-weight:600; color:#3a2a18; flex:none; }
+  .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
+  .c-testo { flex:1; min-width:0; color:#333; }
+  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
   .statistiche { background:#fff; border:1px solid #e8e4da; border-radius:16px;
                  padding:1.1rem 1.15rem 1.15rem; margin:0 0 1.3rem;
                  box-shadow:0 1px 3px rgba(40,40,30,.04); }
@@ -605,6 +621,7 @@
         </a>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
+        <button type="button" id="m-copia" title="Scarica un file con le tue cime spuntate, da conservare come copia">&#128190; Salva una copia delle tue cime</button>
         <button type="button" id="m-esci" title="Chiudi la sessione su questo dispositivo">Esci</button>
       </div>
     </span>
@@ -620,6 +637,16 @@
     <div class="attesa-spinner"></div>
     <p>Carico le tue cime…</p>
   </div>
+
+  <!-- le condizioni delle cime, segnalate dagli utenti negli ultimi tre giorni -->
+  <section class="condizioni" id="condizioni">
+    <div class="condizioni-testa">
+      <h2 class="condizioni-titolo">Ultime condizioni sulle cime</h2>
+      <a class="condizioni-altro" id="condizioni-altro" href="./condizioni-cime.html">Vedi altro &#8594;</a>
+    </div>
+    <div id="condizioni-elenco"></div>
+    <p class="condizioni-nota" id="condizioni-nota" class="nascosto"></p>
+  </section>
 
   <section class="statistiche" id="statistiche">
     <h2 class="stat-titolo">Statistiche</h2>
@@ -651,11 +678,6 @@
     </div>
   </section>
 
-  <div class="azioni" id="azioni">
-    <button id="btn-esporta" title="Scarica un file .json con le tue cime spuntate, da conservare come copia">Esporta spunte (file .json)</button>
-    <button id="btn-importa" title="Carica un file .json esportato da qui e rimette le tue spunte">Importa spunte (file .json)</button>
-    <input type="file" id="file-spunte" accept=".json,application/json" hidden>
-  </div>
 
   <section id="sezione-utenti" class="nascosto">
     <h2>Cerca utente</h2>
@@ -748,6 +770,21 @@
     <div class="barra">
       <button type="button" id="seg-invia" title="Manda la segnalazione a chi cura l'app" class="principale">Invia la segnalazione</button>
       <button type="button" id="seg-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- -------------------------------------- salva una copia delle tue cime -->
+<div id="finestra-copia" class="velo nascosto">
+  <div class="finestra">
+    <h3>Salva una copia delle tue cime</h3>
+    <p class="aiuto">Scarichi un file con tutte le cime che hai spuntato, con le date. Tienilo
+    da parte: ti serve se cambi telefono o se qualcosa va storto. È una lettura sola, non
+    cambia niente qui dentro.</p>
+    <p id="copia-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
+      <button type="button" id="copia-chiudi">Chiudi</button>
     </div>
   </div>
 </div>
@@ -1646,7 +1683,10 @@ document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
 });
 
 /* ------------------------------------------------- esporta / importa / scheda */
-$("btn-esporta").onclick = () => {
+/* ------------------------------------------------------ salva una copia */
+/* l'esportazione: scrive il file con le cime spuntate. Non tocca il database:
+   legge quello che la pagina ha gia' in memoria. */
+function esportaSpunte() {
   const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
   const blob = new Blob([dati], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1655,37 +1695,34 @@ $("btn-esporta").onclick = () => {
   a.download = "appennino-2000-" + oggiISO() + ".json";
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
-  avviso(`Esportate ${spunte.size} cime nel file ${a.download}`, "ok");
-};
+  return a.download;
+}
 
-const campoFile = $("file-spunte");
-$("btn-importa").onclick = () => campoFile.click();
+$(function () {
+  const finestra = document.getElementById("finestra-copia");
+  const avviso = document.getElementById("copia-avviso");
+  if (!finestra) return;
 
-campoFile.onchange = async () => {
-  const file = campoFile.files && campoFile.files[0];
-  if (!file) return;
-  try {
-    const dati = JSON.parse(await file.text());
-    if (!Array.isArray(dati)) throw new Error("formato inatteso");
-    const righe = [];
-    dati.forEach(d => {
-      if (typeof d === "number") {                       // vecchio formato del file originale
-        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
-      } else if (d && typeof d.id === "number") {
-        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
+  $("m-copia").onclick = () => {
+    chiudiMenu();
+    if (avviso) { avviso.textContent = ""; avviso.className = "avviso"; }
+    finestra.classList.remove("nascosto");
+  };
+  document.getElementById("copia-chiudi").onclick = () => finestra.classList.add("nascosto");
+  finestra.onclick = e => { if (e.target === finestra) finestra.classList.add("nascosto"); };
+  document.getElementById("copia-scarica").onclick = () => {
+    try {
+      const nome = esportaSpunte();
+      if (avviso) {
+        avviso.textContent = "Fatto: " + spunte.size + " cime nel file " + nome;
+        avviso.className = "avviso ok";
       }
-    });
-    if (!righe.length) throw new Error("nessuna spunta riconosciuta");
-    const { error } = await DB.from("spunte").upsert(righe, { onConflict: "user_id,cima_id" });
-    if (error) throw error;
-    await caricaSpunte();
-    render();
-    avviso(`Importate ${righe.length} cime da ${file.name}`, "ok");
-  } catch (e) {
-    avviso("File non valido: serve un file esportato da Appennino 2000.", "errore");
-  }
-  campoFile.value = "";
-};
+    } catch (e) {
+      if (avviso) { avviso.textContent = "Non riesco a preparare il file: " + (e.message || e); avviso.className = "avviso errore"; }
+    }
+  };
+}());
+
 
 async function sincronizza() {
   avvisoStato("Sincronizzazione…");
@@ -1696,6 +1733,48 @@ async function sincronizza() {
   } catch (e) {
     avvisoStato("Sincronizzazione non riuscita: " + traduciErrore(e.message), "errore");
   }
+}
+
+/* --------------------------------------------- le condizioni, in home
+   Si mostrano le segnalazioni degli ultimi TRE GIORNI. Se non ce ne sono,
+   la fascia sparisce: meglio del vuoto con un titolo sopra.
+   La pagina completa (condizioni-cime.html) ha tutto il resto. */
+async function caricaCondizioni() {
+  const fascia = document.getElementById("condizioni");
+  const elenco = document.getElementById("condizioni-elenco");
+  const nota = document.getElementById("condizioni-nota");
+  if (!fascia || !elenco) return;
+  try {
+    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 3, p_catena: null });
+    if (error) throw error;
+    const righe = data || [];
+    if (!righe.length) { fascia.classList.add("nascosto"); return; }
+    elenco.innerHTML = righe.slice(0, 4).map(r =>
+      "<div class='c-riga'>" +
+        "<span class='c-cima'>" + esc(r.nome) + "</span>" +
+        "<span class='c-catena'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
+        "<span class='c-testo'>" + esc(r.condizioni) + "</span>" +
+        "<span class='c-quando'>" + daQuanto(r.scritto_il) + "</span>" +
+      "</div>").join("");
+    if (nota) {
+      nota.textContent = righe.length > 4
+        ? "E altre " + (righe.length - 4) + " negli ultimi tre giorni."
+        : "";
+    }
+    fascia.classList.remove("nascosto");
+  } catch (e) {
+    /* senza la funzione del database, la fascia resta nascosta e la home e' come prima */
+    fascia.classList.add("nascosto");
+  }
+}
+
+/* "oggi", "ieri", "3 giorni fa": si dice a parole, non con la data */
+function daQuanto(iso) {
+  if (!iso) return "";
+  const giorni = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (giorni <= 0) return "oggi";
+  if (giorni === 1) return "ieri";
+  return giorni + " giorni fa";
 }
 
 /* ------------------------------------------------------------------ avvio */
@@ -1730,6 +1809,8 @@ async function entra(utenteLoggato) {
 
   /* le richieste di amicizia da rispondere: il pallino sul pulsante del menu */
   controllaRichieste();
+  /* le condizioni delle cime: si caricano per conto loro, senza fermare il resto */
+  caricaCondizioni();
 
   /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
      Se fallisce non succede nulla: l'app funziona lo stesso. */
