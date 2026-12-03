@@ -33,6 +33,11 @@
   .giorno .t { font-size:.86rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .giorno .t .min { font-weight:400; color:var(--chiaro); }
   .giorno .p { font-size:.68rem; color:#8a7a66; min-height:.95em; }
+  .giorno .v { font-size:.7rem; font-variant-numeric:tabular-nums; color:#4a6b8a;
+               margin-top:.15rem; white-space:nowrap; }
+  .giorno .v .u { font-size:.6rem; color:#7d8fa0; }
+  .giorno .v .raff { color:#8a7a66; }
+  .giorno .v.forte { color:#a33; font-weight:700; }
   .giorno.oggi { background:#f2ece3; border-color:#ddcdb8; }
   .carico, .vuoto { color:#8a7a66; font-size:.85rem; margin:.2rem 0; }
   .griglia-portali { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -49,6 +54,8 @@
     .giorno .i { font-size:1.1rem; }
     .giorno .g { font-size:.66rem; }
     .giorno .p { font-size:.62rem; }
+    .giorno .v { font-size:.6rem; }
+    .giorno .v .u { display:none; }
     body { padding:.9rem .6rem 3rem; }
     .griglia-portali a { font-size:.84rem; padding:.42rem .8rem; }
   }
@@ -136,6 +143,8 @@ const ICONE = {
   95:"&#9928;&#65039;", 96:"&#9928;&#65039;", 99:"&#9928;&#65039;"
 };
 const GIORNI = ["dom","lun","mar","mer","gio","ven","sab"];
+/* da dove arriva il vento: 8 direzioni. La freccia punta dove va il vento. */
+const FRECCE = ["\u2193","\u2199","\u2190","\u2196","\u2191","\u2197","\u2192","\u2198"];
 
 function icona(codice) { return ICONE[codice] || "&#9925;"; }
 
@@ -143,7 +152,9 @@ async function caricaCima(box) {
   const lat = box.dataset.lat, lon = box.dataset.lon;
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
               "&longitude=" + lon +
-              "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+              "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
+              "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max," +
+              "wind_direction_10m_dominant" +
               "&timezone=Europe%2FRome&forecast_days=5";
   const prev = box.querySelector(".previsione");
   try {
@@ -161,11 +172,27 @@ async function caricaCima(box) {
                    ? g.precipitation_probability_max[i] + "%" : "";
       const max = Math.round(g.temperature_2m_max[i]);
       const min = Math.round(g.temperature_2m_min[i]);
+      /* il vento: quanto soffia e quanto arriva a raffica. Sono i due numeri
+         che in cresta contano piu' della temperatura. */
+      const vento = (g.wind_speed_10m_max && g.wind_speed_10m_max[i] != null)
+                    ? Math.round(g.wind_speed_10m_max[i]) : null;
+      const raffica = (g.wind_gusts_10m_max && g.wind_gusts_10m_max[i] != null)
+                    ? Math.round(g.wind_gusts_10m_max[i]) : null;
+      /* la freccia dice da dove arriva il vento */
+      const gradi = (g.wind_direction_10m_dominant && g.wind_direction_10m_dominant[i] != null)
+                    ? g.wind_direction_10m_dominant[i] : null;
+      const freccia = (gradi == null) ? "" : FRECCE[Math.round(gradi / 45) % 8];
+      /* il vento forte si segnala: oltre 40 km/h e' aria da cresta */
+      const forte = (vento != null && vento >= 40) ? " forte" : "";
       html += '<div class="giorno' + (i === 0 ? " oggi" : "") + '">' +
                 '<div class="g">' + nome + '</div>' +
                 '<div class="i">' + icona(g.weather_code[i]) + '</div>' +
                 '<div class="t">' + max + '&#176; <span class="min">' + min + '&#176;</span></div>' +
                 '<div class="p">' + prob + '</div>' +
+                '<div class="v' + forte + '">' +
+                  (vento == null ? "" : freccia + " " + vento + '<span class="u"> km/h</span>' +
+                    (raffica == null ? "" : '<span class="raff"> &#8599;' + raffica + '</span>')) +
+                '</div>' +
               '</div>';
     }
     prev.innerHTML = html;
