@@ -68,6 +68,8 @@
   .richieste-app #notifiche-elenco { display:flex; flex-direction:column; gap:.6rem; }
   .richieste-app .notifica { padding:.6rem .1rem; }
   .menu-notifiche .vuoto { margin:.15rem 0; }
+  a.link-profili { color:#7a5230; font-weight:700; text-decoration:underline; }
+  a.link-profili:hover { color:#5c3d21; }
   .menu-notifiche .vuoto.piccolo { font-size:.82rem; color:#8a7a66; line-height:1.4;
                                    margin-top:.35rem; }
   .notifica .pulsanti-notifica { display:flex; gap:.45rem; }
@@ -627,7 +629,7 @@
   </section>
 
   <p class="riga-collegamenti">
-    <button type="button" id="btn-torna-su" class="nascosto"
+    <button type="button" id="btn-torna-su"
             title="Torna all'inizio della pagina">
       &#8593; Torna all&#8217;inizio
     </button>
@@ -1090,12 +1092,15 @@ async function mostraNotifiche() {
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
          situazione e dove si va per cercare qualcuno */
+      /* il pulsante serve anche qui: la sezione sta in fondo alla pagina,
+         quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
-      if (rigaSu) rigaSu.classList.add("nascosto");
+      if (rigaSu) rigaSu.classList.remove("nascosto");
       elenco.innerHTML =
         "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
         "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
-        "Puoi cercare escursionisti in <b>Profili pubblici</b>.</p>";
+        "Puoi cercare montanari in " +
+        "<a href='./profili.html' class='link-profili'>Profili pubblici</a>.</p>";
       return;
     }
 
@@ -1936,6 +1941,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
