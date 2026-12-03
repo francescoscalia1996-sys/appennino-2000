@@ -499,7 +499,7 @@
               <path d="M15.5 8.5h-2V7.2c0-.6.4-.8.7-.8h1.3V4.1L13.9 4c-2 0-3.1 1.4-3.1 3v1.5H9v2.6h1.8V20h3v-8.9h2.1l.6-2.6z"/>
             </svg>
           </span>
-          Appennino 2000
+          Gruppo Facebook
         </a>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
@@ -584,29 +584,21 @@
     <span class="leg-viet"><i></i>Riserva integrale o vietata</span>
   </div>
 
+  <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
+       La campanella porta qui, sotto l'ultima catena. -->
   <section id="sezione-richieste" class="richieste-app">
     <h2 class="notifiche-titolo">&#128276; Richieste di amicizia</h2>
     <div id="notifiche-elenco"></div>
   </section>
 
-  <!-- il pulsante per tornare in cima: sta accanto alle richieste, cosi'
-       dopo aver risposto non si deve scorrere a mano fino in alto -->
   <p class="riga-collegamenti">
-    <a class="collegamento-esterno" href="https://www.facebook.com/groups/1696994639104672"
-       target="_blank" rel="noopener"
-       title="Apri il gruppo Appennino 2000 su Facebook">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="#1877f2" aria-hidden="true">
-        <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9
-                 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7
-                 A10 10 0 0 0 22 12z"/>
-      </svg>
-      Gruppo Facebook &#8599;
-    </a>
     <button type="button" id="btn-torna-su" class="nascosto"
             title="Torna all'inizio della pagina">
       &#8593; Torna all&#8217;inizio
     </button>
   </p>
+
+  
 
   <span class="campo-con-x">
     <input type="text" id="cerca" inputmode="search" autocomplete="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Cerca una cima o un gruppo...">
@@ -907,6 +899,21 @@ btnImp.onclick = (e) => {
 /* un clic fuori dal menu lo chiude */
 /* UN SOLO gestore per il tocco fuori: chiude sempre entrambe le tendine.
    Prima ce n'erano due, e il secondo non toccava l'ingranaggio. */
+/* all'apertura della pagina, e a ogni accesso, le tendine sono CHIUSE.
+   Il menu non deve mai comparire da solo: lo apre solo il tocco. */
+function assicuraTendineChiuse() {
+  ["menu-impostazioni", "menu-notifiche"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("nascosto");
+  });
+  const bi = document.getElementById("btn-ingranaggio");
+  const bc = document.getElementById("btn-campanello");
+  if (bi) bi.setAttribute("aria-expanded", "false");
+  if (bc) bc.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("DOMContentLoaded", assicuraTendineChiuse);
+window.addEventListener("pageshow", assicuraTendineChiuse);
+
 function chiudiTutteLeTendine() {
   const mi = document.getElementById("menu-impostazioni");
   const mn = document.getElementById("menu-notifiche");
@@ -1066,9 +1073,22 @@ async function mostraNotifiche() {
       /* i nomi si chiedono a parte, per identificativo, SENZA filtro sul
          profilo pubblico: chi ti manda una richiesta si e' fatto conoscere,
          quindi il suo nome si mostra anche se il profilo e' privato. */
+      /* si prova PRIMA la funzione del database, che legge i nomi anche
+         quando il profilo di chi manda la richiesta e' privato: la lettura
+         diretta, sulle regole di sicurezza, non passa. */
+      let preso = false;
+      try {
+        const { data: viaFn } = await DB.rpc("nomi_di", { ids: idChi });
+        (viaFn || []).forEach(x => {
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          if (n) { nomi[x.id] = c ? (n + " " + c).trim() : n; preso = true; }
+        });
+      } catch (e) { /* la funzione non c'e': si prova la lettura diretta */ }
+
       const { data: prof, error: eProf } = await DB.from("profili")
         .select("id, nome, cognome").in("id", idChi);
-      if (eProf) {
+      if (eProf || !preso) {
         /* se la lettura diretta non basta, si usa la funzione del database,
            che legge i profili senza dipendere dalle regole di sicurezza */
         const { data: viaFn } = await DB.rpc("nomi_di", { ids: idChi });
