@@ -328,6 +328,19 @@ async function leggiMieFatte() {
 
 /* le cime che mancano a tutti e due: quelle che si possono fare insieme */
 async function bloccoComuniHTML(soprannome, suo) {
+  /* il mio soprannome: si legge adesso. Prima ci si fidava di quello in memoria,
+     e se era vuoto la funzione non trovava nessuno e tornava un elenco vuoto. */
+  if (!mioSop) {
+    try {
+      const { data: sess } = await DB.auth.getSession();
+      const io = sess && sess.session && sess.session.user;
+      if (io) {
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", io.id).maybeSingle();
+        mioSop = ((mio && mio.soprannome) || "").trim();
+      }
+    } catch (e) { /* resta vuoto: si dice sotto che non si riesce */ }
+  }
   if (!mioSop) return "";
   try {
     /* le cime restanti a tutti e due: le calcola il database con i due soprannomi */
@@ -389,7 +402,11 @@ async function apriConfronto(soprannome) {
     if (mieiDati) {
       try {
         blocco = await bloccoComuniHTML(soprannome, suo);
-        if (!blocco) erroreComuni = "nessuna cima in comune in questo momento";
+        if (!blocco) {
+          erroreComuni = mioSop
+            ? "l'elenco non e' arrivato dal database"
+            : "il tuo profilo non ha un soprannome";
+        }
       } catch (e) { erroreComuni = (e && e.message) ? e.message : String(e); }
     }
 
