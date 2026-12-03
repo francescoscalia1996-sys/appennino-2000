@@ -61,6 +61,12 @@
     .griglia-portali a { font-size:.84rem; padding:.42rem .8rem; }
   }
   .portali-blocco { margin-bottom:1.6rem; }
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
+                  margin:.4rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
+  .piede-pagina a:hover { text-decoration:underline; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+                   margin:.2rem 0 2rem; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -210,5 +216,11 @@ const visibili = tutte.filter(b => b.getBoundingClientRect().top < 1600);
 visibili.forEach(caricaCima);
 setTimeout(() => tutte.filter(b => !visibili.includes(b)).forEach(caricaCima), 900);
 </script>
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
 </html>
