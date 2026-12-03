@@ -60,6 +60,9 @@
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
   .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
+  .menu-notifiche .vuoto { margin:.15rem 0; }
+  .menu-notifiche .vuoto.piccolo { font-size:.82rem; color:#8a7a66; line-height:1.4;
+                                   margin-top:.35rem; }
   .notifica .pulsanti-notifica { display:flex; gap:.45rem; }
   .notifica .pulsanti-notifica button { flex:1; }
   .notifica button { flex:none; }
@@ -987,7 +990,12 @@ async function mostraNotifiche() {
     if (error) throw error;
 
     if (!data || !data.length) {
-      elenco.innerHTML = "<p class='vuoto'>Nessuna richiesta da rispondere.</p>";
+      /* la tendina resta aperta anche senza richieste: dice com'e' la
+         situazione e dove si va per cercare qualcuno */
+      elenco.innerHTML =
+        "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
+        "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
+        "Puoi cercare escursionisti in <b>Profili pubblici</b>.</p>";
       return;
     }
 
