@@ -276,6 +276,20 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 
 </main>
 
+<div id="finestra-copia" class="velo nascosto">
+  <div class="finestra">
+    <h3>Salva una copia delle tue cime</h3>
+    <p class="aiuto">Scarichi un file con tutte le cime che hai spuntato, con le date. Tienilo
+    da parte: ti serve se cambi telefono o se qualcosa va storto. È una lettura sola, non
+    cambia niente qui dentro.</p>
+    <p id="copia-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
+      <button type="button" id="copia-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
@@ -626,19 +640,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<div id="finestra-copia" class="velo nascosto">
-  <div class="finestra">
-    <h3>Salva una copia delle tue cime</h3>
-    <p class="aiuto">Scarichi un file con tutte le cime che hai spuntato, con le date. Tienilo
-    da parte: ti serve se cambi telefono o se qualcosa va storto. È una lettura sola, non
-    cambia niente qui dentro.</p>
-    <p id="copia-avviso" class="avviso"></p>
-    <div class="barra">
-      <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
-      <button type="button" id="copia-chiudi">Chiudi</button>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>
