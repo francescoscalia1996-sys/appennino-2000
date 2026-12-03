@@ -80,6 +80,8 @@
     pointer-events:none; visibility:hidden; height:0; overflow:hidden;
   }
   .menu-notifiche, .menu-impostazioni { flex:none; }
+  .richieste-app { background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+                   padding:.9rem 1rem; margin:0 0 1.2rem; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
   /* la riga va a CAPO: la frase sopra, i due pulsanti sotto larghi uguali.
@@ -467,10 +469,6 @@
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
-        <p class="notifiche-titolo">Richieste di amicizia</p>
-        <div id="notifiche-elenco"></div>
-      </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -556,7 +554,12 @@
 
   <div id="blocco-elenco">
   <h2>Le cime fatte per catena montuosa</h2>
-  <div id="gruppi" class="gruppi"></div>
+  <section id="sezione-richieste" class="richieste-app">
+  <h2 class="notifiche-titolo">Richieste di amicizia</h2>
+  <div id="notifiche-elenco"></div>
+</section>
+
+<div id="gruppi" class="gruppi"></div>
 
   <h2>Legenda</h2>
   <div class="legenda">
@@ -831,7 +834,13 @@ $("btn-google").onclick = async () => {
 
 /* ------------------------------------------------------- l'ingranaggio */
 const menuImp = $("menu-impostazioni");
-$("btn-campanello").onclick = (e) => { e.stopPropagation(); mostraNotifiche(); };
+$("btn-campanello").onclick = (e) => {
+  e.stopPropagation();
+  /* il campanello non apre piu' una tendina: porta alla sezione delle richieste */
+  const sez = document.getElementById("sezione-richieste");
+  if (sez) sez.scrollIntoView({ behavior: "smooth", block: "center" });
+  mostraNotifiche();
+};
 
 const btnImp = $("btn-ingranaggio");
 
@@ -976,29 +985,11 @@ function traduciErrore(m) {
 
 /* la tendina delle notifiche: le richieste di amicizia, con accetta o rifiuta */
 async function mostraNotifiche() {
-  const box = document.getElementById("menu-notifiche");
+  /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
-  if (!box || !elenco) return;
-
-  /* si apre come la tendina dell'ingranaggio: si tocca il campanello per
-     aprirla, e si richiude toccandolo di nuovo o toccando fuori */
-  if (!box.classList.contains("nascosto")) {
-    box.classList.add("nascosto");
-    const b = document.getElementById("btn-campanello");
-    if (b) b.setAttribute("aria-expanded", "false");
-    return;
-  }
-  box.classList.remove("nascosto");
-  const bottoneCamp = document.getElementById("btn-campanello");
-  if (bottoneCamp) bottoneCamp.setAttribute("aria-expanded", "true");
-  /* l'ingranaggio si chiude: due tendine aperte insieme no */
-  const impAperto = document.getElementById("menu-impostazioni");
-  if (impAperto && !impAperto.classList.contains("nascosto")) {
-    impAperto.classList.add("nascosto");
-    const bi = document.getElementById("btn-ingranaggio");
-    if (bi) bi.setAttribute("aria-expanded", "false");
-  }
+  if (!elenco) return;
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
+
 
   try {
     /* si chiedono i dati di CHI HA MANDATO la richiesta: senza, resta
@@ -1839,5 +1830,6 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
