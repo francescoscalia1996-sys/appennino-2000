@@ -179,17 +179,14 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
-
-  <label for="cognome">Cognome (obbligatorio)</label>
-  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
+  <label for="nome">Nome e cognome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome Cognome">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
   della tua pagina. Compaiono solo lettere e numeri minuscoli. Sulla pagina si legge comunque
   il tuo nome e cognome.</p>
-  <input type="text" id="soprannome" placeholder="" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <input type="text" id="soprannome" placeholder="per esempio: francescoscalia" autocapitalize="off" autocomplete="off" spellcheck="false">
   <p class="aiuto" id="stato-soprannome"></p>
 
   <label for="regione">Regione di residenza (facoltativa)</label>
@@ -253,6 +250,7 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
+  <p id="avviso-privato" class="avviso-privato nascosto"></p>
 
 </main>
 
@@ -420,11 +418,12 @@ async function carica() {
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
     $("nome").value = data.nome || "";
-    $("cognome").value = data.cognome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
+    /* il profilo e' pubblico: l'avviso di prima non serve piu' */
+    if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
     $("mostra-vietate").checked = data.mostra_vietate !== false;
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
@@ -442,9 +441,7 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  const cognome = $("cognome").value.trim();
-  if (!nome) { avviso("Il nome e' obbligatorio.", "errore"); return; }
-  if (!cognome) { avviso("Il cognome e' obbligatorio.", "errore"); return; }
+  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
   $("salva").disabled = true;
 
   avviso("Salvo...");
@@ -459,7 +456,6 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
-    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
@@ -478,8 +474,46 @@ $("salva").onclick = async () => {
 
 $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
-  window.location.href = "./profilo-pubblico.html" + (s ? "?u=" + encodeURIComponent(s) : "");
+  /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
+     prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
+  if (!$("pubblico").checked) {
+    mostraAvvisoPrivato();
+    return;
+  }
+  if (!s) {
+    mostraAvviso("Scegli un soprannome e salva, poi la tua pagina sarà raggiungibile.", "errore");
+    return;
+  }
+  window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
 };
+
+/* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
+function mostraAvvisoPrivato() {
+  const p = $("avviso-privato");
+  if (!p) return;
+  p.innerHTML = "Il tuo profilo è privato: solo tu lo vedi. Per farlo vedere agli altri " +
+    "spunta «Rendi pubblico il profilo» e premi «Salva il profilo».";
+  p.className = "avviso-privato errore";
+  p.classList.remove("nascosto");
+  /* la casella si accende, cosi' si vede dove intervenire */
+  const c = document.getElementById("pubblico");
+  if (c) {
+    const etichetta = c.closest("label");
+    if (etichetta) {
+      etichetta.classList.add("da-spuntare");
+      setTimeout(() => etichetta.classList.remove("da-spuntare"), 2400);
+    }
+  }
+}
+
+/* gli altri avvisi brevi di questa pagina */
+function mostraAvviso(testo, tipo) {
+  const p = $("avviso-privato");
+  if (!p) return;
+  p.textContent = testo;
+  p.className = "avviso-privato " + (tipo || "");
+  p.classList.remove("nascosto");
+}
 /* cambiare la password: due campi, che devono coincidere */
 
 /* eliminare l'account: doppia conferma, poi si cancellano spunte, foto, profilo e utente */
