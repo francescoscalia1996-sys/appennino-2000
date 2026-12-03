@@ -484,6 +484,10 @@
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
   .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
   dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
+  .scelte-condizioni { display:flex; flex-wrap:wrap; gap:.4rem .9rem; margin:.3rem 0 .6rem; }
+  .scelte-condizioni label { display:inline-flex; align-items:center; gap:.35rem;
+                             font-size:.9rem; color:#4a3524; font-weight:600; }
+  .scelte-condizioni input { margin:0; }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
 </head>
@@ -774,7 +778,20 @@
   <input type="date" id="d-data">
   <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni attuali (le vedono tutti)</label>
+  <p class="aiuto-data">Scrivi come hai trovato la cima: le condizioni si vedono nella pagina
+  delle condizioni, e le legge chiunque abbia un account. Se hai fatto questa cima da pi&ugrave; di
+  15 giorni, la nota non si pu&ograve; pi&ugrave; aggiornare.</p>
+  <div class="scelte-condizioni" id="d-scelte">
+    <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
+    <label><input type="checkbox" value="sentiero libero"> Sentiero libero</label>
+    <label><input type="checkbox" value="sentiero chiuso"> Sentiero chiuso</label>
+    <label><input type="checkbox" value="acqua presente"> Acqua presente</label>
+  </div>
+  <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
+
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note private (facoltative)</label>
+  <p class="aiuto-data">Restano solo tue: non compaiono da nessuna parte nel sito.</p>
   <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
@@ -1337,18 +1354,30 @@ async function controllaRichieste() {
 }
 
 async function caricaSpunte() {
-  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, condizioni, invernale");
   if (error) throw error;
-  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni, invernale: !!r.invernale }]));
 }
 
-async function salvaSpunta(cimaId, fattaIl, note, invernale) {
-  const { error } = await DB.from("spunte").upsert(
-    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
-    { onConflict: "user_id,cima_id" }
-  );
+async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni) {
+  /* le condizioni si scrivono solo se la cima e' stata fatta negli ultimi 15 giorni:
+     e' la stessa regola del database, e qui si rispetta senza provarci inutilmente */
+  const testo = (condizioni || "").trim() || null;
+  const riga = {
+    user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl,
+    note: note || null, invernale: !!invernale
+  };
+  if (testo) {
+    riga.condizioni = testo;
+    riga.condizioni_il = new Date().toISOString();
+  }
+  const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
   if (error) throw error;
-  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
+  const prima = spunte.get(cimaId) || {};
+  spunte.set(cimaId, {
+    fatta_il: fattaIl, note: note || null, invernale: !!invernale,
+    condizioni: testo || prima.condizioni || null
+  });
 }
 
 async function cancellaSpunta(cimaId) {
@@ -1416,6 +1445,38 @@ function apriDiario(cimaId) {
   $("d-data").value = (esistente && esistente.fatta_il) || "";
   $("d-note").placeholder = "Compagni, tempo, via seguita…";
   $("d-note").value = (esistente && esistente.note) || "";
+
+  /* le condizioni pubbliche: il testo e le quattro scelte rapide */
+  const cond = (esistente && esistente.condizioni) || "";
+  const caselle = document.querySelectorAll("#d-scelte input");
+  const testoLibero = cond.replace(/^(Neve|Sentiero libero|Sentiero chiuso|Acqua presente)(,\s*|\s*·\s*)*/g, "").trim();
+  caselle.forEach(c => { c.checked = cond.includes(c.value); });
+  $("d-condizioni").value = cond && !testoLibero ? "" : testoLibero;
+  $("d-condizioni").placeholder = "Neve dai 1800 in su, sentiero libero fino al rifugio…";
+
+  /* se la cima e' stata fatta da piu' di 15 giorni, le condizioni non si aggiornano piu':
+     e' la regola del database, quindi lo si dice invece di far fallire il salvataggio */
+  const troppoTempo = !!(esistente && esistente.fatta_il &&
+    (Date.now() - new Date(esistente.fatta_il).getTime()) > 15 * 86400000);
+  const bloccoCond = document.getElementById("d-scelte");
+  [bloccoCond, $("d-condizioni")].forEach(el => {
+    if (!el) return;
+    el.disabled = troppoTempo;
+    el.style.opacity = troppoTempo ? ".55" : "1";
+  });
+  let notaTempo = document.getElementById("d-nota-tempo");
+  if (troppoTempo) {
+    if (!notaTempo) {
+      notaTempo = document.createElement("p");
+      notaTempo.id = "d-nota-tempo";
+      notaTempo.className = "aiuto-data";
+      $("d-condizioni").parentNode.insertBefore(notaTempo, $("d-condizioni"));
+    }
+    notaTempo.textContent = "Questa cima l'hai fatta piu' di 15 giorni fa: le condizioni non si possono piu' aggiornare. Le note private invece si.";
+  } else if (notaTempo) {
+    notaTema = null; notaTempo.remove();
+  }
+
   $("dialog-diario").showModal();
 }
 
@@ -1426,13 +1487,23 @@ $("d-mappa").onclick = () => {
   window.location.href = "./mappa.html?cima=" + cimaInModifica;
 };
 
+/* le condizioni: le quattro scelte rapide messe davanti, poi il testo libero */
+function condizioniDalDiario() {
+  const scelte = [...document.querySelectorAll("#d-scelte input:checked")].map(c => c.value);
+  const testo = $("d-condizioni").value.trim();
+  const pezzi = [];
+  if (scelte.length) pezzi.push(scelte.join(", "));
+  if (testo) pezzi.push(testo);
+  return pezzi.join(" — ");
+}
+
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
-async function salvaCima(cimaId, data, note, invernale, etichetta) {
+async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
   $("dialog-diario").close();
   cimaInModifica = null;
   try {
     /* data vuota = nessuna data salvata (null), non "oggi" */
-    await salvaSpunta(cimaId, data || null, note || "", invernale);
+    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -1445,10 +1516,11 @@ $("d-salva").onclick = () => {
   const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
   const inv = $("d-invernale").checked;
   const note = $("d-note").value.trim();
+  const condizioni = condizioniDalDiario();
   const etichetta = data
     ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
     : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
-  salvaCima(cimaInModifica, data, note, inv, etichetta);
+  salvaCima(cimaInModifica, data, note, inv, etichetta, condizioni);
 };
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
