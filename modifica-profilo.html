@@ -122,6 +122,19 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
+          display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .velo.nascosto { display:none; }
+  .finestra { background:#fff; border-radius:14px; padding:1.1rem 1.2rem 1rem;
+              max-width:420px; width:100%; max-height:88vh; overflow-y:auto;
+              box-shadow:0 12px 34px rgba(60,40,20,.3); }
+  .finestra h3 { margin:0 0 .4rem; font-size:1.15rem; }
+  .finestra .aiuto { font-size:.9rem; color:#555; line-height:1.5; margin:.2rem 0 .6rem; }
+  .finestra .barra { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem; }
+  .finestra .barra button { padding:.5rem .95rem; font-family:inherit; font-size:.9rem;
+                            font-weight:600; border-radius:20px; border:1px solid #b9a48c;
+                            background:#f7f1e8; color:#4a3524; cursor:pointer; }
+  .finestra .barra button.principale { border-color:#7a5230; background:#7a5230; color:#fff; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
                  gap:.6rem; flex-wrap:wrap; position:relative; }
   .barra-imp { position:relative; }
@@ -298,6 +311,7 @@ if (btnImp && menuImp) {
   document.getElementById("m-elimina").onclick  = () => { window.location.href = "./elimina-account.html"; };
   document.getElementById("m-scheda").onclick   = () => { window.location.href = "./scheda-viaggio.html"; };
   document.getElementById("m-copia").onclick    = () => apriCopia();
+  collegaCopia();
   document.getElementById("m-esci").onclick     = async () => {
     await DB.auth.signOut();
     window.location.replace("./index.html");
@@ -542,6 +556,55 @@ function mostraAvviso(testo, tipo) {
   p.classList.remove("nascosto");
 }
 /* cambiare la password: due campi, che devono coincidere */
+
+/* ------------------------------------------- salva una copia delle tue cime
+   La finestra spiega cosa fa il file e lo prepara. Il file si legge dal database:
+   ognuno scarica le sue spunte, e nient'altro. */
+function apriCopia() {
+  const f = document.getElementById("finestra-copia");
+  const a = document.getElementById("copia-avviso");
+  if (!f) return;
+  if (a) { a.textContent = ""; a.className = "avviso"; }
+  f.classList.remove("nascosto");
+}
+
+function chiudiCopia() {
+  const f = document.getElementById("finestra-copia");
+  if (f) f.classList.add("nascosto");
+}
+
+function collegaCopia() {
+  const f = document.getElementById("finestra-copia");
+  if (!f) return;
+  const a = document.getElementById("copia-avviso");
+  document.getElementById("copia-chiudi").onclick = chiudiCopia;
+  f.onclick = e => { if (e.target === f) chiudiCopia(); };
+
+  document.getElementById("copia-scarica").onclick = async () => {
+    try {
+      if (!utente) throw new Error("devi essere collegato");
+      const { data, error } = await DB.from("spunte")
+        .select("cima_id, fatta_il, note, invernale").eq("user_id", utente.id);
+      if (error) throw error;
+      const righe = data || [];
+      if (!righe.length) throw new Error("non hai ancora spuntato nessuna cima");
+
+      const testo = JSON.stringify(righe.map(r => ({
+        id: r.cima_id, fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale
+      })), null, 1);
+      const blob = new Blob([testo], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const oggi = new Date().toISOString().slice(0, 10);
+      link.href = url; link.download = "appennino-2000-" + oggi + ".json";
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(url);
+      if (a) { a.textContent = "Fatto: " + righe.length + " cime nel file " + link.download; a.className = "avviso ok"; }
+    } catch (e) {
+      if (a) { a.textContent = "Non riesco a preparare il file: " + (e.message || e); a.className = "avviso errore"; }
+    }
+  };
+}
 
 /* eliminare l'account: doppia conferma, poi si cancellano spunte, foto, profilo e utente */
 
