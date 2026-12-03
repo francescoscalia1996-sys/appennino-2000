@@ -439,6 +439,13 @@
   .consenso a { color:#7a5230; font-weight:600; }
   .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
   .avviso-consenso.errore { color:#a33; }
+  .consenso { display:flex; align-items:flex-start; gap:.6rem; margin:.9rem 0 .3rem;
+              font-size:.88rem; line-height:1.45; color:#333; cursor:pointer; }
+  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin-top:.15rem;
+                    accent-color:#7a5230; }
+  .consenso a { color:#7a5230; font-weight:600; }
+  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
+  .avviso-consenso.errore { color:#a33; }
   .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
@@ -505,6 +512,14 @@
   </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
   <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
+
+  <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
+  <label id="blocco-consenso" class="consenso nascosto">
+    <input type="checkbox" id="consenso-privacy">
+    <span>Ho letto come vengono trattati i miei dati &#8212;
+      <a href="./privacy.html" target="_blank" rel="noopener">Come e perch&#233;</a></span>
+  </label>
+  <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
   <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
   <label id="blocco-consenso" class="consenso nascosto">
@@ -794,6 +809,11 @@ function impostaModo(m) {
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
+  $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
+  if (m !== "registra") {
+    $("consenso-privacy").checked = false;
+    $("avviso-consenso").classList.add("nascosto");
+  }
   /* la casella dell'informativa: si vede solo quando si crea l'account */
   $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
   if (m !== "registra") {
@@ -853,6 +873,15 @@ $("btn-accedi").onclick = async () => {
   if (modo === "registra" && password !== $("password-bis").value) {
     messaggioAccesso("Le due password non sono uguali: controlla e riprova.", "errore");
     $("password-bis").focus();
+    return;
+  }
+  /* la presa d'atto dell'informativa: solo quando si crea l'account */
+  if (modo === "registra" && !$("consenso-privacy").checked) {
+    const av = $("avviso-consenso");
+    av.textContent = "Per creare l'account devi prima leggere come vengono trattati i tuoi dati.";
+    av.className = "avviso-consenso errore";
+    av.classList.remove("nascosto");
+    $("consenso-privacy").focus();
     return;
   }
   /* la presa d'atto dell'informativa: solo quando si crea l'account */
