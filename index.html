@@ -2039,6 +2039,18 @@ async function mostraConfronto(u) {
     const suo = (Array.isArray(a.data) ? a.data[0] : a.data) || {};
     const sueCime = b.data || [];
 
+    /* le cime restanti in comune: si provano a leggere ADESSO. Se non arrivano,
+       la finestra mostra lo stesso la tabella dei numeri. */
+    let comuniHTML = "";
+    try {
+      const blocco = await bloccoComuniHTML(u.soprannome);
+      comuniHTML = blocco.html ||
+        "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Mancano a tutti e due</h4>" +
+        "<p style='font-size:.88rem;color:#6a6459;margin:.2rem 0 0'>" +
+        "Nessuna cima restante in comune" +
+        (blocco.errore ? " (" + esc(blocco.errore) + ")" : "") + ".</p>";
+    } catch (e) { comuniHTML = ""; }
+
     const mie = new Set(spunte.keys());
     const mieiInvernali = [...spunte.values()].filter(s => s.invernale).length;
 
@@ -2060,19 +2072,8 @@ async function mostraConfronto(u) {
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
+      (comuniHTML ? "<div class='cime-comuni'>" + comuniHTML + "</div>" : "") +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
-
-    /* le cime restanti in comune: si aggiungono DOPO, cosi' la tabella c'e' sempre */
-    try {
-      const blocco = await bloccoComuniHTML(u.soprannome);
-      const zona = document.createElement("div");
-      zona.innerHTML = blocco.html ||
-        "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Mancano a tutti e due</h4>" +
-        "<p style='font-size:.88rem;color:#6a6459;margin:.2rem 0 0'>" +
-        "Nessuna cima restante in comune" +
-        (blocco.errore ? " (" + esc(blocco.errore) + ")" : "") + ".</p>";
-      document.getElementById("chiudi-confronto").parentNode.insertBefore(zona, document.getElementById("chiudi-confronto"));
-    } catch (e) { /* senza le cime in comune, resta la tabella */ }
 
     document.getElementById("chiudi-confronto").onclick = () => {
       box.classList.add("nascosto");
