@@ -2107,14 +2107,19 @@ async function bloccoComuniHTML(soprannome) {
 
   let html = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Mancano a tutti e due (" +
     comuni.length + ")</h4>" +
-    "<p style='font-size:.82rem;color:#6a6459;margin:0 0 .5rem'>" +
-    "Le stesse cime che non hai fatto tu e non ha fatto lui/lei: le candidate per una uscita insieme.</p>";
+    "<div style='background:#eef7ef;border:1px solid #9dc0a3;border-radius:10px;" +
+      "padding:.5rem .7rem;font-size:.86rem;color:#2f6b3c;margin:.3rem 0 .7rem'>" +
+      "<span style='display:inline-block;width:.62rem;height:.62rem;border-radius:50%;" +
+      "background:#3f8f4f;margin-right:.45rem;vertical-align:middle'></span>" +
+      "Le cime col pallino verde mancano ad entrambi.</div>";
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
     html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
             " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
     cime.forEach(c => {
       html += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
+              "<span style='display:inline-block;width:.62rem;height:.62rem;border-radius:50%;" +
+              "background:#3f8f4f;margin-right:.45rem;vertical-align:middle'></span>" +
               esc(c.nome) + "</div>";
     });
   });
