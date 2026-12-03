@@ -27,6 +27,8 @@
   .elenco { display:flex; flex-direction:column; gap:.6rem; }
   .scheda { display:flex; align-items:center; gap:.8rem; background:#fff;
             border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
+  .foto { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none;
+          border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); }
   .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
               background:var(--verde); color:#fff; display:flex; align-items:center;
               justify-content:center; font-size:1.25rem; font-weight:700; }
@@ -80,7 +82,7 @@
 </div>
 
 <h1>I miei amici<span id="pallino-amici" class="pallino-amici nascosto"></span></h1>
-<p class="sotto">Gli escursionisti con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
+<p class="sotto">I montanari con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
 
 <div id="richieste" class=""></div>
 <p id="stato" class="stato">Carico i tuoi amici...</p>
@@ -159,8 +161,15 @@ function disegna(amici) {
     const scheda = document.createElement("div");
     scheda.className = "scheda";
 
-    /* nel sito non si caricano immagini: si mostra l'iniziale del nome */
-    scheda.appendChild(inizialeDiv(iniziale));
+    if (a.foto_path) {
+      const im = document.createElement("img");
+      im.className = "foto"; im.alt = "";
+      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + a.foto_path;
+      im.onerror = () => { im.replaceWith(inizialeDiv(iniziale)); };
+      scheda.appendChild(im);
+    } else {
+      scheda.appendChild(inizialeDiv(iniziale));
+    }
 
     const chi = document.createElement("div");
     chi.className = "chi";
@@ -243,7 +252,7 @@ async function mostraRichieste() {
 
   boxRic.innerHTML = "<h3 style='font-size:1rem;margin:.2rem 0 .5rem'>Richieste di amicizia</h3>";
   righe.forEach(r => {
-    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un escursionista";
+    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un montanaro";
     const una = document.createElement("div");
     una.className = "scheda";
     const s = document.createElement("span");
