@@ -1978,13 +1978,21 @@ async function leggiMieFatte() {
   return mieiFatti;
 }
 
-/* le cime che mancano a tutti e due: quelle da fare insieme */
+/* le cime che mancano a tutti e due: si prendono le due liste delle restanti
+   (la sua e la mia) e si tiene quello che sta in entrambe. */
 async function bloccoComuniHTML(soprannome) {
-  const m = await DB.rpc("cime_mancanti", { soprannome_utente: soprannome });
-  if (m.error) return { html: "", errore: m.error.message || "lettura non riuscita" };
-  const mancano = m.data || [];
-  const mie = await leggiMieFatte();
-  const comuni = mancano.filter(c => !mie.has(c.cima_id || c.id));
+  if (!SOPRANNOME_MIO) return { html: "", errore: "non so chi sei" };
+
+  /* le sue restanti e le mie, dalla stessa funzione */
+  const [suoRes, mioRes] = await Promise.all([
+    DB.rpc("cime_mancanti", { soprannome_utente: soprannome }),
+    DB.rpc("cime_mancanti", { soprannome_utente: SOPRANNOME_MIO })
+  ]);
+  if (suoRes.error) return { html: "", errore: suoRes.error.message || "lettura non riuscita" };
+  if (mioRes.error)  return { html: "", errore: mioRes.error.message || "lettura non riuscita" };
+
+  const sueRestanti = new Set((suoRes.data || []).map(c => c.cima_id || c.id));
+  const comuni = (mioRes.data || []).filter(c => sueRestanti.has(c.cima_id || c.id));
   if (!comuni.length) return { html: "", errore: "" };
 
   const perCatena = new Map();
