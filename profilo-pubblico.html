@@ -431,9 +431,15 @@ async function caricaFotoProfilo() {
       .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
     if (!percorso) return;
-    f.src = PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" + percorso;
+    /* la foto resta nascosta finche' il browser non l'ha scaricata: cosi' non
+       si vede per un attimo quella vecchia rimasta in memoria */
+    const mostrala = () => { f.classList.remove("nascosto"); };
+    f.onload = mostrala;
     f.onerror = () => f.classList.add("nascosto");
-    f.classList.remove("nascosto");
+    f.src = PROFILO.supabase_url + "/storage/v1/object/public/foto-profilo/" +
+            percorso + "?v=" + Date.now();
+    /* se l'immagine era gia' in memoria, onload puo' non arrivare: si controlla */
+    if (f.complete && f.naturalWidth > 0) mostrala();
   } catch (e) { /* senza foto la pagina resta pulita */ }
 }
 caricaFotoProfilo();
