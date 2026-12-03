@@ -386,9 +386,12 @@ async function apriConfronto(soprannome) {
     /* le cime in comune: si provano a leggere ADESSO. Se la funzione del database
        non risponde, resta una stringa vuota e la finestra mostra solo la tabella. */
     let blocco = "";
+    let erroreComuni = "";
     if (mieiDati) {
-      try { blocco = await bloccoComuniHTML(soprannome, suo); }
-      catch (e) { blocco = ""; }
+      try {
+        blocco = await bloccoComuniHTML(soprannome, suo);
+        if (!blocco) erroreComuni = "nessuna cima in comune in questo momento";
+      } catch (e) { erroreComuni = (e && e.message) ? e.message : String(e); }
     }
 
     /* la riga delle riserve integrali: si mostra solo se le mostrano tutti e due */
@@ -410,10 +413,14 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    /* il pulsante e l'elenco nascono insieme: se l'elenco non c'e', non c'e' nemmeno
-       il pulsante, cosi' non resta mai un pulsante che non fa niente */
-    if (blocco) {
-      html += "<div id='blocco-comuni' class='nascosto'>" + blocco + "</div>" +
+    /* il pulsante c'e' sempre, se sei collegato: se l'elenco e' vuoto lo dice lui */
+    if (mieiDati) {
+      const dentro = blocco
+        ? blocco
+        : "<p style='font-size:.9rem;color:#6a6459;margin:.2rem 0'>" +
+          "Nessuna cima restante in comune" +
+          (erroreComuni ? " (" + esc(erroreComuni) + ")" : "") + ".</p>";
+      html += "<div id='blocco-comuni' class='nascosto'>" + dentro + "</div>" +
         "<button type='button' id='mostra-comuni' " +
         "style='margin-top:.8rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
         "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
@@ -437,6 +444,7 @@ async function apriConfronto(soprannome) {
     const mostraComuni = document.getElementById("mostra-comuni");
     const bloccoEl = document.getElementById("blocco-comuni");
     if (mostraComuni && bloccoEl) {
+      /* parte chiuso: si apre col pulsante */
       mostraComuni.onclick = () => {
         const chiuso = bloccoEl.classList.contains("nascosto");
         bloccoEl.classList.toggle("nascosto", !chiuso);
