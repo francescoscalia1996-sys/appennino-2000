@@ -66,7 +66,9 @@
   /* le richieste: il riquadro non supera mai lo schermo */
   .richieste-app { max-width:100%; box-sizing:border-box; }
   .richieste-app #notifiche-elenco { display:flex; flex-direction:column; gap:.6rem; }
-  .richieste-app .notifica { padding:.6rem .1rem; }
+  .richieste-app .notifica { padding:.5rem .1rem; }
+  .richieste-app .vuoto { margin:.1rem 0; }
+  .richieste-app .vuoto.piccolo { margin-top:.2rem; }
   .menu-notifiche .vuoto { margin:.15rem 0; }
   a.link-profili { color:#7a5230; font-weight:700; text-decoration:underline; }
   a.link-profili:hover { color:#5c3d21; }
@@ -90,7 +92,7 @@
   }
   .menu-notifiche, .menu-impostazioni { flex:none; }
   .richieste-app { background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-                   padding:.9rem 1rem 1rem; margin:1.4rem 0 1rem; max-width:100%;
+                   padding:.8rem 1rem .7rem; margin:.9rem 0 .6rem; max-width:100%;
                    box-sizing:border-box; }
   /* l'intestazione della sezione: stessa forma degli altri titoli della pagina,
      NON la classe della vecchia tendina, che la faceva sembrare un menu */
@@ -98,17 +100,20 @@
                       margin:0 0 .7rem; padding-bottom:.3rem;
                       border-bottom:2px solid #7a5230; letter-spacing:0;
                       text-transform:none; background:none; box-shadow:none; }
-  .riga-torna-su { display:flex; justify-content:center; margin:.6rem 0 1.6rem; }
+  .riga-torna-su { display:flex; justify-content:center; margin:.3rem 0 .5rem; }
   .riga-torna-su button { padding:.5rem 1rem; font-family:inherit; font-size:.88rem;
                           font-weight:600; color:#4a3524; border:1px solid #b9a48c;
                           border-radius:20px; background:#f7f1e8; cursor:pointer; }
   .riga-torna-su button:hover { background:#efe5d6; }
-  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
-                  margin:.4rem 0 .5rem; }
+  /* il piede sta al centro della pagina: il contenitore e' a tutta larghezza
+     e il testo dentro e' centrato, non allineato a sinistra */
+  .piede-pagina { display:flex; justify-content:center; align-items:center;
+                  gap:1.4rem; flex-wrap:wrap; width:100%; text-align:center;
+                  margin:.2rem 0 .3rem; }
   .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 2rem; line-height:1.5; }
+                   margin:.2rem 0 .8rem; line-height:1.5; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
