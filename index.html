@@ -218,7 +218,9 @@
     transition:transform .18s ease; margin-right:.15rem; }
   /* catena chiusa: la freccia ruota e il corpo sparisce */
   .catena.chiusa > .riga-catena .freccia { transform:rotate(-90deg); }
-  .catena.chiusa > .corpo-catena { display:none; }
+  .catena.chiusa > .corpo-catena { display:none !important; }
+  /* il corpo non ha regole di display proprie: e' un blocco normale */
+  .catena > .corpo-catena { display:block; }
   .catena > .riga-catena { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem;
                            border-bottom:2px solid #e8e4da; padding-bottom:.5rem; margin-bottom:.85rem; }
   .catena > .riga-catena h3 { margin:0; border:0; padding:0; font-size:1.22rem; letter-spacing:-.01em; }
@@ -1491,17 +1493,26 @@ function render() {
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
-    /* ogni titolo di catena chiude e riapre le sue cime */
-    document.querySelectorAll(".catena > .riga-catena").forEach(r => {
-      const apriChiudi = () => {
-        const cat = r.parentNode;
+    /* ogni titolo di catena chiude e riapre le sue cime.
+       Si aggancia in modo diretto: funziona anche quando l'elenco
+       viene ridisegnato dopo un cambio di filtro o di ricerca. */
+    document.querySelectorAll(".catena").forEach(cat => {
+      const r = cat.querySelector(".riga-catena");
+      if (!r || r.dataset.pronto === "si") return;
+      r.dataset.pronto = "si";
+      r.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const chiusa = cat.classList.toggle("chiusa");
         r.setAttribute("aria-expanded", chiusa ? "false" : "true");
       };
-      r.onclick = apriChiudi;
-      /* anche da tastiera, e senza che il tocco venga contato due volte */
       r.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apriChiudi(); }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          cat.classList.toggle("chiusa");
+          r.setAttribute("aria-expanded",
+            cat.classList.contains("chiusa") ? "false" : "true");
+        }
       };
     });
 
