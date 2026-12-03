@@ -27,8 +27,6 @@
   .elenco { display:flex; flex-direction:column; gap:.6rem; }
   .scheda { display:flex; align-items:center; gap:.8rem; background:#fff;
             border:1px solid var(--bordo); border-radius:12px; padding:.75rem .85rem; }
-  .foto { width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none;
-          border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.12); }
   .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
               background:var(--verde); color:#fff; display:flex; align-items:center;
               justify-content:center; font-size:1.25rem; font-weight:700; }
@@ -161,15 +159,8 @@ function disegna(amici) {
     const scheda = document.createElement("div");
     scheda.className = "scheda";
 
-    if (a.foto_path) {
-      const im = document.createElement("img");
-      im.className = "foto"; im.alt = "";
-      im.src = SUPABASE_URL + "/storage/v1/object/public/foto-profilo/" + a.foto_path;
-      im.onerror = () => { im.replaceWith(inizialeDiv(iniziale)); };
-      scheda.appendChild(im);
-    } else {
-      scheda.appendChild(inizialeDiv(iniziale));
-    }
+    /* nel sito non si caricano immagini: si mostra l'iniziale del nome */
+    scheda.appendChild(inizialeDiv(iniziale));
 
     const chi = document.createElement("div");
     chi.className = "chi";
@@ -283,83 +274,6 @@ async function rispondi(id, scelta) {
 }
 
 /*------------------------------------------------------------ confronto */
-
-/* le cime fatte dall'altro e quelle che gli restano: servono per l'elenco comune */
-async function cimeDellAltro(soprannome) {
-  const fatte = new Map();      /* cima_id -> {nome, quota, gruppo} */
-  const mancanti = new Map();
-  let stima = false;
-
-  const b = await DB.rpc("cime_di", { soprannome_utente: soprannome });
-  if (!b.error) {
-    (b.data || []).forEach(c => fatte.set(c.cima_id, { nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
-  }
-
-  const m = await DB.rpc("cime_mancanti", { soprannome_utente: soprannome });
-  if (!m.error && (m.data || []).length) {
-    (m.data || []).forEach(c => mancanti.set(c.cima_id || c.id, { nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
-  } else {
-    /* senza la funzione delle restanti, si ricava da quelle fatte: senza le riserve integrali */
-    const c = await DB.from("cime").select("id, nome, quota, gruppo, sezione");
-    (c.data || []).forEach(x => {
-      if (x.sezione !== "normale") return;
-      if (fatte.has(x.id)) return;
-      mancanti.set(x.id, { nome: x.nome, quota: x.quota, gruppo: x.gruppo });
-    });
-    stima = true;
-  }
-  return { fatte, mancanti, stima };
-}
-
-/* le cime che mancano a tutti e due */
-async function bloccoComuniHTML(soprannome) {
-  const suo = await cimeDellAltro(soprannome);
-  const comuni = [...suo.mancanti.entries()].filter(([id]) => !spunte.has(id));
-  if (!comuni.length) return "";
-
-  const perCatena = new Map();
-  comuni.forEach(([, c]) => {
-    const cat = c.gruppo || "Altre cime";
-    if (!perCatena.has(cat)) perCatena.set(cat, []);
-    perCatena.get(cat).push(c);
-  });
-  const catene = [...perCatena.keys()].sort((x, y) => {
-    const maxX = Math.max(...perCatena.get(x).map(c => c.quota || 0));
-    const maxY = Math.max(...perCatena.get(y).map(c => c.quota || 0));
-    return maxY - maxX;
-  });
-
-  let html = "<h4 style='margin:1rem 0 .3rem;font-size:1.02rem'>Mancano a tutti e due (" +
-    comuni.length + ")</h4>" +
-    "<p style='font-size:.82rem;color:#6a6459;margin:0 0 .5rem'>" +
-      "Le stesse cime che non hai fatto tu e non ha fatto lui/lei: le candidate per una uscita insieme." +
-      (suo.stima ? " Elenco ricavato dalle cime fatte, senza le riserve integrali." : "") + "</p>";
-  catene.forEach(cat => {
-    const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
-    html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
-            " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
-    cime.forEach(c => {
-      html += "<div style='display:flex;justify-content:space-between;gap:.6rem;padding:.18rem 0;" +
-              "border-bottom:1px solid #efe9de;font-size:.88rem'><span>" + esc(c.nome) + "</span>" +
-              "<span style='color:#6a6459;font-variant-numeric:tabular-nums'>" + (c.quota || "") + " m</span></div>";
-    });
-  });
-  return html;
-}
-
-function conteggiHTML(suo) {
-  const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
-    "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
-  let html = "<div class='riga-c testa'><span></span><span class='cifra'>lui/lei</span>" +
-    "<span class='cifra mia'>tu</span></div>";
-  html += riga("Cime fatte", suo.fatte || 0, mieiDati.fatte);
-  html += riga("Restanti", suo.mancanti || 0, 232 - mieiDati.fatte);
-  html += riga("Alpinistiche", suo.alpinistiche || 0, mieiDati.alpinistiche);
-  if (mostraViet) html += riga("Riserva integrale", suo.vietate || 0, mieiDati.vietate);
-  html += riga("Invernale", suo.invernali || 0, mieiDati.invernali);
-  return html;
-}
-
 async function apriConfronto(soprannome) {
   conf.classList.remove("nascosto");
   confBox.innerHTML = "<p>Carico i dati…</p>";
@@ -372,15 +286,20 @@ async function apriConfronto(soprannome) {
     const mostraViet = (suo.io_mostro_vietate === true)
                     && (suo.mostra_vietate !== false)
                     && (mieiDati.mostra_vietate !== false);
-    suo.soprannome = soprannome;
+
+    const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
+      "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
 
     let html = "<button type='button' class='chiudi-x' id='x-confronto'>&#10005;</button>" +
       "<h3>" + esc(soprannome) + "</h3>" +
       "<div class='riga-c testa'><span></span><span class='cifra'>lui/lei</span>" +
       "<span class='cifra mia'>tu</span></div>";
-    html += conteggiHTML(suo);
-    const bloccoComuni = await bloccoComuniHTML(soprannome);
-    confBox.innerHTML = html + bloccoComuni;
+    html += riga("Cime fatte", suo.fatte || 0, mieiDati.fatte);
+    html += riga("Restanti", suo.mancanti || 0, 232 - mieiDati.fatte);
+    html += riga("Alpinistiche", suo.alpinistiche || 0, mieiDati.alpinistiche);
+    if (mostraViet) html += riga("Riserva integrale", suo.vietate || 0, mieiDati.vietate);
+    html += riga("Invernale", suo.invernali || 0, mieiDati.invernali);
+    confBox.innerHTML = html;
     document.getElementById("x-confronto").onclick = chiudiConfronto;
   } catch (e) {
     confBox.innerHTML = "<button type='button' class='chiudi-x' id='x-confronto'>&#10005;</button>" +
