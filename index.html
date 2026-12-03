@@ -886,15 +886,32 @@ $("btn-google").onclick = async () => {
 const menuImp = $("menu-impostazioni");
 $("btn-torna-su").onclick = (e) => {
   e.stopPropagation();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  /* in cima davvero: si prova con scrollTo e, se la pagina non si muove,
+     si porta a fuoco l'intestazione, che e' la strada che funziona su
+     tutti i telefoni */
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  setTimeout(() => {
+    if (window.scrollY > 8) {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, 500);
 };
 
 $("btn-campanello").onclick = (e) => {
   e.stopPropagation();
-  /* il campanello non apre piu' una tendina: porta alla sezione delle richieste */
-  const sez = document.getElementById("sezione-richieste");
-  if (sez) sez.scrollIntoView({ behavior: "smooth", block: "center" });
-  mostraNotifiche();
+  /* il campanello non apre piu' una tendina: porta IN FONDO alla pagina,
+     dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
+     l'altezza della pagina e' quella definitiva e lo scorrimento arriva
+     davvero in fondo, senza fermarsi a meta'. */
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(() => {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+    }, 120);
+  });
 };
 
 const btnImp = $("btn-ingranaggio");
