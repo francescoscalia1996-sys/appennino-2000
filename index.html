@@ -2106,9 +2106,8 @@ async function bloccoComuniHTML(soprannome) {
     html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
             " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
     cime.forEach(c => {
-      html += "<div style='display:flex;justify-content:space-between;gap:.6rem;padding:.18rem 0;" +
-              "border-bottom:1px solid #efe9de;font-size:.88rem'><span>" + esc(c.nome) + "</span>" +
-              "<span style='color:#6a6459'>" + (c.quota || "") + " m</span></div>";
+      html += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
+              esc(c.nome) + "</div>";
     });
   });
   return { html: html, errore: "" };
