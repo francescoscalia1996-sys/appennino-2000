@@ -33,8 +33,9 @@
   .giorno .t { font-size:.86rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .giorno .t .min { font-weight:400; color:var(--chiaro); }
   .giorno .p { font-size:.68rem; color:#8a7a66; min-height:.95em; }
-  .giorno .v { font-size:.7rem; font-variant-numeric:tabular-nums; color:#4a6b8a;
-               margin-top:.15rem; white-space:nowrap; }
+  .giorno .v { font-size:.68rem; font-variant-numeric:tabular-nums; color:#4a6b8a;
+               margin-top:.15rem; white-space:normal; line-height:1.25;
+               overflow-wrap:anywhere; }
   .giorno .v .u { font-size:.6rem; color:#7d8fa0; }
   .giorno .v .raff { color:#8a7a66; }
   .giorno .v.forte { color:#a33; font-weight:700; }
@@ -54,8 +55,8 @@
     .giorno .i { font-size:1.1rem; }
     .giorno .g { font-size:.66rem; }
     .giorno .p { font-size:.62rem; }
-    .giorno .v { font-size:.6rem; }
-    .giorno .v .u { display:none; }
+    .giorno .v { font-size:.55rem; letter-spacing:-.02em; }
+    .giorno .v .u { font-size:.5rem; }
     body { padding:.9rem .6rem 3rem; }
     .griglia-portali a { font-size:.84rem; padding:.42rem .8rem; }
   }
@@ -191,7 +192,8 @@ async function caricaCima(box) {
                 '<div class="p">' + prob + '</div>' +
                 '<div class="v' + forte + '">' +
                   (vento == null ? "" : freccia + " " + vento + '<span class="u"> km/h</span>' +
-                    (raffica == null ? "" : '<span class="raff"> &#8599;' + raffica + '</span>')) +
+                    (raffica == null ? "" : '<span class="raff"> &#8599; ' + raffica +
+                      '<span class="u"> km/h</span></span>')) +
                 '</div>' +
               '</div>';
     }
