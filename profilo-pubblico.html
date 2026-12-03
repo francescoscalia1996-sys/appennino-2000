@@ -118,6 +118,7 @@
   <a href="./index.html">&#8962; Torna alla Home</a>
   <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
+  <a href="./modifica-profilo.html" id="btn-modifica" class="nascosto">&#9998; Modifica profilo</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -388,6 +389,33 @@ async function annulla(DB2) {
 /* il soprannome arriva dall'indirizzo: profilo-pubblico.html?u=francescoscalia */
 const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
 
+/* chi sta guardando la pagina, se e' collegato: serve a mostrare "Modifica profilo"
+   solo sulla propria pagina, non su quella degli altri */
+let SOPRANNOME_MIO = null;
+async function leggiChiSono() {
+  try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session && sess.session.user;
+    if (!io) return;
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome").eq("id", io.id).maybeSingle();
+    SOPRANNOME_MIO = ((mio && mio.soprannome) || "").toLowerCase().trim() || null;
+  } catch (e) { SOPRANNOME_MIO = null; }
+}
+
+/* il pulsante di modifica compare solo se questa e' la mia pagina */
+function mostraPulsantiMiei() {
+  const modifica = document.getElementById("btn-modifica");
+  const indietro = document.getElementById("btn-indietro");
+  const pubblici = document.getElementById("btn-pubblici");
+  const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
+
+  if (indietro) indietro.classList.toggle("nascosto", !mia);
+  if (modifica) modifica.classList.toggle("nascosto", !mia);
+  if (pubblici) pubblici.classList.toggle("nascosto", mia);
+}
+
 const PROFILO = {
   "nome": "",
   "regione": "",
@@ -507,6 +535,10 @@ function disegnaSocial(elenco) {
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
 async function caricaProfilo() {
+  /* prima si sa chi sono, cosi' i pulsanti sono giusti subito */
+  await leggiChiSono();
+  mostraPulsantiMiei();
+
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: righe, error: eProf } = await DB.from("profili")

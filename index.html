@@ -1120,7 +1120,25 @@ function apriUtenti() {
 }
 
 $("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
-$("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+/* il mio profilo: prima si vede la mia pagina pubblica, da cui si puo' modificare */
+$("m-profilo").onclick     = () => { chiudiMenu(); apriMioProfilo(); };
+
+async function apriMioProfilo() {
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session && sess.session.user;
+    if (!io) { window.location.href = "./modifica-profilo.html"; return; }
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome").eq("id", io.id).maybeSingle();
+    const sop = (mio && mio.soprannome) || "";
+    /* senza soprannome la pagina pubblica non esiste: si va dove si sceglie */
+    window.location.href = sop
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(sop)
+      : "./modifica-profilo.html";
+  } catch (e) {
+    window.location.href = "./modifica-profilo.html";
+  }
+}
 $("m-facebook").onclick = () => { chiudiMenu(); };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
