@@ -52,7 +52,9 @@
   .barra { position:relative; }
   /* la tendina si adatta SEMPRE allo schermo: niente larghezza fissa.
      E' ancorata al bordo destro e non esce mai, su nessun telefono. */
-  .menu-notifiche { position:absolute; z-index:20; top:calc(100% + 4px); right:0; left:auto;
+  .menu-notifiche { position:absolute; z-index:30; top:calc(100% + 6px); right:0; left:auto;
+    /* non partecipa alla riga della barra: cosi' non la spinge e non ci finisce dentro */
+    flex:none; min-width:15rem;
     width:auto; max-width:calc(100vw - 2rem);
     background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.6rem;
@@ -77,6 +79,7 @@
     display:block !important; opacity:0; transform:translateY(-6px) scale(.97);
     pointer-events:none; visibility:hidden; height:0; overflow:hidden;
   }
+  .menu-notifiche, .menu-impostazioni { flex:none; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
   /* la riga va a CAPO: la frase sopra, i due pulsanti sotto larghi uguali.
@@ -847,18 +850,32 @@ btnImp.onclick = (e) => {
 };
 
 /* un clic fuori dal menu lo chiude */
+/* UN SOLO gestore per il tocco fuori: chiude sempre entrambe le tendine.
+   Prima ce n'erano due, e il secondo non toccava l'ingranaggio. */
+function chiudiTutteLeTendine() {
+  const mi = document.getElementById("menu-impostazioni");
+  const mn = document.getElementById("menu-notifiche");
+  const bi = document.getElementById("btn-ingranaggio");
+  const bc = document.getElementById("btn-campanello");
+  if (mi) mi.classList.add("nascosto");
+  if (mn) mn.classList.add("nascosto");
+  if (bi) bi.setAttribute("aria-expanded", "false");
+  if (bc) bc.setAttribute("aria-expanded", "false");
+}
+
 document.addEventListener("click", (e) => {
-  if (!e.target.closest(".comandi")) {
-    menuImp.classList.add("nascosto");
-    btnImp.setAttribute("aria-expanded", "false");
-    /* anche la tendina delle notifiche si chiude, come l'ingranaggio */
-    const boxN = document.getElementById("menu-notifiche");
-    if (boxN && !boxN.classList.contains("nascosto")) {
-      boxN.classList.add("nascosto");
-      const b = document.getElementById("btn-campanello");
-      if (b) b.setAttribute("aria-expanded", "false");
-    }
-  }
+  /* un tocco dentro una delle due tendine, o sui due pulsanti, non chiude
+     niente: sono i loro stessi gestori a decidere */
+  const dentro = e.target.closest && e.target.closest(
+    ".menu-notifiche, .menu-impostazioni, #btn-campanello, #btn-ingranaggio");
+  if (dentro) return;
+  /* tocco sulle voci del menu: si chiude e la voce fa il suo lavoro */
+  chiudiTutteLeTendine();
+});
+
+/* il tasto Esc chiude le tendine, come ci si aspetta su computer */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") chiudiTutteLeTendine();
 });
 
 const chiudiMenu = () => {
@@ -1072,13 +1089,7 @@ async function rispondiNotifica(id, scelta) {
 
 
 /* toccando fuori dalla tendina delle notifiche, si chiude */
-document.addEventListener("click", (e) => {
-  const box = document.getElementById("menu-notifiche");
-  if (!box || box.classList.contains("nascosto")) return;
-  if (box.contains(e.target)) return;
-  if (e.target.closest && e.target.closest("#btn-campanello")) return;
-  box.classList.add("nascosto");
-});
+/* (il tocco fuori e' gestito una volta sola, piu' sotto) */
 
 async function controllaRichieste() {
   const pallino = document.getElementById("pallino-amici");
@@ -1828,6 +1839,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
