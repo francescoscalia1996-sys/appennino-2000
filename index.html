@@ -672,7 +672,7 @@
     </div>
     <p id="stato-utenti" class="avviso"></p>
     <div id="risultati-utenti"></div>
-    <div id="confronto" class="confronto nascosto"></div>
+    <div id="confronto" class="confronto nascosto"><div id="cime-comuni" class="nascosto"></div></div>
   </section>
 
   <div id="blocco-elenco">
@@ -1943,6 +1943,86 @@ async function faiRicerca() {
   }
 }
 
+function conteggiHTML(suo) {
+  const mieiInvernali = [...spunte.values()].filter(x => x.invernale).length;
+  const mieNormali = CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length;
+  const mieAlp = CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length;
+  const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
+  return "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
+      "<span>@" + (suo.soprannome || "") + "</span>" +
+      "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
+      "<span class='cifra mia' style='color:#8a8578'>tu</span></div>" +
+    "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
+    "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
+    "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
+    ((suo.io_mostro_vietate === true) && (suo.mostra_vietate !== false)
+      ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
+      : "") +
+    "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>";
+}
+
+/* le cime che mancano a tutti e due: le stesse che potete fare insieme */
+async function bloccoComuniHTML(sueCime, sueMancanti) {
+  const blocco = document.getElementById("cime-comuni");
+  let mancano = sueMancanti || [];
+  let stima = false;
+
+  const sueNormali = (sueCime || []).length || 0;
+  const suoRestanti = suoRestantiGlob - sueNormali;
+  if (!mancano.length && suoRestanti > 0) {
+    /* il suo elenco delle restanti non c'e': si ricava, senza le vietate */
+    mancano = CIME.filter(x => x.sezione === "normale" && !sueFatte.has(x.id));
+    stima = true;
+  }
+
+  const mie = new Set(spunte.keys());
+  const comuni = mancano.filter(c => !mie.has(c.id));
+  if (!comuni.length) { blocco.classList.add("nascosto"); blocco.innerHTML = ""; return; }
+
+  const n = comuni.length;
+  blocco.innerHTML = "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Mancano a tutti e due (" + n + ")</h4>" +
+    "<p class='avviso' style='font-size:.86rem;color:#6a6459;margin:0 0 .5rem'>" +
+      "Le stesse cime che non hai fatto tu e non ha fatto lui/lei: sono le candidate per una uscita insieme." +
+      (stima ? " Elenco ricavato dalle cime fatte, senza le riserve integrali." : "") + "</p>" +
+    elencoComuni(comuni);
+  blocco.classList.remove("nascosto");
+}
+
+/* le catene in ordine di quota, e dentro ogni catena le cime dalla piu' alta */
+function elencoComuni(comuni) {
+  const perCatena = new Map();
+  comuni.forEach(c => {
+    const cat = c.gruppo || "Altre cime";
+    if (!perCatena.has(cat)) perCatena.set(cat, []);
+    perCatena.get(cat).push(c);
+  });
+  const catene = [...perCatena.keys()].sort((x, y) => {
+    const maxX = Math.max(...perCatena.get(x).map(c => c.quota || 0));
+    const maxY = Math.max(...perCatena.get(y).map(c => c.quota || 0));
+    return maxY - maxX;
+  });
+  let html = "";
+  catene.forEach(cat => {
+    const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
+    html += "<h4 style='margin:.7rem 0 .2rem;font-size:.92rem;color:#4a3524'>" + esc(cat) +
+            " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+    cime.forEach(c => {
+      html += "<div style='display:flex;justify-content:space-between;gap:.6rem;padding:.18rem 0;" +
+              "border-bottom:1px solid #efe9de;font-size:.9rem'><span>" + esc(c.nome) + "</span>" +
+              "<span style='color:#6a6459;font-variant-numeric:tabular-nums'>" + (c.quota || "") + " m</span></div>";
+    });
+  });
+  return html;
+}
+
+let cimeMie = null;   /* le mie cime: si leggono una volta sola, per il confronto */
+
+async function leggiCimeMie() {
+  if (cimeMie) return cimeMie;
+  cimeMie = new Set(spunte.keys());
+  return cimeMie;
+}
+
 async function mostraConfronto(u) {
   const box = document.getElementById("confronto");
   box.classList.remove("nascosto");
@@ -1952,10 +2032,18 @@ async function mostraConfronto(u) {
     const a = await DB.rpc("conteggi_cime", { soprannome_utente: u.soprannome });
     const b = await DB.rpc("cime_di",       { soprannome_utente: u.soprannome });
     if (a.error) throw a.error;
-    if (b.error) throw b.error;
 
     const suo = (Array.isArray(a.data) ? a.data[0] : a.data) || {};
-    const sueCime = b.data || [];
+    const suoRestantiGlob = suo.mancanti || 0;
+    suo.soprannome = u.soprannome || "";
+    /* le sue cime fatte: se la funzione non risponde, il confronto resta quello di prima */
+    let sueCime = (b && !b.error) ? (b.data || []) : [];
+    const sueFatte = new Set(sueCime.map(c => c.cima_id));
+    let sueMancanti = [];
+    try {
+      const m = await DB.rpc("cime_mancanti", { soprannome_utente: u.soprannome });
+      if (!m.error) sueMancanti = m.data || [];
+    } catch (e) { sueMancanti = []; }
 
     const mie = new Set(spunte.keys());
     const mieiInvernali = [...spunte.values()].filter(s => s.invernale).length;
@@ -1964,6 +2052,8 @@ async function mostraConfronto(u) {
     const mieNormali = CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length;
     const mieAlp = CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length;
     const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
+
+    const tabella = conteggiHTML(suo);
 
     box.innerHTML =
       "<h3>" + (u.nome || u.soprannome) + "</h3>" +
@@ -1979,6 +2069,9 @@ async function mostraConfronto(u) {
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
       "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
+
+    const bloccoComuni = await bloccoComuniHTML(sueCime, sueMancanti);
+    box.innerHTML = tabella + bloccoComuni;
 
     document.getElementById("chiudi-confronto").onclick = () => {
       box.classList.add("nascosto");
