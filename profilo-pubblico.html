@@ -134,6 +134,7 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
+      <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
     </div>
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
@@ -365,6 +366,13 @@ async function annulla(DB2) {
        (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
     /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
     const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
+    /* il pulsante "Amici" compare SOLO sul mio profilo: e' la porta
+       per consultare gli amici che ho stretto */
+    const pulsanteAmici = document.getElementById("btn-amici");
+    if (pulsanteAmici) {
+      if (eMio) pulsanteAmici.classList.remove("nascosto");
+      else pulsanteAmici.classList.add("nascosto");
+    }
     /* se per qualche motivo non riesco a leggere il mio soprannome,
        ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
   } catch (e) { /* dubbio: nessun pulsante */ }
