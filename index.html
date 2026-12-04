@@ -1808,12 +1808,12 @@ async function caricaCondizioni() {
   const nota = document.getElementById("condizioni-nota");
   if (!fascia || !elenco) return;
   try {
-    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 3, p_catena: null });
+    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 7, p_catena: null });
     if (error) throw error;
     const righe = data || [];
     if (!righe.length) {
       elenco.innerHTML = "";
-      if (nota) nota.textContent = "Nessuna segnalazione negli ultimi tre giorni.";
+      if (nota) nota.textContent = "Nessuna segnalazione negli ultimi sette giorni.";
       fascia.classList.remove("nascosto");
       return;
     }
@@ -1825,7 +1825,7 @@ async function caricaCondizioni() {
         "<span class='c-quando'>" + daQuanto(r.scritto_il) + "</span>" +
       "</div>").join("");
     if (nota) nota.textContent = righe.length > 4
-      ? "E altre " + (righe.length - 4) + " negli ultimi tre giorni." : "";
+      ? "E altre " + (righe.length - 4) + " negli ultimi sette giorni." : "";
     fascia.classList.remove("nascosto");
   } catch (e) {
     elenco.innerHTML = "";
