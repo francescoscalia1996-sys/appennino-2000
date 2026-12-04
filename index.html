@@ -304,7 +304,7 @@
   .badge-inv { color:#1a5ea8; font-weight:700; }
   .nota-cima.apri-fiocco { color:#c9d2d9; }
   .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
-  .aiuto-data { font-size:.92rem; color:#6a6459; line-height:1.45; margin:.15rem 0 .3rem; }
+  .aiuto-data { font-size:.92rem; color:#6a6459; line-height:1.4; margin:.1rem 0 .2rem; }
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
@@ -496,7 +496,7 @@
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
   .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
-  dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
+  dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.2rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
   .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
                padding:.8rem .9rem .9rem; margin:0 0 1rem; }
   .condizioni.nascosto { display:none; }
@@ -839,7 +839,7 @@
   <h3>Password dimenticata</h3>
   <p class="nota-dialog">Scrivi l'indirizzo email con cui ti sei registrato: ti mandiamo un
   messaggio con il link per scegliere una password nuova.</p>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Il tuo indirizzo email</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il tuo indirizzo email</label>
   <input type="email" id="email-reset" placeholder="nome@gmail.com" autocomplete="email"
          autocapitalize="none" spellcheck="false">
   <div class="azioni-dialog">
@@ -852,11 +852,11 @@
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
   <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita</label>
   <input type="date" id="d-data">
   <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note consigliate (le vedono tutti)</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
   programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
   <div class="scelte-condizioni" id="d-scelte">
@@ -869,7 +869,7 @@
     <label><input type="checkbox" value="cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
   </div>
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni neve del <b>canale</b></label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
   <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
   <div class="scelte-condizioni" id="d-neve">
     <label><input type="checkbox" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
@@ -883,7 +883,7 @@
 
   <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Tratti tecnici da affrontare?</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
     <label><input type="checkbox" value="tiri"> &#129495;&#127995; Tiri: specifica numero e metri</label>
@@ -894,11 +894,11 @@
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Dove si riesce ad arrivare in auto?</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Materiale consigliato</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
   <div class="scelte-condizioni" id="d-materiale">
     <label><input type="checkbox" value="corda"> &#129525; Corde: specifica da quanti metri</label>
@@ -914,7 +914,7 @@
 
   <!-- le note private: l'etichetta sta sopra la SUA casella, non sopra il materiale -->
   <div class="blocco-note-private">
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin-top:.9rem">Note facoltative, private</label>
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note facoltative, private</label>
     <p class="aiuto-data">Sono facoltative e restano solo tue: non compaiono da nessuna parte nel sito.</p>
     <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   </div>
