@@ -513,6 +513,9 @@
   .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
   .c-testo { flex:1; min-width:0; color:#333; }
   .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
+  .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.5;
+                    background:#faf6f0; border-left:3px solid #b9a48c; border-radius:8px;
+                    padding:.55rem .7rem; margin:.7rem 0 .5rem; }
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.45rem;
                        margin:.4rem 0 .7rem; }
   .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
@@ -854,41 +857,58 @@
   <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note consigliate (le vedono tutti)</label>
-  <p class="aiuto-data">Scrivi come hai trovato la cima: le note consigliate si vedono nella pagina delle condizioni e le legge chiunque abbia un account.</p>
+  <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
+  programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
   <div class="scelte-condizioni" id="d-scelte">
     <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
-    <label><input type="checkbox" value="sentiero libero"> Sentiero libero</label>
-    <label><input type="checkbox" value="sentiero chiuso"> Sentiero chiuso</label>
-    <label><input type="checkbox" value="acqua presente"> Acqua presente</label>
+    <label><input type="checkbox" value="sentiero libero"> &#128694; Sentiero libero: nessuna valanga o frana</label>
+    <label><input type="checkbox" value="sentiero chiuso"> &#128683; Sentiero chiuso</label>
+    <label><input type="checkbox" value="acqua presente"> &#128167; Fonti con acqua presente</label>
+    <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+    <label><input type="checkbox" value="valanghe o frane"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
+    <label><input type="checkbox" value="cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
   </div>
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni neve nei canali</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Condizioni neve del <b>canale</b></label>
   <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
   <div class="scelte-condizioni" id="d-neve">
-    <label><input type="checkbox" value="farinosa"> &#10052;&#65039; Farinosa</label>
-    <label><input type="checkbox" value="mista"> Mista</label>
-    <label><input type="checkbox" value="ghiacciata"> Ghiacciata</label>
-    <label><input type="checkbox" value="canale"> Canale fatto</label>
+    <label><input type="checkbox" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
+    <label><input type="checkbox" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+    <label><input type="checkbox" value="neve canale ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
+    <label><input type="checkbox" value="tratti di misto"> &#127784;&#65039; Presenza di tratti di misto</label>
+    <label><input type="checkbox" value="canale proteggibile"> &#128737;&#65039; Tratti di canale proteggibili</label>
+    <label><input type="checkbox" value="canale non proteggibile"> &#9200; Canale difficile da proteggere</label>
   </div>
   <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
 
   <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Dove si arriva in macchina</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Tratti tecnici da affrontare?</label>
+  <p class="aiuto-data">Se la via ha passaggi tecnici, d&#236; quanti sono e quanto sono lunghi.</p>
+  <div class="scelte-condizioni" id="d-tecnici">
+    <label><input type="checkbox" value="tiri"> &#129495;&#127995; Tiri: specifica numero e metri</label>
+    <label><input type="checkbox" value="calate"> &#129525; Calate: specifica numero e metri</label>
+    <label><input type="checkbox" value="cenge o traversi"> &#128065;&#65039; Cenge o traversi</label>
+  </div>
+  <input type="text" id="d-tecnici-testo" placeholder="Per esempio: 4 tiri (30 m, 25 m, 40 m, 20 m) e una calata da 40 m">
+  <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
+  parti preparato.</p>
+
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
 
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Materiale consigliato</label>
-  <p class="aiuto-data">Quello che serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
+  <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
   <div class="scelte-condizioni" id="d-materiale">
-    <label><input type="checkbox" value="corda"> Corde</label>
-    <label><input type="checkbox" value="friend"> Friend</label>
-    <label><input type="checkbox" value="nut"> Nut</label>
-    <label><input type="checkbox" value="chiodi"> Chiodi</label>
-    <label><input type="checkbox" value="casco"> Casco</label>
-    <label><input type="checkbox" value="imbrago"> Imbrago</label>
-    <label><input type="checkbox" value="ramponi"> Ramponi</label>
-    <label><input type="checkbox" value="piccozza"> Piccozza</label>
+    <label><input type="checkbox" value="corda"> &#129525; Corde: specifica da quanti metri</label>
+    <label><input type="checkbox" value="friend"> &#128295; Friend</label>
+    <label><input type="checkbox" value="nut"> &#128297; Nut</label>
+    <label><input type="checkbox" value="chiodi"> &#128296; Chiodi</label>
+    <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
+    <label><input type="checkbox" value="imbrago"> &#129509; Imbrago</label>
+    <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
+    <label><input type="checkbox" value="piccozza"> &#9876;&#65039; Piccozza/e</label>
   </div>
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
