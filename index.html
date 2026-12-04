@@ -454,17 +454,23 @@
       -webkit-text-fill-color:#222 !important;
       transition:background-color 9999s ease-in-out 0s; }
   /* ---------------------------------------------------------------- occhio
-     Struttura presa dal codice fornito: contenitore relativo, campo con spazio
-     a destra, pulsante trasparente, due icone che si scambiano al clic. */
-  .password-container { position:relative; display:flex; align-items:center;
+     Il campo dietro, il pulsante sopra, a destra. Il pulsante non ha fondo:
+     non deve coprire nulla, si vede solo l'icona. */
+  .password-container { position:relative; display:block;
                         width:100%; margin:.35rem 0; }
   .password-container input { width:100%; margin:0; box-sizing:border-box;
-                              padding:.7rem 2.9rem .7rem .8rem; }
-  .toggle-password { position:absolute; right:.6rem; background:none; border:none;
-                     cursor:pointer; padding:0; display:flex; align-items:center;
-                     color:#8a8578; }
+                              padding:.7rem 3.2rem .7rem .8rem; }
+  /* l'occhio: incollato al bordo destro, senza alcuno sfondo.
+     Non copre la casella: e' solo l'icona sopra il campo. */
+  .toggle-password { position:absolute; right:.5rem; top:50%;
+                     transform:translateY(-50%);
+                     width:auto; height:auto; padding:.25rem; margin:0;
+                     background:none; border:0; outline:0; box-shadow:none;
+                     -webkit-appearance:none; appearance:none;
+                     cursor:pointer; display:inline-flex; align-items:center;
+                     justify-content:center; color:#8a8578; }
   .toggle-password:hover { color:#4a3524; }
-  .toggle-password svg { display:block; }
+  .toggle-password svg { display:block; pointer-events:none; }
 .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
                      font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; height:auto; min-height:1.2em;
