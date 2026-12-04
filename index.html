@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#7a5230">
 <title>Appennino 2000</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-192.png">
 <style>
   :root { --verde:#7a5230; --verde-scuro:#5c3d22;  /* colore principale: terra */ --rosso:#a33; --sfondo:#f5f3ee; }
@@ -1496,7 +1495,10 @@ function traduciErrore(m) {
   m = String(m || "");
   if (/Invalid login credentials/i.test(m)) return "Email o password non corretti.";
   if (/Email not confirmed/i.test(m))     return "Devi prima confermare l'email che ti abbiamo inviato.";
-  if (/User already registered/i.test(m)) return "Questa email è già registrata: usa Entra.";
+  if (/User already registered/i.test(m))
+      return "Questa email è già registrata: usa Entra con la stessa password, oppure «Password dimenticata?».";
+  if (/already been registered|already exists/i.test(m))
+      return "Questa email è già registrata: usa Entra con la stessa password, oppure «Password dimenticata?».";
   if (/Password should be at least/i.test(m)) return "La password è troppo corta.";
   if (/Failed to fetch|network/i.test(m)) return "Nessuna connessione: controlla la rete e riprova.";
   if (/Unable to validate email|invalid format/i.test(m)) return "L'indirizzo email non e' completo o non e' valido.";
