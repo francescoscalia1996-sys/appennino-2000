@@ -534,6 +534,36 @@
 <body>
 
 <!-- ==================================================================== -->
+<!--  LA PRIMA PAGINA: chi non ha l'account vede le cime (la vetrina);     -->
+<!--  chi ha l'account entra nell'app.                                     -->
+<!-- ==================================================================== -->
+<script>
+(function () {
+  /* gia' rimandati una volta? allora si resta qui, per non girare in tondo */
+  if (sessionStorage.getItem("vetrina-fatta") === "1") return;
+
+  var chiave = (document.cookie.match(/(^|;\s*)sb-[^=]+-auth-token=([^;]*)/) || [])[1];
+  /* la sessione di Supabase vive nel localStorage: se c'e', sei collegato */
+  var collegato = false;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("sb-") === 0 && k.indexOf("auth-token") !== -1) {
+        var v = localStorage.getItem(k);
+        if (v && v.indexOf("access_token") !== -1) { collegato = true; break; }
+      }
+    }
+  } catch (e) { /* niente accesso allo spazio: si resta qui */ }
+
+  if (collegato) return;                     /* ha l'account: si apre l'app */
+  if (location.search.indexOf("resta=1") !== -1) return;  /* richiesta esplicita di restare */
+  sessionStorage.setItem("vetrina-fatta", "1");
+  location.replace("./cimedaesterno.html");   /* la vetrina */
+}());
+</script>
+
+
+<!-- ==================================================================== -->
 <!--  CONFIGURAZIONE: incolla qui i due valori del tuo progetto Supabase  -->
 <!-- ==================================================================== -->
 <script>
