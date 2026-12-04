@@ -304,7 +304,7 @@
   .badge-inv { color:#1a5ea8; font-weight:700; }
   .nota-cima.apri-fiocco { color:#c9d2d9; }
   .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
-  .aiuto-data { font-size:.78rem; color:#8a8578; margin:.25rem 0 .1rem; }
+  .aiuto-data { font-size:.92rem; color:#6a6459; line-height:1.45; margin:.15rem 0 .3rem; }
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
@@ -516,8 +516,8 @@
   .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.5;
                     background:#faf6f0; border-left:3px solid #b9a48c; border-radius:8px;
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
-  .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.45rem;
-                       margin:.4rem 0 .7rem; }
+  .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
+                       margin:.25rem 0 .35rem; }
   .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
                              font-size:.9rem; color:#4a3524; font-weight:600;
                              border:1px solid #ddd8cc; border-radius:10px;
@@ -884,7 +884,7 @@
   <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
 
   <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Tratti tecnici da affrontare?</label>
-  <p class="aiuto-data">Se la via ha passaggi tecnici, d&#236; quanti sono e quanto sono lunghi.</p>
+  <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
     <label><input type="checkbox" value="tiri"> &#129495;&#127995; Tiri: specifica numero e metri</label>
     <label><input type="checkbox" value="calate"> &#129525; Calate: specifica numero e metri</label>
@@ -914,7 +914,7 @@
 
   <!-- le note private: l'etichetta sta sopra la SUA casella, non sopra il materiale -->
   <div class="blocco-note-private">
-    <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555;margin-top:1.1rem">Note facoltative, private</label>
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin-top:.9rem">Note facoltative, private</label>
     <p class="aiuto-data">Sono facoltative e restano solo tue: non compaiono da nessuna parte nel sito.</p>
     <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
   </div>
