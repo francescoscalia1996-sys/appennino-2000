@@ -1045,6 +1045,20 @@ function avvisoStato(testo, esito) {
 }
 
 /* ------------------------------------------------------------------ accesso */
+/* il soprannome: solo minuscole, numeri e trattini */
+function pulisciSoprannome(v) {
+  return String(v || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]/g, "");
+}
+
+/* il pulsante dice "Crea account" o "Entra", secondo la scheda aperta */
+function aggiornaCreaAccount() {
+  const b = $("btn-accedi");
+  if (!b) return;
+  b.textContent = modo === "registra" ? "Crea account" : "Entra";
+}
+
 let modo = "entra";
 
 $("tab-entra").onclick   = () => impostaModo("entra");
