@@ -453,27 +453,17 @@
       box-shadow:0 0 0 1000px #fff inset !important;
       -webkit-text-fill-color:#222 !important;
       transition:background-color 9999s ease-in-out 0s; }
-  /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
-     Cosi' i due combaciano e l'occhio, ancorato al contenitore,
-     finisce sul bordo destro. E' la stessa struttura della pagina
-     "Nuova password", dove funziona. */
-  .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
-  .campo-password input { display:block; width:100%; margin:0;
-                          padding-right:3.4rem; box-sizing:border-box; }
-  /* l'occhio: mostra o nasconde la password, sul bordo destro della casella */
-  /* l'occhio: la STESSA struttura della pagina "cambia password", dove funziona.
-     Il campo ha il posto a destra, l'occhio sta a 0,4rem dal bordo. */
-  .campo-password input { padding-right:3.2rem; }
-  .campo-password .occhio { position:absolute; right:.4rem; top:50%; transform:translateY(-50%);
-                            width:2rem; height:2rem; min-width:2rem; padding:0;
-                            border:0; border-radius:50%; background:#ece6db;
-                            color:#4a3524; font-size:1rem; line-height:1;
-                            display:flex; align-items:center; justify-content:center;
-                            cursor:pointer; flex:none; }
-  .campo-password .occhio:hover { background:#ddd4c4; }
-  .campo-password .occhio.attivo { background:#7a5230; color:#fff; }
-  .campo-password .occhio:hover { background:#ddd4c4; }
-  .campo-password .occhio.attivo { background:#7a5230; color:#fff; }
+  /* ---------------------------------------------------------------- occhio
+     Copiato IDENTICO da cambia-password.html, dove funziona. */
+  .campo-occhio { position:relative; display:block; max-width:100%; margin:.35rem 0; }
+  .campo-occhio input { width:100%; margin:0; box-sizing:border-box;
+                        padding:.7rem 2.7rem .7rem .8rem; }
+  .occhio { position:absolute; right:.4rem; top:50%; transform:translateY(-50%);
+            width:2rem; height:2rem; border:0; border-radius:50%; background:#ece6db;
+            color:#4a3524; font-size:1rem; cursor:pointer; display:flex;
+            align-items:center; justify-content:center; padding:0; }
+  .occhio:hover { background:#ddd4c4; }
+  .occhio.attivo { background:#7a5230; color:#fff; }
   .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
                      font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; height:auto; min-height:1.2em;
@@ -649,16 +639,16 @@
   </div>
 
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
-  <div class="campo-password">
+  <span class="campo-occhio">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
     <button type="button" class="occhio" id="occhio-1" aria-label="Mostra o nascondi la password"
-            title="Mostra o nascondi la password">&#128065;</button>
-  </div>
-  <div class="campo-password nascosto" id="blocco-ripeti">
+            title="Mostra o nascondi">&#128065;</button>
+  </span>
+  <span class="campo-occhio nascosto" id="blocco-ripeti">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
     <button type="button" class="occhio" id="occhio-2" aria-label="Mostra o nascondi la password"
-            title="Mostra o nascondi la password">&#128065;</button>
-  </div>
+            title="Mostra o nascondi">&#128065;</button>
+  </span>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
   <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
 
