@@ -1054,6 +1054,21 @@ $("btn-accedi").onclick = async () => {
     $("password-bis").focus();
     return;
   }
+  /* creando l'account: prima i campi, poi le due prese d'atto */
+  if (modo === "registra") {
+    if (!$("nome").value.trim()) {
+      messaggioAccesso("Scrivi nome e cognome: serve per la tua pagina.", "errore");
+      $("nome").focus();
+      $("nome").style.borderColor = "#a33";
+      return;
+    }
+    const sop = pulisciSoprannome(($("soprannome") || {}).value || "");
+    if (!sop || sop.length < 3) {
+      messaggioAccesso("Scegli il soprannome della tua pagina: almeno 3 lettere, minuscole, numeri o trattini.", "errore");
+      if ($("soprannome")) { $("soprannome").focus(); $("soprannome").style.borderColor = "#a33"; }
+      return;
+    }
+  }
   /* le due prese d'atto: servono tutte e due per creare l'account */
   if (modo === "registra") {
     const av = $("avviso-consenso");
