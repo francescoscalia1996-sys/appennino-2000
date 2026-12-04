@@ -477,23 +477,16 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  /* le due prese d'atto: il riquadro intero e' cliccabile, testo su piu' righe */
-  .consensi { display:flex; flex-direction:column; gap:.5rem;
-              margin:.9rem 0 .3rem; }            /* ogni riquadro ha il suo spazio */
-  .consenso { display:flex; align-items:flex-start; gap:.6rem;
-              padding:.65rem .75rem;
-              background:#faf8f4; border:1px solid #e3ded4; border-radius:10px;
-              font-size:.88rem; line-height:1.4; color:#333; cursor:pointer; }
-  .consenso:hover { background:#f4efe7; }
-  .consenso:has(input:checked) { background:#eef7ef; border-color:#9dc0a3; }
-  .consenso input { width:1.2rem; height:1.2rem; flex:0 0 auto; margin:.05rem 0 0;
+  /* le due prese d'atto: solo casella e frase, senza riquadri */
+  .consensi { display:flex; flex-direction:column; gap:.35rem;
+              margin:.7rem 0 .2rem; }
+  .consenso { display:flex; align-items:flex-start; gap:.5rem;
+              font-size:.9rem; line-height:1.35; color:#333; cursor:pointer; }
+  .consenso input { width:1.1rem; height:1.1rem; flex:0 0 auto; margin:.1rem 0 0;
                     accent-color:#7a5230; }
-  /* il testo: occupa lo spazio che resta e va a capo normalmente */
-  .consenso > span { display:block; flex:1 1 auto; min-width:12rem;
-                      overflow-wrap:normal; word-break:normal;
-                      hyphens:none; text-wrap:pretty; }
-  .consenso a { color:#7a5230; font-weight:600; }   /* il collegamento resta nel testo */
-  .avviso-consenso { font-size:.85rem; margin:.4rem 0 .5rem; }
+  .consenso > span { flex:1 1 auto; min-width:0; }
+  .consenso a { color:#7a5230; font-weight:600; }
+  .avviso-consenso { font-size:.85rem; margin:.35rem 0 .5rem; }
   .avviso-consenso.errore { color:#a33; }
   .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
