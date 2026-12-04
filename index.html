@@ -445,6 +445,14 @@
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
+  /* niente striscia gialla quando il browser riempie i campi da solo */
+  #schermata-accesso input:-webkit-autofill,
+  #schermata-accesso input:-webkit-autofill:hover,
+  #schermata-accesso input:-webkit-autofill:focus {
+      -webkit-box-shadow:0 0 0 1000px #fff inset !important;
+      box-shadow:0 0 0 1000px #fff inset !important;
+      -webkit-text-fill-color:#222 !important;
+      transition:background-color 9999s ease-in-out 0s; }
   /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
      Cosi' i due combaciano e l'occhio, ancorato al contenitore,
      finisce sul bordo destro. E' la stessa struttura della pagina
@@ -453,13 +461,14 @@
   .campo-password input { display:block; width:100%; margin:0;
                           padding-right:3.4rem; box-sizing:border-box; }
   /* l'occhio: mostra o nasconde la password, sul bordo destro della casella */
-  .campo-password .occhio { position:absolute; right:.4rem; top:50%;
+  .campo-password .occhio { position:absolute; right:.35rem; top:50%;
                             transform:translateY(-50%);
-                            width:2.1rem; height:2.1rem; padding:0;
-                            border:0; border-radius:50%; background:#ece6db;
-                            color:#4a3524; font-size:1rem; line-height:1;
+                            width:1.9rem; height:1.9rem; padding:0; margin:0;
+                            border:0; border-radius:50%; background:transparent;
+                            color:#5c4a36; font-size:1.15rem; line-height:1;
                             display:flex; align-items:center; justify-content:center;
                             cursor:pointer; }
+  .campo-password .occhio:hover { background:#ece6db; }
   .campo-password .occhio:hover { background:#ddd4c4; }
   .campo-password .occhio.attivo { background:#7a5230; color:#fff; }
   .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
