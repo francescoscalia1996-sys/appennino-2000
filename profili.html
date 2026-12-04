@@ -361,9 +361,8 @@ async function bloccoComuniHTML(soprannome, suo) {
       return maxY - maxX;
     });
 
-    /* il titolo resta, la frase sparisce: al suo posto il pulsante che apre l'elenco */
-    let html = "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
-      comuni.length + ")</h4>";
+    /* il titolo si mette in alto, il corpo dell'elenco resta a parte */
+    let html = "";
     catene.forEach(cat => {
       const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
       html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
@@ -391,10 +390,12 @@ async function apriConfronto(soprannome) {
     /* le cime in comune: si provano a leggere ADESSO. Se la funzione del database
        non risponde, resta una stringa vuota e la finestra mostra solo la tabella. */
     let blocco = "";
+    let quanteComuni = 0;
     let erroreComuni = "";
     if (mieiDati) {
       try {
         blocco = await bloccoComuniHTML(soprannome, suo);
+        quanteComuni = blocco ? parseInt((blocco.match(/\((\d+)\)/) || [0, 0])[1], 10) : 0;
         if (!blocco) {
           erroreComuni = mioSop
             ? "l'elenco non e' arrivato dal database"
@@ -422,18 +423,22 @@ async function apriConfronto(soprannome) {
     }
     html += rigaC("Invernale", suo.invernali || 0, mieiDati ? mieiDati.invernali : 0);
 
-    /* il pulsante c'e' sempre, se sei collegato: se l'elenco e' vuoto lo dice lui */
+    /* il titolo e il pulsante IN ALTO, subito dopo i numeri;
+       l'elenco sotto, chiuso, e si apre e si chiude col pulsante */
     if (mieiDati) {
-      const dentro = blocco
-        ? blocco
-        : "<p style='font-size:.9rem;color:#6a6459;margin:.2rem 0'>" +
+      if (blocco) {
+        html += "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
+                quanteComuni + ")</h4>" +
+                "<button type='button' id='mostra-comuni' " +
+                "style='margin:.6rem 0 .2rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
+                "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
+                "color:#4a3524;cursor:pointer'>Vedi le cime restanti in comune</button>" +
+                "<div id='blocco-comuni' class='nascosto'>" + blocco + "</div>";
+      } else {
+        html += "<p style='font-size:.9rem;color:#6a6459;margin:.6rem 0 0'>" +
           "Nessuna cima restante in comune" +
           (erroreComuni ? " (" + esc(erroreComuni) + ")" : "") + ".</p>";
-      html += "<div id='blocco-comuni' class='nascosto'>" + dentro + "</div>" +
-        "<button type='button' id='mostra-comuni' " +
-        "style='margin-top:.8rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
-        "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
-        "color:#4a3524;cursor:pointer'>Vedi le cime restanti in comune</button>";
+      }
     }
 
     html += "<button type='button' class='chiudi-confronto' id='chiudi-tendina' "
@@ -449,19 +454,19 @@ async function apriConfronto(soprannome) {
     const bChiudi = document.getElementById("chiudi-tendina");
     if (bChiudi) bChiudi.onclick = chiudiTendina;
 
-    /* il clic sull'elenco: si collega subito, il contenuto e' gia' dentro */
-    const mostraComuni = document.getElementById("mostra-comuni");
-    const bloccoEl = document.getElementById("blocco-comuni");
-    if (mostraComuni && bloccoEl) {
-      /* parte chiuso: si apre col pulsante */
-      mostraComuni.onclick = () => {
-        const chiuso = bloccoEl.classList.contains("nascosto");
-        bloccoEl.classList.toggle("nascosto", !chiuso);
-        mostraComuni.textContent = chiuso
+    /* il pulsante apre e richiude l'elenco delle cime in comune */
+    const bCom = document.getElementById("mostra-comuni");
+    const zonaCom = document.getElementById("blocco-comuni");
+    if (bCom && zonaCom) {
+      bCom.onclick = () => {
+        const chiuso = zonaCom.classList.contains("nascosto");
+        zonaCom.classList.toggle("nascosto", !chiuso);
+        bCom.textContent = chiuso
           ? "Nascondi le cime restanti in comune"
           : "Vedi le cime restanti in comune";
       };
     }
+
   } catch (e) {
     tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
       "<p>Confronto non disponibile: " + esc(e.message || e) + "</p>";
@@ -705,5 +710,6 @@ document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
