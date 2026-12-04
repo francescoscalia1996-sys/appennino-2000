@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferma del tuo indirizzo — Appennino 2000</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:520px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  .riquadro { background:#fff; border:1px solid var(--bordo); border-radius:14px;
+              padding:1.4rem 1.3rem; margin-top:2rem; text-align:center; }
+  h1 { font-size:1.35rem; margin:.2rem 0 .6rem; }
+  p { line-height:1.55; margin:.6rem 0; }
+  .esito { font-size:1.05rem; font-weight:700; margin:1rem 0 .4rem; }
+  .esito.ok { color:#2f7d32; }
+  .esito.errore { color:#a33; }
+  .nota { font-size:.88rem; color:#6a6459; }
+  .nav { display:inline-block; text-decoration:none; font-size:.9rem; color:#fff;
+         font-weight:600; border-radius:22px; padding:.6rem 1.2rem; margin-top:1rem;
+         background:#7a5230; }
+  .nav:hover { filter:brightness(1.05); }
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
+                  margin:1.6rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+                   margin:.2rem 0 2rem; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="riquadro">
+  <h1>Conferma del tuo indirizzo</h1>
+  <p id="messaggio">Un momento, controllo il link…</p>
+  <p class="esito" id="esito"></p>
+  <div id="dopo" style="display:none">
+    <p class="nota">Il tuo indirizzo &#232; confermato: da adesso le email del sito
+      arrivano a te.</p>
+    <a class="nav" href="./index.html">Entra nel sito &#8594;</a>
+    <p class="nota" id="attesa">Ti porto dentro fra qualche secondo…</p>
+  </div>
+</div>
+
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const messaggio = document.getElementById("messaggio");
+const esito     = document.getElementById("esito");
+const dopo      = document.getElementById("dopo");
+
+/* i due valori arrivano dall'indirizzo: ?e=...&c=... */
+const params = new URLSearchParams(location.search);
+const emailCodificata = params.get("e") || "";
+const codice = params.get("c") || "";
+
+function emailDaIndirizzo(v) {
+  try { return atob(v); } catch (e) { return ""; }
+}
+
+(async function () {
+  const email = emailDaIndirizzo(emailCodificata);
+
+  if (!email || !codice) {
+    messaggio.textContent = "Il link non contiene tutto quello che serve.";
+    esito.textContent = "Apri il link direttamente dall'email, senza copiarlo a pezzi.";
+    esito.className = "esito errore";
+    return;
+  }
+
+  try {
+    const { data, error } = await DB.rpc("conferma_indirizzo", {
+      p_email: email, p_codice: codice
+    });
+    if (error) throw error;
+
+    if (data === true) {
+      messaggio.textContent = "Grazie " + email + "!";
+      esito.textContent = "Indirizzo confermato.";
+      esito.className = "esito ok";
+      dopo.style.display = "block";
+
+      /* fra cinque secondi si entra nel sito da soli */
+      const attesa = document.getElementById("attesa");
+      let secondi = 5;
+      const tic = setInterval(function () {
+        secondi = secondi - 1;
+        if (attesa) {
+          attesa.textContent = "Ti porto dentro fra " + secondi +
+            (secondi === 1 ? " secondo…" : " secondi…");
+        }
+        if (secondi <= 0) {
+          clearInterval(tic);
+          window.location.href = "./index.html?resta=1";
+        }
+      }, 1000);
+    } else {
+      messaggio.textContent = "Non riesco a confermare questo indirizzo.";
+      esito.textContent = "Il link non e' piu' valido o non e' completo: chiedine uno nuovo dall'app.";
+      esito.className = "esito errore";
+    }
+  } catch (e) {
+    messaggio.textContent = "Non riesco a confermare adesso.";
+    esito.textContent = "Riprova fra poco: se il problema resta, scrivici dal modulo Segnala un problema.";
+    esito.className = "esito errore";
+  }
+}());
+</script>
+</body>
+</html>
