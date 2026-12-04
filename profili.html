@@ -361,8 +361,16 @@ async function bloccoComuniHTML(soprannome, suo) {
       return maxY - maxX;
     });
 
-    /* il titolo si mette in alto, il corpo dell'elenco resta a parte */
-    let html = "";
+    /* titolo, pulsante ed elenco: tutto in un pezzo solo, cosi' il clic
+       apre e chiude davvero l'elenco */
+    let html = "<div id='comuni-tutto'>" +
+      "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
+      comuni.length + ")</h4>" +
+      "<button type='button' id='mostra-comuni' style='margin:.6rem 0 .4rem;padding:.45rem .9rem;" +
+      "font-family:inherit;font-size:.88rem;font-weight:600;border:1px solid #b9a48c;" +
+      "border-radius:18px;background:#f7f1e8;color:#4a3524;cursor:pointer'>" +
+      "Vedi le cime restanti in comune</button>" +
+      "<div id='blocco-comuni' class='nascosto'>";
     catene.forEach(cat => {
       const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
       html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
@@ -372,6 +380,7 @@ async function bloccoComuniHTML(soprannome, suo) {
                 esc(c.nome) + "</div>";
       });
     });
+    html += "</div></div>";   /* chiude l'elenco e il pezzo con titolo e pulsante */
     return html;
   } catch (e) { return ""; }
 }
@@ -427,13 +436,8 @@ async function apriConfronto(soprannome) {
        l'elenco sotto, chiuso, e si apre e si chiude col pulsante */
     if (mieiDati) {
       if (blocco) {
-        html += "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
-                quanteComuni + ")</h4>" +
-                "<button type='button' id='mostra-comuni' " +
-                "style='margin:.6rem 0 .2rem;padding:.45rem .9rem;font-family:inherit;font-size:.88rem;" +
-                "font-weight:600;border:1px solid #b9a48c;border-radius:18px;background:#f7f1e8;" +
-                "color:#4a3524;cursor:pointer'>Vedi le cime restanti in comune</button>" +
-                "<div id='blocco-comuni' class='nascosto'>" + blocco + "</div>";
+        /* titolo, pulsante ed elenco arrivano gia' insieme dal blocco */
+        html += blocco;
       } else {
         html += "<p style='font-size:.9rem;color:#6a6459;margin:.6rem 0 0'>" +
           "Nessuna cima restante in comune" +
