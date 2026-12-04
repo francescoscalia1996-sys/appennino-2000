@@ -109,9 +109,11 @@
   .menu-imp .aiuto { margin:.15rem 0 .5rem; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
                  gap:.6rem; flex-wrap:wrap; }
-  .navigazione .barra-imp { margin:0 0 0 auto; flex:0 0 auto; }
+  .navigazione .barra-imp { margin:0 0 0 auto; flex:0 0 auto; align-self:center; }
   .navigazione .comandi-testa { display:flex; gap:.45rem; align-items:center;
-                                flex:1 1 auto; }
+                                flex:0 1 auto; min-width:0; }
+  /* i due pulsanti non vanno a capo: restano sulla stessa riga dell'ingranaggio */
+  .navigazione .comandi-testa .link-home { white-space:nowrap; }
   .navigazione .ingranaggio { padding:.3rem .45rem; display:flex; align-items:center; }
   .navigazione .ingranaggio img { width:26px; height:26px; display:block; border-radius:50%; }
   .navigazione .menu-imp { position:absolute; right:0; left:auto;
@@ -155,7 +157,7 @@
                             background:#f7f1e8; color:#4a3524; cursor:pointer; }
   .finestra .barra button.principale { border-color:#7a5230; background:#7a5230; color:#fff; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
-                 gap:.6rem; flex-wrap:wrap; position:relative; }
+                 gap:.6rem; flex-wrap:nowrap; position:relative; }
   .barra-imp { position:relative; }
   .ingranaggio { padding:.3rem .45rem; border:1px solid #b9a48c; border-radius:50%;
                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
