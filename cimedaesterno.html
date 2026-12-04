@@ -35,6 +35,22 @@
   .avviso p { margin:.2rem 0 .8rem; }
   .avviso a { display:inline-block; text-decoration:none; font-weight:600; color:#fff;
               background:#7a5230; border-radius:22px; padding:.6rem 1.2rem; }
+  /* il richiamo all'account: in alto, ben visibile */
+  .avviso-accesso { display:flex; align-items:center; justify-content:space-between;
+                    gap:.9rem; flex-wrap:wrap;
+                    background:#7a5230; color:#fff; border-radius:14px;
+                    padding:.9rem 1.1rem; margin:0 0 1.1rem;
+                    box-shadow:0 3px 10px rgba(60,40,20,.18); }
+  .avviso-accesso p { margin:0; font-size:.95rem; line-height:1.45; color:#fff; }
+  .avviso-accesso b { color:#fff; }
+  .avviso-accesso .btn-accedi { display:inline-block; text-decoration:none;
+                    font-family:inherit; font-size:.92rem; font-weight:700;
+                    color:#7a5230; background:#fff; border-radius:22px;
+                    padding:.6rem 1.2rem; white-space:nowrap; }
+  .avviso-accesso .btn-accedi:hover { background:#f7f1e8; }
+  @media (max-width:520px) {
+    .avviso-accesso { flex-direction:column; align-items:stretch; text-align:center; }
+  }
   .comandi-catene { display:flex; gap:.45rem; flex-wrap:wrap; margin:0 0 .7rem; }
   .comandi-catene button { font-family:inherit; font-size:.86rem; font-weight:600;
                            padding:.45rem .9rem; border:1px solid #b9a48c;
@@ -71,6 +87,12 @@
 </style>
 </head>
 <body>
+<div class="avviso-accesso">
+  <p><b>Registrati e inizia a spuntare le tue cime.</b>
+     Basta l'email: gratuito, senza pubblicit&#224;.</p>
+  <a class="btn-accedi" href="./index.html">Entra o crea l&#8217;account &#8594;</a>
+</div>
+
 <h1>&#9968; Le cime sopra i 2000 m dell&#8217;Appennino</h1>
 <p class="sotto">Le <b>264 cime</b> del sito, divise per catena montuosa e in ordine di
    altezza. Questa &egrave; l&#8217;anteprima: le spunte si fanno dall&#8217;app.</p>
@@ -125,7 +147,6 @@
     il diario e confrontarti con gli altri serve un account &#8212; gratuito, e senza
     pubblicit&#224;.</p>
 
-  <p class="ps-invito"><a class="nav" href="./index.html">Crea il tuo account &#8594;</a></p>
 </div>
 
 <div class="comandi-catene" id="comandi-catene">
