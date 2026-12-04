@@ -460,6 +460,14 @@
                             margin:.1rem 0 .5rem; overflow:visible; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
+  .invito-cime { margin:1.2rem 0 0; padding-top:1rem; border-top:1px solid #e3ded4;
+                 text-align:center; }
+  .invito-cime p { font-size:.88rem; color:#6a6459; margin:0 0 .6rem; }
+  .invito-cime a.nav { display:inline-block; text-decoration:none; font-size:.9rem;
+                       color:#4a3524; font-weight:600; border:1px solid #b9a48c;
+                       border-radius:20px; padding:.5rem 1rem;
+                       background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  .invito-cime a.nav:hover { filter:brightness(1.03); }
   #schermata-accesso button.collegamento {
     background:none; border:0; box-shadow:none; text-shadow:none;
     color:var(--verde); font-size:.9rem; font-weight:600; text-decoration:underline;
@@ -598,6 +606,12 @@
   <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
   <button id="btn-accedi" class="principale">Entra</button>
+
+  <!-- la vetrina: le cime si vedono senza account -->
+  <div class="invito-cime">
+    <p>Vuoi vedere di che cosa si tratta prima di registrarti?</p>
+    <a class="nav" href="./cimedaesterno.html">&#9968; Guarda le 264 cime dell&#8217;Appennino &#8594;</a>
+  </div>
   <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
   <button id="btn-google">Continua con Google</button>
 
@@ -1538,6 +1552,18 @@ function apriDiario(cimaId) {
     c.checked = new RegExp("neve[^—]*" + c.value, "i").test(cond);
   });
   const trovatoCanale = cond.match(/canale:\s*([^—]+)/i);
+  const trovatoParcheggio = cond.match(/parcheggio:\s*([^—]+)/i);
+  if ($("d-parcheggio")) $("d-parcheggio").value = trovatoParcheggio ? trovatoParcheggio[1].trim() : "";
+  const mateSalvato = (cond.match(/materiale:\s*([^—]+)/gi) || []).join(" ");
+  document.querySelectorAll("#d-materiale input").forEach(c => {
+    c.checked = new RegExp("materiale:[^—]*" + c.value, "i").test(mateSalvato);
+  });
+  if ($("d-materiale-testo")) {
+    const noti = [...document.querySelectorAll("#d-materiale input")].map(c => c.value);
+    const resto = mateSalvato.split(/materiale:\s*/i).filter(Boolean)
+      .map(s => s.trim()).filter(s => !noti.some(v => s.toLowerCase() === v));
+    $("d-materiale-testo").value = resto.join(", ");
+  }
   const testoLibero = cond
     .replace(/^(neve|sentiero libero|sentiero chiuso|acqua presente)(,\s*|\s*—\s*)*/gi, "")
     .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
@@ -1587,6 +1613,17 @@ function condizioniDalDiario() {
   if (neve.length) pezzi.push("neve " + neve.join(" e "));
   const canale = ($("d-canale") || {}).value ? $("d-canale").value.trim() : "";
   if (canale) pezzi.push("canale: " + canale);
+
+  /* il parcheggio: fino a dove si arriva in macchina */
+  const parcheggio = ($("d-parcheggio") || {}).value ? $("d-parcheggio").value.trim() : "";
+  if (parcheggio) pezzi.push("parcheggio: " + parcheggio);
+
+  /* il materiale consigliato: le scelte e poi il testo libero */
+  const mate = [...document.querySelectorAll("#d-materiale input:checked")].map(c => c.value);
+  if (mate.length) pezzi.push("materiale: " + mate.join(", "));
+  const mateTesto = ($("d-materiale-testo") || {}).value ? $("d-materiale-testo").value.trim() : "";
+  if (mateTesto) pezzi.push("materiale: " + mateTesto);
+
   return pezzi.join(" — ");
 }
 
@@ -2294,6 +2331,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
