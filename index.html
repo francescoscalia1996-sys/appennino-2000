@@ -510,13 +510,15 @@
   .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
                              font-size:.9rem; color:#4a3524; font-weight:600;
                              border:1px solid #ddd8cc; border-radius:10px;
-                             padding:.5rem .6rem; background:#faf8f4;
-                             white-space:nowrap; overflow:hidden;
-                             text-overflow:ellipsis; cursor:pointer; }
+                             padding:.55rem .7rem; background:#faf8f4;
+                             cursor:pointer; min-width:0; }
+  .scelte-condizioni label span { min-width:0; }
   .scelte-condizioni label:hover { background:#f3eee6; }
   .scelte-condizioni label:has(input:checked) { background:#eef7ef;
                                                 border-color:#9dc0a3; color:#2f6b3c; }
-  .scelte-condizioni input { margin:0; flex:none; }
+  .scelte-condizioni input { margin:0; flex:none; width:1.05rem; height:1.05rem;
+                             accent-color:#3f8f4f; }
+  .scelte-condizioni input[type="checkbox"] { -webkit-appearance:checkbox; appearance:checkbox; }
   @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
@@ -2271,5 +2273,6 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
