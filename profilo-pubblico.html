@@ -373,6 +373,29 @@ async function annulla(DB2) {
       bottone.disabled = false;
       bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
+      riallineaRiga();
+    }
+
+    /* i due pulsanti di fianco al nome: si riallineano allo stato attuale */
+    function riallineaRiga() {
+      const riga = document.getElementById("btn-amicizia-riga");
+      const togli = document.getElementById("btn-rimuovi-riga");
+      if (!riga) return;
+      if (bottone.classList.contains("amico")) {
+        /* siete amici: si nasconde "Aggiungi" e compare "Rimuovi dagli amici" */
+        riga.classList.add("nascosto");
+        if (togli) {
+          togli.classList.remove("nascosto");
+          togli.onclick = () => togliAmico(DB2);
+        }
+        return;
+      }
+      /* non siete (ancora) amici: "Aggiungi" con il testo dello stato attuale */
+      riga.textContent = bottone.textContent;
+      riga.className = "amici" + (bottone.classList.contains("annulla") ? " annulla" : "");
+      riga.classList.remove("nascosto");
+      riga.onclick = () => { if (!bottone.disabled) bottone.click(); };
+      if (togli) togli.classList.add("nascosto");
     }
 
     async function rispondi(DB2, scelta) {
@@ -388,6 +411,8 @@ async function annulla(DB2) {
       bottone.textContent = "\u2713 Amici";
       bottone.className = "amico";
       nota.textContent = "Siete amici: le sue cime sono visibili.";
+      /* e di fianco al nome compare "Rimuovi dagli amici" */
+      riallineaRiga();
     }
   } catch (e) { /* senza pulsante: la pagina resta come prima */ }
 })();
