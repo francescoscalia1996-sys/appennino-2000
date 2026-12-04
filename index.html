@@ -853,9 +853,12 @@
   </div>
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
-  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note facoltative, private</label>
-  <p class="aiuto-data">Sono facoltative e restano solo tue: non compaiono da nessuna parte nel sito.</p>
-  <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
+  <!-- le note private: l'etichetta sta sopra la SUA casella, non sopra il materiale -->
+  <div class="blocco-note-private">
+    <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555;margin-top:1.1rem">Note facoltative, private</label>
+    <p class="aiuto-data">Sono facoltative e restano solo tue: non compaiono da nessuna parte nel sito.</p>
+    <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
+  </div>
   <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
