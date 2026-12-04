@@ -477,14 +477,14 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  /* le due prese d'atto: solo casella e frase, senza riquadri */
-  .consensi { display:flex; flex-direction:column; gap:.35rem;
-              margin:.7rem 0 .2rem; }
+  /* le due prese d'atto: una riga semplice, come le altre voci del sito */
+  .consensi { display:block; margin:.7rem 0 .2rem; }
   .consenso { display:flex; align-items:flex-start; gap:.5rem;
-              font-size:.9rem; line-height:1.35; color:#333; cursor:pointer; }
-  .consenso input { width:1.1rem; height:1.1rem; flex:0 0 auto; margin:.1rem 0 0;
+              margin:.3rem 0; font-size:.9rem; line-height:1.35;
+              color:#333; cursor:pointer; }
+  .consenso input { width:1.05rem; height:1.05rem; flex:none; margin:.15rem 0 0;
                     accent-color:#7a5230; }
-  .consenso > span { flex:1 1 auto; min-width:0; }
+  .consenso span { flex:1; min-width:0; }
   .consenso a { color:#7a5230; font-weight:600; }
   .avviso-consenso { font-size:.85rem; margin:.35rem 0 .5rem; }
   .avviso-consenso.errore { color:#a33; }
