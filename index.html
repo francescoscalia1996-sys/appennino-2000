@@ -628,20 +628,21 @@
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
   <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
 
-  <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
-  <label id="blocco-consenso" class="consenso nascosto">
-    <input type="checkbox" id="consenso-privacy">
-    <span>Ho letto come vengono trattati i miei dati &#8212;
-      <a href="./privacy.html" target="_blank" rel="noopener">Come e perch&#233;</a></span>
-  </label>
-  <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
-  <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
-  <label id="blocco-consenso" class="consenso nascosto">
-    <input type="checkbox" id="consenso-privacy">
-    <span>Ho letto come vengono trattati i miei dati &#8212;
-      <a href="./privacy.html" target="_blank" rel="noopener">Come e perch&#233;</a></span>
-  </label>
+
+  <!-- le due prese d'atto: compaiono solo quando si crea l'account -->
+  <div id="blocco-consenso" class="consensi nascosto">
+    <label class="consenso">
+      <input type="checkbox" id="consenso-privacy">
+      <span>Ho letto e accetto l&#8217;<a href="./privacy.html" target="_blank" rel="noopener">informativa
+        privacy</a> &#8212; come vengono trattati i miei dati</span>
+    </label>
+    <label class="consenso">
+      <input type="checkbox" id="consenso-condizioni">
+      <span>Ho letto e accetto le <a href="./condizioni.html" target="_blank" rel="noopener">condizioni
+        di utilizzo</a> &#8212; il sito &#232; amatoriale e le informazioni sulle cime sono indicative</span>
+    </label>
+  </div>
   <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
   <button id="btn-accedi" class="principale">Entra</button>
@@ -991,17 +992,14 @@ function impostaModo(m) {
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
+  /* le due prese d'atto: si vedono solo quando si crea l'account */
   $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
   if (m !== "registra") {
     $("consenso-privacy").checked = false;
+    $("consenso-condizioni").checked = false;
     $("avviso-consenso").classList.add("nascosto");
   }
-  /* la casella dell'informativa: si vede solo quando si crea l'account */
-  $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
-  if (m !== "registra") {
-    $("consenso-privacy").checked = false;
-    $("avviso-consenso").classList.add("nascosto");
-  }
+  aggiornaCreaAccount();
   $("avviso-password-bis").classList.toggle("nascosto", m !== "registra");
   if (m !== "registra") { $("password-bis").value = ""; mostraAvvisoBis(); }
   $("btn-accedi").textContent = m === "registra" ? "Crea account" : "Entra";
@@ -1057,23 +1055,24 @@ $("btn-accedi").onclick = async () => {
     $("password-bis").focus();
     return;
   }
-  /* la presa d'atto dell'informativa: solo quando si crea l'account */
-  if (modo === "registra" && !$("consenso-privacy").checked) {
+  /* le due prese d'atto: servono tutte e due per creare l'account */
+  if (modo === "registra") {
     const av = $("avviso-consenso");
-    av.textContent = "Per creare l'account devi prima leggere come vengono trattati i tuoi dati.";
-    av.className = "avviso-consenso errore";
-    av.classList.remove("nascosto");
-    $("consenso-privacy").focus();
-    return;
-  }
-  /* la presa d'atto dell'informativa: solo quando si crea l'account */
-  if (modo === "registra" && !$("consenso-privacy").checked) {
-    const av = $("avviso-consenso");
-    av.textContent = "Per creare l'account devi prima leggere come vengono trattati i tuoi dati.";
-    av.className = "avviso-consenso errore";
-    av.classList.remove("nascosto");
-    $("consenso-privacy").focus();
-    return;
+    if (!$("consenso-privacy").checked) {
+      av.textContent = "Per creare l'account devi prima leggere e accettare l'informativa privacy.";
+      av.className = "avviso-consenso errore";
+      av.classList.remove("nascosto");
+      $("consenso-privacy").focus();
+      return;
+    }
+    if (!$("consenso-condizioni").checked) {
+      av.textContent = "Per creare l'account devi prima leggere e accettare le condizioni d'uso.";
+      av.className = "avviso-consenso errore";
+      av.classList.remove("nascosto");
+      $("consenso-condizioni").focus();
+      return;
+    }
+    av.classList.add("nascosto");
   }
   $("btn-accedi").disabled = true;
   messaggioAccesso("Un momento…");
