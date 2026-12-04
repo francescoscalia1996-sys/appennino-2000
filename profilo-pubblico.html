@@ -101,6 +101,13 @@
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .nome-riga h1 { margin:0; }
+  /* i pulsanti di fianco al nome: Amici (sulla mia pagina) o Aggiungi (su quella di un altro) */
+  button.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
+                 padding:.35rem .8rem; font-family:inherit; font-size:.85rem; font-weight:600;
+                 border:1px solid #9dc0a3; border-radius:18px; background:#eef7ef;
+                 color:#2f6b3c; cursor:pointer; }
+  button.amici:hover { background:#e0f0e3; }
+  button.amici.amico { background:#dcecdf; border-color:#7fae8a; }
   a.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
             padding:.3rem .75rem; font-size:.85rem; font-weight:600; text-decoration:none;
             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef; color:#2f6b3c; }
@@ -148,7 +155,9 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
+      <!-- di fianco al nome: gli amici, sulla propria pagina; aggiungi, su quella di un altro -->
+      <button type="button" id="btn-miei-amici" class="amici nascosto">&#128101; Amici</button>
+      <button type="button" id="btn-amicizia-riga" class="amici nascosto">Aggiungi agli amici</button>
     </div>
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
@@ -161,7 +170,6 @@
     <!-- sotto il nome e cognome: gli amici e la richiesta di amicizia -->
     <div id="blocco-amicizia" class="amicizia-blocco nascosto">
       <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
-      <button type="button" id="btn-miei-amici" class="nascosto">&#128101; Amici</button>
       <span id="amicizia-nota" class="amicizia-nota"></span>
     </div>
 
@@ -419,7 +427,16 @@ async function caricaMieiAmici() {
 
   const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
   btn.classList.toggle("nascosto", !mia);
+
+  /* di fianco al nome, sulla pagina di un ALTRO: "Aggiungi agli amici".
+     Il pulsante e' lo stesso della richiesta, ma mostrato in alto. */
+  const btnRiga = document.getElementById("btn-amicizia-riga");
+  const btnSotto = document.getElementById("btn-amicizia");
+  if (btnRiga && btnSotto) {
+    btnRiga.onclick = () => btnSotto.click();
+  }
   if (!mia) return;
+
 
   btn.onclick = async () => {
     const chiuso = box.classList.contains("nascosto");
@@ -857,5 +874,6 @@ if (document.readyState !== "loading") {
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
