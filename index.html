@@ -591,7 +591,15 @@
       },
       body: JSON.stringify({
         p_pagina: location.pathname,
-        p_browser: navigator.userAgent
+        p_browser: navigator.userAgent,
+        p_mio: (function () {
+          try {
+            if (new URLSearchParams(location.search).get("mio") === "1") {
+              localStorage.setItem("visite-mie", "1");
+            }
+            return localStorage.getItem("visite-mie") === "1";
+          } catch (e) { return false; }
+        }())
       })
     }).catch(() => {});
   }
