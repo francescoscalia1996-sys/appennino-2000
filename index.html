@@ -1609,6 +1609,18 @@ function apriDiario(cimaId) {
   });
   const trovatoCanale = cond.match(/canale:\s*([^—]+)/i);
   const trovatoParcheggio = cond.match(/parcheggio:\s*([^—]+)/i);
+
+  /* i tratti tecnici: si rileggono dal testo salvato */
+  document.querySelectorAll("#d-tecnici input").forEach(c => {
+    c.checked = new RegExp("tratti tecnici:[^—]*" + c.value, "i").test(cond);
+  });
+  if ($("d-tecnici-testo")) {
+    const pezziTec = cond.match(/tratti tecnici:\s*([^—]+)/gi) || [];
+    const notiTec = [...document.querySelectorAll("#d-tecnici input")].map(c => c.value);
+    const resto = pezziTec.map(s => s.replace(/tratti tecnici:\s*/i, "").trim())
+      .filter(s => !notiTec.some(v => s.toLowerCase() === v));
+    $("d-tecnici-testo").value = resto.join(", ");
+  }
   if ($("d-parcheggio")) $("d-parcheggio").value = trovatoParcheggio ? trovatoParcheggio[1].trim() : "";
   const mateSalvato = (cond.match(/materiale:\s*([^—]+)/gi) || []).join(" ");
   document.querySelectorAll("#d-materiale input").forEach(c => {
@@ -1673,6 +1685,12 @@ function condizioniDalDiario() {
   /* il parcheggio: fino a dove si arriva in macchina */
   const parcheggio = ($("d-parcheggio") || {}).value ? $("d-parcheggio").value.trim() : "";
   if (parcheggio) pezzi.push("parcheggio: " + parcheggio);
+
+  /* i tratti tecnici: le scelte e poi numero e metri scritti a mano */
+  const tecnici = [...document.querySelectorAll("#d-tecnici input:checked")].map(c => c.value);
+  if (tecnici.length) pezzi.push("tratti tecnici: " + tecnici.join(", "));
+  const tecniciTesto = ($("d-tecnici-testo") || {}).value ? $("d-tecnici-testo").value.trim() : "";
+  if (tecniciTesto) pezzi.push("tratti tecnici: " + tecniciTesto);
 
   /* il materiale consigliato: le scelte e poi il testo libero */
   const mate = [...document.querySelectorAll("#d-materiale input:checked")].map(c => c.value);
