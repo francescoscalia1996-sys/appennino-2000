@@ -456,19 +456,25 @@
   /* ---------------------------------------------------------------- occhio
      Il campo dietro, il pulsante sopra, a destra. Il pulsante non ha fondo:
      non deve coprire nulla, si vede solo l'icona. */
-  .password-container { position:relative; display:block;
-                        width:100%; margin:.35rem 0; }
-  .password-container input { width:100%; margin:0; box-sizing:border-box;
-                              padding:.7rem 3.2rem .7rem .8rem; }
-  /* l'occhio: incollato al bordo destro, senza alcuno sfondo.
-     Non copre la casella: e' solo l'icona sopra il campo. */
-  .toggle-password { position:absolute; right:.5rem; top:50%;
-                     transform:translateY(-50%);
-                     width:auto; height:auto; padding:.25rem; margin:0;
-                     background:none; border:0; outline:0; box-shadow:none;
-                     -webkit-appearance:none; appearance:none;
-                     cursor:pointer; display:inline-flex; align-items:center;
-                     justify-content:center; color:#8a8578; }
+  /* La casella e l'occhio: il contenitore ha la larghezza della casella, e il
+     campo dentro non impone una larghezza propria. Cosi' il bordo destro del
+     contenitore coincide con quello della casella, e l'occhio arriva in fondo. */
+  #schermata-accesso .password-container { position:relative; display:block;
+                        width:100%; max-width:100%; margin:.35rem 0;
+                        padding:0; }
+  #schermata-accesso .password-container input {
+                        display:block; width:100%; max-width:100%; margin:0;
+                        box-sizing:border-box;
+                        padding:.7rem 3.2rem .7rem .8rem; }
+  /* l'occhio: appoggiato al bordo destro DELLA CASELLA, senza alcuno sfondo */
+  #schermata-accesso .toggle-password {
+                        position:absolute; right:.55rem; top:50%;
+                        transform:translateY(-50%);
+                        width:auto; height:auto; padding:.25rem; margin:0;
+                        background:none; border:0; outline:0; box-shadow:none;
+                        -webkit-appearance:none; appearance:none;
+                        cursor:pointer; display:inline-flex; align-items:center;
+                        justify-content:center; color:#8a8578; z-index:2; }
   .toggle-password:hover { color:#4a3524; }
   .toggle-password svg { display:block; pointer-events:none; }
 .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
