@@ -461,16 +461,17 @@
   .campo-password input { display:block; width:100%; margin:0;
                           padding-right:3.4rem; box-sizing:border-box; }
   /* l'occhio: mostra o nasconde la password, sul bordo destro della casella */
-  /* l'occhio: ancorato ai tre lati del contenitore, come nella pagina
-     "Nuova password", dove funziona. Niente transform, niente cerchio. */
-  .campo-password .occhio { position:absolute; right:0; top:0; bottom:0; height:100%;
-                            width:3.4rem; padding:0; margin:0;
-                            border:0; background:none; box-shadow:none;
-                            color:#a89c8d; font-size:1.3rem; line-height:1;
+  /* l'occhio: la STESSA struttura della pagina "cambia password", dove funziona.
+     Il campo ha il posto a destra, l'occhio sta a 0,4rem dal bordo. */
+  .campo-password input { padding-right:3.2rem; }
+  .campo-password .occhio { position:absolute; right:.4rem; top:50%; transform:translateY(-50%);
+                            width:2rem; height:2rem; min-width:2rem; padding:0;
+                            border:0; border-radius:50%; background:#ece6db;
+                            color:#4a3524; font-size:1rem; line-height:1;
                             display:flex; align-items:center; justify-content:center;
-                            cursor:pointer; }
-  .campo-password .occhio:hover { color:#7a5230; }
-  .campo-password .occhio.attivo { color:#7a5230; }
+                            cursor:pointer; flex:none; }
+  .campo-password .occhio:hover { background:#ddd4c4; }
+  .campo-password .occhio.attivo { background:#7a5230; color:#fff; }
   .campo-password .occhio:hover { background:#ddd4c4; }
   .campo-password .occhio.attivo { background:#7a5230; color:#fff; }
   .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
