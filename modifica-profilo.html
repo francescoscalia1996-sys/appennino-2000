@@ -122,6 +122,22 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  /* il menu dell'ingranaggio: resta dentro lo schermo, ancorato a destra.
+     Prima si apriva con una larghezza minima fissa e su schermo stretto
+     finiva fuori, tagliato sul bordo sinistro. */
+  .barra-imp { position:relative; }
+  .menu-imp { position:absolute; right:0; left:auto;
+              top:calc(100% + 6px); z-index:1200;
+              width:max-content;
+              min-width:0; max-width:min(86vw,360px); }
+  .menu-imp .voce-menu, .menu-imp .titolo-imp {
+              white-space:normal; overflow-wrap:break-word; }
+  @media (max-width:520px) {
+    .navigazione { position:relative; }
+    .menu-imp { position:absolute; right:0; left:auto;
+                min-width:0; max-width:calc(100vw - 2.2rem); }
+  }
+
   .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
           display:flex; align-items:center; justify-content:center; padding:1rem; }
   .velo.nascosto { display:none; }
@@ -154,6 +170,22 @@
                font-family:inherit; font-size:.98rem; color:#3a3a35; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  /* il menu dell'ingranaggio: resta dentro lo schermo, ancorato a destra.
+     Prima si apriva con una larghezza minima fissa e su schermo stretto
+     finiva fuori, tagliato sul bordo sinistro. */
+  .barra-imp { position:relative; }
+  .menu-imp { position:absolute; right:0; left:auto;
+              top:calc(100% + 6px); z-index:1200;
+              width:max-content;
+              min-width:0; max-width:min(86vw,360px); }
+  .menu-imp .voce-menu, .menu-imp .titolo-imp {
+              white-space:normal; overflow-wrap:break-word; }
+  @media (max-width:520px) {
+    .navigazione { position:relative; }
+    .menu-imp { position:absolute; right:0; left:auto;
+                min-width:0; max-width:calc(100vw - 2.2rem); }
+  }
+
   .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
                   margin:.4rem 0 .5rem; }
   .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
@@ -635,5 +667,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
