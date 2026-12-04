@@ -477,19 +477,17 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  .consenso { display:flex; align-items:flex-start; gap:.6rem; margin:.9rem 0 .3rem;
-              font-size:.88rem; line-height:1.45; color:#333; cursor:pointer; }
-  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin-top:.15rem;
+  /* la presa d'atto: casella e testo sulla stessa riga, dentro lo spazio della pagina */
+  .consenso { display:flex; align-items:flex-start; gap:.55rem;
+              margin:.8rem 0 .2rem; padding:.6rem .7rem;
+              background:#faf8f4; border:1px solid #e3ded4; border-radius:10px;
+              font-size:.9rem; line-height:1.45; color:#333; cursor:pointer;
+              width:100%; box-sizing:border-box; }
+  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin:.1rem 0 0;
                     accent-color:#7a5230; }
-  .consenso a { color:#7a5230; font-weight:600; }
-  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
-  .avviso-consenso.errore { color:#a33; }
-  .consenso { display:flex; align-items:flex-start; gap:.6rem; margin:.9rem 0 .3rem;
-              font-size:.88rem; line-height:1.45; color:#333; cursor:pointer; }
-  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin-top:.15rem;
-                    accent-color:#7a5230; }
-  .consenso a { color:#7a5230; font-weight:600; }
-  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
+  .consenso span { flex:1; min-width:0; }        /* il testo non esce piu' dal bordo */
+  .consenso a { color:#7a5230; font-weight:600; white-space:nowrap; }
+  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .5rem; }
   .avviso-consenso.errore { color:#a33; }
   .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
