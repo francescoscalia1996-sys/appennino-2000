@@ -23,11 +23,15 @@
   .elenco { list-style:none; margin:0; padding:0; }
   .cima { display:flex; align-items:baseline; gap:.7rem; padding:.5rem .6rem;
           border-bottom:1px solid #e9e4d9; background:#fff; }
+  .cima { flex-direction:row; }
   .cima .nome { flex:1; min-width:0; }
-  .cima .quota { color:#7a5230; font-weight:700; font-variant-numeric:tabular-nums;
-                 white-space:nowrap; }
-  .cima .tipo { font-size:.72rem; color:#8a8578; text-transform:uppercase;
-                letter-spacing:.03em; white-space:nowrap; }
+  /* la quota a destra, e la scritta del tipo subito alla sua sinistra */
+  .cima .quota { order:3; color:#7a5230; font-weight:700;
+                 font-variant-numeric:tabular-nums; white-space:nowrap;
+                 text-align:right; }
+  .cima .tipo { order:2; font-size:.72rem; color:#8a8578; text-transform:uppercase;
+                letter-spacing:.03em; white-space:nowrap;
+                min-width:6.2rem; text-align:right; }
   .cima.alpinistica .nome { color:#a33; }
   .cima.vietata .nome { color:var(--verde); }
   .avviso { background:#fff; border:1px solid var(--bordo); border-radius:12px;
