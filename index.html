@@ -454,17 +454,18 @@
       -webkit-text-fill-color:#222 !important;
       transition:background-color 9999s ease-in-out 0s; }
   /* ---------------------------------------------------------------- occhio
-     Copiato IDENTICO da cambia-password.html, dove funziona. */
-  .campo-occhio { position:relative; display:block; max-width:100%; margin:.35rem 0; }
-  .campo-occhio input { width:100%; margin:0; box-sizing:border-box;
-                        padding:.7rem 2.7rem .7rem .8rem; }
-  .occhio { position:absolute; right:.4rem; top:50%; transform:translateY(-50%);
-            width:2rem; height:2rem; border:0; border-radius:50%; background:#ece6db;
-            color:#4a3524; font-size:1rem; cursor:pointer; display:flex;
-            align-items:center; justify-content:center; padding:0; }
-  .occhio:hover { background:#ddd4c4; }
-  .occhio.attivo { background:#7a5230; color:#fff; }
-  .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
+     Struttura presa dal codice fornito: contenitore relativo, campo con spazio
+     a destra, pulsante trasparente, due icone che si scambiano al clic. */
+  .password-container { position:relative; display:flex; align-items:center;
+                        width:100%; margin:.35rem 0; }
+  .password-container input { width:100%; margin:0; box-sizing:border-box;
+                              padding:.7rem 2.9rem .7rem .8rem; }
+  .toggle-password { position:absolute; right:.6rem; background:none; border:none;
+                     cursor:pointer; padding:0; display:flex; align-items:center;
+                     color:#8a8578; }
+  .toggle-password:hover { color:#4a3524; }
+  .toggle-password svg { display:block; }
+.avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
                      font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; height:auto; min-height:1.2em;
                         margin:.1rem 0 .5rem; overflow:visible; }
@@ -639,16 +640,36 @@
   </div>
 
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
-  <span class="campo-occhio">
+  <div class="password-container">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-    <button type="button" class="occhio" id="occhio-1" aria-label="Mostra o nascondi la password"
-            title="Mostra o nascondi">&#128065;</button>
-  </span>
-  <span class="campo-occhio nascosto" id="blocco-ripeti">
+    <button type="button" class="toggle-password" id="occhio-1" aria-label="Mostra password">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+      </svg>
+    </button>
+  </div>
+  <div class="password-container nascosto" id="blocco-ripeti">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
-    <button type="button" class="occhio" id="occhio-2" aria-label="Mostra o nascondi la password"
-            title="Mostra o nascondi">&#128065;</button>
-  </span>
+    <button type="button" class="toggle-password" id="occhio-2" aria-label="Mostra password">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+      </svg>
+    </button>
+  </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
   <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
 
@@ -1067,16 +1088,22 @@ function messaggioAccesso(t, esito) {
 }
 
 
-/* l'occhio: mostra o nasconde la password. Vale per tutte e due le caselle. */
+/* il pulsante dell'occhio: mostra o nasconde la password.
+   Stesso comportamento del codice fornito: cambia il tipo del campo e
+   scambia le due icone (aperta / barrata). Vale per tutte e due le caselle. */
 [["occhio-1", "password"], ["occhio-2", "password-bis"]].forEach(function (coppia) {
   const bottone = document.getElementById(coppia[0]);
   const campo = document.getElementById(coppia[1]);
   if (!bottone || !campo) return;
+  const icone = bottone.querySelectorAll("svg");
   bottone.onclick = function () {
-    const nascosta = campo.type === "password";
-    campo.type = nascosta ? "text" : "password";
-    bottone.classList.toggle("attivo", nascosta);
-    bottone.textContent = nascosta ? "\u{1F648}" : "\u{1F441}";
+    const isPassword = campo.type === "password";
+    campo.type = isPassword ? "text" : "password";
+    if (icone.length === 2) {
+      icone[0].style.display = isPassword ? "none" : "block";   /* occhio aperto */
+      icone[1].style.display = isPassword ? "block" : "none";   /* occhio barrato */
+    }
+    bottone.setAttribute("aria-label", isPassword ? "Nascondi password" : "Mostra password");
     campo.focus();
   };
 });
