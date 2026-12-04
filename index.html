@@ -493,6 +493,9 @@
   #schermata-accesso .consenso span { flex:1 1 auto; min-width:0; padding:0; }
   #schermata-accesso .consenso a { color:#7a5230; font-weight:600; }
   .avviso-consenso { font-size:.85rem; margin:.35rem 0 .5rem; }
+  .aiuto-sop { font-size:.8rem; color:#777; margin:.15rem 0 .5rem; }
+  .aiuto-sop.errore { color:#a33; font-weight:600; }
+  .aiuto-sop.ok { color:#2f7d32; }
   .avviso-consenso.errore { color:#a33; }
   .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
@@ -632,6 +635,14 @@
   </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
   <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
+
+  <!-- il soprannome: e' l'indirizzo della pagina pubblica, si sceglie alla registrazione -->
+  <div id="blocco-sop" class="nascosto">
+    <input type="text" id="soprannome-reg" placeholder="Soprannome (per esempio: ilaria95)"
+           autocapitalize="off" autocomplete="off" spellcheck="false">
+    <p id="stato-sop-reg" class="aiuto-sop">Solo minuscole, numeri e trattini: sar&#224; l&#8217;indirizzo
+      della tua pagina pubblica.</p>
+  </div>
 
 
 
@@ -996,6 +1007,7 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
+  $("blocco-sop").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
   /* le due prese d'atto: si vedono solo quando si crea l'account */
   $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
@@ -1068,11 +1080,33 @@ $("btn-accedi").onclick = async () => {
       $("nome").style.borderColor = "#a33";
       return;
     }
-    const sop = pulisciSoprannome(($("soprannome") || {}).value || "");
+    const campoSop = $("soprannome-reg");
+    const sop = pulisciSoprannome(campoSop ? campoSop.value : "");
+    const notaSop = $("stato-sop-reg");
     if (!sop || sop.length < 3) {
-      messaggioAccesso("Scegli il soprannome della tua pagina: almeno 3 lettere, minuscole, numeri o trattini.", "errore");
-      if ($("soprannome")) { $("soprannome").focus(); $("soprannome").style.borderColor = "#a33"; }
+      messaggioAccesso("Scrivi il soprannome della tua pagina: almeno 3 lettere, minuscole, numeri o trattini.", "errore");
+      if (campoSop) { campoSop.focus(); campoSop.style.borderColor = "#a33"; }
+      if (notaSop) {
+        notaSop.textContent = "Serve il soprannome: e' l'indirizzo della tua pagina pubblica.";
+        notaSop.className = "aiuto-sop errore";
+      }
       return;
+    }
+    try {
+      const occ = await DB.from("profili").select("id").ilike("soprannome", sop).maybeSingle();
+      if (occ && occ.data) {
+        messaggioAccesso("Il soprannome '" + sop + "' e' gia' usato: scegline un altro.", "errore");
+        if (campoSop) { campoSop.focus(); campoSop.style.borderColor = "#a33"; }
+        if (notaSop) {
+          notaSop.textContent = "Questo soprannome e' gia' di un altro profilo.";
+          notaSop.className = "aiuto-sop errore";
+        }
+        return;
+      }
+    } catch (e) { /* se la lettura non riesce, si lascia provare */ }
+    if (notaSop) {
+      notaSop.textContent = "Disponibile: la tua pagina sara' .../profilo-pubblico.html?u=" + sop;
+      notaSop.className = "aiuto-sop ok";
     }
   }
   /* le due prese d'atto: servono tutte e due per creare l'account */
@@ -1099,6 +1133,7 @@ $("btn-accedi").onclick = async () => {
   try {
     if (modo === "registra") {
       const nome = $("nome").value.trim();
+      const sopScelto = pulisciSoprannome(($("soprannome-reg") || {}).value || "");
       const { data, error } = await DB.auth.signUp({
         email, password, options: { data: { nome: nome || email.split("@")[0] } }
       });
