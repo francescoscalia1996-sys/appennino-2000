@@ -550,6 +550,20 @@
   .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
   .c-testo { flex:1; min-width:0; color:#333; }
   .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
+  /*  LE STATISTICHE DEL PERCORSO: un campo per riga, etichetta sopra.
+      Sono caselle-e-campo, non semplici caselle da spuntare.  */
+  #d-statistiche, #d-statistiche-extra { display:flex; flex-direction:column; gap:.4rem; }
+  .stat-campo { display:block; width:100%; border:1px solid #ddd8cc; border-radius:10px;
+    padding:.55rem .7rem; background:#fff; }
+  .stat-campo:hover { background:#f9f5ee; }
+  .stat-nome { display:block; font-size:.82rem; letter-spacing:.04em; color:#8a8578;
+    font-weight:700; text-transform:uppercase; margin-bottom:.25rem; }
+  .stat-campo input[type="text"], .stat-campo select { width:100%; margin:0; }
+  .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
+    border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
+  .stat-campo select:focus { outline:none; border-color:var(--verde);
+    box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+
   .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.4; margin:.35rem 0 0;
                     background:#faf6f0; border-left:3px solid #b9a48c; border-radius:8px;
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
@@ -1225,6 +1239,69 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
+
+  <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Statistiche del percorso</label>
+  <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire com&#8217;&#232; impegnativa la cima.</p>
+  <div class="scelte-condizioni" id="d-statistiche">
+    <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
+      <input type="text" id="d-km" placeholder="Per esempio: 12,5"></label>
+    <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
+      <input type="text" id="d-dislivello" placeholder="Per esempio: 1200"></label>
+    <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
+      <input type="text" id="d-tipo-percorso" placeholder="Anello, andata e ritorno, traversata"></label>
+    <label class="stat-campo"><span class="stat-nome">Esposizione</span>
+      <input type="text" id="d-esposizione" placeholder="Per esempio: sud-ovest"></label>
+    <label class="stat-campo"><span class="stat-nome">Versante del sentiero</span>
+      <input type="text" id="d-versante" placeholder="Per esempio: versante nord"></label>
+    <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
+      <input type="text" id="d-tempo" placeholder="Per esempio: 6 ore"></label>
+  </div>
+  <div id="d-statistiche-extra" class="scelte-condizioni" style="margin-top:.35rem">
+    <label class="stat-campo"><span class="stat-nome">Difficolt&#224;</span>
+      <select id="d-difficolta">
+        <option value="">&#8212; scegli &#8212;</option>
+
+        <optgroup label="Escursionismo">
+          <option value="T">T &#8212; Turistico</option>
+          <option value="E">E &#8212; Escursionistico</option>
+          <option value="EE">EE &#8212; Escursionisti esperti</option>
+          <option value="EEA">EEA &#8212; Escursionisti esperti con attrezzatura</option>
+        </optgroup>
+
+        <optgroup label="Alpinismo">
+          <option value="F">F &#8212; Facile</option>
+          <option value="PD">PD &#8212; Poco difficile</option>
+          <option value="AD">AD &#8212; Abbastanza difficile</option>
+          <option value="D">D &#8212; Difficile</option>
+          <option value="TD">TD &#8212; Molto difficile</option>
+          <option value="ED">ED &#8212; Estremamente difficile</option>
+        </optgroup>
+
+        <optgroup label="Arrampicata (gradi UIAA)">
+          <option value="II">II</option>
+          <option value="III">III</option>
+          <option value="IV">IV</option>
+          <option value="IV+">IV+</option>
+          <option value="V">V</option>
+          <option value="V+">V+</option>
+          <option value="VI">VI</option>
+          <option value="VI+">VI+</option>
+          <option value="VII">VII</option>
+          <option value="VII+">VII+</option>
+          <option value="VIII">VIII</option>
+          <option value="VIII+">VIII+</option>
+        </optgroup>
+
+        <optgroup label="Scialpinismo">
+          <option value="MS">MS &#8212; Medio sci</option>
+          <option value="BS">BS &#8212; Buon sci</option>
+          <option value="OS">OS &#8212; Ottimo sci</option>
+        </optgroup>
+      </select></label>
+    <label class="stat-campo"><span class="stat-nome">Quota di partenza</span>
+      <input type="text" id="d-quota-partenza" placeholder="Per esempio: 1400"></label>
+  </div>
 
   <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
@@ -2307,11 +2384,85 @@ function condizioniDalDiario() {
   const tecnici = [...document.querySelectorAll("#d-tecnici input:checked")].map(c => c.value);
   if (tecnici.length) pezzi.push("tratti tecnici: " + tecnici.join(", "));
 
-  /* il materiale consigliato: le scelte e poi il testo libero */
-  const mate = [...document.querySelectorAll("#d-materiale input:checked")].map(c => c.value);
-  if (mate.length) pezzi.push("materiale: " + mate.join(", "));
+  /*  I BOX DI OGNI OPZIONE: quello che si scrive accanto alla casella.
+      Sono le informazioni piu' utili (a che altezza, dove, perche'), e
+      prima non venivano salvate.  */
+  const dettagli = [
+    ["d-acqua-testo",          "acqua"],
+    ["d-valanghe-testo",       "valanghe o frane"],
+    ["d-cornicioni-testo",     "cornicioni"],
+    ["d-avv-pulito-testo",     "avvicinamento pulito"],
+    ["d-avv-neve-testo",       "avvicinamento con neve"],
+    ["d-neve-ottimale-testo",  "neve del canale"],
+    ["d-misto-testo",          "tratti di misto"],
+    ["d-proteg-testo",         "canale proteggibile"],
+    ["d-nonproteg-testo",      "canale difficile da proteggere"],
+    ["d-tiri-testo",           "tiri"],
+    ["d-calate-testo",         "calate"],
+    ["d-cenge-testo",          "cenge o traversi"],
+    ["d-chiuso-testo",         "sentiero chiuso"]
+  ];
+  dettagli.forEach(function (d) {
+    const el = $(d[0]);
+    const v = el && el.value ? el.value.trim() : "";
+    if (v) pezzi.push(d[1] + ": " + v);
+  });
+
+  /*  IL MATERIALE: tutte e quattro le liste, con i loro box e il campo libero */
+  const liste = [
+    ["d-lista-arp",    "attrezzatura arrampicata", "d-altro-arp"],
+    ["d-lista-multi",  "attrezzatura multitiro",   "d-altro-multi"],
+    ["d-lista-inv",    "attrezzatura invernale",   "d-altro-inv"],
+    ["d-lista-scialp", "attrezzatura scialpinismo","d-altro-scialp"]
+  ];
+  liste.forEach(function (l) {
+    const caselle = [...document.querySelectorAll("#" + l[0] + " input[type=checkbox]:checked")]
+      .map(c => c.value);
+    if (caselle.length) pezzi.push(l[1] + ": " + caselle.join(", "));
+    const altro = $(l[2]);
+    const vAltro = altro && altro.value ? altro.value.trim() : "";
+    if (vAltro) pezzi.push(l[1] + " (altro): " + vAltro);
+  });
+
+  /* i box del materiale (da quanti metri, quanti, ecc.) */
+  const matBox = [
+    ["d-corda-testo",          "corda"],
+    ["d-corda-multi-testo",    "corda multitiro"],
+    ["d-friend-testo",         "friend"],
+    ["d-nut-testo",            "nut"],
+    ["d-chiodi-testo",         "chiodi"],
+    ["d-rinvii-testo",         "rinvii e moschettoni"],
+    ["d-rinvii-multi-testo",   "rinvii e moschettoni"],
+    ["d-piccozza-testo",       "piccozza"],
+    ["d-viti-testo",           "viti da ghiaccio"],
+    ["d-piccozza-scialp-testo","piccozza scialpinismo"]
+  ];
+  matBox.forEach(function (m) {
+    const el = $(m[0]);
+    const v = el && el.value ? el.value.trim() : "";
+    if (v) pezzi.push(m[1] + ": " + v);
+  });
+
+  /*  LE STATISTICHE DEL PERCORSO */
+  const stat = [
+    ["d-km",            "chilometri"],
+    ["d-dislivello",    "dislivello positivo"],
+    ["d-tipo-percorso", "tipo di percorso"],
+    ["d-esposizione",   "esposizione"],
+    ["d-versante",      "versante"],
+    ["d-tempo",         "tempo di percorrenza"],
+    ["d-difficolta",    "difficolta'"],
+    ["d-quota-partenza","quota di partenza"]
+  ];
+  stat.forEach(function (s) {
+    const el = $(s[0]);
+    const v = el && el.value ? String(el.value).trim() : "";
+    if (v) pezzi.push(s[1] + ": " + v);
+  });
+
+  /* il campo libero "altro materiale" (se c'e' ancora) */
   const mateTesto = ($("d-materiale-testo") || {}).value ? $("d-materiale-testo").value.trim() : "";
-  if (mateTesto) pezzi.push("materiale: " + mateTesto);
+  if (mateTesto) pezzi.push("altro materiale: " + mateTesto);
 
   return pezzi.join(" — ");
 }
