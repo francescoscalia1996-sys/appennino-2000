@@ -97,6 +97,17 @@
   .scheda.attiva { color:var(--verde); border-bottom-color:var(--verde); }
   .parte-scheda { margin-top:.2rem; }
 
+  /* ---------------------------------------------- la biografia
+     Tre blocchi uno sotto l'altro, senza sfondo bianco: il titolo in
+     piccolo maiuscoletto e sotto il valore. Soltanto il terzo, i social,
+     si distingue con una linea sopra.  */
+  .bio-blocco { padding:.9rem 0 .2rem; }
+  .bio-blocco + .bio-blocco { border-top:1px solid #eae5db; margin-top:.5rem; }
+  .bio-titolo { margin:0 0 .35rem; font-size:.78rem; letter-spacing:.09em;
+    text-transform:uppercase; color:#8a8578; font-weight:700; border:0; padding:0; }
+  .bio-testo { margin:0; font-size:1rem; color:#2c2a25; line-height:1.55;
+    word-break:break-word; }
+
   /* ---------------------------------------- l'elenco degli amici
      Scheda bianca per ognuno: cerchio con l'iniziale, nome e sotto il
      soprannome con la regione. E' lo stesso disegno della pagina
@@ -125,20 +136,10 @@
   /* ---------------------------------------------------- la biografia
      Una scheda bianca, e dentro le righe: etichetta piccola in maiuscoletto
      sopra, valore sotto. Ordinata e leggibile, senza titolo ripetuto.  */
-  .bio-scheda { background:#fff; border:1px solid var(--bordo); border-radius:14px;
-                padding:.4rem .2rem; margin-top:.6rem; }
-  .bio-riga { padding:.9rem 1.1rem; border-bottom:1px solid #f0ece4; }
   .bio-riga:last-child { border-bottom:0; }
-  .bio-etichetta { display:flex; align-items:center; gap:.4rem;
-                   font-size:.76rem; letter-spacing:.09em; text-transform:uppercase;
-                   color:#8a8578; font-weight:700; margin-bottom:.35rem; }
-  .bio-etichetta svg { flex:none; opacity:.75; }
-  .bio-valore { display:block; font-size:1rem; color:#2c2a25; line-height:1.5;
-                word-break:break-word; }
   /*  i social sono quelli di prima: pulsanti tondi, ognuno col suo colore
       e il suo logo. Qui si dice solo che stanno uno accanto all'altro.  */
   .social-valore { margin-top:.35rem; }
-  .bio-valore .social { display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; }
   .elenco-amici .uno-amico:last-child { border-bottom:0; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
@@ -249,44 +250,23 @@
 
 <section id="parte-bio" class="parte-scheda nascosto" data-parte="bio">
 
-  <!--  L'ELENCO DELLA BIOGRAFIA: una scheda per campo, etichetta piccola
-        sopra e valore sotto. Titolo ripetuto: no, la scheda lo dice gia'.  -->
-  <div class="bio-scheda">
-
-    <div class="bio-riga">
-      <span class="bio-etichetta">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
-        </svg>
-        Regione di residenza
-      </span>
-      <span class="bio-valore" id="bio-regione-testo">&#8212;</span>
-    </div>
-
-    <div class="bio-riga">
-      <span class="bio-etichetta">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path d="M12 3c-4 0-7 2.8-7 6.3 0 4.3 7 11.7 7 11.7s7-7.4 7-11.7C19 5.8 16 3 12 3zm0 8.6a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z" opacity=".35"/>
-          <path d="M4 5.5h3M4 9h2M17 5.5h3M18 9h2"/>
-        </svg>
-        Su di me
-      </span>
-      <span class="bio-valore" id="bio-testo">&#8212;</span>
-    </div>
-
-    <div class="bio-riga">
-      <span class="bio-etichetta">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path d="M10.6 13.4a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 0 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0z"/>
-          <path d="M7.8 16.2a4 4 0 0 1 0-5.7l2.1-2.1a4 4 0 0 1 5.7 0l-1.4 1.4a2 2 0 0 0-2.8 0l-2.1 2.1a2 2 0 0 0 0 2.8z" opacity=".5"/>
-          <path d="M16.2 7.8a4 4 0 0 1 0 5.7l-2.1 2.1a4 4 0 0 1-5.7 0l1.4-1.4a2 2 0 0 0 2.8 0l2.1-2.1a2 2 0 0 0 0-2.8z"/>
-        </svg>
-        Dove mi trovi
-      </span>
-      <span class="bio-valore social-valore" id="bio-social-elenco"></span>
-    </div>
-
+  <!--  LA BIOGRAFIA: tre blocchi distinti, ognuno col suo titolo.
+        Niente sfondo bianco: le voci stanno sulla pagina.  -->
+  <div class="bio-blocco">
+    <h3 class="bio-titolo">Regione di residenza</h3>
+    <p class="bio-testo" id="bio-regione-testo">&#8212;</p>
   </div>
+
+  <div class="bio-blocco">
+    <h3 class="bio-titolo">Su di me</h3>
+    <p class="bio-testo" id="bio-testo">&#8212;</p>
+  </div>
+
+  <div class="bio-blocco">
+    <h3 class="bio-titolo">Dove mi trovi</h3>
+    <div class="social" id="bio-social-elenco"></div>
+  </div>
+
 </section>
 
 <section id="parte-amici" class="parte-scheda nascosto" data-parte="amici">
