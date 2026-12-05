@@ -364,14 +364,18 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     /* e' la mia pagina? allora nessun pulsante */
     const { data: mio } = await DB4.from("profili")
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
-    const mioSop = ((mio && mio.soprannome) || "").toLowerCase().trim();
-    if (mioSop && mioSop === SOPRANNOME) { nascondiTutti(); return; }
-
+    /*  NON si indovina se la pagina e' la mia: lo dice la funzione del
+        database, che risponde "io". Prima lo si capiva confrontando i
+        soprannomi, e se il confronto sbagliava (maiuscole, spazi) i
+        pulsanti sparivano tutti.  */
     const { data: stato, error } = await DB4.rpc("stato_amicizia",
       { soprannome_utente: SOPRANNOME });
     if (error) throw error;
 
     nascondiTutti();
+
+    /*  e' la mia pagina: nessun pulsante  */
+    if (stato === "io" || stato === "non_trovato") return;
 
     if (stato === "amici") {
       /*  GIA' AMICI: si mostra SOLO il pulsante rosso.
