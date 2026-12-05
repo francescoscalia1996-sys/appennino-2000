@@ -46,10 +46,16 @@
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
   .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
-  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
-    font-size:.8rem; white-space:nowrap; }
+  /*  I PULSANTI UNO SOTTO L'ALTRO: con tre affiancati i nomi lunghi
+      si tagliavano. In colonna ognuno si legge per intero.  */
+  .scheda-cima .pulsanti-cima { display:flex; flex-direction:column; gap:.4rem; }
+  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; width:100%; padding:.5rem .6rem;
+                                             flex:none; text-align:center;
   .scheda-cima .spunta-inv { border-color:#7fb3d5; background:#eaf4fb; color:#1c5b85; }
   .scheda-cima .spunta-inv:hover { background:#dcecf8; }
+  /* il pulsante del trail: giallo, come il segnalino sulla mappa */
+  .scheda-cima .spunta-trail { border-color:#ddb63c; background:#fdf7e0; color:#7a5c0a; }
+  .scheda-cima .spunta-trail:hover { background:#fbf1cd; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -272,6 +278,7 @@ function disegna() {
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>'
     );
@@ -376,6 +383,7 @@ function vaiA(c) {
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
@@ -412,12 +420,13 @@ function mostraScheda(idCima) {
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
 }
 
-async function spuntaDaMappa(idCima, invernale) {
+async function spuntaDaMappa(idCima, invernale, trail) {
   const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
@@ -427,11 +436,22 @@ async function spuntaDaMappa(idCima, invernale) {
   /* se la cima e' gia' spuntata, il pulsante del fiocco cambia solo quello:
      la spunta resta, cosi' la cima non esce dal conto delle fatte */
   if (spunte.has(idCima)) {
-    const { error: erroreInv } = await DB.from("spunte")
-      .update({ invernale: !!invernale })
-      .eq("cima_id", idCima);
-    if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
-    if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
+    /*  LA CIMA E' GIA' FATTA: si cambia solo il segno.
+        Se il clic e' arrivato dal pulsante del trail, si cambia il trail;
+        altrimenti il fiocco invernale.  */
+    if (trail !== null && trail !== undefined) {
+      const { error: erroreTrail } = await DB.from("spunte")
+        .update({ trail: !!trail })
+        .eq("cima_id", idCima);
+      if (erroreTrail) { alert("Non riesco a cambiare il trail: " + erroreTrail.message); return; }
+      if (trail) spunteTrail.add(idCima); else spunteTrail.delete(idCima);
+    } else {
+      const { error: erroreInv } = await DB.from("spunte")
+        .update({ invernale: !!invernale })
+        .eq("cima_id", idCima);
+      if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
+      if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
+    }
     disegna();
     return;
   }
@@ -465,7 +485,15 @@ async function spuntaDaMappa(idCima, invernale) {
 /* il pulsante si collega a ogni scheda che si apre */
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".spunta-cima");
-  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1"); }
+  if (b) {
+    e.preventDefault();
+    /*  dal pulsante del trail arriva "data-trail"; da quello invernale no.
+        Cosi' la stessa funzione sa cosa cambiare.  */
+    const dalTrail = b.dataset.trail !== undefined;
+    spuntaDaMappa(b.dataset.cima,
+                  b.dataset.inv === "1",
+                  dalTrail ? b.dataset.trail === "1" : null);
+  }
 });
 
 const xCerca = document.getElementById("x-cima");
