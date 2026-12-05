@@ -135,7 +135,10 @@
   .bio-etichetta svg { flex:none; opacity:.75; }
   .bio-valore { display:block; font-size:1rem; color:#2c2a25; line-height:1.5;
                 word-break:break-word; }
-  .bio-valore .social { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.15rem; }
+  /*  i social sono quelli di prima: pulsanti tondi, ognuno col suo colore
+      e il suo logo. Qui si dice solo che stanno uno accanto all'altro.  */
+  .social-valore { margin-top:.35rem; }
+  .bio-valore .social { display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; }
   .elenco-amici .uno-amico:last-child { border-bottom:0; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
@@ -280,7 +283,7 @@
         </svg>
         Dove mi trovi
       </span>
-      <span class="bio-valore" id="bio-social-elenco"></span>
+      <span class="bio-valore social-valore" id="bio-social-elenco"></span>
     </div>
 
   </div>
@@ -590,8 +593,10 @@ function disegnaSocial(elenco) {
     a.href = s.link;
     a.target = "_blank";
     a.rel = "noopener";
+    /*  il pulsante e' BIANCO con il logo colorato del social e il bordo
+      dello stesso colore: e' l'aspetto che aveva all'inizio.  */
     a.style.background = "#fff";
-    a.style.borderColor = COLORI[tipo] || "#7a5230";
+    a.style.border = "1px solid " + (COLORI[tipo] || "#7a5230");
     a.style.color = COLORI[tipo] || "#7a5230";
     a.innerHTML = (ICONE[tipo] || ICONE.altro) + "<span>" + esc(s.nome || NOMI[tipo] || "Link") + "</span>";
     cont.appendChild(a);
