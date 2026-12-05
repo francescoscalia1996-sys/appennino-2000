@@ -592,6 +592,22 @@
   dialog#dialog-diario .scelte-condizioni input[type="text"],
   dialog#dialog-diario div[id$="-box"] input[type="text"] { width:100%; }
   dialog#dialog-diario div[id$="-box"] { margin:.35rem 0 .2rem; }
+
+  /*  LE LISTE DEL MATERIALE: una voce per riga, in colonna.
+      Non usano la griglia a due colonne: su PC le voci lunghe si
+      affiancavano e si leggevano male.  */
+  dialog#dialog-diario #d-lista-arp,
+  dialog#dialog-diario #d-lista-multi,
+  dialog#dialog-diario #d-lista-inv,
+  dialog#dialog-diario #d-lista-scialp { display:block; }
+  dialog#dialog-diario #d-lista-arp > label,
+  dialog#dialog-diario #d-lista-multi > label,
+  dialog#dialog-diario #d-lista-inv > label,
+  dialog#dialog-diario #d-lista-scialp > label { width:100%; margin:.3rem 0; }
+  dialog#dialog-diario #d-lista-arp.nascosto,
+  dialog#dialog-diario #d-lista-multi.nascosto,
+  dialog#dialog-diario #d-lista-inv.nascosto,
+  dialog#dialog-diario #d-lista-scialp.nascosto { display:none !important; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
