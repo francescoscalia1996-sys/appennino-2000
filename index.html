@@ -2858,6 +2858,7 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
 
 /* salva con quello che c'e' nel modulo */
 $("d-salva").onclick = () => {
+ try {
   /*  LA DATA DELL'USCITA ORA E' OBBLIGATORIA: senza, la cima non si salva.
       E' il giorno in cui hai fatto la cima, ed e' diverso dal giorno in cui
       la spunti nel sito.  */
@@ -2890,8 +2891,13 @@ $("d-salva").onclick = () => {
       Si guarda se hai spuntato la cima proprio ora: in quel caso il
       giro e' di oggi ed e' "recente". Se invece il diario si apre su
       una cima spuntata tempo fa, il giro e' vecchio.  */
-  const vecchiaia = (esistente && esistente.fatta_il)
-    ? (Date.now() - new Date(esistente.fatta_il).getTime()) / 86400000
+  /*  "esistente" NON esiste in questo punto: il diario sa qual e' la cima
+      che sta modificando in "cimaInModifica". Usando la variabile
+      sbagliata, premeva Salva e non succedeva niente, senza avviso.  */
+  const spuntaSalvata = (typeof cimaInModifica === "number")
+    ? spunte.get(cimaInModifica) : null;
+  const vecchiaia = (spuntaSalvata && spuntaSalvata.fatta_il)
+    ? (Date.now() - new Date(spuntaSalvata.fatta_il).getTime()) / 86400000
     : 0;
   const uscitaRecente = vecchiaia <= 7;
 
@@ -2917,6 +2923,11 @@ $("d-salva").onclick = () => {
     ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
     : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
   salvaCima(cimaInModifica, data, note, inv, etichetta, condizioni);
+ } catch (e) {
+   /*  se qualcosa va storto prima del salvataggio, lo si dice invece
+       di lasciare il pulsante muto  */
+   avviso("Non salvato: " + (e && e.message ? e.message : e), "errore");
+ }
 };
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
