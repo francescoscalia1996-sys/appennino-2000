@@ -1246,6 +1246,24 @@ $("btn-accedi").onclick = async () => {
         } catch (e) { /* se non riesce, si sceglie dopo nel profilo */ }
       }
 
+      /*  LA PORTA VERA E' QUI.
+          Supabase puo' restituire una sessione gia' aperta al momento della
+          creazione (quando l'indirizzo non va confermato). In quel caso il
+          controllo su !data.session non scatta mai, e si entrerebbe senza
+          confermare niente. Quindi si guarda la DATA DI CONFERMA: se manca,
+          si esce, qualunque cosa dica la sessione. */
+      const uNuovo = data.user;
+      if (uNuovo && !uNuovo.email_confirmed_at) {
+        await DB.auth.signOut();
+        messaggioAccesso(
+          "Account creato. Controlla la posta e conferma l'email: senza la conferma " +
+          "non si entra. Poi torna qui.",
+          "ok"
+        );
+        $("btn-accedi").disabled = false;
+        return;
+      }
+
       if (!data.session) {
         messaggioAccesso("Account creato. Controlla la posta e conferma l'email, poi entra.", "ok");
         $("btn-accedi").disabled = false;
