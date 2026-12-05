@@ -337,18 +337,18 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   };
 
   try {
-    const DB4 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: sess } = await DB4.auth.getSession();
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB.auth.getSession();
     if (!sess || !sess.session) { nascondiTutti(); return; }
 
     /* e' la mia pagina? allora nessun pulsante */
-    const { data: mio } = await DB4.from("profili")
+    const { data: mio } = await DB.from("profili")
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
     /*  NON si indovina se la pagina e' la mia: lo dice la funzione del
         database, che risponde "io". Prima lo si capiva confrontando i
         soprannomi, e se il confronto sbagliava (maiuscole, spazi) i
         pulsanti sparivano tutti.  */
-    const { data: stato, error } = await DB4.rpc("stato_amicizia",
+    const { data: stato, error } = await DB.rpc("stato_amicizia",
       { soprannome_utente: SOPRANNOME });
     if (error) throw error;
 
@@ -365,15 +365,15 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
         if (!confirm("Togliere l'amicizia con @" + SOPRANNOME + "?")) return;
         btnTogli.disabled = true;
         try {
-          const { data: altro } = await DB4.from("profili")
+          const { data: altro } = await DB.from("profili")
             .select("id").ilike("soprannome", SOPRANNOME).limit(1);
           const idAltro = altro && altro[0] && altro[0].id;
           if (!idAltro) throw new Error("profilo non trovato");
           const mioId = sess.session.user.id;
           /* si cancellano le righe in entrambi i versi */
-          await DB4.from("amicizie").delete()
+          await DB.from("amicizie").delete()
             .eq("chiede", mioId).eq("riceve", idAltro).eq("stato", "accettata");
-          await DB4.from("amicizie").delete()
+          await DB.from("amicizie").delete()
             .eq("chiede", idAltro).eq("riceve", mioId).eq("stato", "accettata");
           btnTogli.classList.add("nascosto");
           btnAggiungi.classList.remove("nascosto");
@@ -389,7 +389,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       btnAggiungi.onclick = async () => {
         btnAggiungi.disabled = true;
         try {
-          await DB4.from("amicizie").delete().eq("chiede", sess.session.user.id);
+          await DB.from("amicizie").delete().eq("chiede", sess.session.user.id);
           btnAggiungi.textContent = "Aggiungi agli amici";
           btnAggiungi.classList.remove("attesa");
         } catch (e) { alert("Non riesco ad annullare: " + (e.message || e)); }
@@ -405,11 +405,11 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       btnAggiungi.onclick = async () => {
         btnAggiungi.disabled = true;
         try {
-          const { data: altro } = await DB4.from("profili")
+          const { data: altro } = await DB.from("profili")
             .select("id").ilike("soprannome", SOPRANNOME).limit(1);
           const idAltro = altro && altro[0] && altro[0].id;
           if (!idAltro) throw new Error("profilo non trovato");
-          await DB4.from("amicizie").insert({
+          await DB.from("amicizie").insert({
             chiede: sess.session.user.id, riceve: idAltro,
             stato: stato === "in_attesa_ricevuta" ? "accettata" : "in_attesa"
           });
@@ -470,7 +470,6 @@ async function caricaMieiAmici() {
 
     box.innerHTML = "<p class='caricando'>Carico i tuoi amici…</p>";
     try {
-      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const { data: sess } = await DB.auth.getSession();
       const io = sess && sess.session && sess.session.user;
       if (!io) throw new Error("non sei collegato");
@@ -518,7 +517,6 @@ async function caricaMieiAmici() {
 
 async function leggiChiSono() {
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: sess } = await DB.auth.getSession();
     const io = sess && sess.session && sess.session.user;
     if (!io) return;
@@ -547,8 +545,7 @@ function mostraPulsantiMiei() {
   const modifica = document.getElementById("btn-modifica");
   if (!modifica) return;
   try {
-    const DB5 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data } = await DB5.auth.getSession();
+    const { data } = await DB.auth.getSession();
     const io = data && data.session && data.session.user;
     if (!io) return;                       /* non collegato: nessun pulsante */
 
@@ -556,7 +553,7 @@ function mostraPulsantiMiei() {
     if (!SOPRANNOME) {
       mia = true;                          /* pagina aperta senza soprannome: e' la mia */
     } else {
-      const { data: mio } = await DB5.from("profili")
+      const { data: mio } = await DB.from("profili")
         .select("soprannome").eq("id", io.id).maybeSingle();
       const mioSop = ((mio && mio.soprannome) || "").toLowerCase().trim();
       mia = !!mioSop && mioSop === SOPRANNOME;
@@ -579,6 +576,15 @@ const PROFILO = {
   "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
   "noindex": true
 };
+
+/*  ============================================================
+    UN SOLO CLIENT PER TUTTA LA PAGINA.
+    Prima ne venivano creati undici, uno per ogni funzione che
+    leggeva dal database: cosi' Supabase avvisava di "piu' client
+    GoTrue nello stesso contesto", e la sessione poteva non essere
+    letta al momento giusto.  Ora e' uno, e vale per tutte.
+    ============================================================ */
+
 
 /* ---------------------------------------------------------------- social */
 const ICONE = {
@@ -616,7 +622,6 @@ document.getElementById("nome").textContent = PROFILO.nome;
 async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data } = await DB.from("profili")
       .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
@@ -690,7 +695,6 @@ async function caricaProfilo() {
   caricaMieiAmici();
 
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: righe, error: eProf } = await DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
       .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
@@ -750,7 +754,6 @@ async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
     const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
@@ -798,7 +801,6 @@ let cimeProfilo = null;   /* le cime fatte, lette una volta sola */
 
 async function leggiCime() {
   if (cimeProfilo) return cimeProfilo;
-  const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
   const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
   if (error) throw error;
   cimeProfilo = data || [];
@@ -813,7 +815,6 @@ async function caricaCimeInComune() {
   cimeInComune = new Set();
   if (!SOPRANNOME_MIO || SOPRANNOME_MIO === SOPRANNOME) return cimeInComune;
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data, error } = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: SOPRANNOME });
     if (!error) cimeInComune = new Set((data || []).map(c => c.cima_id || c.id));
   } catch (e) { /* senza i dati, l'elenco si mostra senza pallini */ }
@@ -892,7 +893,6 @@ document.querySelectorAll(".consulta").forEach(b => {
     box.classList.remove("nascosto");
     box.innerHTML = "<p class=\"caricando\">Preparo l'elenco…</p>";
     try {
-      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
       const fatti = new Set(fatte.map(c => c.cima_id));
       const tipo = b.dataset.elenco;
@@ -943,8 +943,7 @@ async function caricaAmiciScheda() {
   if (!stato || !cont) return;
 
   try {
-    const DB7 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data, error } = await DB7.rpc("amici_miei");
+    const { data, error } = await DB.rpc("amici_miei");
     if (error) throw error;
     const amici = data || [];
     amiciGiaCaricati = true;
