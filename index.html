@@ -1140,17 +1140,6 @@
 
 
 
-  <!--  QUESTE DUE NON SONO INVERNALI: valgono tutto l'anno, quindi restano
-        sempre visibili, subito sotto la relazione.  -->
-  <div class="scelte-condizioni" id="d-scelte-sempre">
-    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti con acqua presente</label>
-      </div>
-
-  <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
-  <div id="d-acqua-box" class="nascosto">
-    <input type="text" id="d-acqua-testo"
-           placeholder="Nome fonte, dove si trova">
-  </div>
 
   
 
@@ -1354,6 +1343,16 @@
   <!--  i greggi stanno qui, con la viabilit&#224;: sono un'informazione sul percorso  -->
   <div class="scelte-condizioni" id="d-scelte-viabilita">
   <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+  </div>
+
+  <!--  LE FONTI CON ACQUA: stanno con la viabilit&#224;, sono un'informazione sul percorso.  -->
+  <div class="scelte-condizioni" id="d-scelte-sempre">
+    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
+  </div>
+
+  <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
+  <div id="d-acqua-box" class="nascosto">
+    <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
   </div>
 
   <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
