@@ -1090,35 +1090,91 @@
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
+
+  <!--  TRE CASELLE: ognuna apre la sua lista di materiali da spuntare.
+        La terza, invernale, compare solo sulle cime segnate invernali.  -->
   <div class="scelte-condizioni" id="d-materiale">
-    <label><input type="checkbox" value="corda" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
+    <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129525; Attrezzatura d&#8217;arrampicata</label>
+    <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128295; Attrezzatura per multitiro</label>
+    <label id="d-gruppo-inv-riga" class="nascosto"><input type="checkbox" value="attrezzatura invernale" id="d-gruppo-inv"> &#129482; Attrezzatura invernale</label>
+  </div>
+
+  <!-- ------------------------------- LISTA: ARRAMPICATA ------------------- -->
+  <div id="d-lista-arp" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <label><input type="checkbox" value="corde" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
+    <label><input type="checkbox" value="mezzecorde"> &#129525; Mezzecorde</label>
+    <label><input type="checkbox" value="cordini kevlar dyneema"> &#129525; Cordini kevlar/dyneema</label>
+    <label><input type="checkbox" value="longe daisy chain"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
+    <label><input type="checkbox" value="scarpette"> &#129660; Scarpette d&#8217;arrampicata</label>
+    <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
+    <label><input type="checkbox" value="imbrago"> &#129509; Imbrago</label>
+    <label><input type="checkbox" value="magnesite"> &#128176; Sacchetto portamagnesite e magnesite</label>
+    <label><input type="checkbox" value="secchiello discensore"> &#128274; Secchiello/Discensore</label>
+    <label><input type="checkbox" value="rinvii moschettoni" id="d-rinvii"> &#128272; Rinvii e moschettoni - Quanti?</label>
+  </div>
+
+  <!-- ------------------------------- LISTA: MULTITIRO -------------------- -->
+  <div id="d-lista-multi" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <label><input type="checkbox" value="corde multi" id="d-corda-multi"> &#129525; Corde: specifica da quanti metri</label>
+    <label><input type="checkbox" value="mezzecorde multi"> &#129525; Mezzecorde</label>
+    <label><input type="checkbox" value="cordini kevlar dyneema multi"> &#129525; Cordini kevlar/dyneema</label>
+    <label><input type="checkbox" value="longe daisy chain multi"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
+    <label><input type="checkbox" value="scarpette multi"> &#129660; Scarpette d&#8217;arrampicata</label>
     <label><input type="checkbox" value="friend" id="d-friend"> &#128295; Friend</label>
     <label><input type="checkbox" value="nut" id="d-nut"> &#128297; Nut</label>
     <label><input type="checkbox" value="chiodi" id="d-chiodi"> &#128296; Chiodi</label>
-    <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
-    <label><input type="checkbox" value="imbrago"> &#129509; Imbrago</label>
-    <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
-    <label><input type="checkbox" value="piccozza"> &#9876;&#65039; Piccozza/e</label>
+    <label><input type="checkbox" value="casco multi"> &#9937;&#65039; Casco</label>
+    <label><input type="checkbox" value="imbrago multi"> &#129509; Imbrago</label>
+    <label><input type="checkbox" value="secchiello discensore multi"> &#128274; Secchiello/Discensore</label>
+    <label><input type="checkbox" value="rinvii moschettoni multi" id="d-rinvii-multi"> &#128272; Rinvii e moschettoni - Quanti?</label>
+    <label><input type="checkbox" value="magnesite multi"> &#128176; Sacchetto portamagnesite e magnesite</label>
   </div>
+
+  <!-- ------------------------------- LISTA: INVERNALE --------------------- -->
+  <div id="d-lista-inv" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <label><input type="checkbox" value="scarponi alpinismo"> &#129406; Scarponi da alpinismo</label>
+    <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
+    <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e - Una o due piccozze?</label>
+    <label><input type="checkbox" value="casco inv"> &#9937;&#65039; Casco</label>
+    <label><input type="checkbox" value="imbrago inv"> &#129509; Imbrago</label>
+    <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
+    <label><input type="checkbox" value="corde dry"> &#129525; Corde dry</label>
+    <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
+    <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio - Quante?</label>
+    <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
+  </div>
+
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
-  <!--  compare solo con "Corde"  -->
+  <!--  i box dei dettagli: compaiono con la loro casella  -->
   <div id="d-corda-box" class="nascosto">
     <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
   </div>
-
-  <!--  compaiono solo con la loro casella spuntata  -->
+  <div id="d-corda-multi-box" class="nascosto">
+    <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
+  </div>
   <div id="d-friend-box" class="nascosto">
     <input type="text" id="d-friend-testo" placeholder="Quanti? Quali misure?">
   </div>
-
   <div id="d-nut-box" class="nascosto">
     <input type="text" id="d-nut-testo" placeholder="Quanti? Quali misure?">
   </div>
-
   <div id="d-chiodi-box" class="nascosto">
     <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
   </div>
+  <div id="d-rinvii-box" class="nascosto">
+    <input type="text" id="d-rinvii-testo" placeholder="Quanti?">
+  </div>
+  <div id="d-rinvii-multi-box" class="nascosto">
+    <input type="text" id="d-rinvii-multi-testo" placeholder="Quanti?">
+  </div>
+  <div id="d-piccozza-box" class="nascosto">
+    <input type="text" id="d-piccozza-testo" placeholder="Una o due piccozze?">
+  </div>
+  <div id="d-viti-box" class="nascosto">
+    <input type="text" id="d-viti-testo" placeholder="Quante?">
+  </div>
+
   <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
@@ -2025,6 +2081,88 @@ function apriDiario(cimaId) {
 
   $("dialog-diario").showModal();
 }
+
+/* ===========================================================================
+   LE TRE CASELLE DEL MATERIALE CONSIGLIATO
+   Ognuna apre la sua lista di materiali da spuntare. La terza, invernale,
+   si vede solo se la cima e' segnata invernale.
+   =========================================================================== */
+(function gruppiMateriale() {
+  const gruppi = [
+    ["d-gruppo-arp",   "d-lista-arp"],
+    ["d-gruppo-multi", "d-lista-multi"],
+    ["d-gruppo-inv",   "d-lista-inv"]
+  ];
+
+  /*  ogni casella apre e chiude la SUA lista  */
+  gruppi.forEach(function (g) {
+    const casella = document.getElementById(g[0]);
+    const lista   = document.getElementById(g[1]);
+    if (!casella || !lista) return;
+    casella.addEventListener("change", function () {
+      lista.classList.toggle("nascosto", !casella.checked);
+      if (!casella.checked) {
+        /* togliendo la spunta al gruppo, si svuotano le sue caselle */
+        lista.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; });
+        lista.querySelectorAll("input[type=text]").forEach(c => {
+          c.value = "";
+          const box = c.parentElement;
+          if (box && box.id) box.classList.add("nascosto");
+        });
+      }
+    });
+  });
+
+  /*  ogni box dei dettagli segue la sua casella  */
+  const boxDa = [
+    ["d-corda",        "d-corda-box"],
+    ["d-corda-multi",  "d-corda-multi-box"],
+    ["d-friend",       "d-friend-box"],
+    ["d-nut",          "d-nut-box"],
+    ["d-chiodi",       "d-chiodi-box"],
+    ["d-rinvii",       "d-rinvii-box"],
+    ["d-rinvii-multi", "d-rinvii-multi-box"],
+    ["d-piccozza",     "d-piccozza-box"],
+    ["d-viti",         "d-viti-box"]
+  ];
+  boxDa.forEach(function (b) {
+    const casella = document.getElementById(b[0]);
+    const box     = document.getElementById(b[1]);
+    if (!casella || !box) return;
+    casella.addEventListener("change", function () {
+      box.classList.toggle("nascosto", !casella.checked);
+      if (!casella.checked) {
+        const campo = box.querySelector("input");
+        if (campo) campo.value = "";
+      }
+    });
+  });
+
+  /*  LA TERZA CASELLA COMPARE SOLO SULLE CIME INVERNALI  */
+  window.aggiornaMaterialeInvernale = function () {
+    const inv  = document.getElementById("d-invernale");
+    const riga = document.getElementById("d-gruppo-inv-riga");
+    const cas  = document.getElementById("d-gruppo-inv");
+    const lis  = document.getElementById("d-lista-inv");
+    if (!riga || !cas || !lis || !inv) return;
+    if (inv.checked) {
+      riga.classList.remove("nascosto");
+    } else {
+      /* non e' invernale: si nasconde tutto e si pulisce */
+      riga.classList.add("nascosto");
+      cas.checked = false;
+      lis.classList.add("nascosto");
+      lis.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; });
+      lis.querySelectorAll("input[type=text]").forEach(c => { c.value = ""; });
+    }
+  };
+  const inv = document.getElementById("d-invernale");
+  if (inv) inv.addEventListener("change", function () {
+    window.aggiornaMaterialeInvernale();
+    const box = document.getElementById("d-blocco-inverno");
+    if (box) box.classList.toggle("nascosto", !inv.checked);
+  });
+})();
 
 /*  la casella "invernale" accende e spegne i blocchi della neve;
     "sentiero chiuso" apre il campo del perche'.  */
