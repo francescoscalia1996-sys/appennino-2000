@@ -1183,6 +1183,9 @@
     <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129495;&#127995; Attrezzatura d&#8217;arrampicata</label>
     <div id="d-lista-arp" class="lista-materiale nascosto">
     <label><input type="checkbox" value="corde" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
+    <div id="d-corda-box" class="nascosto">
+    <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
+  </div>
     <label><input type="checkbox" value="mezzecorde"> &#129525; Mezzecorde</label>
     <label><input type="checkbox" value="cordini kevlar dyneema"> &#129525; Cordini kevlar/dyneema</label>
     <label><input type="checkbox" value="longe daisy chain"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
@@ -1192,23 +1195,41 @@
     <label><input type="checkbox" value="magnesite"> &#128176; Sacchetto portamagnesite e magnesite</label>
     <label><input type="checkbox" value="secchiello discensore"> &#128274; Secchiello/Discensore</label>
     <label><input type="checkbox" value="rinvii moschettoni" id="d-rinvii"> &#128272; Rinvii e moschettoni - Quanti?</label>
+    <div id="d-rinvii-box" class="nascosto">
+    <input type="text" id="d-rinvii-testo" placeholder="Quanti?">
+  </div>
         <input type="text" id="d-altro-arp" placeholder="Altro materiale: non presente tra le caselle">
   </div>
 
     <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128119;&#127995; Attrezzatura per multitiro</label>
     <div id="d-lista-multi" class="lista-materiale nascosto">
     <label><input type="checkbox" value="corde multi" id="d-corda-multi"> &#129525; Corde: specifica da quanti metri</label>
+    <div id="d-corda-multi-box" class="nascosto">
+    <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
+  </div>
     <label><input type="checkbox" value="mezzecorde multi"> &#129525; Mezzecorde</label>
     <label><input type="checkbox" value="cordini kevlar dyneema multi"> &#129525; Cordini kevlar/dyneema</label>
     <label><input type="checkbox" value="longe daisy chain multi"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
     <label><input type="checkbox" value="scarpette multi"> &#129660; Scarpette d&#8217;arrampicata</label>
     <label><input type="checkbox" value="friend" id="d-friend"> &#128295; Friend</label>
+    <div id="d-friend-box" class="nascosto">
+    <input type="text" id="d-friend-testo" placeholder="Quanti? Quali misure?">
+  </div>
     <label><input type="checkbox" value="nut" id="d-nut"> &#128297; Nut</label>
+    <div id="d-nut-box" class="nascosto">
+    <input type="text" id="d-nut-testo" placeholder="Quanti? Quali misure?">
+  </div>
     <label><input type="checkbox" value="chiodi" id="d-chiodi"> &#128296; Chiodi</label>
+    <div id="d-chiodi-box" class="nascosto">
+    <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
+  </div>
     <label><input type="checkbox" value="casco multi"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="imbrago multi"> &#129509; Imbrago</label>
     <label><input type="checkbox" value="secchiello discensore multi"> &#128274; Secchiello/Discensore</label>
     <label><input type="checkbox" value="rinvii moschettoni multi" id="d-rinvii-multi"> &#128272; Rinvii e moschettoni - Quanti?</label>
+    <div id="d-rinvii-multi-box" class="nascosto">
+    <input type="text" id="d-rinvii-multi-testo" placeholder="Quanti?">
+  </div>
     <label><input type="checkbox" value="magnesite multi"> &#128176; Sacchetto portamagnesite e magnesite</label>
         <input type="text" id="d-altro-multi" placeholder="Altro materiale: non presente tra le caselle">
   </div>
@@ -1218,12 +1239,18 @@
     <label><input type="checkbox" value="scarponi alpinismo"> &#129406; Scarponi da alpinismo</label>
     <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
     <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e</label>
+    <div id="d-piccozza-box" class="nascosto">
+    <input type="text" id="d-piccozza-testo" placeholder="Una o due piccozze?">
+  </div>
     <label><input type="checkbox" value="casco inv"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="imbrago inv"> &#129509; Imbrago</label>
     <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
     <label><input type="checkbox" value="corde dry"> &#129525; Corde dry</label>
     <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
     <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
+    <div id="d-viti-box" class="nascosto">
+    <input type="text" id="d-viti-testo" placeholder="Quante?">
+  </div>
     <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
         <input type="text" id="d-altro-inv" placeholder="Altro materiale: non presente tra le caselle">
   </div>
@@ -1236,6 +1263,9 @@
     <label><input type="checkbox" value="bastoncini"> &#127993; Bastoncini</label>
     <label><input type="checkbox" value="ramponi scialp"> &#129482; Ramponi</label>
     <label><input type="checkbox" value="piccozza scialp" id="d-piccozza-scialp"> &#9876;&#65039; Piccozza/e</label>
+    <div id="d-piccozza-scialp-box" class="nascosto">
+    <input type="text" id="d-piccozza-scialp-testo" placeholder="Una o due piccozze?">
+  </div>
     <label><input type="checkbox" value="casco scialp"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="artva pala sonda scialp"> &#128243; Kit Artva, Pala e Sonda</label>
     <label><input type="checkbox" value="zaino abs" > &#127890; Zaino con airbag (ABS)</label>
@@ -1247,36 +1277,6 @@
 
 
   <!--  i box dei dettagli: compaiono con la loro casella  -->
-  <div id="d-piccozza-scialp-box" class="nascosto">
-    <input type="text" id="d-piccozza-scialp-testo" placeholder="Una o due piccozze?">
-  </div>
-  <div id="d-corda-box" class="nascosto">
-    <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
-  </div>
-  <div id="d-corda-multi-box" class="nascosto">
-    <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
-  </div>
-  <div id="d-friend-box" class="nascosto">
-    <input type="text" id="d-friend-testo" placeholder="Quanti? Quali misure?">
-  </div>
-  <div id="d-nut-box" class="nascosto">
-    <input type="text" id="d-nut-testo" placeholder="Quanti? Quali misure?">
-  </div>
-  <div id="d-chiodi-box" class="nascosto">
-    <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
-  </div>
-  <div id="d-rinvii-box" class="nascosto">
-    <input type="text" id="d-rinvii-testo" placeholder="Quanti?">
-  </div>
-  <div id="d-rinvii-multi-box" class="nascosto">
-    <input type="text" id="d-rinvii-multi-testo" placeholder="Quanti?">
-  </div>
-  <div id="d-piccozza-box" class="nascosto">
-    <input type="text" id="d-piccozza-testo" placeholder="Una o due piccozze?">
-  </div>
-  <div id="d-viti-box" class="nascosto">
-    <input type="text" id="d-viti-testo" placeholder="Quante?">
-  </div>
 
   <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
 
