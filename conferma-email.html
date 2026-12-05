@@ -38,7 +38,7 @@
   <div id="dopo" style="display:none">
     <p class="nota">Il tuo indirizzo &#232; confermato: da adesso le email del sito
       arrivano a te.</p>
-    <a class="nav" href="./index.html">Entra nel sito &#8594;</a>
+    <a class="nav" href="./index.html?resta=1">Entra nel sito &#8594;</a>
     <p class="nota" id="attesa">Ti porto dentro fra qualche secondo…</p>
   </div>
 </div>
@@ -56,8 +56,13 @@ const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/*  il conto alla rovescia: cinque secondi e si entra nel sito.
-    E' una funzione perche' serve in due casi (link nostro e link Supabase).  */
+const messaggio = document.getElementById("messaggio");
+const esito     = document.getElementById("esito");
+const dopo      = document.getElementById("dopo");
+
+/*  CINQUE SECONDI E SI ENTRA. La funzione serve nei due casi possibili.
+    Si usa "replace" perche' la pagina di conferma non deve restare
+    nella cronologia: premendo indietro non ci si torna sopra.  */
 function partiColConto() {
   const attesa = document.getElementById("attesa");
   let secondi = 5;
@@ -69,83 +74,97 @@ function partiColConto() {
     }
     if (secondi <= 0) {
       clearInterval(tic);
-      window.location.href = "./index.html?resta=1";
+      window.location.replace("./index.html?resta=1");
     }
   }, 1000);
 }
 
-const messaggio = document.getElementById("messaggio");
-const esito     = document.getElementById("esito");
-const dopo      = document.getElementById("dopo");
-
-/* i due valori arrivano dall'indirizzo: ?e=...&c=... */
-const params = new URLSearchParams(location.search);
-const emailCodificata = params.get("e") || "";
-const codice = params.get("c") || "";
-
-function emailDaIndirizzo(v) {
-  try { return atob(v); } catch (e) { return ""; }
+function mostraConfermato(mail) {
+  messaggio.textContent = mail ? ("Grazie " + mail + "!") : "Grazie!";
+  esito.textContent = "Indirizzo confermato.";
+  esito.className = "esito ok";
+  dopo.style.display = "block";
+  partiColConto();
 }
 
-(async function () {
-  const email = emailDaIndirizzo(emailCodificata);
+function mostraProblema(testo, nota) {
+  messaggio.textContent = testo;
+  esito.textContent = nota;
+  esito.className = "esito errore";
+}
 
-  /*  DUE TIPI DI LINK, E QUESTA PAGINA LI ACCETTA TUTTI E DUE.
-      1) il link NOSTRO: ?e=...&c=...  -> la conferma la fa la funzione
-         conferma_indirizzo, con il codice che calcoliamo noi;
-      2) il link di SUPABASE ({{ .RedirectTo }} / {{ .ConfirmationURL }}),
-         che NON porta i nostri parametri ma porta il token nel frammento
-         dell'indirizzo o una sessione gia' aperta. In quel caso Supabase ha
-         gia' confermato l'indirizzo: qui si vede solo la sessione attiva,
-         e allora si va dritti al conto alla rovescia.  */
+/*  UN SOLO MODO DI LEGGERE LA COSA, E VALE PER TUTTI I TIPI DI LINK.
+      - il link di Supabase (?token=...&type=signup) -> Supabase conferma da
+        solo e apre la sessione: qui basta guardare la sessione;
+      - il link nostro (?e=...&c=...) -> la conferma la fa la funzione
+        conferma_indirizzo con il nostro codice;
+      - nessun parametro, ma sessione attiva -> confermato lo stesso.
+    Cosi' NON DIPENDE PIU' dal redirect_to, che ci ha fatto perdere ore.  */
+(async function () {
+  const params = new URLSearchParams(location.search);
+  const e = params.get("e") || "";
+  const c = params.get("c") || "";
+  const token = params.get("token") || params.get("conf") || "";
+
+  function mailDaBase64(v) { try { return atob(v); } catch (err) { return ""; } }
 
   async function sessioneConfermata() {
     try {
       const { data } = await DB.auth.getSession();
       const u = data && data.session && data.session.user;
-      return (u && u.email_confirmed_at) ? u.email : "";
-    } catch (e) { return ""; }
+      return (u && u.email_confirmed_at) ? (u.email || "") : "";
+    } catch (err) { return ""; }
   }
 
-  /* caso 2: nessun parametro nostro, ma la sessione dice che sei confermato */
-  if (!email || !codice) {
-    const mailDaSessione = await sessioneConfermata();
-    if (mailDaSessione) {
-      messaggio.textContent = "Grazie " + mailDaSessione + "!";
-      esito.textContent = "Indirizzo confermato.";
-      esito.className = "esito ok";
-      dopo.style.display = "block";
-      partiColConto();
+  /* 1. link NOSTRO con i due parametri */
+  if (e && c) {
+    const mail = mailDaBase64(e);
+    if (!mail) {
+      mostraProblema("Il link non contiene tutto quello che serve.",
+                     "Apri il link direttamente dall'email, senza copiarlo a pezzi.");
       return;
     }
-    messaggio.textContent = "Il link non contiene tutto quello che serve.";
-    esito.textContent = "Apri il link direttamente dall'email, senza copiarlo a pezzi.";
-    esito.className = "esito errore";
+    try {
+      const { data, error } = await DB.rpc("conferma_indirizzo",
+        { p_email: mail, p_codice: c });
+      if (error) throw error;
+      if (data === true) { mostraConfermato(mail); return; }
+      /* il codice non torna: magari ha gia' confermato Supabase. */
+      const daSessione = await sessioneConfermata();
+      if (daSessione) { mostraConfermato(daSessione); return; }
+      mostraProblema("Non riesco a confermare questo indirizzo.",
+                     "Il link non e' piu' valido o non e' completo: chiedine uno nuovo.");
+    } catch (err) {
+      const daSessione = await sessioneConfermata();
+      if (daSessione) { mostraConfermato(daSessione); return; }
+      mostraProblema("Non riesco a confermare adesso.",
+                     "Riprova fra poco.");
+    }
     return;
   }
 
-  try {
-    const { data, error } = await DB.rpc("conferma_indirizzo", {
-      p_email: email, p_codice: codice
-    });
-    if (error) throw error;
+  /* 2. link di SUPABASE, o nessun parametro: si guarda la sessione.
+        Supabase ha gia' verificato il token aprendo questa pagina.  */
+  let mail = await sessioneConfermata();
+  if (mail) { mostraConfermato(mail); return; }
 
-    if (data === true) {
-      messaggio.textContent = "Grazie " + email + "!";
-      esito.textContent = "Indirizzo confermato.";
-      esito.className = "esito ok";
-      dopo.style.display = "block";
-      partiColConto();
-    } else {
-      messaggio.textContent = "Non riesco a confermare questo indirizzo.";
-      esito.textContent = "Il link non e' piu' valido o non e' completo: chiedine uno nuovo dall'app.";
-      esito.className = "esito errore";
-    }
-  } catch (e) {
-    messaggio.textContent = "Non riesco a confermare adesso.";
-    esito.textContent = "Riprova fra poco: se il problema resta, scrivici dal modulo Segnala un problema.";
-    esito.className = "esito errore";
+  /* il frammento dell'indirizzo puo' contenere i dati dell'accesso:
+     si aspetta un attimo e si riprova, perche' il client li legge dopo.  */
+  await new Promise(r => setTimeout(r, 1200));
+  mail = await sessioneConfermata();
+  if (mail) { mostraConfermato(mail); return; }
+
+  /* niente sessione e niente codice: il token puo' essere stato consumato
+     o il link aperto in un altro browser (per esempio dal telefono).  */
+  if (token || location.hash) {
+    mostraProblema("Il link e' gia' stato usato oppure e' scaduto.",
+                   "Se hai gia' confermato, entra nel sito. Altrimenti chiedine un link nuovo " +
+                   "dalla pagina di accesso.");
+    return;
   }
+
+  mostraProblema("Il link non contiene tutto quello che serve.",
+                 "Apri il link direttamente dall'email, senza copiarlo a pezzi.");
 }());
 </script>
 </body>
