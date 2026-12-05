@@ -794,17 +794,15 @@ document.querySelectorAll(".consulta").forEach(b => {
     b.onclick = () => apri(b.getAttribute("data-parte"));
   });
 
-  /* la barra compare quando i dati sono pronti (testata visibile) */
-  const osserva = setInterval(function () {
-    const testata = document.getElementById("testata");
-    if (testata && !testata.classList.contains("nascosto")) {
-      clearInterval(osserva);
-      barra.classList.remove("nascosto");
-      let scelta = "cime";
-      try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
-      apri(scelta);
-    }
-  }, 200);
+  /*  LA BARRA COMPARE SEMPRE, E SUBITO.
+      Prima aspettava che la testata del profilo fosse visibile: se la lettura
+      del profilo falliva o tardava, la barra restava nascosta per sempre e
+      le schede sembravano sparite. Adesso si mostra all'istante, senza
+      dipendere da nient'altro.  */
+  barra.classList.remove("nascosto");
+  let scelta = "cime";
+  try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
+  apri(scelta);
 })();
 
 /* ---------------------------------------------------------------------------
