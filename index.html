@@ -928,7 +928,6 @@
 <!-- ------------------------------------------------------- finestra diario -->
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
-  <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
@@ -941,6 +940,13 @@
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
   <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
+  <!--  QUESTE DUE NON SONO INVERNALI: valgono tutto l'anno, quindi restano
+        sempre visibili, subito sotto la relazione.  -->
+  <div class="scelte-condizioni" id="d-scelte-sempre">
+    <label><input type="checkbox" value="acqua presente"> &#128167; Fonti con acqua presente</label>
+    <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+  </div>
+
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
@@ -949,8 +955,6 @@
   <div class="scelte-condizioni" id="d-scelte">
     <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
     <label><input type="checkbox" value="sentiero chiuso"> &#128683; Sentiero chiuso</label>
-    <label><input type="checkbox" value="acqua presente"> &#128167; Fonti con acqua presente</label>
-    <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
     <label><input type="checkbox" value="valanghe o frane"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
     <label><input type="checkbox" value="cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
   </div>
@@ -1005,12 +1009,6 @@
   </div>
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
-  <!-- le note private: l'etichetta sta sopra la SUA casella, non sopra il materiale -->
-  <div class="blocco-note-private">
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note facoltative, private</label>
-    <p class="aiuto-data">Sono facoltative e restano solo tue: non compaiono da nessuna parte nel sito.</p>
-    <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
-  </div>
   <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
