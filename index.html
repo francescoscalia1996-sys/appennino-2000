@@ -1111,44 +1111,6 @@
   <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
   <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
-
-  <!--  CONDIZIONI NEVE DEL CANALE: solo sulle cime INVERNALI.
-      Si accende e si spegne con la casella "Fatta in invernale".  -->
-  <div id="d-blocco-neve-canale" class="nascosto">
-<!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
-    <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
-    <div class="scelte-condizioni" id="d-neve">
-      <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-      <div id="d-avv-pulito-box" class="nascosto">
-        <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
-      </div>
-      <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
-      <div id="d-avv-neve-box" class="nascosto">
-        <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
-      </div>
-      <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
-            non in fondo al gruppo  -->
-      <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
-      <div id="d-neve-ottimale-box" class="nascosto">
-        <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
-      </div>
-      <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
-      <div id="d-misto-box" class="nascosto">
-        <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
-      </div>
-      <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
-      <div id="d-proteg-box" class="nascosto">
-        <input type="text" id="d-proteg-testo" placeholder="In che modo?">
-      </div>
-      <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
-      <div id="d-nonproteg-box" class="nascosto">
-        <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
-      </div>
-      <!--  QUALE CANALE: dentro il blocco, cosi' compare solo d'inverno  -->
-    <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
-  </div>
-
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
   <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
@@ -1191,6 +1153,44 @@
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
 
+  <!--  CONDIZIONI NEVE DEL CANALE: solo sulle cime INVERNALI.
+      Si accende e si spegne con la casella "Fatta in invernale".  -->
+  <div id="d-blocco-neve-canale" class="nascosto">
+<!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
+    <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
+    <div class="scelte-condizioni" id="d-neve">
+      <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
+      <div id="d-avv-pulito-box" class="nascosto">
+        <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
+      </div>
+      <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+      <div id="d-avv-neve-box" class="nascosto">
+        <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
+      </div>
+      <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
+            non in fondo al gruppo  -->
+      <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
+      <div id="d-neve-ottimale-box" class="nascosto">
+        <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
+      </div>
+      <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
+      <div id="d-misto-box" class="nascosto">
+        <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
+      </div>
+      <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
+      <div id="d-proteg-box" class="nascosto">
+        <input type="text" id="d-proteg-testo" placeholder="In che modo?">
+      </div>
+      <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
+      <div id="d-nonproteg-box" class="nascosto">
+        <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
+      </div>
+      <!--  QUALE CANALE: dentro il blocco, cosi' compare solo d'inverno  -->
+    <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
+  </div>
+
+
 
 
   </section>
@@ -1211,7 +1211,7 @@
     </div>
     <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezze corde</label>
     <div id="d-mezzecorde-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-testo" placeholder="Di quanti metri?">
+      <input type="text" id="d-mezzecorde-testo" placeholder="Da quanti metri?">
     </div>
     <label><input type="checkbox" value="cordini kevlar dyneema" id="d-cordini"> &#129525; Cordini kevlar/dyneema</label>
     <div id="d-cordini-box" class="nascosto">
@@ -1238,7 +1238,7 @@
     </div>
     <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezze corde</label>
     <div id="d-mezzecorde-multi-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Di quanti metri?">
+      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Da quanti metri?">
     </div>
     <label><input type="checkbox" value="cordini kevlar dyneema multi" id="d-cordini-multi"> &#129525; Cordini kevlar/dyneema</label>
     <div id="d-cordini-multi-box" class="nascosto">
@@ -1282,7 +1282,7 @@
     <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
     <label><input type="checkbox" value="corde dry" id="d-corde-dry"> &#129525; Corde dry</label>
     <div id="d-corde-dry-box" class="nascosto">
-      <input type="text" id="d-corde-dry-testo" placeholder="Di quanti metri?">
+      <input type="text" id="d-corde-dry-testo" placeholder="Da quanti metri?">
     </div>
     <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
     <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
@@ -3801,6 +3801,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
