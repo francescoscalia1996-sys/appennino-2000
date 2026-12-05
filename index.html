@@ -1209,7 +1209,7 @@
     <div id="d-corda-box" class="nascosto">
       <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
     </div>
-    <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezzecorde</label>
+    <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezze corde</label>
     <div id="d-mezzecorde-box" class="nascosto">
       <input type="text" id="d-mezzecorde-testo" placeholder="Di quanti metri?">
     </div>
@@ -1236,7 +1236,7 @@
     <div id="d-corda-multi-box" class="nascosto">
       <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
     </div>
-    <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezzecorde</label>
+    <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezze corde</label>
     <div id="d-mezzecorde-multi-box" class="nascosto">
       <input type="text" id="d-mezzecorde-multi-testo" placeholder="Di quanti metri?">
     </div>
@@ -2592,7 +2592,32 @@ $("dialog-diario").showModal();
     ["d-nonproteg",      "d-nonproteg-box"],
     ["d-tiri",           "d-tiri-box"],
     ["d-calate",         "d-calate-box"],
-    ["d-cenge",          "d-cenge-box"]
+    ["d-cenge",          "d-cenge-box"],
+
+    /*  ============================================================
+        LE VOCI DEL MATERIALE.
+        Mancavano tutte: i loro campi c'erano nel file, ma spuntando
+        la casella non si aprivano. Ora si aprono come gli altri.
+        ============================================================ */
+    /* arrampicata */
+    ["d-corda",           "d-corda-box"],
+    ["d-mezzecorde",      "d-mezzecorde-box"],
+    ["d-cordini",         "d-cordini-box"],
+    ["d-rinvii",          "d-rinvii-box"],
+    /* multitiro */
+    ["d-corda-multi",     "d-corda-multi-box"],
+    ["d-mezzecorde-multi","d-mezzecorde-multi-box"],
+    ["d-cordini-multi",   "d-cordini-multi-box"],
+    ["d-friend",          "d-friend-box"],
+    ["d-nut",             "d-nut-box"],
+    ["d-chiodi",          "d-chiodi-box"],
+    ["d-rinvii-multi",    "d-rinvii-multi-box"],
+    /* invernale */
+    ["d-piccozza",        "d-piccozza-box"],
+    ["d-corde-dry",       "d-corde-dry-box"],
+    ["d-viti",            "d-viti-box"],
+    /* scialpinismo */
+    ["d-piccozza-scialp", "d-piccozza-scialp-box"]
   ];
   coppie.forEach(function (c) {
     const casella = document.getElementById(c[0]);
