@@ -314,6 +314,8 @@
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
+  /*  le due spunte, invernale e trail, una accanto all'altra  */
+  .riga-spunte { display:flex; gap:1.2rem; flex-wrap:wrap; }
   .vuoto { color:#777; padding:1rem 0; }
   /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
@@ -624,24 +626,26 @@
       Non usano la griglia a due colonne delle opzioni brevi: li' i nomi
       sono lunghi, e su PC si affiancavano spezzandosi. Adesso la lista e'
       un blocco in colonna e ogni voce prende tutta la larghezza.  */
-  #d-lista-arp, #d-lista-multi, #d-lista-inv, #d-lista-scialp {
-    display:flex; flex-direction:column; gap:.35rem; align-items:stretch; }
-  #d-lista-arp > label, #d-lista-multi > label,
-  #d-lista-inv > label, #d-lista-scialp > label {
-    width:100%; display:flex; align-items:flex-start; gap:.5rem;
+  /*  IL BLOCCO DEL MATERIALE: in colonna, una cosa sotto l'altra.
+      Prima era una griglia a due colonne e metteva la casella a sinistra
+      e la sua lista a destra: sbagliato. Adesso: casella, la sua lista
+      sotto, poi la casella successiva.  */
+  #d-materiale { display:flex; flex-direction:column; gap:.45rem; }
+  #d-materiale > label { width:100%; }
+  #d-materiale > div[id^="d-lista-"] { width:100%; margin:.1rem 0 .5rem; }
+
+  /*  LE LISTE DEL MATERIALE: in elenco, una voce per riga, tutte
+      sotto la loro casella. Non usano la griglia a due colonne.  */
+  .lista-materiale { display:flex; flex-direction:column; gap:.35rem;
+    align-items:stretch; width:100%; margin:.15rem 0 .55rem; padding-left:.85rem; }
+  .lista-materiale > label { width:100%; display:flex; align-items:flex-start; gap:.5rem;
     font-size:.9rem; font-weight:600; color:#4a3524;
     border:1px solid #ddd8cc; border-radius:10px;
     padding:.6rem .75rem; background:#fff; cursor:pointer; }
-  #d-lista-arp > label:hover, #d-lista-multi > label:hover,
-  #d-lista-inv > label:hover, #d-lista-scialp > label:hover { background:#f3eee6; }
-  #d-lista-arp > label:has(input:checked), #d-lista-multi > label:has(input:checked),
-  #d-lista-inv > label:has(input:checked), #d-lista-scialp > label:has(input:checked) {
-    background:#eef7ef; border-color:#9dc0a3; }
-  #d-lista-arp > label input, #d-lista-multi > label input,
-  #d-lista-inv > label input, #d-lista-scialp > label input { margin-top:.15rem; flex:none; }
-  /* il campo "altro materiale" dentro la lista */
-  #d-lista-arp > input[type="text"], #d-lista-multi > input[type="text"],
-  #d-lista-inv > input[type="text"], #d-lista-scialp > input[type="text"] { width:100%; }
+  .lista-materiale > label:hover { background:#f3eee6; }
+  .lista-materiale > label:has(input:checked) { background:#eef7ef; border-color:#9dc0a3; }
+  .lista-materiale > label input { margin-top:.15rem; flex:none; }
+  .lista-materiale > input[type="text"] { width:100%; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
@@ -1016,7 +1020,10 @@
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
 
-  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+  <div class="riga-spunte">
+    <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+    <label class="riga-invernale"><input type="checkbox" id="d-trail"> <span>Fatta in Trail running &#127939;</span></label>
+  </div>
 
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
@@ -1150,7 +1157,7 @@
         La terza, invernale, compare solo sulle cime segnate invernali.  -->
   <div class="scelte-condizioni" id="d-materiale">
     <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129495;&#127995; Attrezzatura d&#8217;arrampicata</label>
-    <div id="d-lista-arp" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <div id="d-lista-arp" class="lista-materiale nascosto">
     <label><input type="checkbox" value="corde" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
     <label><input type="checkbox" value="mezzecorde"> &#129525; Mezzecorde</label>
     <label><input type="checkbox" value="cordini kevlar dyneema"> &#129525; Cordini kevlar/dyneema</label>
@@ -1165,7 +1172,7 @@
   </div>
 
     <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128119;&#127995; Attrezzatura per multitiro</label>
-    <div id="d-lista-multi" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <div id="d-lista-multi" class="lista-materiale nascosto">
     <label><input type="checkbox" value="corde multi" id="d-corda-multi"> &#129525; Corde: specifica da quanti metri</label>
     <label><input type="checkbox" value="mezzecorde multi"> &#129525; Mezzecorde</label>
     <label><input type="checkbox" value="cordini kevlar dyneema multi"> &#129525; Cordini kevlar/dyneema</label>
@@ -1183,7 +1190,7 @@
   </div>
 
     <label id="d-gruppo-inv-riga" class="nascosto"><input type="checkbox" value="attrezzatura invernale" id="d-gruppo-inv"> &#129482; Attrezzatura invernale</label>
-    <div id="d-lista-inv" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <div id="d-lista-inv" class="lista-materiale nascosto">
     <label><input type="checkbox" value="scarponi alpinismo"> &#129406; Scarponi da alpinismo</label>
     <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
     <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e</label>
@@ -1198,7 +1205,7 @@
   </div>
 
     <label id="d-gruppo-scialp-riga" class="nascosto"><input type="checkbox" value="attrezzatura scialpinismo" id="d-gruppo-scialp"> &#9975;&#65039; Attrezzatura da scialpinismo</label>
-    <div id="d-lista-scialp" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <div id="d-lista-scialp" class="lista-materiale nascosto">
     <label><input type="checkbox" value="sci alpinismo"> &#9975;&#65039; Sci da alpinismo</label>
     <label><input type="checkbox" value="pelli salita"> &#129525; Pelli di salita</label>
     <label><input type="checkbox" value="scarponi scialp" > &#129406; Scarponi da scialpinismo</label>
