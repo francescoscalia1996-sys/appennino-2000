@@ -1178,11 +1178,11 @@
   </div>
     <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezzecorde</label>
     <div id="d-mezzecorde-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-testo" placeholder="Da quanti metri?">
+      <input type="text" id="d-mezzecorde-testo" placeholder="Di quanti metri?">
     </div>
     <label><input type="checkbox" value="cordini kevlar dyneema" id="d-cordini"> &#129525; Cordini kevlar/dyneema</label>
     <div id="d-cordini-box" class="nascosto">
-      <input type="text" id="d-cordini-testo" placeholder="Da quanti metri?">
+      <input type="text" id="d-cordini-testo" placeholder="Di che misure?">
     </div>
     <label><input type="checkbox" value="longe daisy chain"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
     <label><input type="checkbox" value="scarpette"> &#129660; Scarpette d&#8217;arrampicata</label>
@@ -1205,11 +1205,11 @@
   </div>
     <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezzecorde</label>
     <div id="d-mezzecorde-multi-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Da quanti metri?">
+      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Di quanti metri?">
     </div>
     <label><input type="checkbox" value="cordini kevlar dyneema multi" id="d-cordini-multi"> &#129525; Cordini kevlar/dyneema</label>
     <div id="d-cordini-multi-box" class="nascosto">
-      <input type="text" id="d-cordini-multi-testo" placeholder="Da quanti metri?">
+      <input type="text" id="d-cordini-multi-testo" placeholder="Di che misure?">
     </div>
     <label><input type="checkbox" value="longe daisy chain multi"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
     <label><input type="checkbox" value="scarpette multi"> &#129660; Scarpette d&#8217;arrampicata</label>
@@ -1289,6 +1289,39 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
+
+
+  <!--  QUELLO CHE TROVI SUL TERRENO: sentieri chiusi, frane, valanghe.  -->
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Cosa hai trovato sul percorso</label>
+  <p class="aiuto-data">Spunta quello che hai incontrato: sono le informazioni che servono di pi&#249; a chi viene dopo.</p>
+
+  <div class="scelte-condizioni" id="d-scelte">
+    <label><input type="checkbox" value="sentiero chiuso" id="d-chiuso"> &#128683; Sentiero chiuso</label>
+  </div>
+
+  <!--  il perche' del sentiero chiuso  -->
+  <div id="d-chiuso-box" class="nascosto">
+    <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
+    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
+  </div>
+
+  <!--  valanghe e cornicioni: compaiono solo sulle cime INVERNALI  -->
+  <div id="d-blocco-inverno">
+    <div class="scelte-condizioni" id="d-scelte-inverno">
+      <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
+      <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
+    </div>
+
+    <!--  compare solo se hai spuntato "valanghe o frane"  -->
+    <div id="d-valanghe-box" class="nascosto">
+      <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
+    </div>
+
+    <!--  compare solo se hai spuntato "cornicioni"  -->
+    <div id="d-cornicioni-box" class="nascosto">
+      <input type="text" id="d-cornicioni-testo" placeholder="Dove? Sotto quale cima? Nel canale?">
+    </div>
+  </div>
 
   <!--  i greggi stanno qui, con la viabilit&#224;: sono un'informazione sul percorso  -->
   <div class="scelte-condizioni" id="d-scelte-viabilita">
