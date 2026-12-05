@@ -1094,8 +1094,8 @@
   <!--  TRE CASELLE: ognuna apre la sua lista di materiali da spuntare.
         La terza, invernale, compare solo sulle cime segnate invernali.  -->
   <div class="scelte-condizioni" id="d-materiale">
-    <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129525; Attrezzatura d&#8217;arrampicata</label>
-    <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128295; Attrezzatura per multitiro</label>
+    <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129495;&#127995; Attrezzatura d&#8217;arrampicata</label>
+    <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128119;&#127995; Attrezzatura per multitiro</label>
     <label id="d-gruppo-inv-riga" class="nascosto"><input type="checkbox" value="attrezzatura invernale" id="d-gruppo-inv"> &#129482; Attrezzatura invernale</label>
     <label id="d-gruppo-scialp-riga" class="nascosto"><input type="checkbox" value="attrezzatura scialpinismo" id="d-gruppo-scialp"> &#9975;&#65039; Attrezzatura da scialpinismo</label>
   </div>
@@ -1112,6 +1112,7 @@
     <label><input type="checkbox" value="magnesite"> &#128176; Sacchetto portamagnesite e magnesite</label>
     <label><input type="checkbox" value="secchiello discensore"> &#128274; Secchiello/Discensore</label>
     <label><input type="checkbox" value="rinvii moschettoni" id="d-rinvii"> &#128272; Rinvii e moschettoni - Quanti?</label>
+        <input type="text" id="d-altro-arp" placeholder="Altro materiale: non presente tra le caselle">
   </div>
 
   <!-- ------------------------------- LISTA: MULTITIRO -------------------- -->
@@ -1129,6 +1130,7 @@
     <label><input type="checkbox" value="secchiello discensore multi"> &#128274; Secchiello/Discensore</label>
     <label><input type="checkbox" value="rinvii moschettoni multi" id="d-rinvii-multi"> &#128272; Rinvii e moschettoni - Quanti?</label>
     <label><input type="checkbox" value="magnesite multi"> &#128176; Sacchetto portamagnesite e magnesite</label>
+        <input type="text" id="d-altro-multi" placeholder="Altro materiale: non presente tra le caselle">
   </div>
 
   <!-- ------------------------------- LISTA: INVERNALE --------------------- -->
@@ -1143,6 +1145,7 @@
     <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
     <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
     <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
+        <input type="text" id="d-altro-inv" placeholder="Altro materiale: non presente tra le caselle">
   </div>
 
   <!-- ------------------------------- LISTA: SCIALPINISMO ------------------ -->
@@ -1157,10 +1160,10 @@
     <label><input type="checkbox" value="artva pala sonda scialp"> &#128243; Kit Artva, Pala e Sonda</label>
     <label><input type="checkbox" value="zaino abs" > &#127890; Zaino con airbag (ABS)</label>
     <label><input type="checkbox" value="occhiali scialp"> &#128374;&#65039; Occhiali/Maschera</label>
+        <input type="text" id="d-altro-scialp" placeholder="Altro materiale: non presente tra le caselle">
   </div>
 
 
-  <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
   <!--  i box dei dettagli: compaiono con la loro casella  -->
   <div id="d-piccozza-scialp-box" class="nascosto">
