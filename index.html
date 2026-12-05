@@ -555,8 +555,15 @@
   .condizioni .c-riga:last-child { border-bottom:0; }
   .condizioni .c-cima { font-weight:700; color:#2c2a25; }
   .condizioni .c-catena { font-size:.86rem; color:#6a6459; }
-  .condizioni .c-data { font-size:.88rem; font-weight:600; color:#4a3524; margin-left:auto; }
+  /*  le righe: due livelli. Sopra il nome e la catena, sotto la data,
+      il quando e il pulsante — ognuno al suo posto, senza andare a capo a caso.  */
+  .condizioni .c-riga { display:block; padding:.7rem .1rem; border-bottom:1px solid #efe9de; }
+  .condizioni .c-sopra { display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap; }
+  .condizioni .c-sotto { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+                         margin-top:.35rem; }
+  .condizioni .c-data { font-size:.88rem; font-weight:600; color:#4a3524; }
   .condizioni .c-segnalata { font-size:.78rem; color:#9a9388; }
+  .condizioni .c-dettaglio { margin-left:auto; }
   .condizioni .c-dettaglio { display:inline-block; flex:none; font-size:.85rem;
     font-weight:700; text-decoration:none; color:#4a3524; border:1px solid #b9a48c;
     border-radius:16px; padding:.35rem .8rem; background:#f7f1e8; }
@@ -2898,13 +2905,17 @@ async function caricaCondizioni() {
         si legge male, e sta tutto nella pagina della relazione.  */
     elenco.innerHTML = righe.slice(0, 4).map(r =>
       "<div class='c-riga'>" +
-        "<span class='c-cima'>" + esc(r.nome) + "</span>" +
-        "<span class='c-catena'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
-        "<span class='c-data'>" +
-          (r.fatta_il ? "uscita del " + dataIT(r.fatta_il) : "") +
-        "</span>" +
-        "<span class='c-segnalata'>segnalata " + daQuanto(r.scritto_il) + "</span>" +
-        "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
+        "<div class='c-sopra'>" +
+          "<span class='c-cima'>" + esc(r.nome) + "</span>" +
+          "<span class='c-catena'>" + esc(r.gruppo || "") + " &middot; " + (r.quota || "") + " m</span>" +
+        "</div>" +
+        "<div class='c-sotto'>" +
+          "<span class='c-data'>" +
+            (r.fatta_il ? "uscita del " + dataIT(r.fatta_il) : "") +
+          "</span>" +
+          "<span class='c-segnalata'>segnalata " + daQuanto(r.scritto_il) + "</span>" +
+          "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
+        "</div>" +
       "</div>").join("");
     if (nota) nota.textContent = righe.length > 4
       ? "E altre " + (righe.length - 4) + " negli ultimi sette giorni." : "";
