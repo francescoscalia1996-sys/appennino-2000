@@ -2361,8 +2361,12 @@ async function toggle(cimaId) {
       await togliSpunta(cimaId);
       avviso("Spunta tolta. Quello che avevi scritto resta: se la rispunti, lo ritrovi.", "ok");
     } else {
-      await salvaSpunta(cimaId, null, "", false);   /* spuntare e basta: nessuna data */
-      avviso("Cima spuntata.", "ok");
+      /*  SPUNTARE UNA CIMA VUOL DIRE APRIRE IL DIARIO: la data dell'uscita
+          e' obbligatoria, e senza il diario non c'e' modo di chiederla.
+          Cosi' la home ha sempre una data da mostrare.  */
+      if (typeof apriDiario === "function") apriDiario(cimaId);
+      render();
+      return;
     }
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
