@@ -2367,12 +2367,10 @@ async function toggle(cimaId) {
       await togliSpunta(cimaId);
       avviso("Spunta tolta. Quello che avevi scritto resta: se la rispunti, lo ritrovi.", "ok");
     } else {
-      /*  SPUNTARE UNA CIMA VUOL DIRE APRIRE IL DIARIO: la data dell'uscita
-          e' obbligatoria, e senza il diario non c'e' modo di chiederla.
-          Cosi' la home ha sempre una data da mostrare.  */
-      if (typeof apriDiario === "function") apriDiario(cimaId);
-      render();
-      return;
+      /*  SPUNTARE E BASTA: nessuna data da chiedere, nessuna relazione.
+          La data serve solo se si scrive qualcosa (vedi il salvataggio).  */
+      await salvaSpunta(cimaId, null, "", false);
+      avviso("Cima spuntata.", "ok");
     }
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -2823,11 +2821,38 @@ $("d-salva").onclick = () => {
       E' il giorno in cui hai fatto la cima, ed e' diverso dal giorno in cui
       la spunti nel sito.  */
   const data = $("d-data").value;
-  if (!data) {
+
+  /*  LA DATA SERVE SOLO SE SI SCRIVE QUALCOSA.
+      Spuntare una cima e basta e' libero: si salva senza data e senza
+      relazione. Ma se c'e' anche una sola voce — il racconto, una
+      casella spuntata, un dettaglio, il materiale, i numeri — allora
+      la data dell'uscita diventa obbligatoria.  */
+  const valore = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
+  const caselle = [
+    "#d-scelte input:checked", "#d-scelte-sempre input:checked",
+    "#d-neve input:checked", "#d-tecnici input:checked",
+    "#d-lista-arp input:checked", "#d-lista-multi input:checked",
+    "#d-lista-inv input:checked", "#d-lista-scialp input:checked"
+  ].some(sel => document.querySelector(sel));
+  const testi = [
+    "d-relazione", "d-nome-via", "d-chiuso-testo", "d-valanghe-testo",
+    "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
+    "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
+    "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
+    "d-avv-neve-testo", "d-parcheggio", "d-km", "d-dislivello",
+    "d-tipo-percorso", "d-esposizione", "d-versante", "d-tempo",
+    "d-difficolta", "d-quota-partenza"
+  ].some(id => valore(id) !== "");
+  const staScrivendo = caselle || testi;
+
+  if (staScrivendo && !data) {
     $("d-data").focus();
     $("d-data").style.borderColor = "#a33";
     const av = $("aiuto-data");
-    if (av) { av.textContent = "Scegli la data dell'uscita: senza, la cima non si salva."; av.style.color = "#a33"; }
+    if (av) {
+      av.textContent = "Hai scritto qualcosa: scegli la data dell'uscita, senza la quale non si salva.";
+      av.style.color = "#a33";
+    }
     return;
   }
   const inv = $("d-invernale").checked;
