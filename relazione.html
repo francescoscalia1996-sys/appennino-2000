@@ -165,6 +165,20 @@ function materiale(mat) {
   return h;
 }
 
+/*  Se la lettura tarda troppo, si smette di aspettare e lo si dice:
+    meglio un messaggio chiaro che uno spinner che gira all'infinito.  */
+let finitoInTempo = false;
+setTimeout(function () {
+  if (!finitoInTempo) {
+    attesa.classList.add("nascosto");
+    if (!foglio.innerHTML.trim()) {
+      foglio.innerHTML = "<p class='vuoto'>La lettura sta impiegando troppo. " +
+        "Chiudi la pagina, riapri e riprova fra un momento.</p>";
+      foglio.classList.remove("nascosto");
+    }
+  }
+}, 12000);
+
 (async function () {
   if (!CIMA) {
     attesa.classList.add("nascosto");
@@ -249,10 +263,12 @@ function materiale(mat) {
 
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
+    finitoInTempo = true;
   } catch (e) {
     attesa.classList.add("nascosto");
     foglio.innerHTML = "<p class='vuoto'>Non riesco a leggere la relazione: " + esc(e.message || e) + "</p>";
     foglio.classList.remove("nascosto");
+    finitoInTempo = true;
   }
 }());
 </script>

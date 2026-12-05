@@ -33,6 +33,13 @@
   .nota-dove { color:#8a8578; font-size:.8rem; }
   .nota-testo { font-size:.92rem; line-height:1.5; margin:.15rem 0 0; white-space:pre-wrap; }
   .nota-chi { font-size:.8rem; color:#6a6459; margin:.3rem 0 0; }
+  /*  le righe delle condizioni: due livelli, e il pulsante a destra  */
+  .nota-sotto { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+  .nota-uscita { font-size:.85rem; font-weight:600; color:#4a3524; }
+  .nota-relazione { margin-left:auto; display:inline-block; font-size:.85rem; font-weight:700;
+    text-decoration:none; color:#4a3524; border:1px solid #b9a48c; border-radius:16px;
+    padding:.35rem .8rem; background:#f7f1e8; }
+  .nota-relazione:hover { background:#efe5d6; }
   .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
                   margin:1.6rem 0 .5rem; }
   .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
@@ -173,13 +180,20 @@ async function carica() {
       html += "<div class='giorno'><h2>" + esc(giorno) + "</h2>";
       note.forEach(r => {
         const chi = r.soprannome ? "@" + r.soprannome : (r.nome_utente || "un escursionista");
+        /*  OGNI NOTA: due livelli, e il pulsante della relazione.
+            Il testo lungo non si mette piu' qui: sta nella pagina sua.  */
         html += "<div class='nota'>" +
           "<div class='nota-testa'>" +
             "<span class='nota-cima'>" + esc(r.nome) + "</span>" +
-            "<span class='nota-dove'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
+            "<span class='nota-dove'>" + esc(r.gruppo || "") + " &middot; " + (r.quota || "") + " m</span>" +
           "</div>" +
-          "<p class='nota-testo'>" + esc(r.condizioni) + "</p>" +
-          "<p class='nota-chi'>" + esc(chi) + " · " + esc(quando(r.scritto_il)) + "</p>" +
+          "<div class='nota-sotto'>" +
+            "<span class='nota-chi'>" + esc(chi) + " &middot; " + esc(quando(r.scritto_il)) + "</span>" +
+            (r.fatta_il ? "<span class='nota-uscita'>uscita del " +
+              new Date(r.fatta_il).toLocaleDateString("it-IT", { day:"numeric", month:"long", year:"numeric" }) +
+              "</span>" : "") +
+            "<a class='nota-relazione' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
+          "</div>" +
         "</div>";
       });
       html += "</div>";
