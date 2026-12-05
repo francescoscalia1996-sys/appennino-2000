@@ -1322,16 +1322,20 @@
     <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
   </div>
 
-  <!--  valanghe e cornicioni: compaiono solo sulle cime INVERNALI  -->
+  <!--  VALANGHE O FRANE: sempre visibili, su tutte le cime.  -->
+  <div class="scelte-condizioni" id="d-scelte-frane">
+    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
+  </div>
+
+  <!--  compare solo se hai spuntato "valanghe o frane"  -->
+  <div id="d-valanghe-box" class="nascosto">
+    <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
+  </div>
+
+  <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
   <div id="d-blocco-inverno">
     <div class="scelte-condizioni" id="d-scelte-inverno">
-      <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
       <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
-    </div>
-
-    <!--  compare solo se hai spuntato "valanghe o frane"  -->
-    <div id="d-valanghe-box" class="nascosto">
-      <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
     </div>
 
     <!--  compare solo se hai spuntato "cornicioni"  -->
