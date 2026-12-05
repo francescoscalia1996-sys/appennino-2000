@@ -1134,13 +1134,13 @@
   <div id="d-lista-inv" class="scelte-condizioni nascosto" style="margin-top:.4rem">
     <label><input type="checkbox" value="scarponi alpinismo"> &#129406; Scarponi da alpinismo</label>
     <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
-    <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e - Una o due piccozze?</label>
+    <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e</label>
     <label><input type="checkbox" value="casco inv"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="imbrago inv"> &#129509; Imbrago</label>
     <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
     <label><input type="checkbox" value="corde dry"> &#129525; Corde dry</label>
     <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
-    <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio - Quante?</label>
+    <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
     <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
   </div>
 
@@ -2081,6 +2081,41 @@ function apriDiario(cimaId) {
 
   $("dialog-diario").showModal();
 }
+
+/* ===========================================================================
+   OGNI CASELLA APRE IL SUO BOX
+   Vale per tutte le opzioni del diario: acqua, valanghe, cornicioni,
+   avvicinamenti, neve del canale, tratti di misto, protezione del canale,
+   tiri, calate, cenge. Senza questo, i box restavano chiusi per sempre.
+   =========================================================================== */
+(function boxDelleOpzioni() {
+  const coppie = [
+    ["d-acqua",          "d-acqua-box"],
+    ["d-valanghe",       "d-valanghe-box"],
+    ["d-cornicioni",     "d-cornicioni-box"],
+    ["d-avv-pulito",     "d-avv-pulito-box"],
+    ["d-avv-neve",       "d-avv-neve-box"],
+    ["d-neve-ottimale",  "d-neve-ottimale-box"],
+    ["d-misto",          "d-misto-box"],
+    ["d-proteg",         "d-proteg-box"],
+    ["d-nonproteg",      "d-nonproteg-box"],
+    ["d-tiri",           "d-tiri-box"],
+    ["d-calate",         "d-calate-box"],
+    ["d-cenge",          "d-cenge-box"]
+  ];
+  coppie.forEach(function (c) {
+    const casella = document.getElementById(c[0]);
+    const box     = document.getElementById(c[1]);
+    if (!casella || !box) return;
+    casella.addEventListener("change", function () {
+      box.classList.toggle("nascosto", !casella.checked);
+      if (!casella.checked) {
+        const campo = box.querySelector("input");
+        if (campo) campo.value = "";
+      }
+    });
+  });
+})();
 
 /* ===========================================================================
    LE TRE CASELLE DEL MATERIALE CONSIGLIATO
