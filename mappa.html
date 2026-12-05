@@ -103,6 +103,7 @@
     <button data-f="alpinistiche">Alpinistiche</button>
     <button data-f="vietate">Riserva integrale</button>
     <button data-f="invernali">&#10052; Invernale</button>
+    <button data-f="trail">&#127939; Trail running</button>
     <span class="contatore" id="contatore"></span>
   </div>
 </div>
@@ -161,6 +162,22 @@ function gocciaFiocco() {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
+/*  CIME FATTE IN TRAIL RUNNING: goccia GIALLA ACCESA, con la sagoma
+    di chi corre dentro. E' il segnalino che le distingue sulla mappa.  */
+function gocciaTrail() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#ffd21e" stroke="#a8791a" stroke-width="2.2"/>' +
+    '<g stroke="#8a5f10" stroke-width="1.7" stroke-linecap="round" fill="none">' +
+    '<circle cx="15.6" cy="10.2" r="1.7" fill="#8a5f10"/>' +
+    '<path d="M15.4 12.4l-1.6 3.2 2.4 1.8-.8 3.4"/>' +
+    '<path d="M13.4 15.2l-2.6 1M17.2 15l2.4-1.2"/>' +
+    '<path d="M15.4 21l-2.6 3M15.4 21l2.4 2.6"/>' +
+    '</g></svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
 function gocciaBianca() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
@@ -174,6 +191,7 @@ const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva
 
 let spunte = new Set();
 let spunteInv = new Set();
+let spunteTrail = new Set();
 let filtro = "tutte";
 let mappa = null;
 let segni = [];
@@ -187,12 +205,14 @@ async function caricaSpunte() {
 
     /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
        una mappa vuota senza spiegazione sembra un guasto della mappa. */
-    const { data, error } = await DB.from("spunte").select("cima_id, invernale");
+    const { data, error } = await DB.from("spunte").select("cima_id, invernale, trail");
     if (error) throw error;
 
     spunte = new Set((data || []).map(r => r.cima_id));
     /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
     spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
+    /* le cime fatte in trail running: hanno il segnalino giallo */
+    spunteTrail = new Set((data || []).filter(r => r.trail).map(r => r.cima_id));
   } catch (e) {
     /* la lettura e' fallita: lo si scrive nel contatore, in chiaro */
     const c = document.getElementById("contatore");
@@ -211,6 +231,8 @@ function disegna() {
     if (filtro === "vietate") return c.s === "vietate";
     /* il filtro "invernale": solo le cime che HAI FATTO d'inverno */
     if (filtro === "invernali") return spunteInv.has(c.id);
+    /* il filtro "trail": solo le cime che hai fatto correndo */
+    if (filtro === "trail") return spunteTrail.has(c.id);
     return true;
   });
 
@@ -220,10 +242,12 @@ function disegna() {
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
     const inv = spunteInv.has(c.id);
+    const trail = spunteTrail.has(c.id);
     /* segnalino a goccia per tutte le cime, col colore della categoria;
        quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
     const icona = L.icon({
-      iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
+      iconUrl: (fatta && trail) ? gocciaTrail()
+               : (fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s])),
       iconSize:    [38, 52],
       iconAnchor:  [19, 51],
       popupAnchor: [0, -46]
@@ -234,7 +258,8 @@ function disegna() {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
+                   (trail ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
@@ -373,7 +398,8 @@ function mostraScheda(idCima) {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
+                   (trail ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
@@ -496,6 +522,5 @@ avvia();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

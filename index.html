@@ -2701,8 +2701,9 @@ function render() {
   let html = '<table>' +
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
-    '<th class="num">Restanti</th><th class="num">Invernali</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0;
+    '<th class="num">Restanti</th><th class="num">Invernali</th>' +
+    '<th class="num">Trail running</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0, tl = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -2710,9 +2711,12 @@ function render() {
     const completo = f === tot.length && tot.length > 0;
     const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
     ti += invCat;
+    const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
+    tl += trailCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
-            `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td></tr>`;
+            `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
+            `<td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
