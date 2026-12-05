@@ -150,6 +150,9 @@
                  padding:.35rem .8rem; font-family:inherit; font-size:.85rem; font-weight:600;
                  border:1px solid #9dc0a3; border-radius:18px; background:#eef7ef;
                  color:#2f6b3c; cursor:pointer; }
+  /* il pulsante "Rimuovi dagli amici": rosso, per farlo riconoscere */
+  button.amici.rimuovi { border-color:#d49a9a; background:#fbeaea; color:#a33; }
+  button.amici.rimuovi:hover { background:#f6dede; }
   button.amici:hover { background:#e0f0e3; }
   button.amici.amico { background:#dcecdf; border-color:#7fae8a; }
   a.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
@@ -202,8 +205,10 @@
       <!-- di fianco al nome: gli amici, sulla propria pagina; aggiungi, su quella di un altro -->
       <!-- sulla PROPRIA pagina: il pulsante "Amici"; su quella di un ALTRO:
            "Aggiungi agli amici". Non si vedono mai tutti e due insieme. -->
-      <!--  Accanto al nome NON ci sono pulsanti: le azioni sono nella
-            pagina, non sulla testata.  -->
+      <!--  Su un ALTRO utente: se siamo gia' amici, il pulsante rosso
+            "Rimuovi dagli amici" — cosi' si vede che lo e' e si puo' togliere.  -->
+      <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
+      <button type="button" id="btn-amicizia-riga" class="amici nascosto">Aggiungi agli amici</button>
 
     </div>
 
@@ -330,6 +335,111 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     /* se per qualche motivo non riesco a leggere il mio soprannome,
        ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
   } catch (e) { /* dubbio: nessun pulsante */ }
+})();
+
+/* ===========================================================================
+   LO STATO DELL'AMICIZIA, SULLA PAGINA DI UN ALTRO
+   Quattro casi, e per ognuno il suo pulsante:
+     "io"        -> e' la mia pagina: nessun pulsante
+     "amici"     -> RIMUOVI DAGLI AMICI  (si vede che lo e' e si puo' togliere)
+     "in_attesa_inviata"  -> Annulla la richiesta
+     "in_attesa_ricevuta" -> Accetta / Rifiuta
+     niente      -> Aggiungi agli amici
+   =========================================================================== */
+(async () => {
+  const btnTogli   = document.getElementById("btn-rimuovi-riga");
+  const btnAggiungi = document.getElementById("btn-amicizia-riga");
+  if (!btnTogli || !btnAggiungi || !SOPRANNOME) return;
+
+  const nascondiTutti = () => {
+    btnTogli.classList.add("nascosto");
+    btnAggiungi.classList.add("nascosto");
+  };
+
+  try {
+    const DB4 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB4.auth.getSession();
+    if (!sess || !sess.session) { nascondiTutti(); return; }
+
+    /* e' la mia pagina? allora nessun pulsante */
+    const { data: mio } = await DB4.from("profili")
+      .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+    const mioSop = ((mio && mio.soprannome) || "").toLowerCase().trim();
+    if (mioSop && mioSop === SOPRANNOME) { nascondiTutti(); return; }
+
+    const { data: stato, error } = await DB4.rpc("stato_amicizia",
+      { soprannome_utente: SOPRANNOME });
+    if (error) throw error;
+
+    nascondiTutti();
+
+    if (stato === "amici") {
+      /*  GIA' AMICI: si mostra SOLO il pulsante rosso.
+          Nessun "Aggiungi agli amici": non serve piu'.  */
+      btnTogli.classList.remove("nascosto");
+      btnTogli.onclick = async () => {
+        if (!confirm("Togliere l'amicizia con @" + SOPRANNOME + "?")) return;
+        btnTogli.disabled = true;
+        try {
+          const { data: altro } = await DB4.from("profili")
+            .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+          const idAltro = altro && altro[0] && altro[0].id;
+          if (!idAltro) throw new Error("profilo non trovato");
+          const mioId = sess.session.user.id;
+          /* si cancellano le righe in entrambi i versi */
+          await DB4.from("amicizie").delete()
+            .eq("chiede", mioId).eq("riceve", idAltro).eq("stato", "accettata");
+          await DB4.from("amicizie").delete()
+            .eq("chiede", idAltro).eq("riceve", mioId).eq("stato", "accettata");
+          btnTogli.classList.add("nascosto");
+          btnAggiungi.classList.remove("nascosto");
+        } catch (e) {
+          alert("Non riesco a togliere l'amicizia: " + (e.message || e));
+        }
+        btnTogli.disabled = false;
+      };
+    } else if (stato === "in_attesa_inviata") {
+      btnAggiungi.classList.remove("nascosto");
+      btnAggiungi.textContent = "Richiesta inviata · annulla";
+      btnAggiungi.classList.add("attesa");
+      btnAggiungi.onclick = async () => {
+        btnAggiungi.disabled = true;
+        try {
+          await DB4.from("amicizie").delete().eq("chiede", sess.session.user.id);
+          btnAggiungi.textContent = "Aggiungi agli amici";
+          btnAggiungi.classList.remove("attesa");
+        } catch (e) { alert("Non riesco ad annullare: " + (e.message || e)); }
+        btnAggiungi.disabled = false;
+      };
+    } else {
+      /*  NON AMICI (o in attesa ricevuta): si mostra "Aggiungi agli amici".
+          Se la richiesta e' arrivata da lui, il testo lo dice.  */
+      btnAggiungi.classList.remove("nascosto");
+      btnAggiungi.textContent = stato === "in_attesa_ricevuta"
+        ? "Ti ha chiesto l'amicizia · accetta"
+        : "Aggiungi agli amici";
+      btnAggiungi.onclick = async () => {
+        btnAggiungi.disabled = true;
+        try {
+          const { data: altro } = await DB4.from("profili")
+            .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+          const idAltro = altro && altro[0] && altro[0].id;
+          if (!idAltro) throw new Error("profilo non trovato");
+          await DB4.from("amicizie").insert({
+            chiede: sess.session.user.id, riceve: idAltro,
+            stato: stato === "in_attesa_ricevuta" ? "accettata" : "in_attesa"
+          });
+          btnAggiungi.textContent = stato === "in_attesa_ricevuta"
+            ? "Amici" : "Richiesta inviata · annulla";
+        } catch (e) { alert("Non riesco a mandare la richiesta: " + (e.message || e)); }
+        btnAggiungi.disabled = false;
+      };
+    }
+  } catch (e) {
+    /* in caso di dubbio non si mostra niente: meglio nessun pulsante
+       che un pulsante che non funziona */
+    nascondiTutti();
+  }
 })();
 
 </script>
