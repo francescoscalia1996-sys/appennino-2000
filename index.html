@@ -2166,7 +2166,11 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   const testo = (condizioni || "").trim() || null;
   const riga = {
     user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl,
-    note: note || null, invernale: !!invernale, trail: !!trail
+    note: note || null, invernale: !!invernale, trail: !!trail,
+    /*  IL SEGNO TORNA A VERO: senza questo, rispuntando una cima che era
+        stata tolta, la riga veniva aggiornata ma restava "non fatta",
+        e la cima spariva subito dopo essere comparsa.  */
+    fatta: true
   };
   if (testo) {
     riga.condizioni = testo;
