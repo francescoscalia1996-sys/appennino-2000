@@ -1256,9 +1256,16 @@ $("btn-accedi").onclick = async () => {
           Si va a una pagina che spiega di andare a confermare l'email: la home
           si raggiunge SOLO dal link della conferma. Quindi qui si esce sempre,
           e la sessione eventualmente aperta da Supabase si chiude subito. */
+      /*  Il segno va lasciato PRIMA di uscire: cosi' se questa pagina viene
+          ridisegnata nel frattempo (per esempio dal telefono), sa che non deve
+          mostrare la home ma andare dritta alla conferma. E' quello che toglie
+          il lampo di home che si vedeva per un istante. */
+      try {
+        sessionStorage.setItem("da-confermare", btoa(email));
+      } catch (e) {}
+
       try { await DB.auth.signOut(); } catch (e) {}
-      window.location.href =
-        "./conferma-inviata.html?e=" + btoa(email);
+      window.location.replace("./conferma-inviata.html?e=" + btoa(email));
     } else {
       const { data: acc, error } = await DB.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -2283,6 +2290,17 @@ if (eUnRitornoDaReset()) {
 }
 
 async function avvia() {
+  /*  GUARDIA: si arriva da una registrazione appena fatta?
+      Allora NON si disegna niente e si va subito alla pagina di conferma.
+      Nessun lampo di home: si esce prima che la home venga mostrata. */
+  let daConfermare = null;
+  try { daConfermare = sessionStorage.getItem("da-confermare"); } catch (e) {}
+  if (daConfermare) {
+    try { sessionStorage.removeItem("da-confermare"); } catch (e) {}
+    window.location.replace("./conferma-inviata.html?e=" + daConfermare);
+    return;
+  }
+
   if (SUPABASE_URL.startsWith("INCOLLA")) {
     $("caricamento").innerHTML =
       "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
