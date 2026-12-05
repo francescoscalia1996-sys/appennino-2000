@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Relazione dell'uscita — Appennino 2000</title>
+<style>
+  :root { --verde:#7a5230; --verde-scuro:#5c3d22; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
+         max-width:720px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+
+  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
+  .navigazione a { font:inherit; font-size:.9rem; cursor:pointer; text-decoration:none;
+    color:#4a3524; font-weight:600; padding:.5rem .95rem; border-radius:20px;
+    border:1px solid #b9a48c;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+
+  .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
+  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
+    border:3px solid #e3ded4; border-top-color:var(--verde); animation:gira .8s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+
+  header.testata { border-bottom:3px solid var(--verde); padding-bottom:.8rem; margin-bottom:1.2rem; }
+  h1 { font-size:1.5rem; margin:0 0 .3rem; line-height:1.2; }
+  .sotto-nome { color:#6a6459; font-size:.92rem; }
+  .segni { display:flex; gap:.45rem; flex-wrap:wrap; margin:.55rem 0 0; }
+  .segno { font-size:.8rem; font-weight:700; border-radius:16px; padding:.25rem .7rem;
+    background:#fff; border:1px solid var(--bordo); color:#4a3524; }
+
+  h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:.09em; color:#8a8578;
+       margin:1.6rem 0 .5rem; border-bottom:1px solid #eae5db; padding-bottom:.3rem; }
+  p { line-height:1.6; margin:.4rem 0; }
+  .racconto { font-size:1.02rem; }
+  .vuoto { color:#9a9388; font-style:italic; }
+
+  ul.voci { list-style:none; padding:0; margin:.3rem 0; }
+  ul.voci li { padding:.4rem .1rem .4rem 1.4rem; position:relative;
+               border-bottom:1px solid #f0ece4; font-size:.95rem; line-height:1.45; }
+  ul.voci li:last-child { border-bottom:0; }
+  ul.voci li::before { content:"✓"; position:absolute; left:0; color:#3f6b34; font-weight:700; }
+  ul.voci li .dopo { color:#6a6459; }
+
+  .numeri { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.55rem; }
+  .numero { background:#fff; border:1px solid var(--bordo); border-radius:12px;
+            padding:.7rem .8rem; text-align:center; }
+  .numero b { display:block; font-size:1.3rem; color:var(--verde);
+              font-variant-numeric:tabular-nums; line-height:1.2; }
+  .numero span { font-size:.78rem; color:#6a6459; }
+
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
+                  margin:2rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66; margin:.2rem 0 2rem; }
+</style>
+</head>
+<body>
+
+<div class="navigazione">
+  <a href="./index.html">&#8962; Torna alla Home</a>
+  <a href="./condizioni-cime.html">&#128203; Tutte le condizioni</a>
+</div>
+
+<div id="attesa" class="attesa">
+  <div class="attesa-spinner"></div>
+  <p>Carico la relazione…</p>
+</div>
+
+<main id="foglio" class="nascosto"></main>
+
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const foglio = document.getElementById("foglio");
+const attesa = document.getElementById("attesa");
+const CIMA = parseInt((new URLSearchParams(location.search).get("cima") || ""), 10);
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function dataIT(v) {
+  if (!v) return "";
+  try { return new Date(v).toLocaleDateString("it-IT", { day:"numeric", month:"long", year:"numeric" }); }
+  catch (e) { return String(v); }
+}
+/* le etichette leggibili delle voci spuntate */
+const NOMI = {
+  "neve":"Neve", "sentiero chiuso":"Sentiero chiuso", "acqua presente":"Fonti con acqua presente",
+  "greggi":"Presenza di greggi con cani da guardiania",
+  "valanghe o frane":"Presenza di valanghe o frane sul percorso o nei pressi",
+  "cornicioni":"Possibili distaccamenti di cornicioni di neve",
+  "tiri":"Tiri o multitiro", "calate":"Calate", "cenge o traversi":"Cenge o traversi",
+  "avvicinamento pulito":"Avvicinamento su sentiero pulito",
+  "avvicinamento neve":"Avvicinamento con neve perlopiu' farinosa o sfondosa",
+  "neve canale ottimale":"Neve nel canale marmorea o ottimale",
+  "canale proteggibile":"Tratti di canale proteggibili",
+  "canale non proteggibile":"Canale difficile da proteggere",
+  "tratti di misto":"Presenza di tratti di misto"
+};
+
+function listaVoci(voci, dettagli) {
+  if (!voci || !voci.length) return "";
+  let h = "<ul class='voci'>";
+  voci.forEach(v => {
+    const etichetta = NOMI[v] || v;
+    const d = dettagli && dettagli[v] ? " <span class='dopo'>(" + esc(dettagli[v]) + ")</span>" : "";
+    h += "<li>" + esc(etichetta) + d + "</li>";
+  });
+  return h + "</ul>";
+}
+
+function numeri(stat) {
+  if (!stat) return "";
+  const coppie = [
+    ["Chilometri", stat.km ? stat.km + " km" : null],
+    ["Dislivello", stat.dislivello ? stat.dislivello + " m" : null],
+    ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null],
+    ["Tipo di percorso", stat.tipo_percorso],
+    ["Esposizione della via", stat.esposizione],
+    ["Versante di salita", stat.versante],
+    ["Tempo", stat.tempo ? stat.tempo + " " + (stat.tempo_unita || "") : null],
+    ["Difficolta'", stat.difficolta]
+  ].filter(c => c[1]);
+  if (!coppie.length) return "";
+  return "<h2>I numeri dell'uscita</h2><div class='numeri'>" +
+    coppie.map(c => "<div class='numero'><b>" + esc(c[1]) + "</b><span>" + esc(c[0]) + "</span></div>").join("") +
+    "</div>";
+}
+
+function materiale(mat) {
+  if (!mat) return "";
+  const famiglie = [
+    ["arrampicata", "Attrezzatura d'arrampicata"],
+    ["multitiro",   "Attrezzatura per multitiro"],
+    ["invernale",   "Attrezzatura invernale"],
+    ["scialpinismo","Attrezzatura da scialpinismo"]
+  ];
+  let h = "";
+  famiglie.forEach(f => {
+    const g = mat[f[0]];
+    if (!g) return;
+    const voci = (g.voci || []).concat(g.altro ? [g.altro] : []);
+    if (!voci.length) return;
+    h += "<h2>" + esc(f[1]) + "</h2>" + listaVoci(voci);
+  });
+  const d = mat.dettagli || {};
+  const det = Object.keys(d).filter(k => d[k]).map(k => [k.replace(/_/g, " "), d[k]]);
+  if (det.length) {
+    h += "<ul class='voci'>" + det.map(c =>
+      "<li>" + esc(c[0]) + " <span class='dopo'>" + esc(c[1]) + "</span></li>").join("") + "</ul>";
+  }
+  return h;
+}
+
+(async function () {
+  if (!CIMA) {
+    attesa.classList.add("nascosto");
+    foglio.innerHTML = "<p class='vuoto'>Nessuna cima indicata nell'indirizzo.</p>";
+    foglio.classList.remove("nascosto");
+    return;
+  }
+  try {
+    /* solo da collegato: la funzione lo richiede */
+    const { data: sess } = await DB.auth.getSession();
+    if (!sess || !sess.session) {
+      attesa.classList.add("nascosto");
+      foglio.innerHTML = "<p class='vuoto'>Per leggere le relazioni devi essere collegato.</p>" +
+        "<p><a href='./index.html'>Torna alla Home ed entra</a></p>";
+      foglio.classList.remove("nascosto");
+      return;
+    }
+
+    const { data, error } = await DB.rpc("relazione_cima", { p_cima: CIMA });
+    if (error) throw error;
+    const r = Array.isArray(data) ? data[0] : data;
+    attesa.classList.add("nascosto");
+    if (!r) {
+      foglio.innerHTML = "<p class='vuoto'>Non c'e' ancora nessuna relazione per questa cima.</p>";
+      foglio.classList.remove("nascosto");
+      return;
+    }
+
+    let h = "";
+    h += "<header class='testata'>";
+    h += "<h1>" + esc(r.nome) + "</h1>";
+    h += "<p class='sotto-nome'>" + esc(r.gruppo || "") +
+         (r.quota ? " &middot; " + r.quota + " m" : "") + "</p>";
+    h += "<p class='sotto-nome'>" +
+         (r.nome_utente ? esc(r.nome_utente) : ("@" + esc(r.soprannome || ""))) +
+         (r.fatta_il ? " &middot; uscita del " + dataIT(r.fatta_il) : "") +
+         (r.scritto_il ? " &middot; scritto " + dataIT(r.scritto_il) : "") + "</p>";
+    h += "<div class='segni'>";
+    if (r.invernale) h += "<span class='segno'>&#10052;&#65039; Fatta in invernale</span>";
+    if (r.trail)    h += "<span class='segno'>&#127939; Fatta in Trail running</span>";
+    h += "</div></header>";
+
+    /* il racconto */
+    if (r.relazione) {
+      h += "<h2>La relazione</h2><p class='racconto'>" + esc(r.relazione).replace(/\n/g, "<br>") + "</p>";
+    }
+    /* la via di ritorno */
+    if (r.via_ritorno) {
+      h += "<h2>La via di ritorno</h2><p>" + esc(r.via_ritorno).replace(/\n/g, "<br>") + "</p>";
+    }
+
+    /* le condizioni */
+    const sc = r.condizioni_scelte || {};
+    let cond = "";
+    cond += listaVoci((sc.note || []).concat(sc.sempre || []));
+    if (sc.chiuso_perche) cond += "<p><b>Sentiero chiuso:</b> " + esc(sc.chiuso_perche) + "</p>";
+    if (sc.valanghe)      cond += "<p><b>Valanghe o frane:</b> " + esc(sc.valanghe) + "</p>";
+    if (sc.cornicioni)    cond += "<p><b>Cornicioni:</b> " + esc(sc.cornicioni) + "</p>";
+    if (sc.acqua)         cond += "<p><b>Fonti con acqua:</b> " + esc(sc.acqua) + "</p>";
+    if (cond) h += "<h2>Condizioni trovate</h2>" + cond;
+
+    /* i tratti tecnici */
+    const te = r.tecnica || {};
+    let tec = listaVoci(te.scelte);
+    [["Tiri", te.tiri], ["Calate", te.calate], ["Cenge o traversi", te.cenge],
+     ["Neve del canale", te.neve_canale], ["Canale", te.canale], ["Tratti di misto", te.misto]]
+      .forEach(c => { if (c[1] && String(c[1]).length) {
+        if (Array.isArray(c[1])) { if (c[1].length) tec += listaVoci(c[1]); }
+        else tec += "<p><b>" + esc(c[0]) + ":</b> " + esc(c[1]) + "</p>";
+      }});
+    if (te.protezione && te.protezione.modo)  tec += "<p><b>Canale proteggibile:</b> " + esc(te.protezione.modo) + "</p>";
+    if (te.protezione && te.protezione.perche) tec += "<p><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</p>";
+    if (te.avvicinamento && te.avvicinamento.pulito) tec += "<p><b>Avvicinamento pulito:</b> " + esc(te.avvicinamento.pulito) + "</p>";
+    if (te.avvicinamento && te.avvicinamento.neve)   tec += "<p><b>Avvicinamento con neve:</b> " + esc(te.avvicinamento.neve) + "</p>";
+    if (tec) h += "<h2>I tratti tecnici</h2>" + tec;
+
+    /* il materiale */
+    h += materiale(r.materiale);
+
+    /* i numeri */
+    h += numeri(r.statistiche);
+
+    foglio.innerHTML = h;
+    foglio.classList.remove("nascosto");
+  } catch (e) {
+    attesa.classList.add("nascosto");
+    foglio.innerHTML = "<p class='vuoto'>Non riesco a leggere la relazione: " + esc(e.message || e) + "</p>";
+    foglio.classList.remove("nascosto");
+  }
+}());
+</script>
+</body>
+</html>
