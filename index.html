@@ -2347,7 +2347,8 @@ async function cambiaSoloSegno(cimaId, quale, valore) {
   const colonna = (quale === "trail") ? "trail" : "invernale";
   const { error } = await DB.from("spunte")
     .update({ [colonna]: !!valore })
-    .eq("cima_id", cimaId);
+    .eq("cima_id", cimaId)
+    .eq("user_id", utente.id);        /*  SOLO LA PROPRIA RIGA  */
   if (error) throw error;
   const sp = spunte.get(cimaId) || {};
   spunte.set(cimaId, {

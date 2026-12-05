@@ -322,10 +322,19 @@ async function avvia() {
             '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
             '" target="_blank" rel="noopener">Portami qui</a>' +
             (spunte.has(c.id)
-              ? '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>'
+              ? '<div class="pulsanti-cima">' +
+                  '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>' +
+                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
+                    '" data-inv="' + (spunteInv.has(c.id) ? '0' : '1') + '">' +
+                    (spunteInv.has(c.id) ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
+                  '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
+                    '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
+                    (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
+                '</div>'
               : '<div class="pulsanti-cima">' +
                   '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
                   '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+                  '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
                 '</div>') +
           '</div>'
         )
@@ -461,7 +470,8 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
     try {
       const { error } = await DB.from("spunte")
         .update({ fatta: false })
-        .eq("cima_id", idCima);
+        .eq("cima_id", idCima)
+        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
       if (error) throw error;
       spunte.delete(idCima);
       spunteInv.delete(idCima);
@@ -481,13 +491,15 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
     if (trail !== null && trail !== undefined) {
       const { error: erroreTrail } = await DB.from("spunte")
         .update({ trail: !!trail })
-        .eq("cima_id", idCima);
+        .eq("cima_id", idCima)
+        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
       if (erroreTrail) { alert("Non riesco a cambiare il trail: " + erroreTrail.message); return; }
       if (trail) spunteTrail.add(idCima); else spunteTrail.delete(idCima);
     } else {
       const { error: erroreInv } = await DB.from("spunte")
         .update({ invernale: !!invernale })
-        .eq("cima_id", idCima);
+        .eq("cima_id", idCima)
+        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
       if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
       if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
     }
@@ -500,7 +512,8 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
 
   try {
     if (gia && cosa !== "togli") {
-      const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
+      const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId)
+        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
       if (error) throw error;
       spunte.delete(cimaId);
     } else if (cosa === "togli") {
@@ -511,12 +524,22 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
     } else {
       /* oggi, nel formato che usa l'app */
       const oggi = new Date().toISOString().slice(0, 10);
+      /*  IL TRAIL E IL FIOCCO SI SALVANO ANCHE QUI.
+          Prima questo ramo scriveva solo l'invernale: il trail mandato
+          dal pulsante andava perso, e la pagina dava "trail is not
+          defined" quando si spuntava una cima non ancora fatta.  */
+      const trailScelto = (trail === true);
       const { error } = await DB.from("spunte").upsert(
-        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null, invernale: !!invernale },
+        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null,
+          invernale: !!invernale, trail: trailScelto },
         { onConflict: "user_id,cima_id" }
       );
       if (error) throw error;
       spunte.add(cimaId);
+      /*  e gli insiemi in memoria si aggiornano subito, cosi' i segnalini
+          e i filtri sono giusti senza ricaricare  */
+      if (invernale) spunteInv.add(cimaId); else spunteInv.delete(cimaId);
+      if (trailScelto) spunteTrail.add(cimaId); else spunteTrail.delete(cimaId);
     }
     disegna();          /* i segnalini cambiano subito */
     /* la scheda resta aperta, aggiornata: si puo' correggere subito */
