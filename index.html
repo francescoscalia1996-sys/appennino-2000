@@ -2132,9 +2132,16 @@ async function controllaRichieste() {
 }
 
 async function caricaSpunte() {
-  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, condizioni, invernale");
+  /*  SI LEGGONO SOLO LE CIME FATTE: quelle tolte restano nel database
+      col loro diario, ma non si mostrano e non entrano nei conti.  */
+  const { data, error } = await DB.from("spunte")
+    .select("cima_id, fatta_il, note, condizioni, invernale, trail")
+    .eq("fatta", true);
   if (error) throw error;
-  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni, invernale: !!r.invernale }]));
+  spunte = new Map((data || []).map(r => [r.cima_id, {
+    fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni,
+    invernale: !!r.invernale, trail: !!r.trail
+  }]));
 }
 
 async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) {
@@ -2231,8 +2238,26 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   });
 }
 
+/*  TOGLIERE LA SPUNTA NON CANCELLA PIU' NIENTE.
+    La riga resta nel database con la relazione, il materiale e i numeri:
+    si mette solo il segno "fatta" a falso. Risputando la cima, si ritrova
+    tutto quello che c'era scritto.  */
+async function togliSpunta(cimaId) {
+  const { error } = await DB.from("spunte")
+    .update({ fatta: false })
+    .eq("cima_id", cimaId)
+    .eq("user_id", utente.id);
+  if (error) throw error;
+  /* dalla pagina sparisce: le cime non fatte non si mostrano */
+  spunte.delete(cimaId);
+}
+
+/*  la cancellazione vera: serve solo a chi vuole buttare via la riga
+    (per esempio l'importazione, o un resoconto sbagliato).
+    NON si usa piu' per togliere la spunta.  */
 async function cancellaSpunta(cimaId) {
-  const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
+  const { error } = await DB.from("spunte").delete()
+    .eq("cima_id", cimaId).eq("user_id", utente.id);
   if (error) throw error;
   spunte.delete(cimaId);
 }
@@ -2274,8 +2299,8 @@ async function togliSoloFiocco(cimaId) {
 async function toggle(cimaId) {
   try {
     if (spunte.has(cimaId)) {
-      await cancellaSpunta(cimaId);
-      avviso("Spunta tolta.", "ok");
+      await togliSpunta(cimaId);
+      avviso("Spunta tolta. Quello che avevi scritto resta: se la rispunti, lo ritrovi.", "ok");
     } else {
       await salvaSpunta(cimaId, null, "", false);   /* spuntare e basta: nessuna data */
       avviso("Cima spuntata.", "ok");
