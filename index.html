@@ -587,6 +587,11 @@
   dialog#dialog-diario input[type="date"],
   dialog#dialog-diario textarea { margin:0 0 .2rem; }
   dialog#dialog-diario .scelte-condizioni { margin:.35rem 0 .2rem; }
+  /*  I BOX DEI DETTAGLI: larghi quanto la finestra, cosi' il suggerimento
+      non si taglia e si legge tutto.  */
+  dialog#dialog-diario .scelte-condizioni input[type="text"],
+  dialog#dialog-diario div[id$="-box"] input[type="text"] { width:100%; }
+  dialog#dialog-diario div[id$="-box"] { margin:.35rem 0 .2rem; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
@@ -980,7 +985,7 @@
   <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
   <div id="d-acqua-box" class="nascosto">
     <input type="text" id="d-acqua-testo"
-           placeholder="Nome fonte, all'andata, al ritorno, vicino a">
+           placeholder="Nome fonte, dove si trova">
   </div>
 
   
@@ -1010,7 +1015,7 @@
   <!--  compare solo se hai spuntato "Sentiero chiuso"  -->
   <div id="d-chiuso-box" class="nascosto">
     <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
-    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3, ordinanza del comune, cancello chiuso">
+    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
   </div>
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
@@ -1038,7 +1043,7 @@
   <!--  compare solo con "Presenza di tratti di misto"  -->
   <div id="d-misto-box" class="nascosto">
     <input type="text" id="d-misto-testo"
-           placeholder="A che altezza? In che condizioni è? Per mancanza di neve? Ci sono salti da affrontare?">
+           placeholder="A che altezza? In che condizioni è?">
   </div>
 
   <!--  compare solo con "Neve nel canale marmorea o ottimale"  -->
@@ -1071,19 +1076,19 @@
   <!--  compare solo con "Tiri o multitiro"  -->
   <div id="d-tiri-box" class="nascosto">
     <input type="text" id="d-tiri-testo"
-           placeholder="Soste presenti? Spit presenti? A quanti mt? Soste da integrare? Completamente da proteggere?">
+           placeholder="Soste e spit presenti? A quanti mt?">
   </div>
 
   <!--  compare solo con "Calate"  -->
   <div id="d-calate-box" class="nascosto">
     <input type="text" id="d-calate-testo"
-           placeholder="Soste visibili? Spit visibili? Quante calate? Quanti mt a calata? Spuntoni solidi? Roccia marcia?">
+           placeholder="Quante calate? Quanti mt? Soste?">
   </div>
 
   <!--  compare solo con "Cenge o traversi"  -->
   <div id="d-cenge-box" class="nascosto">
     <input type="text" id="d-cenge-testo"
-           placeholder="Quanti? Di quanti mt? Da proteggere? Spit presenti? A quanti mt di distanza?">
+           placeholder="Quanti? Di quanti mt? Spit presenti?">
   </div>
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
