@@ -1318,6 +1318,8 @@
   <div class="scelte-condizioni a-due" id="d-scelte">
     <label><input type="checkbox" value="sentiero chiuso" id="d-chiuso"> &#128683; Sentiero chiuso</label>
     <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Valanghe o frane sul percorso</label>
+    <label><input type="checkbox" value="greggi"> &#128017; Gregge con cani da guardiania</label>
+    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
   </div>
 
   <!--  il perche' del sentiero chiuso  -->
@@ -1333,10 +1335,9 @@
 
   <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
   <div id="d-blocco-inverno">
+    <!--  SOLO I CORNICIONI dipendono dalla spunta "invernale"  -->
     <div class="scelte-condizioni a-due" id="d-scelte-inverno">
       <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Cornicioni di neve</label>
-      <label><input type="checkbox" value="greggi"> &#128017; Greggi con cani da guardiania</label>
-      <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
     </div>
 
     <!--  compare solo se hai spuntato "cornicioni"  -->
