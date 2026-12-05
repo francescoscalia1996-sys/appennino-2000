@@ -308,6 +308,9 @@
   .badge-inv { color:#1a5ea8; font-weight:700; }
   .nota-cima.apri-fiocco { color:#c9d2d9; }
   .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
+  /*  il trail: grigio quando non c'e', giallo quando c'e'  */
+  .nota-cima.apri-trail { color:#d8cfc0; }
+  .nota-cima.apri-trail.acceso { color:#c9971a; }
   /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
       E' la parte che faceva sembrare la finestra piena di spazi.  */
   .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
@@ -3033,6 +3036,13 @@ $("lista").addEventListener("click", e => {
     alternaSegno(d.dataset.id, "invernale");
     return;
   }
+  /*  IL TRAIL: stessa regola del fiocco. Mette o toglie il segno,
+      e non tocca la spunta della cima.  */
+  if (d.classList.contains("apri-trail")) {
+    e.preventDefault();
+    alternaSegno(d.dataset.id, "trail");
+    return;
+  }
   /*  IL DIARIO: si apre SEMPRE, che la cima sia spuntata o no.
       Cosi' si puo' rientrare quando si vuole, senza togliere e
       rimettere la spunta.  */
@@ -3151,10 +3161,15 @@ function render() {
       const fiocco = sp
         ? `<button type="button" class="nota-cima apri-fiocco${sp.invernale ? " acceso" : ""}" data-id="${c.id}" title="${sp.invernale ? "Togli il fiocco invernale (la cima resta fra le fatte)" : "Segna anche come fatta in invernale"}">❄</button>`
         : "";
+      /*  L'ICONA DEL TRAIL: si mette e si toglie come il fiocco,
+          e come il fiocco non tocca la spunta della cima.  */
+      const trailIcona = sp
+        ? `<button type="button" class="nota-cima apri-trail${sp.trail ? " acceso" : ""}" data-id="${c.id}" title="${sp.trail ? "Togli il trail running (la cima resta fra le fatte)" : "Segna anche come fatta in trail running"}">🏃</button>`
+        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
         <span class="nome">${esc(c.n)}${dettaglio}</span>
-        <span class="icone-cima">${fiocco}${data}${mappaCima}</span>
+        <span class="icone-cima">${fiocco}${trailIcona}${data}${mappaCima}</span>
         <span class="quota">${c.q} m</span>
       </label>`;
     });
