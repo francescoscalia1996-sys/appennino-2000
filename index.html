@@ -685,6 +685,14 @@
   .lista-materiale > div[id$="-box"] input[type="text"] { width:100%; }
   /* e quando il box e' chiuso non deve occupare spazio */
   .lista-materiale > div[id$="-box"].nascosto { display:none !important; }
+
+  /*  I BOX DEI DETTAGLI (canali, valanghe, cornicioni, acqua):
+      ognuno sta SOTTO LA SUA CASELLA, rientrato e con una lineetta
+      a sinistra che lo lega a lei. Cosi' non si confondono tra loro.  */
+  dialog#dialog-diario div[id$="-box"] {
+    margin:.35rem 0 .7rem; padding-left:.95rem;
+    border-left:2px solid #e5d9c6; }
+  dialog#dialog-diario div[id$="-box"] input[type="text"] { width:100%; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
   /*  LE SEZIONI DEL DIARIO: un titolo per gruppo, per non perdersi
@@ -1097,7 +1105,7 @@
 
   <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
   <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della <b>via</b> seguita</label>
   <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
   <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
@@ -1106,8 +1114,14 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
   <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
   <div class="scelte-condizioni" id="d-neve">
-    <label><input type="checkbox" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-    <label><input type="checkbox" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+    <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
+    <div id="d-avv-pulito-box" class="nascosto">
+      <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
+    </div>
+    <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+    <div id="d-avv-neve-box" class="nascosto">
+      <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
+    </div>
     <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
     <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
     <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
