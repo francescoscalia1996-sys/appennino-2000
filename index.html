@@ -2431,13 +2431,14 @@ function apriDiario(cimaId) {
     .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
     .replace(/canale:\s*[^—]+/gi, "")
     .replace(/\s*—\s*/g, " ").trim();
-  $("d-condizioni").value = testoLibero;
+  /*  il campo delle note e' stato tolto: si scrive solo se esiste  */
+  if ($("d-condizioni")) $("d-condizioni").value = testoLibero;
   if ($("d-canale")) $("d-canale").value = trovatoCanale ? trovatoCanale[1].trim() : "";
 
   /* se la cima e' di piu' di 15 giorni fa, le condizioni non si aggiornano piu' */
   const troppoTempo = !!(esistente && esistente.fatta_il &&
     (Date.now() - new Date(esistente.fatta_il).getTime()) > 15 * 86400000);
-  [$("d-scelte"), $("d-condizioni"), $("d-neve"), $("d-canale")].forEach(el => {
+  [$("d-scelte"), $("d-condizioni"), $("d-neve"), $("d-canale")].filter(Boolean).forEach(el => {
     if (!el) return;
     el.disabled = troppoTempo;
     el.style.opacity = troppoTempo ? ".55" : "1";
