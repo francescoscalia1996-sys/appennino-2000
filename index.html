@@ -555,7 +555,8 @@
   .condizioni .c-riga:last-child { border-bottom:0; }
   .condizioni .c-cima { font-weight:700; color:#2c2a25; }
   .condizioni .c-catena { font-size:.86rem; color:#6a6459; }
-  .condizioni .c-quando { font-size:.84rem; color:#8a8578; margin-left:auto; }
+  .condizioni .c-data { font-size:.88rem; font-weight:600; color:#4a3524; margin-left:auto; }
+  .condizioni .c-segnalata { font-size:.78rem; color:#9a9388; }
   .condizioni .c-dettaglio { display:inline-block; flex:none; font-size:.85rem;
     font-weight:700; text-decoration:none; color:#4a3524; border:1px solid #b9a48c;
     border-radius:16px; padding:.35rem .8rem; background:#f7f1e8; }
@@ -2895,7 +2896,10 @@ async function caricaCondizioni() {
       "<div class='c-riga'>" +
         "<span class='c-cima'>" + esc(r.nome) + "</span>" +
         "<span class='c-catena'>" + esc(r.gruppo || "") + " · " + (r.quota || "") + " m</span>" +
-        "<span class='c-quando'>" + daQuanto(r.scritto_il) + "</span>" +
+        "<span class='c-data'>" +
+          (r.fatta_il ? "uscita del " + dataIT(r.fatta_il) : "") +
+        "</span>" +
+        "<span class='c-segnalata'>segnalata " + daQuanto(r.scritto_il) + "</span>" +
         "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
       "</div>").join("");
     if (nota) nota.textContent = righe.length > 4
