@@ -274,18 +274,27 @@ function dividiVecchio(testo) {
     const vecchioDiviso = (!nuovo && vecchio) ? dividiVecchio(vecchio) : null;
 
     /* ------------------------------------------------ la via  */
-    if (r.nome_via || (r.statistiche && r.statistiche.tipo_percorso)) {
+    /*  la funzione manda "via_ritorno", non "nome_via": si leggono
+        tutti e due, cosi' non si perde nessuno dei due nomi  */
+    const nomeVia = r.nome_via || r.via_ritorno || "";
+    if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
       h += "<section class='blocco'><h2>La via</h2>";
-      if (r.nome_via) h += "<p class='nome-via'>" + esc(r.nome_via) + "</p>";
+      if (nomeVia) h += "<p class='nome-via'>" + esc(nomeVia) + "</p>";
       if (r.statistiche && r.statistiche.tipo_percorso)
         h += "<p class='sotto-nome'>Percorso: " + esc(r.statistiche.tipo_percorso) + "</p>";
       h += "</section>";
     }
 
     /* ------------------------------------------------ il racconto  */
-    if (r.relazione && r.relazione.trim()) {
+    /*  LA RELAZIONE SI MOSTRA SEMPRE, anche quando il campo nuovo
+        e' vuoto ma il testo vecchio c'e': prima la pagina restava
+        bianca e sembrava che la relazione fosse sparita.  */
+    const racconto = (r.relazione && r.relazione.trim())
+      ? r.relazione.trim()
+      : ((r.condizioni || "").trim());
+    if (racconto) {
       h += "<section class='blocco'><h2>La relazione</h2>" +
-           "<p class='racconto'>" + esc(r.relazione).replace(/\n/g, "<br>") + "</p></section>";
+           "<p class='racconto'>" + esc(racconto).replace(/\n/g, "<br>") + "</p></section>";
     } else if (vecchioDiviso && vecchioDiviso.racconto.length) {
       h += "<section class='blocco'><h2>La relazione</h2>" +
            "<p class='racconto'>" + esc(vecchioDiviso.racconto.join(" &mdash; ")).replace(/\n/g, "<br>") + "</p>" +
