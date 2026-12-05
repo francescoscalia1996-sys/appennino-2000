@@ -1664,6 +1664,7 @@ $("btn-accedi").onclick = async () => {
           await DB.from("profili").upsert({
             id: idNuovo,
             nome: nome || null,
+            cognome: (cognomeScritto || "").trim() || null,
             soprannome: sopScelto,
             pubblico: true,
             mostra_vietate: true,
