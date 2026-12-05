@@ -169,9 +169,8 @@
       <!-- di fianco al nome: gli amici, sulla propria pagina; aggiungi, su quella di un altro -->
       <!-- sulla PROPRIA pagina: il pulsante "Amici"; su quella di un ALTRO:
            "Aggiungi agli amici". Non si vedono mai tutti e due insieme. -->
-      <button type="button" id="btn-miei-amici" class="amici nascosto">&#128101; Amici</button>
-      <button type="button" id="btn-segui-riga" class="amici nascosto">Segui</button>
-      <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
+      <!--  Accanto al nome NON ci sono pulsanti: le azioni sono nella
+            pagina, non sulla testata.  -->
 
         </button>
         <button type="button" class="casella-segui" id="casella-seguiti">
@@ -224,19 +223,20 @@
 
 <section id="parte-bio" class="parte-scheda nascosto" data-parte="bio">
   <h2>Biografia</h2>
-  <p id="bio-regione-riga" class="regione nascosto">
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
-      <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
-    </svg>
-    <span id="bio-regione-testo"></span>
-  </p>
-  <p id="bio-testo" class="presentazione"></p>
 
-  <!--  Dove mi trovi: i social, dentro la Biografia -->
-  <h3 id="bio-social-titolo" class="titolo-bio nascosto">Dove mi trovi</h3>
-  <section id="bio-social" class="nascosto">
-    <div id="bio-social-elenco" class="social"></div>
-  </section>
+  <!--  I CAMPI IN ELENCO, uno sotto l'altro, ognuno con la sua etichetta  -->
+  <dl class="bio-elenco">
+
+    <dt>Regione di residenza</dt>
+    <dd id="bio-regione-testo">&#8212;</dd>
+
+    <dt>Su di me</dt>
+    <dd id="bio-testo">&#8212;</dd>
+
+    <dt>Dove mi trovi</dt>
+    <dd id="bio-social-elenco" class="social"></dd>
+
+  </dl>
 </section>
 
 <section id="parte-amici" class="parte-scheda nascosto" data-parte="amici">
