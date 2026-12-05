@@ -1124,24 +1124,24 @@
     <div id="d-avv-neve-box" class="nascosto">
       <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
     </div>
+    <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
+          non in fondo al gruppo  -->
     <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
+    <div id="d-neve-ottimale-box" class="nascosto">
+      <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
+    </div>
     <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
+    <div id="d-misto-box" class="nascosto">
+      <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
+    </div>
     <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
+    <div id="d-proteg-box" class="nascosto">
+      <input type="text" id="d-proteg-testo" placeholder="In che modo?">
+    </div>
     <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
-  </div>
-
-  <!--  i box dei dettagli: compaiono con la loro casella  -->
-  <div id="d-neve-ottimale-box" class="nascosto">
-    <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
-  </div>
-  <div id="d-misto-box" class="nascosto">
-    <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
-  </div>
-  <div id="d-proteg-box" class="nascosto">
-    <input type="text" id="d-proteg-testo" placeholder="In che modo?">
-  </div>
-  <div id="d-nonproteg-box" class="nascosto">
-    <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
+    <div id="d-nonproteg-box" class="nascosto">
+      <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
+    </div>
   </div>
 
   <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
@@ -1168,27 +1168,22 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
+    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
     <label><input type="checkbox" value="tiri" id="d-tiri"> &#129495;&#127995; Tiri o multitiro: specifica numero e metri</label>
+    <div id="d-tiri-box" class="nascosto">
+      <input type="text" id="d-tiri-testo"
+             placeholder="Soste e spit presenti? A quanti mt?">
+    </div>
     <label><input type="checkbox" value="calate" id="d-calate"> &#129525; Calate: specifica numero e metri</label>
+    <div id="d-calate-box" class="nascosto">
+      <input type="text" id="d-calate-testo"
+             placeholder="Quante calate? Quanti mt? Soste?">
+    </div>
     <label><input type="checkbox" value="cenge o traversi" id="d-cenge"> &#128065;&#65039; Cenge o traversi</label>
-  </div>
-
-  <!--  compare solo con "Tiri o multitiro"  -->
-  <div id="d-tiri-box" class="nascosto">
-    <input type="text" id="d-tiri-testo"
-           placeholder="Soste e spit presenti? A quanti mt?">
-  </div>
-
-  <!--  compare solo con "Calate"  -->
-  <div id="d-calate-box" class="nascosto">
-    <input type="text" id="d-calate-testo"
-           placeholder="Quante calate? Quanti mt? Soste?">
-  </div>
-
-  <!--  compare solo con "Cenge o traversi"  -->
-  <div id="d-cenge-box" class="nascosto">
-    <input type="text" id="d-cenge-testo"
-           placeholder="Quanti? Di quanti mt? Spit presenti?">
+    <div id="d-cenge-box" class="nascosto">
+      <input type="text" id="d-cenge-testo"
+             placeholder="Quanti? Di quanti mt? Spit presenti?">
+    </div>
   </div>
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
@@ -1332,21 +1327,21 @@
   <p class="aiuto-data">Spunta quello che hai incontrato: sono le informazioni che servono di pi&#249; a chi viene dopo.</p>
 
   <div class="scelte-condizioni" id="d-scelte">
+    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
     <label><input type="checkbox" value="sentiero chiuso" id="d-chiuso"> &#128683; Sentiero chiuso</label>
+    <div id="d-chiuso-box" class="nascosto">
+      <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
+      <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
+    </div>
     <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Valanghe o frane sul percorso</label>
+    <div id="d-valanghe-box" class="nascosto">
+      <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
+    </div>
     <label><input type="checkbox" value="greggi"> &#128017; Gregge con cani da guardiania</label>
     <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
-  </div>
-
-  <!--  il perche' del sentiero chiuso  -->
-  <div id="d-chiuso-box" class="nascosto">
-    <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
-    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
-  </div>
-
-  <!--  compare solo se hai spuntato "valanghe o frane"  -->
-  <div id="d-valanghe-box" class="nascosto">
-    <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
+    <div id="d-acqua-box" class="nascosto">
+      <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
+    </div>
   </div>
 
   <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
@@ -1360,11 +1355,6 @@
     <div id="d-cornicioni-box" class="nascosto">
       <input type="text" id="d-cornicioni-testo" placeholder="Dove? Sotto quale cima? Nel canale?">
     </div>
-  </div>
-
-  <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
-  <div id="d-acqua-box" class="nascosto">
-    <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
   </div>
 
   <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
