@@ -619,6 +619,8 @@
                              padding:.55rem .7rem; background:#faf8f4;
                              cursor:pointer; min-width:0; }
   .scelte-condizioni label span { min-width:0; }
+  /*  LE CASELLE A DUE PER RIGA: due colonne, cosi' la sezione resta corta  */
+  .scelte-condizioni.a-due { grid-template-columns:1fr 1fr; }
   .scelte-condizioni label:hover { background:#f3eee6; }
   .scelte-condizioni label:has(input:checked) { background:#eef7ef;
                                                 border-color:#9dc0a3; color:#2f6b3c; }
@@ -1308,23 +1310,20 @@
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
 
 
-  <!--  QUELLO CHE TROVI SUL TERRENO: sentieri chiusi, frane, valanghe.  -->
+  <!--  QUELLO CHE TROVI SUL TERRENO: sentieri chiusi, frane, valanghe.
+        Le caselle stanno A DUE PER RIGA, per non allungare la pagina.  -->
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Cosa hai trovato sul percorso</label>
   <p class="aiuto-data">Spunta quello che hai incontrato: sono le informazioni che servono di pi&#249; a chi viene dopo.</p>
 
-  <div class="scelte-condizioni" id="d-scelte">
+  <div class="scelte-condizioni a-due" id="d-scelte">
     <label><input type="checkbox" value="sentiero chiuso" id="d-chiuso"> &#128683; Sentiero chiuso</label>
+    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Valanghe o frane sul percorso</label>
   </div>
 
   <!--  il perche' del sentiero chiuso  -->
   <div id="d-chiuso-box" class="nascosto">
     <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
     <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
-  </div>
-
-  <!--  VALANGHE O FRANE: sempre visibili, su tutte le cime.  -->
-  <div class="scelte-condizioni" id="d-scelte-frane">
-    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
   </div>
 
   <!--  compare solo se hai spuntato "valanghe o frane"  -->
@@ -1334,24 +1333,16 @@
 
   <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
   <div id="d-blocco-inverno">
-    <div class="scelte-condizioni" id="d-scelte-inverno">
-      <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
+    <div class="scelte-condizioni a-due" id="d-scelte-inverno">
+      <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Cornicioni di neve</label>
+      <label><input type="checkbox" value="greggi"> &#128017; Greggi con cani da guardiania</label>
+      <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
     </div>
 
     <!--  compare solo se hai spuntato "cornicioni"  -->
     <div id="d-cornicioni-box" class="nascosto">
       <input type="text" id="d-cornicioni-testo" placeholder="Dove? Sotto quale cima? Nel canale?">
     </div>
-  </div>
-
-  <!--  i greggi stanno qui, con la viabilit&#224;: sono un'informazione sul percorso  -->
-  <div class="scelte-condizioni" id="d-scelte-viabilita">
-  <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
-  </div>
-
-  <!--  LE FONTI CON ACQUA: stanno con la viabilit&#224;, sono un'informazione sul percorso.  -->
-  <div class="scelte-condizioni" id="d-scelte-sempre">
-    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
   </div>
 
   <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
