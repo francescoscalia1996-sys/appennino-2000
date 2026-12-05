@@ -961,6 +961,8 @@
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
 
+  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
         note consigliate, quelle che vedono tutti.  -->
@@ -973,8 +975,7 @@
         sempre visibili, subito sotto la relazione.  -->
   <div class="scelte-condizioni" id="d-scelte-sempre">
     <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti con acqua presente</label>
-    <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
-  </div>
+      </div>
 
   <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
   <div id="d-acqua-box" class="nascosto">
@@ -982,7 +983,7 @@
            placeholder="Nome fonte, all'andata, al ritorno, vicino a">
   </div>
 
-  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+  
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
   programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
@@ -1118,6 +1119,8 @@
   <div id="d-chiodi-box" class="nascosto">
     <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
   </div>
+  <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
