@@ -2103,6 +2103,81 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     riga.condizioni = testo;
     riga.condizioni_il = new Date().toISOString();
   }
+
+  /*  I CAMPI SEPARATI, per la pagina della relazione.
+      Ognuno prende la sua parte dal diario: cosi' la pagina puo' mostrare
+      le sezioni al loro posto invece di un blocco unico di testo.  */
+  const uno = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
+  const testo_uno = (id) => uno(id) || null;
+
+  riga.relazione  = testo_uno("d-relazione");
+  riga.via_ritorno = testo_uno("d-condizioni");
+
+  riga.note_condizioni = testo_uno("d-parcheggio");
+
+  /* le caselle spuntate delle note */
+  const scelteNote = [...document.querySelectorAll("#d-scelte input:checked")].map(c => c.value);
+  const sempre = [...document.querySelectorAll("#d-scelte-sempre input:checked")].map(c => c.value);
+  riga.condizioni_scelte = {
+    note: scelteNote,
+    sempre: sempre,
+    chiuso_perche: testo_uno("d-chiuso-testo"),
+    valanghe: testo_uno("d-valanghe-testo"),
+    cornicioni: testo_uno("d-cornicioni-testo"),
+    acqua: testo_uno("d-acqua-testo")
+  };
+
+  /* i tratti tecnici, con i loro dettagli */
+  riga.tecnica = {
+    scelte: [...document.querySelectorAll("#d-tecnici input:checked")].map(c => c.value),
+    tiri: testo_uno("d-tiri-testo"),
+    calate: testo_uno("d-calate-testo"),
+    cenge: testo_uno("d-cenge-testo"),
+    neve_canale: [...document.querySelectorAll("#d-neve input:checked")].map(c => c.value),
+    canale: testo_uno("d-canale"),
+    protezione: { modo: testo_uno("d-proteg-testo"), perche: testo_uno("d-nonproteg-testo") },
+    misto: testo_uno("d-misto-testo"),
+    avvicinamento: { pulito: testo_uno("d-avv-pulito-testo"), neve: testo_uno("d-avv-neve-testo") }
+  };
+
+  /* il materiale: le quattro famiglie con le voci spuntate */
+  const famiglia = (lista, campo) => {
+    const voci = [...document.querySelectorAll("#" + lista + " input[type=checkbox]:checked")].map(c => c.value);
+    const altro = testo_uno(campo);
+    if (!voci.length && !altro) return null;
+    return { voci: voci, altro: altro };
+  };
+  riga.materiale = {
+    arrampicata: famiglia("d-lista-arp", "d-altro-arp"),
+    multitiro:   famiglia("d-lista-multi", "d-altro-multi"),
+    invernale:   famiglia("d-lista-inv", "d-altro-inv"),
+    scialpinismo: famiglia("d-lista-scialp", "d-altro-scialp"),
+    dettagli: {
+      corda: testo_uno("d-corda-testo"),
+      corda_multi: testo_uno("d-corda-multi-testo"),
+      friend: testo_uno("d-friend-testo"),
+      nut: testo_uno("d-nut-testo"),
+      chiodi: testo_uno("d-chiodi-testo"),
+      rinvii: testo_uno("d-rinvii-testo"),
+      rinvii_multi: testo_uno("d-rinvii-multi-testo"),
+      piccozza: testo_uno("d-piccozza-testo"),
+      piccozza_scialp: testo_uno("d-piccozza-scialp-testo"),
+      viti: testo_uno("d-viti-testo")
+    }
+  };
+
+  /* i numeri dell'uscita */
+  riga.statistiche = {
+    km: testo_uno("d-km"),
+    dislivello: testo_uno("d-dislivello"),
+    tipo_percorso: testo_uno("d-tipo-percorso"),
+    esposizione: testo_uno("d-esposizione"),
+    versante: testo_uno("d-versante"),
+    tempo: testo_uno("d-tempo"),
+    tempo_unita: (($("d-tempo-unita") || {}).value) || null,
+    difficolta: testo_uno("d-difficolta"),
+    quota_partenza: testo_uno("d-quota-partenza")
+  };
   const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
   if (error) throw error;
   const prima = spunte.get(cimaId) || {};
