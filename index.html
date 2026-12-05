@@ -693,6 +693,16 @@
     color:#7a5230; font-weight:700;
     border-top:2px solid #eae2d5; }
   dialog#dialog-diario h4.sezione-diario:first-of-type { border-top:0; margin-top:.3rem; }
+  /*  LA FISARMONICA: una sezione per volta.
+      Il titolo si tocca; quella aperta si chiude e si apre la nuova.  */
+  dialog#dialog-diario h4.sezione-diario { cursor:pointer; user-select:none;
+    display:flex; align-items:center; gap:.4rem; }
+  dialog#dialog-diario h4.sezione-diario .freccia-s { font-size:.9rem; color:#7a5230;
+    transition:transform .18s ease; display:inline-block; }
+  dialog#dialog-diario h4.sezione-diario.chiuso .freccia-s { transform:rotate(-90deg); }
+  dialog#dialog-diario .sezione { display:block; }
+  dialog#dialog-diario .sezione.nascosto { display:none !important; }
+
 
 
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
@@ -1069,7 +1079,9 @@
           aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
   <h3 id="d-titolo">Cima fatta</h3>
 
-  <h4 class="sezione-diario">1. L'uscita</h4>
+  
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>1. L'uscita</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
@@ -1080,7 +1092,10 @@
   </div>
 
 
-  <h4 class="sezione-diario">2. Relaziona l'uscita</h4>
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Relaziona l'uscita</h4>
+  <section class="sezione">
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
         note consigliate, quelle che vedono tutti.  -->
@@ -1103,7 +1118,10 @@
 
   
 
-  <h4 class="sezione-diario">3. Le condizioni trovate</h4>
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. Le condizioni trovate</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
   programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
@@ -1178,10 +1196,12 @@
   </div>
   </div>
 
-  <textarea id="d-condizioni" rows="3" placeholder="Il ritorno è stato fatto da via normale? Altro canale? Relaziona via di ritorno"></textarea>
 
 
-  <h4 class="sezione-diario">4. La parte tecnica</h4>
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>4. La parte tecnica</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
@@ -1215,7 +1235,10 @@
   <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
 
-  <h4 class="sezione-diario">5. Il materiale</h4>
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. Il materiale</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
 
@@ -1335,7 +1358,10 @@
   <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
 
 
-  <h4 class="sezione-diario">6. I numeri e l'auto</h4>
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>6. I numeri e l'auto</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
@@ -1436,7 +1462,8 @@
       <span class="stat-con-unita"><input type="text" id="d-quota-partenza" placeholder="Per esempio: 1400"><span class="unita">m</span></span></label>
   </div>
 
-  <div class="azioni-dialog">
+  </section>
+<div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
     <button id="d-salva" title="Salva la cima con la data, le note e il fiocco se l'hai fatta d'inverno" class="principale">Salva</button>
@@ -2193,7 +2220,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     ? (nomeVia + (testo_uno("d-relazione") ? " — " + uno("d-relazione") : ""))
     : testo_uno("d-relazione");
   riga.nome_via = nomeVia || null;
-  riga.via_ritorno = testo_uno("d-condizioni");
+
 
   riga.note_condizioni = testo_uno("d-parcheggio");
 
@@ -2575,6 +2602,42 @@ function apriDiario(cimaId) {
   });
 })();
 
+/* ===========================================================================
+   LE SEZIONI DEL DIARIO, A FISARMONICA
+   All'apertura si vede solo la prima sezione. Toccando il titolo di
+   un'altra, quella aperta si chiude e si apre la nuova.
+   =========================================================================== */
+(function fisarmonicaDiario() {
+  const dlg = document.getElementById("dialog-diario");
+  if (!dlg) return;
+  const titoli = [...dlg.querySelectorAll("h4.sezione-diario")];
+  const sezioni = [...dlg.querySelectorAll("section.sezione")];
+  if (!titoli.length || titoli.length !== sezioni.length) return;
+
+  function apri(indice) {
+    titoli.forEach((h, k) => {
+      const aperta = (k === indice);
+      h.classList.toggle("chiuso", !aperta);
+      h.setAttribute("aria-expanded", aperta ? "true" : "false");
+      sezioni[k].classList.toggle("nascosto", !aperta);
+    });
+  }
+
+  titoli.forEach((h, k) => {
+    h.onclick = () => apri(k);
+    h.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(k); }
+    };
+  });
+
+  /*  si apre sempre dalla prima sezione: chi apre il diario parte
+      da "L'uscita", e sceglie lui dove andare dopo  */
+  window.apriSezioneDiario = function (indice) {
+    apri(typeof indice === "number" ? indice : 0);
+  };
+  apri(0);
+})();
+
 /*  la casella "invernale" accende e spegne i blocchi della neve;
     "sentiero chiuso" apre il campo del perche'.  */
 $("d-invernale").addEventListener("change", () => {
@@ -2614,8 +2677,6 @@ function condizioniDalDiario() {
   const chiusoTesto = ($("d-chiuso-testo") || {}).value ? $("d-chiuso-testo").value.trim() : "";
   if (chiusoTesto) pezzi.push("chiuso perche': " + chiusoTesto);
 
-  const testo = ($("d-condizioni") || {}).value ? $("d-condizioni").value.trim() : "";
-  if (testo) pezzi.push(testo);
   const neve = [...document.querySelectorAll("#d-neve input:checked")]
     .map(c => c.value).filter(v => v !== "canale");
   if (neve.length) pezzi.push("neve " + neve.join(" e "));
