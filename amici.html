@@ -113,8 +113,10 @@ let CIME_TIPO = {};
 
 /* i miei numeri: servono per la colonna "tu" del confronto */
 async function leggiMiei() {
-  const { data: prof } = await DB.from("profili")
-    .select("mostra_vietate").eq("id", mioId).maybeSingle();
+  /*  NON SI LEGGE PIU' IL PROFILO QUI.
+      Il campo "mostra_vietate" lo manda gia' la funzione del confronto,
+      coi valori di tutti e due: leggerlo anche dal proprio profilo era
+      una lettura in piu' del necessario.  */
   const { data: sp } = await DB.from("spunte").select("cima_id, invernale").eq("user_id", mioId);
   const righe = sp || [];
   const tipo = id => CIME_TIPO[id] || "normale";
@@ -122,8 +124,7 @@ async function leggiMiei() {
     fatte: righe.length,
     alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
     vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
-    invernali: righe.filter(r => r.invernale).length,
-    mostra_vietate: (prof && prof.mostra_vietate) !== false
+    invernali: righe.filter(r => r.invernale).length
   };
 }
 
@@ -292,9 +293,9 @@ async function apriConfronto(soprannome) {
     const suo = (Array.isArray(data) ? data[0] : data) || {};
     if (!mieiDati) mieiDati = await leggiMiei();
 
+    /*  bastano i due valori che arrivano dal database: il mio e il suo  */
     const mostraViet = (suo.io_mostro_vietate === true)
-                    && (suo.mostra_vietate !== false)
-                    && (mieiDati.mostra_vietate !== false);
+                    && (suo.mostra_vietate !== false);
 
     const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
       "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
