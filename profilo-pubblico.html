@@ -245,8 +245,8 @@
 <div id="elenco" class="elenco nascosto"></div>
 <div class="barra"><i id="barra"></i></div>
 <p class="barra-testo" id="barra-testo"></p>
-</div>
 <p class="caricando" id="avviso-cime"></p>
+</div>
 
 <section id="parte-bio" class="parte-scheda nascosto" data-parte="bio">
 
@@ -874,7 +874,18 @@ async function caricaAmiciScheda() {
     senza numeri e senza elenco. Adesso la chiamata sta qui, da sola,
     e niente puo' impedirle di partire.  */
 function avviaContatori() {
-  caricaConteggi().then(collegaProfiliPubblici).catch(collegaProfiliPubblici);
+  /*  i conteggi si caricano, e APPENA hanno finito si apre la scheda.
+      Cosi' all'apertura non si vede mai una scheda sbagliata: finche'
+      i numeri non sono pronti, tutto e' nascosto.  */
+  caricaConteggi()
+    .then(function () {
+      if (typeof window.apriSchedaProfilo === "function") window.apriSchedaProfilo();
+      collegaProfiliPubblici();
+    })
+    .catch(function () {
+      if (typeof window.apriSchedaProfilo === "function") window.apriSchedaProfilo();
+      collegaProfiliPubblici();
+    });
 }
 window.addEventListener("DOMContentLoaded", avviaContatori);
 if (document.readyState !== "loading") avviaContatori();
@@ -908,10 +919,21 @@ if (document.readyState !== "loading") avviaContatori();
       del profilo falliva o tardava, la barra restava nascosta per sempre e
       le schede sembravano sparite. Adesso si mostra all'istante, senza
       dipendere da nient'altro.  */
+  /*  ALL'AVVIO NESSUNA SCHEDA E' APERTA: la scelta si fa quando il profilo
+      ha finito di caricare, cosi' non si vede mai la scheda sbagliata
+      per un istante (era il caso dei conteggi che comparivano in Biografia).
+      Intanto la barra e' visibile, e si puo' toccare.  */
   barra.classList.remove("nascosto");
-  let scelta = "cime";
-  try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
-  apri(scelta);
+  document.querySelectorAll(".parte-scheda").forEach(s => s.classList.add("nascosto"));
+
+  window.apriSchedaProfilo = function (quale) {
+    let scelta = quale;
+    if (!scelta) {
+      scelta = "cime";
+      try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
+    }
+    apri(scelta);
+  };
 })();
 </script>
 <div class="piede-pagina">

@@ -1817,8 +1817,6 @@ function apriDiario(cimaId) {
   $("d-titolo").textContent = cima.n;
   /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
   $("d-data").value = (esistente && esistente.fatta_il) || "";
-  $("d-note").placeholder = "Compagni, tempo, via seguita…";
-  $("d-note").value = (esistente && esistente.note) || "";
 
   /* le condizioni pubbliche: si rileggono dal testo salvato */
   const cond = (esistente && esistente.condizioni) || "";
@@ -2010,7 +2008,7 @@ $("d-salva").onclick = () => {
     return;
   }
   const inv = $("d-invernale").checked;
-  const note = $("d-note").value.trim();
+  const note = "";   /* le note private non ci sono piu': niente da leggere */
   const condizioni = condizioniDalDiario();
   const etichetta = data
     ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
@@ -2173,17 +2171,41 @@ function render() {
     ch.onchange = () => toggle(Number(ch.dataset.id));
   });
 
-  /* il fiocco: un clic lo toglie se c'e', lo mette se non c'e'.
-     Non tocca mai la spunta della cima. */
+  /*  I TRE TASTI DI OGNI CIMA, COLLEGATI UNO PER UNO:
+        📔 diario   apre la scheda con la relazione e le opzioni
+        📍 mappa    apre la mappa su quella cima
+        ❄ fiocco    mette o toglie l'invernale (non tocca la spunta)
+      Ognuno risponde al suo tocco, senza dipendere dal contenitore:
+      cosi' non si rompono se cambia qualcosa intorno.  */
   const elenco = $("lista");
-  if (elenco) elenco.querySelectorAll(".apri-fiocco").forEach(b => {
-    b.onclick = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      const id = Number(b.dataset.id);
-      const s2 = spunte.get(id);
-      if (s2 && s2.invernale) togliSoloFiocco(id); else mettiSoloFiocco(id);
-    };
-  });
+  if (elenco) {
+    /* il diario */
+    elenco.querySelectorAll("button.nota-cima:not(.apri-mappa):not(.apri-fiocco)")
+      .forEach(b => {
+        b.onclick = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          apriDiario(Number(b.dataset.id));
+        };
+      });
+
+    /* la mappa */
+    elenco.querySelectorAll(".apri-mappa").forEach(b => {
+      b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        window.location.href = "./mappa.html?cima=" + b.dataset.id;
+      };
+    });
+
+    /* il fiocco */
+    elenco.querySelectorAll(".apri-fiocco").forEach(b => {
+      b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const id = Number(b.dataset.id);
+        const s2 = spunte.get(id);
+        if (s2 && s2.invernale) togliSoloFiocco(id); else mettiSoloFiocco(id);
+      };
+    });
+  }
 
 }
 
