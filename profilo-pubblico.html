@@ -834,39 +834,7 @@ document.querySelectorAll(".consulta").forEach(b => {
   };
 });
 
-/* ===========================================================================
-   LE TRE SCHEDE: Le mie cime, Biografia, Amici.
-   Toccandone una si vede SOLO quella parte: le altre si nascondono.
-   =========================================================================== */
-(function collegaSchede() {
-  const barra = document.getElementById("schede");
-  if (!barra) return;
 
-  function apri(quale) {
-    barra.querySelectorAll(".scheda").forEach(b => {
-      b.classList.toggle("attiva", b.getAttribute("data-parte") === quale);
-    });
-    document.querySelectorAll(".parte-scheda").forEach(s => {
-      s.classList.toggle("nascosto", s.getAttribute("data-parte") !== quale);
-    });
-    try { sessionStorage.setItem("scheda-profilo", quale); } catch (e) {}
-    if (quale === "amici") caricaAmiciScheda();
-  }
-
-  barra.querySelectorAll(".scheda").forEach(b => {
-    b.onclick = () => apri(b.getAttribute("data-parte"));
-  });
-
-  /*  LA BARRA COMPARE SEMPRE, E SUBITO.
-      Prima aspettava che la testata del profilo fosse visibile: se la lettura
-      del profilo falliva o tardava, la barra restava nascosta per sempre e
-      le schede sembravano sparite. Adesso si mostra all'istante, senza
-      dipendere da nient'altro.  */
-  barra.classList.remove("nascosto");
-  let scelta = "cime";
-  try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
-  apri(scelta);
-})();
 
 /* ---------------------------------------------------------------------------
    LA SCHEDA "AMICI": l'elenco degli amici che hanno accettato, con il
@@ -931,6 +899,40 @@ function avviaContatori() {
 window.addEventListener("DOMContentLoaded", avviaContatori);
 if (document.readyState !== "loading") avviaContatori();
 
+/* ----------------------- le tre schede: codice isolato ------------------- */
+/* ===========================================================================
+   LE TRE SCHEDE: Le mie cime, Biografia, Amici.
+   Toccandone una si vede SOLO quella parte: le altre si nascondono.
+   =========================================================================== */
+(function collegaSchede() {
+  const barra = document.getElementById("schede");
+  if (!barra) return;
+
+  function apri(quale) {
+    barra.querySelectorAll(".scheda").forEach(b => {
+      b.classList.toggle("attiva", b.getAttribute("data-parte") === quale);
+    });
+    document.querySelectorAll(".parte-scheda").forEach(s => {
+      s.classList.toggle("nascosto", s.getAttribute("data-parte") !== quale);
+    });
+    try { sessionStorage.setItem("scheda-profilo", quale); } catch (e) {}
+    if (quale === "amici") caricaAmiciScheda();
+  }
+
+  barra.querySelectorAll(".scheda").forEach(b => {
+    b.onclick = () => apri(b.getAttribute("data-parte"));
+  });
+
+  /*  LA BARRA COMPARE SEMPRE, E SUBITO.
+      Prima aspettava che la testata del profilo fosse visibile: se la lettura
+      del profilo falliva o tardava, la barra restava nascosta per sempre e
+      le schede sembravano sparite. Adesso si mostra all'istante, senza
+      dipendere da nient'altro.  */
+  barra.classList.remove("nascosto");
+  let scelta = "cime";
+  try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
+  apri(scelta);
+})();
 </script>
 <div class="piede-pagina">
   <a href="./aiuto.html">Aiuto</a>
