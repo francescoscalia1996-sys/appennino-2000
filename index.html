@@ -1097,6 +1097,7 @@
     <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129525; Attrezzatura d&#8217;arrampicata</label>
     <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128295; Attrezzatura per multitiro</label>
     <label id="d-gruppo-inv-riga" class="nascosto"><input type="checkbox" value="attrezzatura invernale" id="d-gruppo-inv"> &#129482; Attrezzatura invernale</label>
+    <label id="d-gruppo-scialp-riga" class="nascosto"><input type="checkbox" value="attrezzatura scialpinismo" id="d-gruppo-scialp"> &#9975;&#65039; Attrezzatura da scialpinismo</label>
   </div>
 
   <!-- ------------------------------- LISTA: ARRAMPICATA ------------------- -->
@@ -1144,9 +1145,27 @@
     <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
   </div>
 
+  <!-- ------------------------------- LISTA: SCIALPINISMO ------------------ -->
+  <div id="d-lista-scialp" class="scelte-condizioni nascosto" style="margin-top:.4rem">
+    <label><input type="checkbox" value="sci alpinismo"> &#9975;&#65039; Sci da alpinismo</label>
+    <label><input type="checkbox" value="pelli salita"> &#129525; Pelli di salita</label>
+    <label><input type="checkbox" value="scarponi scialp" > &#129406; Scarponi da scialpinismo</label>
+    <label><input type="checkbox" value="bastoncini"> &#127993; Bastoncini</label>
+    <label><input type="checkbox" value="ramponi scialp"> &#129482; Ramponi</label>
+    <label><input type="checkbox" value="piccozza scialp" id="d-piccozza-scialp"> &#9876;&#65039; Piccozza/e</label>
+    <label><input type="checkbox" value="casco scialp"> &#9937;&#65039; Casco</label>
+    <label><input type="checkbox" value="artva pala sonda scialp"> &#128243; Kit Artva, Pala e Sonda</label>
+    <label><input type="checkbox" value="zaino abs" > &#127890; Zaino con airbag (ABS)</label>
+    <label><input type="checkbox" value="occhiali scialp"> &#128374;&#65039; Occhiali/Maschera</label>
+  </div>
+
+
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
 
   <!--  i box dei dettagli: compaiono con la loro casella  -->
+  <div id="d-piccozza-scialp-box" class="nascosto">
+    <input type="text" id="d-piccozza-scialp-testo" placeholder="Una o due piccozze?">
+  </div>
   <div id="d-corda-box" class="nascosto">
     <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
   </div>
@@ -2126,7 +2145,8 @@ function apriDiario(cimaId) {
   const gruppi = [
     ["d-gruppo-arp",   "d-lista-arp"],
     ["d-gruppo-multi", "d-lista-multi"],
-    ["d-gruppo-inv",   "d-lista-inv"]
+    ["d-gruppo-inv",   "d-lista-inv"],
+    ["d-gruppo-scialp", "d-lista-scialp"]
   ];
 
   /*  ogni casella apre e chiude la SUA lista  */
@@ -2158,7 +2178,8 @@ function apriDiario(cimaId) {
     ["d-rinvii",       "d-rinvii-box"],
     ["d-rinvii-multi", "d-rinvii-multi-box"],
     ["d-piccozza",     "d-piccozza-box"],
-    ["d-viti",         "d-viti-box"]
+    ["d-viti",         "d-viti-box"],
+    ["d-piccozza-scialp", "d-piccozza-scialp-box"]
   ];
   boxDa.forEach(function (b) {
     const casella = document.getElementById(b[0]);
@@ -2175,21 +2196,29 @@ function apriDiario(cimaId) {
 
   /*  LA TERZA CASELLA COMPARE SOLO SULLE CIME INVERNALI  */
   window.aggiornaMaterialeInvernale = function () {
-    const inv  = document.getElementById("d-invernale");
-    const riga = document.getElementById("d-gruppo-inv-riga");
-    const cas  = document.getElementById("d-gruppo-inv");
-    const lis  = document.getElementById("d-lista-inv");
-    if (!riga || !cas || !lis || !inv) return;
-    if (inv.checked) {
-      riga.classList.remove("nascosto");
-    } else {
-      /* non e' invernale: si nasconde tutto e si pulisce */
-      riga.classList.add("nascosto");
-      cas.checked = false;
-      lis.classList.add("nascosto");
-      lis.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; });
-      lis.querySelectorAll("input[type=text]").forEach(c => { c.value = ""; });
-    }
+    const inv = document.getElementById("d-invernale");
+    /*  DUE CASELLE LEGATE ALL'INVERNO: l'attrezzatura invernale e quella
+        da scialpinismo. Compaiono insieme e spariscono insieme.  */
+    const coppie = [
+      ["d-gruppo-inv-riga", "d-gruppo-inv", "d-lista-inv"],
+      ["d-gruppo-scialp-riga", "d-gruppo-scialp", "d-lista-scialp"]
+    ];
+    if (!inv) return;
+    coppie.forEach(function (c) {
+      const riga = document.getElementById(c[0]);
+      const cas  = document.getElementById(c[1]);
+      const lis  = document.getElementById(c[2]);
+      if (!riga || !cas || !lis) return;
+      if (inv.checked) {
+        riga.classList.remove("nascosto");
+      } else {
+        riga.classList.add("nascosto");
+        cas.checked = false;
+        lis.classList.add("nascosto");
+        lis.querySelectorAll("input[type=checkbox]").forEach(x => { x.checked = false; });
+        lis.querySelectorAll("input[type=text]").forEach(x => { x.value = ""; });
+      }
+    });
   };
   const inv = document.getElementById("d-invernale");
   if (inv) inv.addEventListener("change", function () {
