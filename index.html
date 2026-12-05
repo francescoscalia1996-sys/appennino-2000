@@ -1270,20 +1270,21 @@ $("btn-accedi").onclick = async () => {
       const { data: acc, error } = await DB.auth.signInWithPassword({ email, password });
       if (error) throw error;
 
-      /* la porta resta chiusa finche' l'indirizzo non e' confermato:
-         se Supabase lo lascia passare (perche' l'interruttore e' spento),
-         non lo lasciamo passare noi */
+      /*  LA PORTA RESTA CHIUSA FINCHE' L'INDIRIZZO NON E' CONFERMATO.
+          La data di conferma NON si legge dall'oggetto dell'accesso: quello
+          puo' essere vecchio. Si chiede al database, prendendo l'utente fresco
+          appena autenticato: e' l'unica risposta che vale.  */
       const u = acc && acc.user;
-      if (u && !u.email_confirmed_at) {
-        await DB.auth.signOut();
-        messaggioAccesso(
-          "Devi prima confermare il tuo indirizzo: apri la posta che ti abbiamo " +
-          "mandato e clicca il pulsante. Poi torna qui e entra.",
-          "errore"
-        );
-        metodoNuovoCodice(email);   /* e si puo' chiedere un link nuovo */
-        $("btn-accedi").disabled = false;
-        return;
+      if (u) {
+        const { data: fresco } = await DB.auth.getUser();
+        const chi = (fresco && fresco.user) || u;
+        if (!chi.email_confirmed_at) {
+          await DB.auth.signOut();
+          messaggioAccesso("Conferma la tua email per poter entrare", "errore");
+          metodoNuovoCodice(email);   /* e si puo' chiedere un link nuovo */
+          $("btn-accedi").disabled = false;
+          return;
+        }
       }
     }
   } catch (e) {
