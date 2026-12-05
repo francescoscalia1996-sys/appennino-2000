@@ -57,25 +57,6 @@
   .social a img.logo { width:18px; height:18px; object-fit:contain; flex:none; }
   /* follower e seguiti: due caselle quiete accanto al nome, come su Instagram */
   /* follower e seguiti: due tasti tondi in linea col nome, come "Amici" */
-  .numeri-segui { display:inline-flex; gap:.45rem; align-items:center; }
-  .casella-segui { font:inherit; cursor:pointer; border:1px solid var(--bordo);
-    background:#fff; border-radius:22px; padding:.35rem .85rem; text-align:center;
-    line-height:1.2; color:#222; white-space:nowrap; }
-  .casella-segui:hover { filter:brightness(.98); }
-  .casella-segui[aria-pressed="true"] { border-color:var(--verde); background:#faf6f0; }
-  .casella-segui b { display:block; font-size:1.25rem; color:var(--verde);
-    font-variant-numeric:tabular-nums; line-height:1.1; }
-  .casella-segui span { font-size:.82rem; color:#666; }
-  .elenco-segui { margin:.8rem 0 .2rem; background:#fff; border:1px solid var(--bordo);
-    border-radius:12px; padding:.7rem .9rem; }
-  .elenco-segui h3 { margin:.1rem 0 .5rem; font-size:.92rem; color:var(--verde);
-    text-transform:uppercase; letter-spacing:.04em; }
-  .elenco-segui ul { list-style:none; padding:0; margin:0; }
-  .elenco-segui li { padding:.4rem .1rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
-  .elenco-segui li:last-child { border-bottom:0; }
-  .elenco-segui a { color:var(--verde); text-decoration:none; font-weight:600; }
-  .elenco-segui a:hover { text-decoration:underline; }
-  .elenco-segui .vuoto { color:#777; font-size:.9rem; margin:.2rem 0; }
   .nascosto { display:none !important; }
   .avviso.errore { color:#8e1b1b; background:#fdf1f1; border:1px solid #e5b8b8;
                    border-radius:9px; padding:.7rem .85rem; font-size:.92rem;
@@ -108,6 +89,15 @@
   .amicizia-blocco button.accetta:hover { background:#e0f0e3; }
   .amicizia-blocco button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .amicizia-blocco button.rifiuta:hover { background:#f6dede; }
+  /* le tre schede del profilo: quella attiva ha la sottolineatura */
+  .schede { display:flex; gap:.3rem; flex-wrap:wrap; border-bottom:2px solid var(--verde);
+            margin:1.6rem 0 .9rem; }
+  .scheda { font:inherit; font-size:1rem; font-weight:600; cursor:pointer; border:0;
+            background:none; color:#6a6459; padding:.6rem .9rem .5rem;
+            border-bottom:3px solid transparent; margin-bottom:-2px; }
+  .scheda:hover { color:var(--verde); }
+  .scheda.attiva { color:var(--verde); border-bottom-color:var(--verde); }
+  .parte-scheda { margin-top:.2rem; }
   .elenco-amici { background:#fff; border:1px solid var(--bordo); border-radius:12px;
                   padding:.7rem .85rem; margin:.6rem 0 .2rem; max-width:520px; }
   .elenco-amici h4 { margin:0 0 .4rem; font-size:.95rem; }
@@ -183,27 +173,12 @@
       <button type="button" id="btn-segui-riga" class="amici nascosto">Segui</button>
       <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
 
-      <!-- follower e seguiti: accanto al nome, come "Amici". Si aprono al tocco -->
-      <span id="numeri-segui" class="numeri-segui nascosto">
-        <button type="button" class="casella-segui" id="casella-follower">
-          <b id="conta-follower">0</b><span>follower</span>
         </button>
         <button type="button" class="casella-segui" id="casella-seguiti">
           <b id="conta-seguiti">0</b><span>seguiti</span>
         </button>
       </span>
     </div>
-    <div id="elenco-segui" class="elenco-segui nascosto"></div>
-    <!-- follower e seguiti: due caselle che si aprono al tocco -->
-    <div id="numeri-segui" class="numeri-segui nascosto">
-      <button type="button" class="casella-segui" id="casella-follower">
-        <b id="conta-follower">0</b><span>follower</span>
-      </button>
-      <button type="button" class="casella-segui" id="casella-seguiti">
-        <b id="conta-seguiti">0</b><span>seguiti</span>
-      </button>
-    </div>
-    <div id="elenco-segui" class="elenco-segui nascosto"></div>
 
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
@@ -223,8 +198,15 @@
   </div>
 </header>
 
-<div id="sezione-cime" class="nascosto">
-<h2>Le mie cime</h2>
+<!--  TRE SCHEDE: Le mie cime, Biografia, Amici.
+      Toccandone una si vede solo quella parte.  -->
+<div id="schede" class="schede nascosto">
+  <button type="button" class="scheda attiva" id="scheda-cime" data-parte="cime">Le mie cime</button>
+  <button type="button" class="scheda" id="scheda-bio" data-parte="bio">Biografia</button>
+  <button type="button" class="scheda" id="scheda-amici" data-parte="amici">Amici</button>
+</div>
+
+<div id="sezione-cime" class="parte-scheda nascosto" data-parte="cime">
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
   <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
@@ -244,6 +226,18 @@
 </div>
 <p class="caricando" id="avviso-cime"></p>
 
+<section id="parte-bio" class="parte-scheda nascosto" data-parte="bio">
+  <h2>Biografia</h2>
+  <p id="bio-testo" class="presentazione"></p>
+  <p id="bio-regione" class="regione"></p>
+</section>
+
+<section id="parte-amici" class="parte-scheda nascosto" data-parte="amici">
+  <h2>Amici</h2>
+  <p id="amici-stato" class="caricando"></p>
+  <div id="amici-elenco" class="elenco-amici"></div>
+</section>
+
 <section id="blocco-social" class="nascosto">
   <h2>Dove mi trovi</h2>
   <div id="social" class="social"></div>
@@ -260,127 +254,8 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
-/* ===========================================================================
-   SEGUI - non piu' "chiedi amicizia": una sola direzione, senza accetta e
-   rifiuta. Il pulsante diventa "Segui" / "Segui gia'", e accanto al nome
-   stanno le due caselle follower e seguiti, che si aprono al tocco.
-   =========================================================================== */
-(async () => {
-  const bottone = document.getElementById("btn-segui-riga");
-  const casF = document.getElementById("casella-follower");
-  const casS = document.getElementById("casella-seguiti");
-  const elenco = document.getElementById("elenco-segui");
-  const numeri = document.getElementById("numeri-segui");
-  if (!bottone || !elenco || !SOPRANNOME) return;
-
-  const DB4 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-  let stato = "ospite";
-
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
-    c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-
-  async function aggiornaNumeri() {
-    try {
-      const { data, error } = await DB4.rpc("follower_di", { soprannome_profilo: SOPRANNOME });
-      if (!error && data != null) document.getElementById("conta-follower").textContent = data;
-    } catch (e) {}
-    try {
-      const { data, error } = await DB4.rpc("seguiti_di", { soprannome_profilo: SOPRANNOME });
-      if (!error && data != null) document.getElementById("conta-seguiti").textContent = data;
-    } catch (e) {}
-  }
-
-  /* dipinge il pulsante secondo lo stato che risponde il database */
-  function dipingi() {
-    if (stato === "io" || stato === "ospite" || stato === "non_trovato") {
-      bottone.classList.add("nascosto");
-      return;
-    }
-    bottone.classList.remove("nascosto");
-    bottone.textContent = stato === "seguo" ? "Segui gia'" : "Segui";
-    bottone.classList.toggle("segue", stato === "seguo");
-  }
-
-  async function leggiStato() {
-    try {
-      const { data, error } = await DB4.rpc("stato_segui", { soprannome_profilo: SOPRANNOME });
-      if (!error && data) stato = data;
-    } catch (e) {}
-  }
-
-  /* l'elenco di chi segue e di chi e' seguito: solo nome e soprannome,
-     senza toccare le cime, che restano private */
-  async function apriElenco(quale) {
-    const gia = elenco.getAttribute("data-quale");
-    if (gia === quale && !elenco.classList.contains("nascosto")) {
-      elenco.classList.add("nascosto");
-      elenco.removeAttribute("data-quale");
-      casF.setAttribute("aria-pressed", "false");
-      casS.setAttribute("aria-pressed", "false");
-      return;
-    }
-    elenco.setAttribute("data-quale", quale);
-    casF.setAttribute("aria-pressed", quale === "follower" ? "true" : "false");
-    casS.setAttribute("aria-pressed", quale === "seguiti" ? "true" : "false");
-    elenco.classList.remove("nascosto");
-    elenco.innerHTML = "<p class=\"vuoto\">Un momento\u2026</p>";
-
-    try {
-      const { data, error } = await DB4.rpc(
-        quale === "follower" ? "elenco_follower" : "elenco_seguiti",
-        { soprannome_profilo: SOPRANNOME }
-      );
-      if (error) throw error;
-      const righe = data || [];
-      if (!righe.length) {
-        elenco.innerHTML = "<h3>" + (quale === "follower" ? "Follower" : "Seguiti") +
-          "</h3><p class=\"vuoto\">" +
-          (quale === "follower" ? "Nessuno ti segue ancora." : "Non segui ancora nessuno.") + "</p>";
-        return;
-      }
-      let h = "<h3>" + (quale === "follower" ? "Follower" : "Seguiti") +
-              " (" + righe.length + ")</h3><ul>";
-      righe.forEach(r => {
-        const mostra = r.nome ? esc(r.nome) : ("@" + esc(r.soprannome || ""));
-        h += "<li><a href=\"./profilo-pubblico.html?u=" +
-             encodeURIComponent(r.soprannome || "") + "\">" + mostra + "</a></li>";
-      });
-      elenco.innerHTML = h + "</ul>";
-    } catch (e) {
-      elenco.innerHTML = "<p class=\"vuoto\">Non riesco a leggere l'elenco.</p>";
-    }
-  }
-
-  await leggiStato();
-  await aggiornaNumeri();
-  dipingi();
-
-  bottone.onclick = async () => {
-    if (stato !== "seguo" && stato !== "non_seguo") return;
-    bottone.disabled = true;
-    try {
-      if (stato === "seguo") {
-        const { error } = await DB4.rpc("smetti_di_seguire", { soprannome_profilo: SOPRANNOME });
-        if (error) throw error;
-        stato = "non_seguo";
-      } else {
-        const { error } = await DB4.rpc("segui_utente", { soprannome_profilo: SOPRANNOME });
-        if (error) throw error;
-        stato = "seguo";
-      }
-      dipingi();
-      await aggiornaNumeri();
-      elenco.classList.add("nascosto");
-      elenco.removeAttribute("data-quale");
-    } catch (e) {
-      /* niente: il pulsante resta com'era */
-    }
-    bottone.disabled = false;
-  };
-
-  if (casF) casF.onclick = () => apriElenco("follower");
-  if (casS) casS.onclick = () => apriElenco("seguiti");
-})();
+/*  FOLLOWER E SEGUITI: tolti. Il collegamento fra utenti resta quello
+    degli amici, col pulsante "Amici" accanto al nome.  */
 
 /* il pulsante "Amici": solo sul proprio profilo, e solo se si e' collegati */
 (async () => {
@@ -904,6 +779,89 @@ document.querySelectorAll(".consulta").forEach(b => {
     }
   };
 });
+
+/* ===========================================================================
+   LE TRE SCHEDE: Le mie cime, Biografia, Amici.
+   Toccandone una si vede SOLO quella parte: le altre si nascondono.
+   =========================================================================== */
+(function collegaSchede() {
+  const barra = document.getElementById("schede");
+  if (!barra) return;
+
+  function apri(quale) {
+    barra.querySelectorAll(".scheda").forEach(b => {
+      b.classList.toggle("attiva", b.getAttribute("data-parte") === quale);
+    });
+    document.querySelectorAll(".parte-scheda").forEach(s => {
+      s.classList.toggle("nascosto", s.getAttribute("data-parte") !== quale);
+    });
+    try { sessionStorage.setItem("scheda-profilo", quale); } catch (e) {}
+    if (quale === "amici") caricaAmiciScheda();
+  }
+
+  barra.querySelectorAll(".scheda").forEach(b => {
+    b.onclick = () => apri(b.getAttribute("data-parte"));
+  });
+
+  /* la barra compare quando i dati sono pronti (testata visibile) */
+  const osserva = setInterval(function () {
+    const testata = document.getElementById("testata");
+    if (testata && !testata.classList.contains("nascosto")) {
+      clearInterval(osserva);
+      barra.classList.remove("nascosto");
+      let scelta = "cime";
+      try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
+      apri(scelta);
+    }
+  }, 200);
+})();
+
+/* ---------------------------------------------------------------------------
+   LA SCHEDA "AMICI": l'elenco degli amici che hanno accettato, con il
+   collegamento alla pagina di ciascuno. Si carica alla prima apertura.
+   --------------------------------------------------------------------------- */
+let amiciGiaCaricati = false;
+async function caricaAmiciScheda() {
+  if (amiciGiaCaricati) return;
+  const stato = document.getElementById("amici-stato");
+  const cont  = document.getElementById("amici-elenco");
+  if (!stato || !cont) return;
+
+  try {
+    const DB6 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data, error } = await DB6.rpc("amici_miei");
+    if (error) throw error;
+    const amici = data || [];
+    amiciGiaCaricati = true;
+    cont.innerHTML = "";
+
+    if (!amici.length) {
+      stato.textContent = "Non hai ancora amici: puoi aggiungerne dalla pagina degli altri profili.";
+      stato.className = "caricando";
+      return;
+    }
+    stato.textContent = amici.length === 1 ? "1 amico" : amici.length + " amici";
+    stato.className = "caricando";
+
+    amici.forEach(a => {
+      const iniziale = ((a.nome || a.soprannome || "?").trim().charAt(0) || "?").toUpperCase();
+      const riga = document.createElement("div");
+      riga.className = "uno-amico";
+      const chi = a.nome || a.soprannome || "Senza nome";
+      const sotto = (a.regione ? a.regione + " \u00b7 " : "") + "@" + (a.soprannome || "");
+      riga.innerHTML =
+        '<span class="iniziale">' + iniziale + '</span>' +
+        '<span class="chi"><a class="apri-amico" href="./profilo-pubblico.html?u=' +
+          encodeURIComponent(a.soprannome || "") + '">' + chi + '</a>' +
+        '<span class="sotto-amico">' + sotto + '</span></span>';
+      cont.appendChild(riga);
+    });
+  } catch (e) {
+    stato.textContent = "Non riesco a leggere l'elenco degli amici.";
+    stato.className = "caricando";
+    amiciGiaCaricati = false;
+  }
+}
 
 /*  I CONTATORI DELLE CIME PARTONO SEMPRE, APPENA LA PAGINA E' PRONTA.
     Stavano dentro il blocco dell'amicizia: quando quel blocco e' stato
