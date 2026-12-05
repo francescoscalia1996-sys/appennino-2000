@@ -566,6 +566,16 @@
                              accent-color:#3f8f4f; }
   .scelte-condizioni input[type="checkbox"] { -webkit-appearance:checkbox; appearance:checkbox; }
   @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
+  /* la X di chiusura: in alto a destra, tonda e discreta */
+  dialog#dialog-diario { position:relative; }
+  .chiudi-x { position:absolute; top:.5rem; right:.55rem; z-index:5;
+    width:2.1rem; height:2.1rem; padding:0; border-radius:50%;
+    border:1px solid #e0d9cc; background:#f7f2ea; color:#5c4a36;
+    font-size:1.25rem; font-weight:700; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; }
+  .chiudi-x:hover { background:#eee5d8; }
+  .chiudi-x:active { transform:translateY(1px); }
+
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
 </head>
@@ -928,6 +938,10 @@
 
 <!-- ------------------------------------------------------- finestra diario -->
 <dialog id="dialog-diario">
+  <!--  LA X: chiude la finestra in qualunque punto tu sia,
+        senza dover scorrere fino al pulsante "Annulla".  -->
+  <button type="button" id="d-chiudi-x" class="chiudi-x"
+          aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
   <h3 id="d-titolo">Cima fatta</h3>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
   <input type="date" id="d-data" required>
@@ -1933,6 +1947,8 @@ document.querySelectorAll("#d-scelte input").forEach(c => {
 });
 
 $("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
+/* la X fa la stessa cosa di "Annulla": chiude senza salvare */
+$("d-chiudi-x").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
 
 $("d-mappa").onclick = () => {
   if (!cimaInModifica) return;
