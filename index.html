@@ -1094,19 +1094,22 @@
 
   </section>
 
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Relaziona l'uscita</h4>
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
   <section class="sezione">
-  <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
-        subito sotto il calendario e prima delle opzioni. Va nelle
-        note consigliate, quelle che vedono tutti.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Relaziona l'uscita</label>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
+  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
+  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
+
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
   <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
   <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
-  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
-  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
+
+  <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
+        subito sotto il calendario e prima delle opzioni. Va nelle
+        note consigliate, quelle che vedono tutti.  -->
+
 
 
   <!--  QUESTE DUE NON SONO INVERNALI: valgono tutto l'anno, quindi restano
@@ -1277,18 +1280,26 @@
 
   <!--  i box dei dettagli: compaiono con la loro casella  -->
 
-  <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
 
 
   </section>
 
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. I numeri e l'auto</h4>
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. Info su viabilità</h4>
   <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
 
+  <!--  i greggi stanno qui, con la viabilit&#224;: sono un'informazione sul percorso  -->
+  <div class="scelte-condizioni" id="d-scelte-viabilita">
+  <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+  </div>
+
   <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>6. I numeri</h4>
+  <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Statistiche del percorso</label>
   <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire tempistiche e difficolt&#224; complessive.
   Sii sincero e coerente, &#232; fondamentale.</p>
