@@ -2753,8 +2753,16 @@ window.preparaFisarmonica = preparaFisarmonica;
 /*  la casella "invernale" accende e spegne i blocchi della neve;
     "sentiero chiuso" apre il campo del perche'.  */
 $("d-invernale").addEventListener("change", () => {
-  const box = $("d-blocco-inverno");
-  if (box) box.classList.toggle("nascosto", !$("d-invernale").checked);
+  /*  LA CASELLA "INVERNALE" ACCENDE TUTTI I BLOCCHI DELLA NEVE.
+      Prima c'era un secondo ascoltatore che accendeva solo i cornicioni,
+      e la neve del canale restava nascosta pur essendo invernale.
+      Qui si accendono direttamente: cosi' non dipende da dove sta
+      la funzione che li elenca, che e' definita altrove.  */
+  const inv = $("d-invernale").checked;
+  ["d-blocco-inverno", "d-blocco-neve-canale"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.toggle("nascosto", !inv);
+  });
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
   if (c.value !== "sentiero chiuso") return;
@@ -3768,5 +3776,6 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
