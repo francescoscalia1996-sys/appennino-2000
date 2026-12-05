@@ -837,11 +837,14 @@ function disegnaElenco(titolo, righe, comuni) {
     perCatena.get(cat).push(c);
   });
 
-  /* le catene in ordine di quota: prima quella con la cima piu' alta */
+  /*  LE CATENE IN ORDINE ALFABETICO.
+      Prima si ordinavano per quota (prima quella con la cima piu' alta),
+      e nell'elenco sembravano messe a caso. Ora vanno dalla A alla Z,
+      con l'alfabeto italiano: "Altre cime" resta in fondo.  */
   const catene = [...perCatena.keys()].sort((a, b) => {
-    const maxA = Math.max(...perCatena.get(a).map(c => c.quota));
-    const maxB = Math.max(...perCatena.get(b).map(c => c.quota));
-    return maxB - maxA;
+    const aAltre = a === "Altre cime", bAltre = b === "Altre cime";
+    if (aAltre !== bAltre) return aAltre ? 1 : -1;
+    return a.localeCompare(b, "it", { sensitivity: "base" });
   });
 
   /* con le restanti si segnano le cime che mancano anche a chi guarda */
@@ -853,7 +856,9 @@ function disegnaElenco(titolo, righe, comuni) {
   }
   html += "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
-    const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
+    /*  e le cime dentro la catena, anch'esse in alfabetico  */
+    const cime = perCatena.get(cat).slice()
+      .sort((x, y) => String(x.nome || "").localeCompare(String(y.nome || ""), "it", { sensitivity: "base" }));
     html += "<div class=\"catena\">" +
               "<h4 class=\"riga-catena\" role=\"button\" tabindex=\"0\" aria-expanded=\"true\">" +
               "<span class=\"freccia-c\">&#9662;</span>" + esc(cat) +
