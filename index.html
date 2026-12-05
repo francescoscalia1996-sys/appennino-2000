@@ -2522,7 +2522,52 @@ function apriDiario(cimaId) {
   /*  il diario si apre sempre dalla prima sezione  */
   if (typeof window.preparaFisarmonica === "function") window.preparaFisarmonica();
 
-  $("dialog-diario").showModal();
+  
+  /*  ================================================================
+      I BOX SOTTO LE SPUNTE.
+      Ogni box compare se e solo se la sua casella e' spuntata.
+      Si rifa' OGNI volta che si apre il diario, perche' i dati
+      riletti cambiano da una cima all'altra. Senza questo, su una
+      cima gia' compilata i box restavano aperti a caso, e la casella
+      poteva persino apparire vuota col campo pieno sotto.
+      ================================================================ */
+  const boxDaCasella = [
+    ["d-acqua",           "d-acqua-box"],
+    ["d-valanghe",        "d-valanghe-box"],
+    ["d-cornicioni",      "d-cornicioni-box"],
+    ["d-chiuso",          "d-chiuso-box"],
+    ["d-avv-pulito",      "d-avv-pulito-box"],
+    ["d-avv-neve",        "d-avv-neve-box"],
+    ["d-neve-ottimale",   "d-neve-ottimale-box"],
+    ["d-misto",           "d-misto-box"],
+    ["d-proteg",          "d-proteg-box"],
+    ["d-nonproteg",       "d-nonproteg-box"],
+    ["d-tiri",            "d-tiri-box"],
+    ["d-calate",          "d-calate-box"],
+    ["d-cenge",           "d-cenge-box"],
+    ["d-corda",           "d-corda-box"],
+    ["d-corda-multi",     "d-corda-multi-box"],
+    ["d-mezzecorde",      "d-mezzecorde-box"],
+    ["d-mezzecorde-multi","d-mezzecorde-multi-box"],
+    ["d-cordini",         "d-cordini-box"],
+    ["d-cordini-multi",   "d-cordini-multi-box"],
+    ["d-rinvii",          "d-rinvii-box"],
+    ["d-rinvii-multi",    "d-rinvii-multi-box"],
+    ["d-friend",          "d-friend-box"],
+    ["d-nut",             "d-nut-box"],
+    ["d-chiodi",          "d-chiodi-box"],
+    ["d-piccozza",        "d-piccozza-box"],
+    ["d-piccozza-scialp", "d-piccozza-scialp-box"],
+    ["d-viti",            "d-viti-box"]
+  ];
+  boxDaCasella.forEach(function (c) {
+    const casella = document.getElementById(c[0]);
+    const box     = document.getElementById(c[1]);
+    if (!casella || !box) return;
+    box.classList.toggle("nascosto", !casella.checked);
+  });
+
+$("dialog-diario").showModal();
 }
 
 /* ===========================================================================
