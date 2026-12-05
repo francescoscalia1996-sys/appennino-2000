@@ -221,9 +221,18 @@ setTimeout(function () {
     if (r.trail)    h += "<span class='segno'>&#127939; Fatta in Trail running</span>";
     h += "</div></header>";
 
-    /* il racconto */
+    /*  IL RACCONTO.
+        Se i campi nuovi sono vuoti (relazione vecchia, scritta prima che
+        esistessero), si mostra il testo che c'e' in "condizioni": cosi'
+        la pagina dice sempre qualcosa invece di restare appesa.  */
+    const vecchio = (r.condizioni || "").trim();
     if (r.relazione) {
       h += "<h2>La relazione</h2><p class='racconto'>" + esc(r.relazione).replace(/\n/g, "<br>") + "</p>";
+    } else if (vecchio) {
+      h += "<h2>La relazione</h2>" +
+           "<p class='racconto'>" + esc(vecchio).replace(/\n/g, "<br>") + "</p>" +
+           "<p class='vuoto'>Questa relazione e' stata scritta prima che il diario " +
+           "salvasse le voci divise: qui si legge come e' stata scritta.</p>";
     }
     /* la via di ritorno */
     if (r.via_ritorno) {
