@@ -248,19 +248,16 @@
   /* la griglia delle cime: caselle strette, piu' di una per riga.
      Su un telefono ne stanno due, su uno schermo largo quattro o cinque:
      cosi' l'elenco resta compatto, a caselle, e si richiude dalla catena. */
-  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:.5rem; align-items:stretch; }
-  @media (max-width:420px) { .catena > .griglia { grid-template-columns:1fr 1fr; gap:.4rem; } }
+  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
+  @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
   /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
      Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
-  /* ogni cima e' una casella compatta: spunta | nome, e sotto le icone e la quota */
-  label { display:grid; grid-template-columns:auto 1fr; grid-template-areas:"spunta nome" "vuoto icone";
-          gap:.3rem .5rem; align-items:start; padding:.55rem .6rem;
+  /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
+     Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
+  label { display:grid; grid-template-columns:auto 1fr auto auto; gap:.55rem;
+          align-items:center; padding:.55rem .7rem .55rem .6rem;
           border:1px solid #e8e4da; border-left:5px solid #cfcabd; border-radius:11px;
-          background:#fff; cursor:pointer; min-height:3.2rem; transition:box-shadow .12s ease; }
-  label input { grid-area:spunta; margin-top:.15rem; }
-  label .nome { grid-area:nome; }
-  label .icone-cima { grid-area:icone; }
-  label .quota { grid-area:icone; justify-self:end; }
+          background:#fff; cursor:pointer; min-height:3.4rem; transition:box-shadow .12s ease; }
   label:hover { box-shadow:0 2px 6px rgba(40,40,30,.06); }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
   label .nome { line-height:1.25; color:#000; font-size:.95rem; }
@@ -652,11 +649,6 @@
          width="900" height="400">
   </figure>
   <p class="sottotitolo">Le cime sopra i 2000 metri dell&#8217;Appennino</p>
-  <!--  SEGNO DI VERSIONE: se non vedi questa scritta nella schermata di accesso,
-        il file sul sito e' una copia vecchia. Si puo' togliere quando tutto va. -->
-  <p style="text-align:center;font-size:.72rem;color:#b0a89a;margin:.2rem 0 .6rem">
-    versione con blocco conferma &#8212; 5 dicembre
-  </p>
 
   <div class="link-testa">
     <button id="tab-entra" class="attivo">Entra</button>
@@ -695,7 +687,8 @@
     </button>
   </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
-  <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
+  <input type="text" id="nome" placeholder="Nome" class="nascosto" autocomplete="given-name">
+  <input type="text" id="cognome-reg" placeholder="Cognome" class="nascosto" autocomplete="family-name">
 
   <!-- il soprannome: e' l'indirizzo della pagina pubblica, si sceglie alla registrazione -->
   <div id="blocco-sop" class="nascosto">
@@ -1176,9 +1169,16 @@ $("btn-accedi").onclick = async () => {
   /* creando l'account: prima i campi, poi le due prese d'atto */
   if (modo === "registra") {
     if (!$("nome").value.trim()) {
-      messaggioAccesso("Scrivi nome e cognome: serve per la tua pagina.", "errore");
+      messaggioAccesso("Scrivi il tuo nome.", "errore");
       $("nome").focus();
       $("nome").style.borderColor = "#a33";
+      return;
+    }
+    const cognomeScritto = ($("cognome-reg") || {}).value || "";
+    if (!cognomeScritto.trim()) {
+      messaggioAccesso("Scrivi il tuo cognome.", "errore");
+      $("cognome-reg").focus();
+      $("cognome-reg").style.borderColor = "#a33";
       return;
     }
     const campoSop = $("soprannome-reg");
@@ -2312,7 +2312,22 @@ async function avvia() {
       anche quando il redirect_to di Supabase punta qui invece che alla
       pagina giusta. */
   const q = location.search || "";
-  const daSupabase = /[?&](token|code|conf)=/.test(q) || /type=(signup|magiclink|email)/.test(q);
+
+  /*  PRIMA DI TUTTO: si arriva dal link per la PASSWORD NUOVA?
+      Supabase riporta qui con type=recovery. Questa strada NON deve passare
+      dalla conferma email: va diritta alla pagina della password, altrimenti
+      chi reimposta la password si ritrova la schermata sbagliata.  */
+  const tipo = (q.match(/[?&]type=([a-z]+)/) || [])[1] || "";
+  if (tipo === "recovery" || tipo === "invite") {
+    try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
+    window.location.replace("./nuova-password.html" + q);
+    return;
+  }
+
+  /*  POI: si arriva dalla CONFERMA DELL'EMAIL?
+      Solo per l'iscrizione: si va alla pagina di conferma, che dice
+      "Indirizzo confermato" e fa partire il conto alla rovescia.  */
+  const daSupabase = /[?&](token|code|conf)=/.test(q) || tipo === "signup" || tipo === "email";
   if (daSupabase) {
     try { sessionStorage.removeItem("da-confermare"); } catch (e) {}
     window.location.replace("./conferma-email.html" + q);
