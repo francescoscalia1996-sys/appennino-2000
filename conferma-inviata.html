@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conferma il tuo indirizzo &#8212; Appennino 2000</title>
+<style>
+  :root { --verde:#4a6b3a; --marrone:#7a5230; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:1.4rem 1rem 3rem;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#faf7f2; color:#2c2a25; line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .foglio {
+    max-width:520px; margin:1.2rem auto 0; background:#fff;
+    border:1px solid #e8e4da; border-radius:18px;
+    padding:1.8rem 1.5rem 1.9rem;
+    box-shadow:0 2px 10px rgba(40,40,30,.06);
+    text-align:center;
+  }
+  .busta { font-size:3rem; line-height:1; margin:0 0 .5rem; }
+  h1 { font-size:1.5rem; margin:0 0 .8rem; color:var(--marrone); letter-spacing:-.01em; }
+  .indirizzo {
+    display:inline-block; background:#f9f6f2; border:1px solid #ece4da;
+    border-radius:10px; padding:.5rem .85rem; margin:.2rem 0 .9rem;
+    font-size:1rem; font-weight:700; color:#3a3a35; word-break:break-all;
+  }
+  p { margin:.7rem 0; font-size:1.02rem; }
+  .passi { text-align:left; margin:1.2rem auto 0; max-width:430px; padding:0; }
+  .passi li { margin:.5rem 0; font-size:.99rem; }
+  .passi b { color:var(--verde); }
+  .attenzione {
+    margin:1.3rem auto 0; max-width:430px; text-align:left;
+    background:#fdf7ee; border:1px solid #efe2cd; border-radius:12px;
+    padding:.8rem 1rem; font-size:.95rem; color:#5a4a35;
+  }
+  .azioni { margin:1.5rem 0 0; display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+  button, .pulsante {
+    font:inherit; font-weight:600; cursor:pointer; border-radius:24px;
+    padding:.75rem 1.4rem; border:1px solid #ddd6c8; background:#fff; color:#2c2a25;
+  }
+  button.principale, .pulsante.principale {
+    background:var(--marrone); color:#fff; border-color:var(--marrone);
+  }
+  #stato { margin:.9rem 0 0; font-size:.95rem; min-height:1.2em; color:#6a6459; }
+  #stato.ok    { color:#3f6b34; font-weight:600; }
+  #stato.errore{ color:#a33a2c; font-weight:600; }
+  .piede-pagina {
+    margin:2.4rem auto 0; max-width:520px; text-align:center;
+    display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap;
+  }
+  .piede-pagina a { color:#6a6459; font-size:.95rem; text-decoration:none; }
+  .piede-pagina a:hover { text-decoration:underline; }
+  .nota-finale { text-align:center; color:#8a7a66; font-size:.85rem; margin:1.6rem 0 0; }
+</style>
+</head>
+<body>
+
+<div class="foglio">
+  <p class="busta">&#9993;&#65039;</p>
+  <h1>Controlla la tua posta</h1>
+
+  <p>Ti abbiamo mandato un messaggio a:</p>
+  <p><span class="indirizzo" id="indirizzo">&#8230;</span></p>
+
+  <p><b>L&#8217;account non &egrave; ancora attivo.</b> Per entrare devi prima
+     confermare l&#8217;indirizzo con il pulsante che trovi nel messaggio.</p>
+
+  <ol class="passi">
+    <li>Apri la posta di quell&#8217;indirizzo (controlla anche la cartella
+        <b>spam</b> o <b>posta indesiderata</b>).</li>
+    <li>Cerca un messaggio da <b>Appennino 2000</b>.</li>
+    <li>Premi il pulsante <b>&#8220;Confermo il mio indirizzo&#8221;</b>.</li>
+    <li>Si apre la pagina di conferma e da l&igrave; entri nel sito.</li>
+  </ol>
+
+  <div class="attenzione">
+    Se hai sbagliato a scrivere l&#8217;indirizzo, torna alla pagina di accesso:
+    quell&#8217;account va rifatto con l&#8217;indirizzo giusto.
+  </div>
+
+  <div class="azioni">
+    <button type="button" class="principale" id="btn-rimanda">Mandami di nuovo il messaggio</button>
+    <a class="pulsante" id="btn-accesso" href="./index.html">Torna all&#8217;accesso</a>
+  </div>
+
+  <p id="stato"></p>
+</div>
+
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="nota-finale">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+  const DB = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const stato = document.getElementById("stato");
+  const indirizzo = document.getElementById("indirizzo");
+
+  /* l'indirizzo arriva da ?e=... (in base64, la stessa lingua del link) */
+  let emailScritta = "";
+  try {
+    const p = new URLSearchParams(location.search);
+    const e = p.get("e") || "";
+    if (e) { emailScritta = atob(e); }
+    else   { emailScritta = p.get("email") || ""; }
+  } catch (err) { emailScritta = ""; }
+
+  if (emailScritta) {
+    indirizzo.textContent = emailScritta;
+  } else {
+    indirizzo.textContent = "Il tuo indirizzo";
+  }
+
+  /* se e' arrivato qui dopo la creazione dell'account, la sessione e' fuori:
+     non deve esistere nessun accesso al sito finche' non si conferma */
+  (async function () {
+    try { await DB.auth.signOut(); } catch (e) {}
+  })();
+
+  document.getElementById("btn-rimanda").onclick = async function () {
+    if (!emailScritta) {
+      stato.textContent = "Torna alla pagina di accesso e crea di nuovo l'account: da qui non so a quale indirizzo mandarlo.";
+      stato.className = "errore";
+      return;
+    }
+    this.disabled = true;
+    stato.textContent = "Un momento\u2026";
+    stato.className = "";
+    try {
+      const { error } = await DB.auth.resend({ type: "signup", email: emailScritta });
+      if (error) throw error;
+      stato.textContent = "Fatto: il messaggio e' partito di nuovo. Guarda la posta fra poco.";
+      stato.className = "ok";
+    } catch (e) {
+      stato.textContent = "Non sono riuscito a rimandarlo. Riprova fra qualche minuto.";
+      stato.className = "errore";
+    }
+    this.disabled = false;
+  };
+</script>
+</body>
+</html>

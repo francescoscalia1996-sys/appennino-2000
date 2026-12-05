@@ -1252,23 +1252,13 @@ $("btn-accedi").onclick = async () => {
           controllo su !data.session non scatta mai, e si entrerebbe senza
           confermare niente. Quindi si guarda la DATA DI CONFERMA: se manca,
           si esce, qualunque cosa dica la sessione. */
-      const uNuovo = data.user;
-      if (uNuovo && !uNuovo.email_confirmed_at) {
-        await DB.auth.signOut();
-        messaggioAccesso(
-          "Account creato. Controlla la posta e conferma l'email: senza la conferma " +
-          "non si entra. Poi torna qui.",
-          "ok"
-        );
-        $("btn-accedi").disabled = false;
-        return;
-      }
-
-      if (!data.session) {
-        messaggioAccesso("Account creato. Controlla la posta e conferma l'email, poi entra.", "ok");
-        $("btn-accedi").disabled = false;
-        return;
-      }
+      /*  L'ACCOUNT APPENA CREATO NON ENTRA NEL SITO.
+          Si va a una pagina che spiega di andare a confermare l'email: la home
+          si raggiunge SOLO dal link della conferma. Quindi qui si esce sempre,
+          e la sessione eventualmente aperta da Supabase si chiude subito. */
+      try { await DB.auth.signOut(); } catch (e) {}
+      window.location.href =
+        "./conferma-inviata.html?e=" + btoa(email);
     } else {
       const { data: acc, error } = await DB.auth.signInWithPassword({ email, password });
       if (error) throw error;
