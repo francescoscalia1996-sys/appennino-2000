@@ -594,20 +594,27 @@
   dialog#dialog-diario div[id$="-box"] { margin:.35rem 0 .2rem; }
 
   /*  LE LISTE DEL MATERIALE: una voce per riga, in colonna.
-      Non usano la griglia a due colonne: su PC le voci lunghe si
-      affiancavano e si leggevano male.  */
-  dialog#dialog-diario #d-lista-arp,
-  dialog#dialog-diario #d-lista-multi,
-  dialog#dialog-diario #d-lista-inv,
-  dialog#dialog-diario #d-lista-scialp { display:block; }
-  dialog#dialog-diario #d-lista-arp > label,
-  dialog#dialog-diario #d-lista-multi > label,
-  dialog#dialog-diario #d-lista-inv > label,
-  dialog#dialog-diario #d-lista-scialp > label { width:100%; margin:.3rem 0; }
-  dialog#dialog-diario #d-lista-arp.nascosto,
-  dialog#dialog-diario #d-lista-multi.nascosto,
-  dialog#dialog-diario #d-lista-inv.nascosto,
-  dialog#dialog-diario #d-lista-scialp.nascosto { display:none !important; }
+      Non usano la griglia a due colonne delle opzioni brevi: li' i nomi
+      sono lunghi, e su PC si affiancavano spezzandosi. Adesso la lista e'
+      un blocco in colonna e ogni voce prende tutta la larghezza.  */
+  #d-lista-arp, #d-lista-multi, #d-lista-inv, #d-lista-scialp {
+    display:flex; flex-direction:column; gap:.35rem; align-items:stretch; }
+  #d-lista-arp > label, #d-lista-multi > label,
+  #d-lista-inv > label, #d-lista-scialp > label {
+    width:100%; display:flex; align-items:flex-start; gap:.5rem;
+    font-size:.9rem; font-weight:600; color:#4a3524;
+    border:1px solid #ddd8cc; border-radius:10px;
+    padding:.6rem .75rem; background:#fff; cursor:pointer; }
+  #d-lista-arp > label:hover, #d-lista-multi > label:hover,
+  #d-lista-inv > label:hover, #d-lista-scialp > label:hover { background:#f3eee6; }
+  #d-lista-arp > label:has(input:checked), #d-lista-multi > label:has(input:checked),
+  #d-lista-inv > label:has(input:checked), #d-lista-scialp > label:has(input:checked) {
+    background:#eef7ef; border-color:#9dc0a3; }
+  #d-lista-arp > label input, #d-lista-multi > label input,
+  #d-lista-inv > label input, #d-lista-scialp > label input { margin-top:.15rem; flex:none; }
+  /* il campo "altro materiale" dentro la lista */
+  #d-lista-arp > input[type="text"], #d-lista-multi > input[type="text"],
+  #d-lista-inv > input[type="text"], #d-lista-scialp > input[type="text"] { width:100%; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
