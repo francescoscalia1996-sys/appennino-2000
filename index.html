@@ -675,6 +675,14 @@
   .lista-materiale > label:has(input:checked) { background:#eef7ef; border-color:#9dc0a3; }
   .lista-materiale > label input { margin-top:.15rem; flex:none; }
   .lista-materiale > input[type="text"] { width:100%; }
+
+  /*  IL BOX DI UNA VOCE: sta SOTTO la sua casella, staccato e rientrato.
+      Cosi' si vede che appartiene a quella voce e non e' la voce stessa.  */
+  .lista-materiale > div[id$="-box"] {
+    margin:.15rem 0 .5rem; padding-left:.9rem; }
+  .lista-materiale > div[id$="-box"] input[type="text"] { width:100%; }
+  /* e quando il box e' chiuso non deve occupare spazio */
+  .lista-materiale > div[id$="-box"].nascosto { display:none !important; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
@@ -1197,8 +1205,14 @@
     <div id="d-corda-box" class="nascosto">
     <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
   </div>
-    <label><input type="checkbox" value="mezzecorde"> &#129525; Mezzecorde</label>
-    <label><input type="checkbox" value="cordini kevlar dyneema"> &#129525; Cordini kevlar/dyneema</label>
+    <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezzecorde</label>
+    <div id="d-mezzecorde-box" class="nascosto">
+      <input type="text" id="d-mezzecorde-testo" placeholder="Da quanti metri?">
+    </div>
+    <label><input type="checkbox" value="cordini kevlar dyneema" id="d-cordini"> &#129525; Cordini kevlar/dyneema</label>
+    <div id="d-cordini-box" class="nascosto">
+      <input type="text" id="d-cordini-testo" placeholder="Da quanti metri?">
+    </div>
     <label><input type="checkbox" value="longe daisy chain"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
     <label><input type="checkbox" value="scarpette"> &#129660; Scarpette d&#8217;arrampicata</label>
     <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
@@ -1218,8 +1232,14 @@
     <div id="d-corda-multi-box" class="nascosto">
     <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
   </div>
-    <label><input type="checkbox" value="mezzecorde multi"> &#129525; Mezzecorde</label>
-    <label><input type="checkbox" value="cordini kevlar dyneema multi"> &#129525; Cordini kevlar/dyneema</label>
+    <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezzecorde</label>
+    <div id="d-mezzecorde-multi-box" class="nascosto">
+      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Da quanti metri?">
+    </div>
+    <label><input type="checkbox" value="cordini kevlar dyneema multi" id="d-cordini-multi"> &#129525; Cordini kevlar/dyneema</label>
+    <div id="d-cordini-multi-box" class="nascosto">
+      <input type="text" id="d-cordini-multi-testo" placeholder="Da quanti metri?">
+    </div>
     <label><input type="checkbox" value="longe daisy chain multi"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
     <label><input type="checkbox" value="scarpette multi"> &#129660; Scarpette d&#8217;arrampicata</label>
     <label><input type="checkbox" value="friend" id="d-friend"> &#128295; Friend</label>
