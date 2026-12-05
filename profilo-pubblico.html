@@ -518,6 +518,37 @@ function mostraPulsantiMiei() {
   if (pubblici) pubblici.classList.toggle("nascosto", mia);
 }
 
+/*  IL PULSANTE "MODIFICA PROFILO" DEVE ACCENDERSI SEMPRE SULLA MIA PAGINA.
+    Prima dipendeva da una sola lettura, e se quella falliva restava nascosto
+    per sempre: la pagina pubblica sembrava senza la via per modificare.
+    Qui si guarda la sessione per conto suo, e se sono collegato e la pagina
+    e' la mia (o non dice di chi e'), il pulsante si accende.  */
+(async function accendiModifica() {
+  const modifica = document.getElementById("btn-modifica");
+  if (!modifica) return;
+  try {
+    const DB5 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data } = await DB5.auth.getSession();
+    const io = data && data.session && data.session.user;
+    if (!io) return;                       /* non collegato: nessun pulsante */
+
+    let mia = false;
+    if (!SOPRANNOME) {
+      mia = true;                          /* pagina aperta senza soprannome: e' la mia */
+    } else {
+      const { data: mio } = await DB5.from("profili")
+        .select("soprannome").eq("id", io.id).maybeSingle();
+      const mioSop = ((mio && mio.soprannome) || "").toLowerCase().trim();
+      mia = !!mioSop && mioSop === SOPRANNOME;
+    }
+    if (mia) {
+      modifica.classList.remove("nascosto");
+      const pub = document.getElementById("btn-pubblici");
+      if (pub) pub.classList.add("nascosto");
+    }
+  } catch (e) { /* in caso di dubbio, resta solo "Torna alla Home" */ }
+})();
+
 const PROFILO = {
   "nome": "",
   "regione": "",
