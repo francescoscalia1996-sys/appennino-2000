@@ -43,6 +43,13 @@
   .elenco .catena h4 { margin:.9rem 0 .35rem; font-size:.95rem; color:#3a3a35;
     text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--verde);
     padding-bottom:.25rem; display:flex; justify-content:space-between; align-items:baseline; }
+  /*  la catena si tocca: la freccia ruota e le cime si chiudono  */
+  .elenco .catena h4.riga-catena { cursor:pointer; user-select:none;
+    -webkit-tap-highlight-color:transparent; }
+  .elenco .catena h4 .freccia-c { display:inline-block; font-size:.85rem;
+    color:#7a5230; transition:transform .18s ease; margin-right:.2rem; }
+  .elenco .catena.chiusa h4 .freccia-c { transform:rotate(-90deg); }
+  .elenco .catena.chiusa ul { display:none; }
   .elenco .catena h4 .conta { font-weight:400; font-size:.82rem; color:#8a8578;
     letter-spacing:0; text-transform:none; }
   .elenco li { display:flex; justify-content:space-between; gap:.8rem;
@@ -848,7 +855,9 @@ function disegnaElenco(titolo, righe, comuni) {
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
     html += "<div class=\"catena\">" +
-              "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
+              "<h4 class=\"riga-catena\" role=\"button\" tabindex=\"0\" aria-expanded=\"true\">" +
+              "<span class=\"freccia-c\">&#9662;</span>" + esc(cat) +
+              " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
       const segnata = segna && comuni.has(c.id) ? "<span class='pallino-ok'></span>" : "";
       html += "<li><span>" + segnata + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
@@ -858,6 +867,17 @@ function disegnaElenco(titolo, righe, comuni) {
 
   box.innerHTML = html;
   box.classList.remove("nascosto");
+
+  /*  IL TOCCO SULLA CATENA: le cime si chiudono e si riaprono,
+      come nella home.  */
+  box.querySelectorAll(".riga-catena").forEach(r => {
+    r.onclick = () => {
+      const cat = r.parentElement;
+      const chiusa = cat.classList.toggle("chiusa");
+      r.setAttribute("aria-expanded", chiusa ? "false" : "true");
+    };
+  });
+
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
