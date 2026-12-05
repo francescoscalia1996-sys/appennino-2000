@@ -2081,11 +2081,11 @@ async function caricaSpunte() {
   spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni, invernale: !!r.invernale }]));
 }
 
-async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni) {
+async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) {
   const testo = (condizioni || "").trim() || null;
   const riga = {
     user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl,
-    note: note || null, invernale: !!invernale
+    note: note || null, invernale: !!invernale, trail: !!trail
   };
   if (testo) {
     riga.condizioni = testo;
@@ -2095,7 +2095,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni) {
   if (error) throw error;
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
-    fatta_il: fattaIl, note: note || null, invernale: !!invernale,
+    fatta_il: fattaIl, note: note || null, invernale: !!invernale, trail: !!trail,
     condizioni: testo || prima.condizioni || null
   });
 }
@@ -2163,6 +2163,8 @@ function apriDiario(cimaId) {
   $("d-titolo").textContent = cima.n;
   /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
   $("d-data").value = (esistente && esistente.fatta_il) || "";
+  /*  la spunta "Fatta in Trail running": si rilegge da quella salvata  */
+  if ($("d-trail")) $("d-trail").checked = !!(esistente && esistente.trail);
 
   /* le condizioni pubbliche: si rileggono dal testo salvato */
   const cond = (esistente && esistente.condizioni) || "";
@@ -2526,7 +2528,7 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
   cimaInModifica = null;
   try {
     /* data vuota = nessuna data salvata (null), non "oggi" */
-    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni);
+    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni, ($("d-trail") || {}).checked);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
