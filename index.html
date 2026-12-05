@@ -248,19 +248,16 @@
   /* la griglia delle cime: caselle strette, piu' di una per riga.
      Su un telefono ne stanno due, su uno schermo largo quattro o cinque:
      cosi' l'elenco resta compatto, a caselle, e si richiude dalla catena. */
-  /* tre caselle per riga su schermo largo, due su telefono:
-     e' la disposizione che si vede nella foto del sito. */
-  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:.55rem; align-items:start; }
-  @media (max-width:700px) { .catena > .griglia { grid-template-columns:1fr; } }
+  .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
+  @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
   /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
      Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
-  /* ogni cima e' una casella su UNA RIGA: spunta | nome | quota a destra.
-     Le icone (fiocco, diario, mappa) stanno accanto al nome e non spostano
-     la quota, che resta incolonnata sul bordo destro di tutte le caselle. */
-  label { display:grid; grid-template-columns:auto 1fr auto; gap:.5rem;
-          align-items:center; padding:.6rem .75rem .6rem .6rem;
+  /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
+     Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
+  label { display:grid; grid-template-columns:auto 1fr auto auto; gap:.55rem;
+          align-items:center; padding:.55rem .7rem .55rem .6rem;
           border:1px solid #e8e4da; border-left:5px solid #cfcabd; border-radius:11px;
-          background:#fff; cursor:pointer; min-height:3.3rem; transition:box-shadow .12s ease; }
+          background:#fff; cursor:pointer; min-height:3.4rem; transition:box-shadow .12s ease; }
   label:hover { box-shadow:0 2px 6px rgba(40,40,30,.06); }
   label input { width:1.15rem; height:1.15rem; flex:none; accent-color:var(--verde); }
   label .nome { line-height:1.25; color:#000; font-size:.95rem; }
@@ -303,8 +300,7 @@
   .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
   .nota-alpinistiche { color:var(--rosso); }
   .nota-vietate { color:var(--verde); }
-  .quota { color:#000; font-variant-numeric:tabular-nums; white-space:nowrap;
-           text-align:right; justify-self:end; font-size:.92rem; }
+  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
   .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
   .nota-cima:hover { background:#f0e9e0; }
@@ -2054,7 +2050,8 @@ function render() {
         : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
-        <span class="nome">${esc(c.n)}${dettaglio}<span class="icone-cima">${fiocco}${data}${mappaCima}</span></span>
+        <span class="nome">${esc(c.n)}${dettaglio}</span>
+        <span class="icone-cima">${fiocco}${data}${mappaCima}</span>
         <span class="quota">${c.q} m</span>
       </label>`;
     });
