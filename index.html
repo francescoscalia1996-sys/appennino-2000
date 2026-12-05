@@ -2341,15 +2341,50 @@ async function mettiSoloFiocco(cimaId) {
   render();
 }
 
-/* Cambia SOLO la colonna "invernale", senza toccare data e note.
-   Cosi' togliere o mettere il fiocco non fa mai uscire la cima dalle fatte. */
-async function cambiaSoloFiocco(cimaId, valore) {
+/*  ===================================================================
+    I DUE SEGNI DELLA CIMA: IL FIOCCO INVERNALE E IL TRAIL.
+    Una funzione sola per entrambi, che vale per l'app, la mappa, il
+    diario e la scheda. Mettere e togliere non tocca MAI la spunta:
+    la cima resta fra le fatte, cambia solo il segno.
+    =================================================================== */
+async function cambiaSoloSegno(cimaId, quale, valore) {
+  const colonna = (quale === "trail") ? "trail" : "invernale";
   const { error } = await DB.from("spunte")
-    .update({ invernale: !!valore })
+    .update({ [colonna]: !!valore })
     .eq("cima_id", cimaId);
   if (error) throw error;
   const sp = spunte.get(cimaId) || {};
-  spunte.set(cimaId, { fatta_il: sp.fatta_il || null, note: sp.note || null, invernale: !!valore });
+  spunte.set(cimaId, {
+    fatta_il: sp.fatta_il || null,
+    note: sp.note || null,
+    condizioni: sp.condizioni || null,
+    invernale: (colonna === "invernale") ? !!valore : !!sp.invernale,
+    trail:      (colonna === "trail")     ? !!valore : !!sp.trail
+  });
+}
+
+/* il vecchio nome resta, e chiama quello nuovo: cosi' nulla si rompe */
+async function cambiaSoloFiocco(cimaId, valore) {
+  return cambiaSoloSegno(cimaId, "invernale", valore);
+}
+async function cambiaSoloTrail(cimaId, valore) {
+  return cambiaSoloSegno(cimaId, "trail", valore);
+}
+
+/*  METTE O TOGLIE UN SEGNO A SECONDA DI COM'E' ADESSO.
+    E' l'unica strada che usano i pulsanti: cosi' non c'e' piu' modo
+    di chiamare "togli" su una cima che quel segno non ha, o viceversa.  */
+async function alternaSegno(cimaId, quale) {
+  cimaId = Number(cimaId);
+  const adesso = spunte.get(cimaId) || {};
+  const nuovo = !(quale === "trail" ? adesso.trail : adesso.invernale);
+  await cambiaSoloSegno(cimaId, quale, nuovo);
+  if (quale === "trail") {
+    avviso(nuovo ? "Segnata anche in trail running." : "Trail running tolto. La cima resta fra le fatte.", "ok");
+  } else {
+    avviso(nuovo ? "Segnata anche come fatta in invernale." : "Fiocco invernale tolto. La cima resta fra le fatte.", "ok");
+  }
+  render();
 }
 
 /* toglie SOLO il fiocco: la cima resta fra le fatte */
@@ -2809,7 +2844,11 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
   cimaInModifica = null;
   try {
     /* data vuota = nessuna data salvata (null), non "oggi" */
-    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni, ($("d-trail") || {}).checked);
+    /*  IL TRAIL: si legge dalla sua casella, che e' nel diario.
+        Se la casella non c'e', il valore e' falso, non "undefined".  */
+    const casellaTrail = $("d-trail");
+    const trail = casellaTrail ? !!casellaTrail.checked : false;
+    await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni, trail);
     avviso(etichetta, "ok");
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
@@ -2847,12 +2886,26 @@ $("d-salva").onclick = () => {
   ].some(id => valore(id) !== "");
   const staScrivendo = caselle || testi;
 
-  if (staScrivendo && !data) {
+  /*  QUANTO E' VECCHIA L'USCITA.
+      Si guarda se hai spuntato la cima proprio ora: in quel caso il
+      giro e' di oggi ed e' "recente". Se invece il diario si apre su
+      una cima spuntata tempo fa, il giro e' vecchio.  */
+  const vecchiaia = (esistente && esistente.fatta_il)
+    ? (Date.now() - new Date(esistente.fatta_il).getTime()) / 86400000
+    : 0;
+  const uscitaRecente = vecchiaia <= 7;
+
+  /*  LA DATA E' OBBLIGATORIA SOLO SULLE USCITE RECENTI.
+      Su quelle vecchie no: se non te la ricordi, spunti e basta.
+      Ma se scrivi la relazione di una cima vecchia, la data diventa
+      il PERIODO indicativo (per esempio "estate 2019"): e' facoltativa
+      come data precisa, ma ti si chiede di dire almeno il periodo.  */
+  if (uscitaRecente && staScrivendo && !data) {
     $("d-data").focus();
     $("d-data").style.borderColor = "#a33";
     const av = $("aiuto-data");
     if (av) {
-      av.textContent = "Hai scritto qualcosa: scegli la data dell'uscita, senza la quale non si salva.";
+      av.textContent = "Uscita recente: scegli la data precisa, senza la quale non si salva.";
       av.style.color = "#a33";
     }
     return;
@@ -3058,9 +3111,9 @@ function render() {
     elenco.querySelectorAll(".apri-fiocco").forEach(b => {
       b.onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
-        const id = Number(b.dataset.id);
-        const s2 = spunte.get(id);
-        if (s2 && s2.invernale) togliSoloFiocco(id); else mettiSoloFiocco(id);
+        /*  alterna: mette se manca, toglie se c'e'.
+            La scelta la fa lui leggendo il dato, non il pulsante.  */
+        alternaSegno(b.dataset.id, "invernale");
       };
     });
   }
@@ -3093,15 +3146,25 @@ async function caricaCondizioni() {
   const nota = document.getElementById("condizioni-nota");
   if (!fascia || !elenco) return;
   try {
-    const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: 7, p_catena: null });
-    if (error) throw error;
-    const righe = data || [];
+    /*  PRIMA LE RECENTI (ultimi 7 giorni). Se non ce ne sono, si
+        allargano i giorni finche' qualcosa c'e': cosi' la fascia non
+        resta mai vuota, e compare la relazione piu' fresca che esiste.  */
+    let righe = [];
+    for (const giorni of [7, 30, 365, 3650, 36500]) {
+      const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: giorni, p_catena: null });
+      if (error) throw error;
+      righe = data || [];
+      if (righe.length) { righe.diQuantiGiorni = giorni; break; }
+    }
     if (!righe.length) {
       elenco.innerHTML = "";
-      if (nota) nota.textContent = "Nessuna segnalazione negli ultimi sette giorni.";
+      if (nota) nota.textContent = "Nessuna relazione pubblicata per ora.";
       fascia.classList.remove("nascosto");
       return;
     }
+    /*  se le relazioni che si vedono sono piu' vecchie del periodo
+        recente, si dice chiaramente che sono di giri passati  */
+    const vecchie = (righe.diQuantiGiorni || 7) > 7;
     /*  OGNI RIGA: la cima, la catena, quanto tempo fa, e il pulsante che
         apre la relazione completa. Il testo lungo non si mette piu' qui:
         si legge male, e sta tutto nella pagina della relazione.  */
@@ -3113,14 +3176,24 @@ async function caricaCondizioni() {
         "</div>" +
         "<div class='c-sotto'>" +
           "<span class='c-data'>" +
-            (r.fatta_il ? "uscita del " + dataIT(r.fatta_il) : "") +
+            (r.fatta_il
+              ? (vecchie ? "uscita del " + dataIT(r.fatta_il)
+                         : "uscita del " + dataIT(r.fatta_il))
+              : "uscita non datata") +
+            (vecchie ? " &middot; relazione di un giro passato" : "") +
           "</span>" +
           "<span class='c-segnalata'>segnalata " + daQuanto(r.scritto_il) + "</span>" +
           "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
         "</div>" +
       "</div>").join("");
-    if (nota) nota.textContent = righe.length > 4
-      ? "E altre " + (righe.length - 4) + " negli ultimi sette giorni." : "";
+    if (nota) {
+      if (vecchie) {
+        nota.textContent = "Nessuna uscita recente: si vedono le relazioni piu' fresche fra quelle pubblicate.";
+      } else {
+        nota.textContent = righe.length > 4
+          ? "E altre " + (righe.length - 4) + " negli ultimi sette giorni." : "";
+      }
+    }
     fascia.classList.remove("nascosto");
   } catch (e) {
     elenco.innerHTML = "";

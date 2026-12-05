@@ -430,6 +430,10 @@ function mostraScheda(idCima) {
 }
 
 async function spuntaDaMappa(idCima, invernale, trail) {
+  /*  SE LA CIMA NON E' SPUNTATA, "mettere" e "togliere" i segni non ha
+      senso: prima si spunta. Cosi' nessuna chiamata arriva con valori
+      che non servono.  */
+  idCima = Number(idCima);
   /*  valori di riserva: se qualcuno chiama la funzione senza dirli,
       non si rompe niente  */
   invernale = (invernale === true);
@@ -499,11 +503,13 @@ document.addEventListener("click", (e) => {
     /*  i valori del pulsante: per il trail c'e' "data-trail", per
         l'invernale "data-inv". Si passano SEMPRE, anche quando sono
         assenti, cosi' la funzione non trova variabili non definite.  */
-    const haTrail = b.hasAttribute("data-trail");
-    const haInv   = b.hasAttribute("data-inv");
-    const valoreTrail = haTrail ? (b.getAttribute("data-trail") === "1") : null;
-    const valoreInv   = haInv   ? (b.getAttribute("data-inv") === "1")   : false;
-    spuntaDaMappa(b.getAttribute("data-cima"), valoreInv, valoreTrail);
+    /*  I VALORI SI LEGGONO SEMPRE, anche quando l'attributo non c'e':
+        cosi' non esiste piu' una variabile "trail" non definita.  */
+    const cima = b.getAttribute("data-cima");
+    const daTrail = b.hasAttribute("data-trail");
+    const valoreTrail = daTrail ? (b.getAttribute("data-trail") === "1") : null;
+    const valoreInv   = b.hasAttribute("data-inv") ? (b.getAttribute("data-inv") === "1") : false;
+    spuntaDaMappa(cima, valoreInv, valoreTrail);
   }
 });
 
