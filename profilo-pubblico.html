@@ -55,6 +55,26 @@
               border-radius:22px; background:#7a5230; }
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .social a img.logo { width:18px; height:18px; object-fit:contain; flex:none; }
+  /* follower e seguiti: due caselle quiete accanto al nome, come su Instagram */
+  .numeri-segui { display:flex; gap:.5rem; margin:.55rem 0 .1rem; flex-wrap:wrap; }
+  .casella-segui { font:inherit; cursor:pointer; border:1px solid var(--bordo);
+    background:#fff; border-radius:12px; padding:.5rem .95rem; text-align:center;
+    line-height:1.15; color:#222; min-width:88px; }
+  .casella-segui:hover { filter:brightness(.98); }
+  .casella-segui[aria-pressed="true"] { border-color:var(--verde); background:#faf6f0; }
+  .casella-segui b { display:block; font-size:1.25rem; color:var(--verde);
+    font-variant-numeric:tabular-nums; line-height:1.1; }
+  .casella-segui span { font-size:.82rem; color:#666; }
+  .elenco-segui { margin:.8rem 0 .2rem; background:#fff; border:1px solid var(--bordo);
+    border-radius:12px; padding:.7rem .9rem; }
+  .elenco-segui h3 { margin:.1rem 0 .5rem; font-size:.92rem; color:var(--verde);
+    text-transform:uppercase; letter-spacing:.04em; }
+  .elenco-segui ul { list-style:none; padding:0; margin:0; }
+  .elenco-segui li { padding:.4rem .1rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
+  .elenco-segui li:last-child { border-bottom:0; }
+  .elenco-segui a { color:var(--verde); text-decoration:none; font-weight:600; }
+  .elenco-segui a:hover { text-decoration:underline; }
+  .elenco-segui .vuoto { color:#777; font-size:.9rem; margin:.2rem 0; }
   .nascosto { display:none !important; }
   .avviso.errore { color:#8e1b1b; background:#fdf1f1; border:1px solid #e5b8b8;
                    border-radius:9px; padding:.7rem .85rem; font-size:.92rem;
@@ -156,10 +176,23 @@
     <div class="nome-riga">
       <h1 id="nome"></h1>
       <!-- di fianco al nome: gli amici, sulla propria pagina; aggiungi, su quella di un altro -->
+      <!-- sulla PROPRIA pagina: il pulsante "Amici"; su quella di un ALTRO:
+           "Aggiungi agli amici". Non si vedono mai tutti e due insieme. -->
       <button type="button" id="btn-miei-amici" class="amici nascosto">&#128101; Amici</button>
-      <button type="button" id="btn-amicizia-riga" class="amici">Aggiungi agli amici</button>
+      <button type="button" id="btn-segui-riga" class="amici nascosto">Segui</button>
       <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
     </div>
+    <!-- follower e seguiti: due caselle che si aprono al tocco -->
+    <div id="numeri-segui" class="numeri-segui nascosto">
+      <button type="button" class="casella-segui" id="casella-follower">
+        <b id="conta-follower">0</b><span>follower</span>
+      </button>
+      <button type="button" class="casella-segui" id="casella-seguiti">
+        <b id="conta-seguiti">0</b><span>seguiti</span>
+      </button>
+    </div>
+    <div id="elenco-segui" class="elenco-segui nascosto"></div>
+
     <div id="regione" class="regione nascosto">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
         <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
@@ -168,11 +201,10 @@
     </div>
     <p id="presentazione" class="presentazione nascosto"></p>
 
-    <!-- sotto il nome e cognome: gli amici e la richiesta di amicizia -->
-    <div id="blocco-amicizia" class="amicizia-blocco nascosto">
-      <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
-      <span id="amicizia-nota" class="amicizia-nota"></span>
-    </div>
+    <!--  Qui c'era il blocco "Aggiungi agli amici", con Accetta/Rifiuta.
+          Adesso il collegamento fra utenti e' "segui", a senso unico:
+          al posto suo ci sono le due caselle follower/seguiti. Le richieste
+          di amicizia restano solo nella pagina Amici, per il confronto.  -->
 
     <!-- l'elenco degli amici: si apre col pulsante, non da solo -->
     <div id="elenco-amici" class="elenco-amici nascosto"></div>
@@ -216,205 +248,126 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
+/* ===========================================================================
+   SEGUI - non piu' "chiedi amicizia": una sola direzione, senza accetta e
+   rifiuta. Il pulsante diventa "Segui" / "Segui gia'", e accanto al nome
+   stanno le due caselle follower e seguiti, che si aprono al tocco.
+   =========================================================================== */
 (async () => {
-  const blocco = document.getElementById("blocco-amicizia");
-  const bottone = document.getElementById("btn-amicizia");
-  const nota = document.getElementById("amicizia-nota");
-  if (!blocco || !SOPRANNOME) return;
+  const bottone = document.getElementById("btn-segui-riga");
+  const casF = document.getElementById("casella-follower");
+  const casS = document.getElementById("casella-seguiti");
+  const elenco = document.getElementById("elenco-segui");
+  const numeri = document.getElementById("numeri-segui");
+  if (!bottone || !elenco || !SOPRANNOME) return;
 
-  try {
-    const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: sess } = await DB2.auth.getSession();
-    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
+  const DB4 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+  let stato = "ospite";
 
-    const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
-    /* se la lettura fallisce, NON resto senza pulsante: mostro comunque
-       "Aggiungi agli amici", che e' il caso piu' comune. Meglio un pulsante
-       in piu' che una pagina muta. */
-    if (stato === "io" || stato === "non_trovato") return;
+  async function aggiornaNumeri() {
+    try {
+      const { data, error } = await DB4.rpc("follower_di", { soprannome_profilo: SOPRANNOME });
+      if (!error && data != null) document.getElementById("conta-follower").textContent = data;
+    } catch (e) {}
+    try {
+      const { data, error } = await DB4.rpc("seguiti_di", { soprannome_profilo: SOPRANNOME });
+      if (!error && data != null) document.getElementById("conta-seguiti").textContent = data;
+    } catch (e) {}
+  }
 
-    blocco.classList.remove("nascosto");
-
-    if (error || !stato) {
-      /* dubbio: si mostra "Aggiungi agli amici" e si lascia provare */
-      bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(DB2);
+  /* dipinge il pulsante secondo lo stato che risponde il database */
+  function dipingi() {
+    if (stato === "io" || stato === "ospite" || stato === "non_trovato") {
+      bottone.classList.add("nascosto");
       return;
     }
+    bottone.classList.remove("nascosto");
+    bottone.textContent = stato === "seguo" ? "Segui gia'" : "Segui";
+    bottone.classList.toggle("segue", stato === "seguo");
+  }
 
-    /* i due pulsanti di fianco al nome: si accendono secondo lo stato */
-    const riga = document.getElementById("btn-amicizia-riga");
-    const rigaTogli = document.getElementById("btn-rimuovi-riga");
-    const inRiga = (testo, togli) => {
-      if (!riga) return;
-      riga.textContent = testo;
-      riga.classList.remove("nascosto");
-      riga.onclick = () => { if (bottone && !bottone.disabled) bottone.click(); };
-      if (rigaTogli) rigaTogli.classList.toggle("nascosto", !togli);
-    };
+  async function leggiStato() {
+    try {
+      const { data, error } = await DB4.rpc("stato_segui", { soprannome_profilo: SOPRANNOME });
+      if (!error && data) stato = data;
+    } catch (e) {}
+  }
 
-    if (stato === "amici") {
-      bottone.textContent = "\u2713 Amici";
-      bottone.classList.add("amico");
-      bottone.disabled = true;
-      if (riga) riga.classList.add("nascosto");
-      if (rigaTogli) {
-        rigaTogli.classList.remove("nascosto");
-        rigaTogli.onclick = () => togliAmico(DB2);
-      }
-      nota.textContent = "Siete amici: le sue cime sono visibili.";
-      /* accanto, il pulsante rosso per troncare l'amicizia */
-      if (!document.getElementById("btn-rimuovi")) {
-        const togli = document.createElement("button");
-        togli.type = "button";
-        togli.id = "btn-rimuovi";
-        togli.className = "rimuovi";
-        togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => togliAmico(DB2);
-        blocco.appendChild(togli);
-      }
-    } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Annulla richiesta";
-      bottone.classList.add("annulla");
-      bottone.disabled = false;
-      bottone.onclick = () => annulla(DB2);
-      nota.textContent = "Aspetti che risponda.";
-    } else if (stato === "in_attesa_ricevuta") {
-      /* ti ha scritto lui: due pulsanti, accetta o rifiuta */
-      bottone.textContent = "Accetta";
-      bottone.className = "accetta";
-      bottone.onclick = () => rispondi(DB2, "accettata");
-      /* il secondo pulsante, "Rifiuta", accanto al primo */
-      if (!document.getElementById("btn-rifiuta")) {
-        const no = document.createElement("button");
-        no.type = "button";
-        no.id = "btn-rifiuta";
-        no.className = "rifiuta";
-        no.textContent = "Rifiuta";
-        no.onclick = () => rispondi(DB2, "rifiutata");
-        bottone.parentNode.insertBefore(no, bottone.nextSibling);
-      }
-      nota.textContent = "Ti ha inviato una richiesta d\'amicizia";
-    } else {
-      bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(DB2);
+  /* l'elenco di chi segue e di chi e' seguito: solo nome e soprannome,
+     senza toccare le cime, che restano private */
+  async function apriElenco(quale) {
+    const gia = elenco.getAttribute("data-quale");
+    if (gia === quale && !elenco.classList.contains("nascosto")) {
+      elenco.classList.add("nascosto");
+      elenco.removeAttribute("data-quale");
+      casF.setAttribute("aria-pressed", "false");
+      casS.setAttribute("aria-pressed", "false");
+      return;
     }
+    elenco.setAttribute("data-quale", quale);
+    casF.setAttribute("aria-pressed", quale === "follower" ? "true" : "false");
+    casS.setAttribute("aria-pressed", quale === "seguiti" ? "true" : "false");
+    elenco.classList.remove("nascosto");
+    elenco.innerHTML = "<p class=\"vuoto\">Un momento\u2026</p>";
 
-    /* Tronca l'amicizia dal profilo pubblico: si cancellano le righe che ci
-   legano, nei due versi. La conferma c'e' perche' non si torna indietro. */
-    async function togliAmico(DB2) {
-      if (!confirm("Vuoi togliere @" + SOPRANNOME + " dai tuoi amici?")) return;
-      const togli = document.getElementById("btn-rimuovi");
-      if (togli) { togli.disabled = true; togli.textContent = "Rimuovo..."; }
-      const { data: prof } = await DB2.from("profili")
-        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
-      const altro = prof && prof[0];
-      if (!altro) { if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; } return; }
-      const { error: e1 } = await DB2.from("amicizie").delete()
-        .eq("chiede", sess.session.user.id).eq("riceve", altro.id);
-      const { error: e2 } = await DB2.from("amicizie").delete()
-        .eq("chiede", altro.id).eq("riceve", sess.session.user.id);
-      if (e1 || e2) {
-        if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; }
-        nota.textContent = "Non riesco a togliere l'amicizia.";
+    try {
+      const { data, error } = await DB4.rpc(
+        quale === "follower" ? "elenco_follower" : "elenco_seguiti",
+        { soprannome_profilo: SOPRANNOME }
+      );
+      if (error) throw error;
+      const righe = data || [];
+      if (!righe.length) {
+        elenco.innerHTML = "<h3>" + (quale === "follower" ? "Follower" : "Seguiti") +
+          "</h3><p class=\"vuoto\">" +
+          (quale === "follower" ? "Nessuno ti segue ancora." : "Non segui ancora nessuno.") + "</p>";
         return;
       }
-      /* il verde torna ad "Aggiungi agli amici", il rosso sparisce */
-      if (togli) togli.remove();
-      bottone.textContent = "Aggiungi agli amici";
-      bottone.className = "";
-      bottone.disabled = false;
-      bottone.onclick = () => chiedi(DB2);
-      nota.textContent = "@" + SOPRANNOME + " non e' piu' fra i tuoi amici.";
+      let h = "<h3>" + (quale === "follower" ? "Follower" : "Seguiti") +
+              " (" + righe.length + ")</h3><ul>";
+      righe.forEach(r => {
+        const mostra = r.nome ? esc(r.nome) : ("@" + esc(r.soprannome || ""));
+        h += "<li><a href=\"./profilo-pubblico.html?u=" +
+             encodeURIComponent(r.soprannome || "") + "\">" + mostra + "</a></li>";
+      });
+      elenco.innerHTML = h + "</ul>";
+    } catch (e) {
+      elenco.innerHTML = "<p class=\"vuoto\">Non riesco a leggere l'elenco.</p>";
     }
+  }
 
-async function annulla(DB2) {
-      bottone.disabled = true;
-      bottone.textContent = "Annullo...";
-      const { data: prof } = await DB2.from("profili")
-        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
-      const altro = prof && prof[0];
-      if (!altro) { bottone.disabled = false; bottone.textContent = "Annulla richiesta"; return; }
-      const { error: e } = await DB2.from("amicizie").delete()
-        .eq("chiede", sess.session.user.id).eq("riceve", altro.id).eq("stato", "in_attesa");
-      if (e) {
-        bottone.disabled = false;
-        bottone.textContent = "Annulla richiesta";
-        nota.textContent = "Non riesco ad annullare: " + e.message;
-        return;
+  await leggiStato();
+  await aggiornaNumeri();
+  dipingi();
+
+  bottone.onclick = async () => {
+    if (stato !== "seguo" && stato !== "non_seguo") return;
+    bottone.disabled = true;
+    try {
+      if (stato === "seguo") {
+        const { error } = await DB4.rpc("smetti_di_seguire", { soprannome_profilo: SOPRANNOME });
+        if (error) throw error;
+        stato = "non_seguo";
+      } else {
+        const { error } = await DB4.rpc("segui_utente", { soprannome_profilo: SOPRANNOME });
+        if (error) throw error;
+        stato = "seguo";
       }
-      /* subito, senza ricaricare */
-      bottone.textContent = "Aggiungi agli amici";
-      bottone.className = "";
-      bottone.disabled = false;
-      bottone.onclick = () => chiedi(DB2);
-      nota.textContent = "Richiesta annullata.";
+      dipingi();
+      await aggiornaNumeri();
+      elenco.classList.add("nascosto");
+      elenco.removeAttribute("data-quale");
+    } catch (e) {
+      /* niente: il pulsante resta com'era */
     }
+    bottone.disabled = false;
+  };
 
-    async function chiedi(DB2) {
-      bottone.disabled = true;
-      bottone.textContent = "Invio...";
-      const { data: prof } = await DB2.from("profili")
-        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
-      const altro = prof && prof[0];
-      if (!altro) { bottone.textContent = "Aggiungi agli amici"; bottone.disabled = false; return; }
-      const { error: e } = await DB2.from("amicizie")
-        .insert({ chiede: sess.session.user.id, riceve: altro.id, stato: "in_attesa" });
-      if (e) {
-        bottone.textContent = "Aggiungi agli amici";
-        bottone.disabled = false;
-        nota.textContent = "Non riesco a mandare la richiesta: " + e.message;
-        return;
-      }
-      /* subito, senza ricaricare la pagina */
-      bottone.textContent = "Annulla richiesta";
-      bottone.className = "annulla";
-      bottone.disabled = false;
-      bottone.onclick = () => annulla(DB2);
-      nota.textContent = "Aspetti che risponda.";
-      riallineaRiga();
-    }
-
-    /* i due pulsanti di fianco al nome: si riallineano allo stato attuale */
-    function riallineaRiga() {
-      const riga = document.getElementById("btn-amicizia-riga");
-      const togli = document.getElementById("btn-rimuovi-riga");
-      if (!riga) return;
-      if (bottone.classList.contains("amico")) {
-        /* siete amici: si nasconde "Aggiungi" e compare "Rimuovi dagli amici" */
-        riga.classList.add("nascosto");
-        if (togli) {
-          togli.classList.remove("nascosto");
-          togli.onclick = () => togliAmico(DB2);
-        }
-        return;
-      }
-      /* non siete (ancora) amici: "Aggiungi" con il testo dello stato attuale */
-      riga.textContent = bottone.textContent;
-      riga.className = "amici" + (bottone.classList.contains("annulla") ? " annulla" : "");
-      riga.classList.remove("nascosto");
-      riga.onclick = () => { if (!bottone.disabled) bottone.click(); };
-      if (togli) togli.classList.add("nascosto");
-    }
-
-    async function rispondi(DB2, scelta) {
-      bottone.disabled = true;
-      const { data: riga } = await DB2.from("amicizie")
-        .select("id").eq("riceve", sess.session.user.id).eq("stato", "in_attesa");
-      const mia = (riga || []).map(r => r.id);
-      if (!mia.length) { bottone.disabled = false; return; }
-      const { error: e } = await DB2.from("amicizie")
-        .update({ stato: scelta, risposto_il: new Date().toISOString() })
-        .in("id", mia);
-      if (e) { bottone.disabled = false; nota.textContent = "Non riesco a rispondere: " + e.message; return; }
-      bottone.textContent = "\u2713 Amici";
-      bottone.className = "amico";
-      nota.textContent = "Siete amici: le sue cime sono visibili.";
-      /* e di fianco al nome compare "Rimuovi dagli amici" */
-      riallineaRiga();
-    }
-  } catch (e) { /* senza pulsante: la pagina resta come prima */ }
+  if (casF) casF.onclick = () => apriElenco("follower");
+  if (casS) casS.onclick = () => apriElenco("seguiti");
 })();
 
 /* il pulsante "Amici": solo sul proprio profilo, e solo se si e' collegati */
@@ -436,13 +389,18 @@ async function annulla(DB2) {
        (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
     /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
     const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
-    /* il pulsante "Amici" compare SOLO sul mio profilo: e' la porta
-       per consultare gli amici che ho stretto */
-    const pulsanteAmici = document.getElementById("btn-amici");
-    if (pulsanteAmici) {
-      if (eMio) pulsanteAmici.classList.remove("nascosto");
-      else pulsanteAmici.classList.add("nascosto");
-    }
+    /* sul MIO profilo: il pulsante "Amici" (la porta per l'elenco completo),
+       e nessun "Segui" verso me stessa. Su quello di un altro: il contrario. */
+    const pulsanteAmici = document.getElementById("btn-miei-amici");
+    if (pulsanteAmici) pulsanteAmici.classList.toggle("nascosto", !eMio);
+
+    /* il pulsante "Segui" accanto al nome: solo sulla pagina di un altro */
+    const b2 = document.getElementById("btn-segui-riga");
+    if (b2) b2.classList.toggle("nascosto", eMio || sopPagina === "");
+
+    /* i numeri restano sempre visibili: sono il profilo pubblico */
+    const numeri = document.getElementById("numeri-segui");
+    if (numeri) numeri.classList.remove("nascosto");
     /* se per qualche motivo non riesco a leggere il mio soprannome,
        ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
   } catch (e) { /* dubbio: nessun pulsante */ }
@@ -469,6 +427,10 @@ async function caricaMieiAmici() {
 
   const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
   btn.classList.toggle("nascosto", !mia);
+
+  /* il pulsante apre la PAGINA degli amici, con l'elenco completo:
+     li' ci sono anche le richieste da accettare e il confronto delle cime */
+  btn.onclick = () => { window.location.href = "./amici.html"; };
 
   /* di fianco al nome, sulla pagina di un ALTRO: "Aggiungi agli amici".
      Il pulsante e' lo stesso della richiesta, ma mostrato in alto. */
@@ -916,6 +878,5 @@ if (document.readyState !== "loading") {
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
