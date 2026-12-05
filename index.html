@@ -1226,6 +1226,26 @@ $("btn-accedi").onclick = async () => {
         email, password, options: { data: { nome: nome || email.split("@")[0] } }
       });
       if (error) throw error;
+
+      /* il soprannome scelto si scrive SUBITO nel profilo: cosi' la sua pagina
+         pubblica esiste fin da quando entra, e non deve risceglierlo dopo */
+      const idNuovo = data.user && data.user.id;
+      if (idNuovo && sopScelto) {
+        try {
+          await DB.from("profili").upsert({
+            id: idNuovo,
+            nome: nome || null,
+            soprannome: sopScelto,
+            pubblico: true,
+            mostra_vietate: true,
+            consenso_privacy_il: new Date().toISOString(),
+            consenso_condizioni_il: new Date().toISOString(),
+            consenso_privacy_ver: "2026-12-04",
+            consenso_condizioni_ver: "2026-12-04"
+          }, { onConflict: "id" });
+        } catch (e) { /* se non riesce, si sceglie dopo nel profilo */ }
+      }
+
       if (!data.session) {
         messaggioAccesso("Account creato. Controlla la posta e conferma l'email, poi entra.", "ok");
         $("btn-accedi").disabled = false;
