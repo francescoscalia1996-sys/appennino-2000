@@ -2967,13 +2967,28 @@ $("d-salva").onclick = () => {
 
 /* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
 $("lista").addEventListener("click", e => {
+  /*  UN SOLO POSTO DECIDE COSA FARE AL CLIC.
+      Prima il tasto del diario aveva anche un collegamento suo, e i due
+      si sovrapponevano: quando la riga veniva ridisegnata, il tasto
+      perdeva il collegamento e non rispondeva piu'.  */
   const d = e.target.closest("[data-id]");
   if (!d || d.tagName === "INPUT") return;
+
+  /* la mappa: apre la pagina con quella cima */
   if (d.classList.contains("apri-mappa")) {
     e.preventDefault();
     window.location.href = "./mappa.html?cima=" + d.dataset.id;
     return;
   }
+  /* il fiocco invernale: mette o toglie il segno, senza toccare la spunta */
+  if (d.classList.contains("apri-fiocco")) {
+    e.preventDefault();
+    alternaSegno(d.dataset.id, "invernale");
+    return;
+  }
+  /*  IL DIARIO: si apre SEMPRE, che la cima sia spuntata o no.
+      Cosi' si puo' rientrare quando si vuole, senza togliere e
+      rimettere la spunta.  */
   if (d.classList.contains("nota-cima")) {
     e.preventDefault();
     apriDiario(Number(d.dataset.id));
@@ -3136,32 +3151,9 @@ function render() {
       cosi' non si rompono se cambia qualcosa intorno.  */
   const elenco = $("lista");
   if (elenco) {
-    /* il diario */
-    elenco.querySelectorAll("button.nota-cima:not(.apri-mappa):not(.apri-fiocco)")
-      .forEach(b => {
-        b.onclick = (e) => {
-          e.preventDefault(); e.stopPropagation();
-          apriDiario(Number(b.dataset.id));
-        };
-      });
-
-    /* la mappa */
-    elenco.querySelectorAll(".apri-mappa").forEach(b => {
-      b.onclick = (e) => {
-        e.preventDefault(); e.stopPropagation();
-        window.location.href = "./mappa.html?cima=" + b.dataset.id;
-      };
-    });
-
-    /* il fiocco */
-    elenco.querySelectorAll(".apri-fiocco").forEach(b => {
-      b.onclick = (e) => {
-        e.preventDefault(); e.stopPropagation();
-        /*  alterna: mette se manca, toglie se c'e'.
-            La scelta la fa lui leggendo il dato, non il pulsante.  */
-        alternaSegno(b.dataset.id, "invernale");
-      };
-    });
+    /*  I TASTI NON SI COLLEGANO PIU' UNO PER UNO.
+        Ci pensa l'ascoltatore della lista, che vale per tutti i tasti e
+        per tutte le righe, anche dopo che vengono ridisegnate.  */
   }
 
 }
