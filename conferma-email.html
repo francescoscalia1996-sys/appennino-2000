@@ -56,6 +56,24 @@ const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+/*  il conto alla rovescia: cinque secondi e si entra nel sito.
+    E' una funzione perche' serve in due casi (link nostro e link Supabase).  */
+function partiColConto() {
+  const attesa = document.getElementById("attesa");
+  let secondi = 5;
+  const tic = setInterval(function () {
+    secondi = secondi - 1;
+    if (attesa) {
+      attesa.textContent = "Ti porto dentro fra " + secondi +
+        (secondi === 1 ? " secondo…" : " secondi…");
+    }
+    if (secondi <= 0) {
+      clearInterval(tic);
+      window.location.href = "./index.html?resta=1";
+    }
+  }, 1000);
+}
+
 const messaggio = document.getElementById("messaggio");
 const esito     = document.getElementById("esito");
 const dopo      = document.getElementById("dopo");
@@ -72,7 +90,34 @@ function emailDaIndirizzo(v) {
 (async function () {
   const email = emailDaIndirizzo(emailCodificata);
 
+  /*  DUE TIPI DI LINK, E QUESTA PAGINA LI ACCETTA TUTTI E DUE.
+      1) il link NOSTRO: ?e=...&c=...  -> la conferma la fa la funzione
+         conferma_indirizzo, con il codice che calcoliamo noi;
+      2) il link di SUPABASE ({{ .RedirectTo }} / {{ .ConfirmationURL }}),
+         che NON porta i nostri parametri ma porta il token nel frammento
+         dell'indirizzo o una sessione gia' aperta. In quel caso Supabase ha
+         gia' confermato l'indirizzo: qui si vede solo la sessione attiva,
+         e allora si va dritti al conto alla rovescia.  */
+
+  async function sessioneConfermata() {
+    try {
+      const { data } = await DB.auth.getSession();
+      const u = data && data.session && data.session.user;
+      return (u && u.email_confirmed_at) ? u.email : "";
+    } catch (e) { return ""; }
+  }
+
+  /* caso 2: nessun parametro nostro, ma la sessione dice che sei confermato */
   if (!email || !codice) {
+    const mailDaSessione = await sessioneConfermata();
+    if (mailDaSessione) {
+      messaggio.textContent = "Grazie " + mailDaSessione + "!";
+      esito.textContent = "Indirizzo confermato.";
+      esito.className = "esito ok";
+      dopo.style.display = "block";
+      partiColConto();
+      return;
+    }
     messaggio.textContent = "Il link non contiene tutto quello che serve.";
     esito.textContent = "Apri il link direttamente dall'email, senza copiarlo a pezzi.";
     esito.className = "esito errore";
@@ -90,21 +135,7 @@ function emailDaIndirizzo(v) {
       esito.textContent = "Indirizzo confermato.";
       esito.className = "esito ok";
       dopo.style.display = "block";
-
-      /* fra cinque secondi si entra nel sito da soli */
-      const attesa = document.getElementById("attesa");
-      let secondi = 5;
-      const tic = setInterval(function () {
-        secondi = secondi - 1;
-        if (attesa) {
-          attesa.textContent = "Ti porto dentro fra " + secondi +
-            (secondi === 1 ? " secondo…" : " secondi…");
-        }
-        if (secondi <= 0) {
-          clearInterval(tic);
-          window.location.href = "./index.html?resta=1";
-        }
-      }, 1000);
+      partiColConto();
     } else {
       messaggio.textContent = "Non riesco a confermare questo indirizzo.";
       esito.textContent = "Il link non e' piu' valido o non e' completo: chiedine uno nuovo dall'app.";
