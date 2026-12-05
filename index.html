@@ -2610,91 +2610,48 @@ function apriDiario(cimaId) {
    All'apertura si vede solo la prima sezione. Toccando il titolo di
    un'altra, quella aperta si chiude e si apre la nuova.
    =========================================================================== */
-(function fisarmonicaDiario() {
-  const dlg = document.getElementById("dialog-diario");
-  if (!dlg) return;
-  const titoli = [...dlg.querySelectorAll("h4.sezione-diario")];
-  const sezioni = [...dlg.querySelectorAll("section.sezione")];
-  if (!titoli.length || titoli.length !== sezioni.length) return;
-
-  function apri(indice) {
-    titoli.forEach((h, k) => {
-      const aperta = (k === indice);
-      h.classList.toggle("chiuso", !aperta);
-      h.setAttribute("aria-expanded", aperta ? "true" : "false");
-      sezioni[k].classList.toggle("nascosto", !aperta);
-    });
-  }
-
-  titoli.forEach((h, k) => {
-    h.onclick = () => apri(k);
-    h.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(k); }
-    };
-  });
-
-  /*  si apre sempre dalla prima sezione: chi apre il diario parte
-      da "L'uscita", e sceglie lui dove andare dopo  */
-  window.apriSezioneDiario = function (indice) {
-    apri(typeof indice === "number" ? indice : 0);
-  };
-  /*  (la versione che si aggancia all'avvio resta, ma non nasconde
-      niente di sua iniziativa: fa solo da riserva)  */
-})();
-
-/*  richiamata all'apertura del diario: riaggancia e riporta
-    alla prima sezione. Cosi' non dipende dall'avvio della pagina.  */
+/* ===========================================================================
+   LE SEZIONI DEL DIARIO, A FISARMONICA.
+   All'apertura si vede solo la prima sezione; toccando un titolo,
+   quella aperta si chiude e si apre la nuova.
+   Se qualcosa non torna, le sezioni restano TUTTE visibili: meglio un
+   diario lungo che un diario vuoto.
+   =========================================================================== */
 function preparaFisarmonica() {
   const dlg = document.getElementById("dialog-diario");
   if (!dlg) return;
-  /*  se qualcosa non torna, si lascia tutto VISIBILE: meglio un diario
-      lungo che un diario vuoto  */
+
   const mostraTutto = () => {
     dlg.querySelectorAll("section.sezione").forEach(s => s.classList.remove("nascosto"));
     dlg.querySelectorAll("h4.sezione-diario").forEach(h => h.classList.remove("chiuso"));
   };
+
   try {
-    const titoli = [...dlg.querySelectorAll("h4.sezione-diario")];
+    const titoli  = [...dlg.querySelectorAll("h4.sezione-diario")];
     const sezioni = [...dlg.querySelectorAll("section.sezione")];
     if (!titoli.length || titoli.length !== sezioni.length) { mostraTutto(); return; }
 
-    function apri(indice) {
+    const apri = (indice) => {
       titoli.forEach((h, k) => {
         const aperta = (k === indice);
         h.classList.toggle("chiuso", !aperta);
+        h.setAttribute("aria-expanded", aperta ? "true" : "false");
         sezioni[k].classList.toggle("nascosto", !aperta);
       });
-    }
+    };
+
     titoli.forEach((h, k) => {
       h.onclick = () => apri(k);
       h.onkeydown = (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(k); }
       };
     });
-    /*  si apre la prima sezione; se per qualche motivo non si aprisse
-        nessuna, si mostra tutto  */
+
     apri(0);
     if (sezioni.every(s => s.classList.contains("nascosto"))) mostraTutto();
   } catch (e) {
     mostraTutto();
   }
-}
-window.preparaFisarmonica = preparaFisarmonica;
-
-  function apri(indice) {
-    titoli.forEach((h, k) => {
-      const aperta = (k === indice);
-      h.classList.toggle("chiuso", !aperta);
-      sezioni[k].classList.toggle("nascosto", !aperta);
-    });
-  }
-  titoli.forEach((h, k) => {
-    h.onclick = () => apri(k);
-    h.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(k); }
-    };
-  });
-  apri(0);
 }
 window.preparaFisarmonica = preparaFisarmonica;
 
