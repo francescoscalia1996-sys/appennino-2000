@@ -240,8 +240,11 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome e cognome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome Cognome">
+  <label for="nome">Nome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
+
+  <label for="cognome">Cognome (obbligatorio)</label>
+  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
@@ -525,7 +528,7 @@ async function carica() {
 
   /* si riparte da zero: nessun dato dell'account precedente nei campi */
   social = [];
-  ["nome", "soprannome", "regione", "presentazione"].forEach(id => $(id).value = "");
+  ["nome", "cognome", "soprannome", "regione", "presentazione"].forEach(id => { const e = $(id); if (e) e.value = ""; });
   $("pubblico").checked = false;
   $("stato-soprannome").textContent = "";
   disegnaSocial();
@@ -535,6 +538,13 @@ async function carica() {
     /* il mio soprannome: serve al pulsante "La mia pagina" */
     mioSoprannome = data.soprannome || "";
     $("nome").value = data.nome || "";
+    /*  se il cognome non c'e' ma il nome contiene DUE parole, la seconda
+        e' quasi certamente il cognome: lo propongo io, e l'utente salva.
+        Cosi' i profili vecchi (nome e cognome in un campo solo) si
+        sistemano con un clic, senza toccare il database.  */
+    const cognomeSalvato = (data.cognome || "").trim();
+    const parti = (data.nome || "").trim().split(/\s+/);
+    $("cognome").value = cognomeSalvato || (parti.length > 1 ? parti.slice(1).join(" ") : "");
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
@@ -560,7 +570,9 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  if (!nome) { avviso("Il nome è obbligatorio.", "errore"); return; }
+  const cognome = $("cognome").value.trim();
+  if (!cognome) { avviso("Il cognome è obbligatorio.", "errore"); return; }
   $("salva").disabled = true;
 
   avviso("Salvo...");
@@ -575,6 +587,7 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
+    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
