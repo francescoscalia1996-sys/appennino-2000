@@ -215,6 +215,7 @@
       <h2 class="titolo-imp">Privacy e sicurezza</h2>
       <button type="button" class="voce-menu" id="m-password">Cambia la password</button>
       <button type="button" class="voce-menu" id="m-copia">&#128190; Salva una copia delle tue cime</button>
+      <button type="button" class="voce-menu" id="m-importa">&#128229; Importa cime (file .json)</button>
       <button type="button" class="voce-menu" id="m-scheda">Crea la tua scheda di viaggio</button>
       <button type="button" class="voce-menu rosso" id="m-elimina">Elimina account</button>
       <button type="button" class="voce-menu" id="m-esci">Esci</button>
@@ -327,6 +328,27 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
   </div>
 </div>
 
+<div id="finestra-importa" class="velo nascosto">
+  <div class="finestra">
+    <h3>Importa cime da un file</h3>
+    <p class="aiuto">Rimetti dentro le cime che avevi salvato con <b>Salva una copia delle tue
+    cime</b>. Scegli il file <b>.json</b> che avevi scaricato: le cime che ci sono dentro
+    vengono aggiunte al tuo profilo, con le date e le note. Quelle che hai gia&#768; spuntato
+    non vengono toccate.</p>
+    <p>
+      <input type="file" id="importa-file" accept=".json,application/json"
+             style="width:100%;font-size:.95rem;padding:.5rem;border:1px solid #ddd6c8;
+                    border-radius:10px;background:#fff">
+    </p>
+    <p id="importa-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="importa-avvia" class="principale"
+              title="Legge il file e aggiunge le cime al tuo profilo">Importa le cime</button>
+      <button type="button" id="importa-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
@@ -363,6 +385,8 @@ if (btnImp && menuImp) {
   document.getElementById("m-scheda").onclick   = () => { window.location.href = "./scheda-viaggio.html"; };
   document.getElementById("m-copia").onclick    = () => apriCopia();
   collegaCopia();
+  document.getElementById("m-importa").onclick  = () => apriImporta();
+  collegaImporta();
   document.getElementById("m-esci").onclick     = async () => {
     await DB.auth.signOut();
     window.location.replace("./index.html");
@@ -598,6 +622,92 @@ function mostraAvviso(testo, tipo) {
   p.className = "avviso-privato " + (tipo || "");
   p.classList.remove("nascosto");
 }
+/* --------------------------------------- importa cime da un file .json
+   Si legge il file salvato con "Salva una copia delle tue cime" e si
+   rimettono dentro le spunte. Ogni riga del file ha:
+     id, fatta_il, note, invernale
+   Le cime gia' spuntate NON si toccano: si aggiungono solo quelle mancanti,
+   cosi' importare due volte non cancella niente e non duplica niente. */
+function apriImporta() {
+  const f = document.getElementById("finestra-importa");
+  const a = document.getElementById("importa-avviso");
+  if (!f) return;
+  if (a) { a.textContent = ""; a.className = "avviso"; }
+  const campo = document.getElementById("importa-file");
+  if (campo) campo.value = "";
+  f.classList.remove("nascosto");
+}
+
+function chiudiImporta() {
+  const f = document.getElementById("finestra-importa");
+  if (f) f.classList.add("nascosto");
+}
+
+function collegaImporta() {
+  const f = document.getElementById("finestra-importa");
+  if (!f) return;
+  const a = document.getElementById("importa-avviso");
+  document.getElementById("importa-chiudi").onclick = chiudiImporta;
+  f.onclick = e => { if (e.target === f) chiudiImporta(); };
+
+  document.getElementById("importa-avvia").onclick = async () => {
+    const scrivi = (t, c) => { if (a) { a.textContent = t; a.className = "avviso " + (c || ""); } };
+    try {
+      if (!utente) throw new Error("devi essere collegato");
+      const campo = document.getElementById("importa-file");
+      const file = campo && campo.files && campo.files[0];
+      if (!file) throw new Error("prima scegli il file .json");
+
+      const testo = await file.text();
+      let dentro;
+      try { dentro = JSON.parse(testo); }
+      catch (e) { throw new Error("il file non e' leggibile: non sembra un file delle cime"); }
+
+      /* il file puo' essere una lista di cime, oppure un oggetto che le contiene */
+      let righe = Array.isArray(dentro) ? dentro
+                : (dentro && Array.isArray(dentro.spunte)) ? dentro.spunte
+                : null;
+      if (!righe) throw new Error("il file non ha l'elenco delle cime");
+      if (!righe.length) throw new Error("il file non contiene nessuna cima");
+
+      /* le cime che ho gia': per non toccarle */
+      const { data: mie, error: e1 } = await DB.from("spunte")
+        .select("cima_id").eq("user_id", utente.id);
+      if (e1) throw e1;
+      const giaviste = new Set((mie || []).map(r => r.cima_id));
+
+      /* si prepara quello che manca davvero */
+      const daMettere = [];
+      righe.forEach(r => {
+        const id = parseInt(r.id != null ? r.id : r.cima_id, 10);
+        if (!id || isNaN(id)) return;
+        if (giaviste.has(id)) return;
+        daMettere.push({
+          user_id: utente.id,
+          cima_id: id,
+          fatta_il: r.fatta_il || null,
+          note: r.note || null,
+          invernale: !!r.invernale
+        });
+      });
+
+      if (!daMettere.length) {
+        scrivi("Niente da importare: le cime del file sono gia' tutte nel tuo profilo.", "ok");
+        return;
+      }
+
+      const { error: e2 } = await DB.from("spunte").insert(daMettere);
+      if (e2) throw e2;
+
+      const gia = mie ? mie.length : 0;
+      scrivi("Fatto: " + daMettere.length + " cime rimesse dentro. " +
+             "Adesso ne hai " + (gia + daMettere.length) + ".", "ok");
+    } catch (e) {
+      scrivi("Non riesco a importare: " + (e.message || e), "errore");
+    }
+  };
+}
+
 /* cambiare la password: due campi, che devono coincidere */
 
 /* ------------------------------------------- salva una copia delle tue cime
@@ -672,6 +782,5 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
