@@ -1104,6 +1104,11 @@
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
   <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
+  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
+  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
+
+
   <!--  QUESTE DUE NON SONO INVERNALI: valgono tutto l'anno, quindi restano
         sempre visibili, subito sotto la relazione.  -->
   <div class="scelte-condizioni" id="d-scelte-sempre">
@@ -1120,87 +1125,7 @@
 
   </section>
 
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. Le condizioni trovate</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
-  <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
-  programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
-  <div id="d-blocco-inverno">
-  <div class="scelte-condizioni" id="d-scelte">
-    <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
-    <label><input type="checkbox" value="sentiero chiuso"> &#128683; Sentiero chiuso</label>
-    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
-    <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
-  </div>
-
-  <!--  compare solo se hai spuntato "cornicioni"  -->
-  <div id="d-cornicioni-box" class="nascosto">
-    <input type="text" id="d-cornicioni-testo"
-           placeholder="Dove? Sotto quale cima? Nel canale?">
-  </div>
-
-  <!--  compare solo se hai spuntato "valanghe o frane"  -->
-  <div id="d-valanghe-box" class="nascosto">
-    <input type="text" id="d-valanghe-testo"
-           placeholder="A che altezza? nei pressi di">
-  </div>
-
-  <!--  compare solo se hai spuntato "Sentiero chiuso"  -->
-  <div id="d-chiuso-box" class="nascosto">
-    <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
-    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
-  </div>
-
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
-  <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
-  <div class="scelte-condizioni" id="d-neve">
-    <label><input type="checkbox" value="avvicinamento pulito" id="d-avv-pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-    <label><input type="checkbox" value="avvicinamento neve" id="d-avv-neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
-    <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
-    <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
-    <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
-    <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
-  </div>
-  <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
-
-  <!--  compare solo con "Tratti di canale proteggibili"  -->
-  <div id="d-proteg-box" class="nascosto">
-    <input type="text" id="d-proteg-testo" placeholder="In che modo?">
-  </div>
-
-  <!--  compare solo con "Canale difficile da proteggere"  -->
-  <div id="d-nonproteg-box" class="nascosto">
-    <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
-  </div>
-
-  <!--  compare solo con "Presenza di tratti di misto"  -->
-  <div id="d-misto-box" class="nascosto">
-    <input type="text" id="d-misto-testo"
-           placeholder="A che altezza? In che condizioni è?">
-  </div>
-
-  <!--  compare solo con "Neve nel canale marmorea o ottimale"  -->
-  <div id="d-neve-ottimale-box" class="nascosto">
-    <input type="text" id="d-neve-ottimale-testo"
-           placeholder="Che neve? Da che quota? Fino a dove?">
-  </div>
-
-  <!--  compare solo con "Avvicinamento su sentiero pulito"  -->
-  <div id="d-avv-pulito-box" class="nascosto">
-    <input type="text" id="d-avv-pulito-testo" placeholder="Partendo da?">
-  </div>
-
-  <!--  compare solo con "Avvicinamento con neve perlopiu' farinosa o sfondosa"  -->
-  <div id="d-avv-neve-box" class="nascosto">
-    <input type="text" id="d-avv-neve-testo" placeholder="Partendo da? Da che altezza? Da che km?">
-  </div>
-  </div>
-
-
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>4. La parte tecnica</h4>
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. La parte tecnica</h4>
   <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
@@ -1230,14 +1155,11 @@
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
 
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
-  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
-  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
 
   </section>
 
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. Il materiale</h4>
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>4. Il materiale</h4>
   <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
@@ -1360,7 +1282,7 @@
 
   </section>
 
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>6. I numeri e l'auto</h4>
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. I numeri e l'auto</h4>
   <section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
