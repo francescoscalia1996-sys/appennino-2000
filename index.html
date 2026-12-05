@@ -568,6 +568,9 @@
   .stat-con-unita input[type="text"] { flex:1; min-width:0; }
   .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
     color:#7a5230; white-space:nowrap; }
+  .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
+    font-weight:600; color:#4a3524; padding:.35rem .5rem; border:1px solid #ddd6c8;
+    border-radius:8px; background:#fff; }
   .stat-campo input[type="text"], .stat-campo select { width:100%; margin:0; }
   .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
     border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
@@ -1260,7 +1263,12 @@
     <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
       <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Per esempio: 1200, 1300"><span class="unita">m (D+, D&#8722;)</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
-      <input type="text" id="d-tipo-percorso" placeholder="Anello, andata e ritorno, traversata"></label>
+      <select id="d-tipo-percorso">
+        <option value="">&#8212; scegli &#8212;</option>
+        <option value="Anello">Anello</option>
+        <option value="Andata e ritorno">Andata e ritorno</option>
+        <option value="Traversata">Traversata</option>
+      </select></label>
     <label class="stat-campo"><span class="stat-nome">Esposizione della via</span>
       <select id="d-esposizione">
         <option value="">&#8212; scegli &#8212;</option>
@@ -1286,7 +1294,14 @@
       <input type="text" id="d-versante" placeholder="Per esempio: versante nord">
       <span class="stat-spiega">Da quale lato si sale: per esempio dal Teramano o da Campo Imperatore.</span></label>
     <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
-      <input type="text" id="d-tempo" placeholder="Per esempio: 6 ore"></label>
+      <span class="stat-con-unita">
+        <input type="text" id="d-tempo" placeholder="Per esempio: 6">
+        <select id="d-tempo-unita" class="unita-select">
+          <option value="minuti">minuti</option>
+          <option value="ore" selected>ore</option>
+          <option value="giorni">giorni</option>
+        </select>
+      </span></label>
   </div>
   <div id="d-statistiche-extra" class="scelte-condizioni" style="margin-top:.35rem">
     <label class="stat-campo"><span class="stat-nome">Difficolt&#224;</span>
