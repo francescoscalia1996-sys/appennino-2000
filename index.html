@@ -2296,6 +2296,21 @@ if (eUnRitornoDaReset()) {
 }
 
 async function avvia() {
+  /*  SI TORNA DALLA CONFERMA DI SUPABASE?
+      Quando Supabase conferma l'indirizzo, riporta a questo indirizzo con
+      dentro il token dell'operazione. In quel caso NON si mostra la home:
+      si passa alla pagina di conferma, che dice "Indirizzo confermato" e
+      fa partire il conto alla rovescia. E' quello che chiude il giro
+      anche quando il redirect_to di Supabase punta qui invece che alla
+      pagina giusta. */
+  const q = location.search || "";
+  const daSupabase = /[?&](token|code|conf)=/.test(q) || /type=(signup|magiclink|email)/.test(q);
+  if (daSupabase) {
+    try { sessionStorage.removeItem("da-confermare"); } catch (e) {}
+    window.location.replace("./conferma-email.html" + q);
+    return;
+  }
+
   /*  GUARDIA: si arriva da una registrazione appena fatta?
       Allora NON si disegna niente e si va subito alla pagina di conferma.
       Nessun lampo di home: si esce prima che la home venga mostrata. */
