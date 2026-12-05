@@ -198,6 +198,7 @@
 <div id="schede" class="schede nascosto">
   <button type="button" class="scheda attiva" id="scheda-cime" data-parte="cime">Le mie cime</button>
   <button type="button" class="scheda" id="scheda-bio" data-parte="bio">Biografia</button>
+  <button type="button" class="scheda" id="scheda-amici" data-parte="amici">Amici</button>
 
 </div>
 
@@ -236,6 +237,12 @@
   <section id="bio-social" class="nascosto">
     <div id="bio-social-elenco" class="social"></div>
   </section>
+</section>
+
+<section id="parte-amici" class="parte-scheda nascosto" data-parte="amici">
+  <h2>Amici</h2>
+  <p id="amici-stato" class="caricando"></p>
+  <div id="amici-elenco" class="elenco-amici"></div>
 </section>
 
 
@@ -802,6 +809,7 @@ document.querySelectorAll(".consulta").forEach(b => {
       s.classList.toggle("nascosto", s.getAttribute("data-parte") !== quale);
     });
     try { sessionStorage.setItem("scheda-profilo", quale); } catch (e) {}
+    if (quale === "amici") caricaAmiciScheda();
   }
 
   barra.querySelectorAll(".scheda").forEach(b => {
@@ -820,6 +828,53 @@ document.querySelectorAll(".consulta").forEach(b => {
     }
   }, 200);
 })();
+
+/* ---------------------------------------------------------------------------
+   LA SCHEDA "AMICI": l'elenco degli amici che hanno accettato, con il
+   collegamento alla pagina di ciascuno.
+   --------------------------------------------------------------------------- */
+let amiciGiaCaricati = false;
+async function caricaAmiciScheda() {
+  if (amiciGiaCaricati) return;
+  const stato = document.getElementById("amici-stato");
+  const cont  = document.getElementById("amici-elenco");
+  if (!stato || !cont) return;
+
+  try {
+    const DB7 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data, error } = await DB7.rpc("amici_miei");
+    if (error) throw error;
+    const amici = data || [];
+    amiciGiaCaricati = true;
+    cont.innerHTML = "";
+
+    if (!amici.length) {
+      stato.textContent = "Non hai ancora amici: puoi aggiungerne dalla pagina degli altri profili.";
+      stato.className = "caricando";
+      return;
+    }
+    stato.textContent = amici.length === 1 ? "1 amico" : amici.length + " amici";
+    stato.className = "caricando";
+
+    amici.forEach(a => {
+      const iniziale = ((a.nome || a.soprannome || "?").trim().charAt(0) || "?").toUpperCase();
+      const riga = document.createElement("div");
+      riga.className = "uno-amico";
+      const chi = a.nome || a.soprannome || "Senza nome";
+      const sotto = (a.regione ? a.regione + " \u00b7 " : "") + "@" + (a.soprannome || "");
+      riga.innerHTML =
+        '<span class="iniziale">' + iniziale + '</span>' +
+        '<span class="chi"><a class="apri-amico" href="./profilo-pubblico.html?u=' +
+          encodeURIComponent(a.soprannome || "") + '">' + chi + '</a>' +
+        '<span class="sotto-amico">' + sotto + '</span></span>';
+      cont.appendChild(riga);
+    });
+  } catch (e) {
+    stato.textContent = "Non riesco a leggere l'elenco degli amici.";
+    stato.className = "caricando";
+    amiciGiaCaricati = false;
+  }
+}
 
 /*  I CONTATORI DELLE CIME PARTONO SEMPRE, APPENA LA PAGINA E' PRONTA.
     Stavano dentro il blocco dell'amicizia: quando quel blocco e' stato
