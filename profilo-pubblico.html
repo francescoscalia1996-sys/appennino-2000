@@ -862,14 +862,16 @@ document.querySelectorAll(".consulta").forEach(b => {
   };
 });
 
-/* PRIMA i contatori, da soli: nessun errore precedente li puo' fermare.
-   Poi, quando hanno finito, le cose accessorie. */
-window.addEventListener("DOMContentLoaded", function () {
-  caricaConteggi().then(collegaProfiliPubblici).catch(collegaProfiliPubblici);
-});
-if (document.readyState !== "loading") {
+/*  I CONTATORI DELLE CIME PARTONO SEMPRE, APPENA LA PAGINA E' PRONTA.
+    Stavano dentro il blocco dell'amicizia: quando quel blocco e' stato
+    tolto, nessuno ha piu' chiamato caricaConteggi(), e il profilo restava
+    senza numeri e senza elenco. Adesso la chiamata sta qui, da sola,
+    e niente puo' impedirle di partire.  */
+function avviaContatori() {
   caricaConteggi().then(collegaProfiliPubblici).catch(collegaProfiliPubblici);
 }
+window.addEventListener("DOMContentLoaded", avviaContatori);
+if (document.readyState !== "loading") avviaContatori();
 
 </script>
 <div class="piede-pagina">
