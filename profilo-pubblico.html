@@ -241,6 +241,8 @@
     <button type="button" class="consulta" data-elenco="viet">Vedi</button></div>
   <div class="numero"><b id="n-inv">—</b><span>Invernale</span>
     <button type="button" class="consulta" data-elenco="inv">Vedi</button></div>
+  <div class="numero"><b id="n-trail">—</b><span>Trail running</span>
+    <button type="button" class="consulta" data-elenco="trail">Vedi</button></div>
 </div>
 <div id="elenco" class="elenco nascosto"></div>
 <div class="barra"><i id="barra"></i></div>
@@ -544,7 +546,7 @@ function mostraNonPubblico(motivo) {
   document.getElementById("nome").textContent = "Profilo non disponibile";
   document.getElementById("regione").classList.add("nascosto");
 
-  ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
+  ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv", "n-trail"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = "—";
   });
@@ -668,6 +670,7 @@ async function caricaConteggi() {
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
+    metti("n-trail",    r.in_trail);
 
     /* la scelta dell'utente: con la spunta tolta, la casella
        "Riserva integrale" non compare nella sua pagina pubblica */
@@ -691,7 +694,7 @@ async function caricaConteggi() {
   } catch (e) {
     /* qui si scrive il motivo vero: cosi' si vede subito cosa non va */
     const motivo = (e && e.message) ? e.message : String(e);
-    ["n-fatte","n-totali","n-mancanti","n-alp","n-viet","n-inv"].forEach(id => metti(id, "—"));
+    ["n-fatte","n-totali","n-mancanti","n-alp","n-viet","n-inv","n-trail"].forEach(id => metti(id, "—"));
     avviso.textContent = "Contatori non leggibili: " + motivo;
     avviso.className = "avviso errore";
   }

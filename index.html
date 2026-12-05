@@ -311,11 +311,17 @@
   /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
       E' la parte che faceva sembrare la finestra piena di spazi.  */
   .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
-  .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
-                    font-size:.9rem; color:#333; cursor:pointer; }
+  .riga-invernale { display:flex; align-items:center; gap:.4rem; border:0;
+                    padding:0; margin:0; font-weight:600; color:#3a3a35; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
-  /*  le due spunte, invernale e trail, una accanto all'altra  */
-  .riga-spunte { display:flex; gap:1.2rem; flex-wrap:wrap; }
+  /*  LE DUE SPUNTE, invernale e trail: accanto su schermo largo,
+      una sotto l'altra su telefono. Spazi ridotti al minimo.  */
+  .riga-spunte { display:flex; flex-direction:row; gap:1.1rem;
+                 flex-wrap:nowrap; align-items:center; margin:.15rem 0 .1rem; }
+  @media (max-width:560px) {
+    .riga-spunte { flex-direction:column; align-items:flex-start; gap:.25rem; }
+  }
+  .riga-spunte .riga-invernale { margin:0; padding:.15rem 0; line-height:1.3; }
   .vuoto { color:#777; padding:1rem 0; }
   /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
@@ -893,6 +899,11 @@
         <div class="stat-lab">In invernale</div>
         <div class="stat-sub">ramponi e piccozza o scialpinismo</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-trail">0</div>
+        <div class="stat-lab">In trail running</div>
+        <div class="stat-sub">cime fatte di corsa</div>
+      </div>
     </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
@@ -945,6 +956,7 @@
     <button data-f="fatte">Fatte</button>
     <button data-f="anno">Fatte quest'anno</button>
     <button data-f="invernali">❄️ Invernale</button>
+    <button data-f="trail">🏃 Trail running</button>
   </div>
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
@@ -2594,6 +2606,8 @@ function render() {
   $("s-alp").textContent = fatteAlp + " / " + N_ALP;
   $("s-viet").textContent = fatteViet + " / " + N_VIET;
   $("s-inv").textContent = fatteInv;
+  const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
+  $("s-trail").textContent = fatteTrail;
 
   /* tabella per catena montuosa */
   let html = '<table>' +
@@ -2629,6 +2643,7 @@ function render() {
       if (filtro === "da-fare") return !spunte.has(c.id);
       if (filtro === "anno") return spunte.has(c.id) && String(spunte.get(c.id).fatta_il).slice(0, 4) === anno;
       if (filtro === "invernali") return spunte.has(c.id) && spunte.get(c.id).invernale;
+      if (filtro === "trail") return spunte.has(c.id) && spunte.get(c.id).trail;
       return true;
     }).sort((a, b) => b.q - a.q);
 
