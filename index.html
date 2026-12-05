@@ -1282,7 +1282,10 @@
     <label><input type="checkbox" value="casco inv"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="imbrago inv"> &#129509; Imbrago</label>
     <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
-    <label><input type="checkbox" value="corde dry"> &#129525; Corde dry</label>
+    <label><input type="checkbox" value="corde dry" id="d-corde-dry"> &#129525; Corde dry</label>
+    <div id="d-corde-dry-box" class="nascosto">
+      <input type="text" id="d-corde-dry-testo" placeholder="Di quanti metri?">
+    </div>
     <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
     <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
     <div id="d-viti-box" class="nascosto">
@@ -2559,7 +2562,8 @@ function apriDiario(cimaId) {
     ["d-chiodi",          "d-chiodi-box"],
     ["d-piccozza",        "d-piccozza-box"],
     ["d-piccozza-scialp", "d-piccozza-scialp-box"],
-    ["d-viti",            "d-viti-box"]
+    ["d-viti",            "d-viti-box"],
+    ["d-corde-dry",       "d-corde-dry-box"]
   ];
   boxDaCasella.forEach(function (c) {
     const casella = document.getElementById(c[0]);
