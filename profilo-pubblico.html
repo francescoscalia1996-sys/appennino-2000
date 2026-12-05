@@ -56,10 +56,11 @@
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .social a img.logo { width:18px; height:18px; object-fit:contain; flex:none; }
   /* follower e seguiti: due caselle quiete accanto al nome, come su Instagram */
-  .numeri-segui { display:flex; gap:.5rem; margin:.55rem 0 .1rem; flex-wrap:wrap; }
+  /* follower e seguiti: due tasti tondi in linea col nome, come "Amici" */
+  .numeri-segui { display:inline-flex; gap:.45rem; align-items:center; }
   .casella-segui { font:inherit; cursor:pointer; border:1px solid var(--bordo);
-    background:#fff; border-radius:12px; padding:.5rem .95rem; text-align:center;
-    line-height:1.15; color:#222; min-width:88px; }
+    background:#fff; border-radius:22px; padding:.35rem .85rem; text-align:center;
+    line-height:1.2; color:#222; white-space:nowrap; }
   .casella-segui:hover { filter:brightness(.98); }
   .casella-segui[aria-pressed="true"] { border-color:var(--verde); background:#faf6f0; }
   .casella-segui b { display:block; font-size:1.25rem; color:var(--verde);
@@ -181,7 +182,18 @@
       <button type="button" id="btn-miei-amici" class="amici nascosto">&#128101; Amici</button>
       <button type="button" id="btn-segui-riga" class="amici nascosto">Segui</button>
       <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
+
+      <!-- follower e seguiti: accanto al nome, come "Amici". Si aprono al tocco -->
+      <span id="numeri-segui" class="numeri-segui nascosto">
+        <button type="button" class="casella-segui" id="casella-follower">
+          <b id="conta-follower">0</b><span>follower</span>
+        </button>
+        <button type="button" class="casella-segui" id="casella-seguiti">
+          <b id="conta-seguiti">0</b><span>seguiti</span>
+        </button>
+      </span>
     </div>
+    <div id="elenco-segui" class="elenco-segui nascosto"></div>
     <!-- follower e seguiti: due caselle che si aprono al tocco -->
     <div id="numeri-segui" class="numeri-segui nascosto">
       <button type="button" class="casella-segui" id="casella-follower">
