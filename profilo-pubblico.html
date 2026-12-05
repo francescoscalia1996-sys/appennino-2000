@@ -302,40 +302,13 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 /*  FOLLOWER E SEGUITI: tolti. Il collegamento fra utenti resta quello
     degli amici, col pulsante "Amici" accanto al nome.  */
 
-/* il pulsante "Amici": solo sul proprio profilo, e solo se si e' collegati */
-(async () => {
-  const ba = document.getElementById("btn-amici");
-  if (!ba) return;
-  try {
-    const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: sess } = await DB3.auth.getSession();
-    if (!sess || !sess.session) return;
-    /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
-       Il pulsante si mostra quando la pagina e' il MIO profilo. */
-    const { data: mio } = await DB3.from("profili")
-      .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
-    const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
-    const sopPagina = (SOPRANNOME || "").toLowerCase();
-    /* si mostra SOLO se e' il mio profilo:
-       l'indirizzo porta il mio soprannome, oppure non ne porta nessuno
-       (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
-    /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
-    const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
-    /* sul MIO profilo: il pulsante "Amici" (la porta per l'elenco completo),
-       e nessun "Segui" verso me stessa. Su quello di un altro: il contrario. */
-    const pulsanteAmici = document.getElementById("btn-miei-amici");
-    if (pulsanteAmici) pulsanteAmici.classList.toggle("nascosto", !eMio);
-
-    /* il pulsante "Segui" accanto al nome: solo sulla pagina di un altro */
-    if (b2) b2.classList.toggle("nascosto", eMio || sopPagina === "");
-
-    /* i numeri restano sempre visibili: sono il profilo pubblico */
-    const numeri = document.getElementById("numeri-segui");
-    if (numeri) numeri.classList.remove("nascosto");
-    /* se per qualche motivo non riesco a leggere il mio soprannome,
-       ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
-  } catch (e) { /* dubbio: nessun pulsante */ }
-})();
+/*  NOTE
+    Qui c'era un blocco che decideva quali pulsanti mostrare confrontando
+    i soprannomi e parlando di "follower" e del pulsante "btn-amici", che
+    nel markup non esiste piu'. Girava DOPO il blocco nuovo e nascondeva
+    quello che il nuovo aveva appena mostrato: per questo il pulsante
+    "Rimuovi dagli amici" non compariva mai.
+    Adesso decide tutto il blocco qui sotto, leggendo lo stato dal database.  */
 
 /* ===========================================================================
    LO STATO DELL'AMICIZIA, SULLA PAGINA DI UN ALTRO
