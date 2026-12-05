@@ -1252,8 +1252,24 @@ $("btn-accedi").onclick = async () => {
         return;
       }
     } else {
-      const { error } = await DB.auth.signInWithPassword({ email, password });
+      const { data: acc, error } = await DB.auth.signInWithPassword({ email, password });
       if (error) throw error;
+
+      /* la porta resta chiusa finche' l'indirizzo non e' confermato:
+         se Supabase lo lascia passare (perche' l'interruttore e' spento),
+         non lo lasciamo passare noi */
+      const u = acc && acc.user;
+      if (u && !u.email_confirmed_at) {
+        await DB.auth.signOut();
+        messaggioAccesso(
+          "Devi prima confermare il tuo indirizzo: apri la posta che ti abbiamo " +
+          "mandato e clicca il pulsante. Poi torna qui e entra.",
+          "errore"
+        );
+        metodoNuovoCodice(email);   /* e si puo' chiedere un link nuovo */
+        $("btn-accedi").disabled = false;
+        return;
+      }
     }
   } catch (e) {
     messaggioAccesso(traduciErrore(e.message), "errore");
@@ -2265,7 +2281,24 @@ async function avvia() {
     return;
   }
   const { data } = await DB.auth.getSession();
-  if (data && data.session) entra(data.session.user);
+  if (data && data.session) {
+    /* gia' dentro, ma con l'indirizzo non ancora confermato:
+       si riporta alla conferma invece di lasciarlo navigare */
+    const u = data.session.user;
+    if (u && !u.email_confirmed_at) {
+      await DB.auth.signOut();
+      $("caricamento").classList.add("nascosto");
+      $("schermata-accesso").classList.remove("nascosto");
+      messaggioAccesso(
+        "Il tuo indirizzo non e' ancora confermato: apri la posta che ti abbiamo " +
+        "mandato, clicca il pulsante e poi entra.",
+        "errore"
+      );
+      metodoNuovoCodice(u.email);
+      return;
+    }
+    entra(u);
+  }
   else {
     $("caricamento").classList.add("nascosto");
     $("schermata-accesso").classList.remove("nascosto");
