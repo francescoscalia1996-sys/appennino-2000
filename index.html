@@ -308,7 +308,9 @@
   .badge-inv { color:#1a5ea8; font-weight:700; }
   .nota-cima.apri-fiocco { color:#c9d2d9; }
   .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
-  .aiuto-data { font-size:.92rem; color:#6a6459; line-height:1.4; margin:.1rem 0 .2rem; }
+  /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
+      E' la parte che faceva sembrare la finestra piena di spazi.  */
+  .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
   .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
                     font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
@@ -548,7 +550,7 @@
   .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
   .c-testo { flex:1; min-width:0; color:#333; }
   .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
-  .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.5;
+  .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.4; margin:.35rem 0 0;
                     background:#faf6f0; border-left:3px solid #b9a48c; border-radius:8px;
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
@@ -575,6 +577,18 @@
     display:flex; align-items:center; justify-content:center; }
   .chiudi-x:hover { background:#eee5d8; }
   .chiudi-x:active { transform:translateY(1px); }
+
+  /*  LA FINESTRA DEL DIARIO: spazi uniformi e stretti.
+      Le etichette, i campi e i testi di aiuto hanno margini piccoli e
+      uguali: cosi' non ci sono piu' i vuoti tra un blocco e l'altro.  */
+  dialog#dialog-diario label { display:block; font-size:1rem; color:#3a3a35;
+    font-weight:600; margin:.85rem 0 .25rem; padding:0; }
+  dialog#dialog-diario input[type="text"],
+  dialog#dialog-diario input[type="date"],
+  dialog#dialog-diario textarea { margin:0 0 .2rem; }
+  dialog#dialog-diario .scelte-condizioni { margin:.35rem 0 .2rem; }
+  dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
+  dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
 
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
@@ -950,16 +964,22 @@
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
         note consigliate, quelle che vedono tutti.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Racconta l'uscita</label>
-  <p class="aiuto-data">I dettagli principali: com'&#232; andata, il percorso, cosa hai trovato.
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Relaziona l'uscita</label>
+  <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
   <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
   <!--  QUESTE DUE NON SONO INVERNALI: valgono tutto l'anno, quindi restano
         sempre visibili, subito sotto la relazione.  -->
   <div class="scelte-condizioni" id="d-scelte-sempre">
-    <label><input type="checkbox" value="acqua presente"> &#128167; Fonti con acqua presente</label>
+    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti con acqua presente</label>
     <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
+  </div>
+
+  <!--  compare solo se hai spuntato "Fonti con acqua presente"  -->
+  <div id="d-acqua-box" class="nascosto">
+    <input type="text" id="d-acqua-testo"
+           placeholder="Nome fonte, all'andata, al ritorno, vicino a">
   </div>
 
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
@@ -970,8 +990,20 @@
   <div class="scelte-condizioni" id="d-scelte">
     <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
     <label><input type="checkbox" value="sentiero chiuso"> &#128683; Sentiero chiuso</label>
-    <label><input type="checkbox" value="valanghe o frane"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
-    <label><input type="checkbox" value="cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
+    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
+    <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
+  </div>
+
+  <!--  compare solo se hai spuntato "cornicioni"  -->
+  <div id="d-cornicioni-box" class="nascosto">
+    <input type="text" id="d-cornicioni-testo"
+           placeholder="Dove? Sotto quale cima? Nel canale?">
+  </div>
+
+  <!--  compare solo se hai spuntato "valanghe o frane"  -->
+  <div id="d-valanghe-box" class="nascosto">
+    <input type="text" id="d-valanghe-testo"
+           placeholder="A che altezza? nei pressi di">
   </div>
 
   <!--  compare solo se hai spuntato "Sentiero chiuso"  -->
@@ -983,42 +1015,109 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
   <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
   <div class="scelte-condizioni" id="d-neve">
-    <label><input type="checkbox" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-    <label><input type="checkbox" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
-    <label><input type="checkbox" value="neve canale ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
-    <label><input type="checkbox" value="tratti di misto"> &#127784;&#65039; Presenza di tratti di misto</label>
-    <label><input type="checkbox" value="canale proteggibile"> &#128737;&#65039; Tratti di canale proteggibili</label>
-    <label><input type="checkbox" value="canale non proteggibile"> &#9200; Canale difficile da proteggere</label>
+    <label><input type="checkbox" value="avvicinamento pulito" id="d-avv-pulito"> &#127795; Avvicinamento su sentiero pulito</label>
+    <label><input type="checkbox" value="avvicinamento neve" id="d-avv-neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+    <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
+    <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
+    <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
+    <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
   </div>
   <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
+
+  <!--  compare solo con "Tratti di canale proteggibili"  -->
+  <div id="d-proteg-box" class="nascosto">
+    <input type="text" id="d-proteg-testo" placeholder="In che modo?">
   </div>
 
-  <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
+  <!--  compare solo con "Canale difficile da proteggere"  -->
+  <div id="d-nonproteg-box" class="nascosto">
+    <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
+  </div>
+
+  <!--  compare solo con "Presenza di tratti di misto"  -->
+  <div id="d-misto-box" class="nascosto">
+    <input type="text" id="d-misto-testo"
+           placeholder="A che altezza? In che condizioni è? Per mancanza di neve? Ci sono salti da affrontare?">
+  </div>
+
+  <!--  compare solo con "Neve nel canale marmorea o ottimale"  -->
+  <div id="d-neve-ottimale-box" class="nascosto">
+    <input type="text" id="d-neve-ottimale-testo"
+           placeholder="Che neve? Da che quota? Fino a dove?">
+  </div>
+
+  <!--  compare solo con "Avvicinamento su sentiero pulito"  -->
+  <div id="d-avv-pulito-box" class="nascosto">
+    <input type="text" id="d-avv-pulito-testo" placeholder="Partendo da?">
+  </div>
+
+  <!--  compare solo con "Avvicinamento con neve perlopiu' farinosa o sfondosa"  -->
+  <div id="d-avv-neve-box" class="nascosto">
+    <input type="text" id="d-avv-neve-testo" placeholder="Partendo da? Da che altezza? Da che km?">
+  </div>
+  </div>
+
+  <textarea id="d-condizioni" rows="3" placeholder="Il ritorno è stato fatto da via normale? Altro canale? Relaziona via di ritorno"></textarea>
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
-    <label><input type="checkbox" value="tiri"> &#129495;&#127995; Tiri: specifica numero e metri</label>
-    <label><input type="checkbox" value="calate"> &#129525; Calate: specifica numero e metri</label>
-    <label><input type="checkbox" value="cenge o traversi"> &#128065;&#65039; Cenge o traversi</label>
+    <label><input type="checkbox" value="tiri" id="d-tiri"> &#129495;&#127995; Tiri o multitiro: specifica numero e metri</label>
+    <label><input type="checkbox" value="calate" id="d-calate"> &#129525; Calate: specifica numero e metri</label>
+    <label><input type="checkbox" value="cenge o traversi" id="d-cenge"> &#128065;&#65039; Cenge o traversi</label>
   </div>
-  <input type="text" id="d-tecnici-testo" placeholder="Per esempio: 4 tiri (30 m, 25 m, 40 m, 20 m) e una calata da 40 m">
+
+  <!--  compare solo con "Tiri o multitiro"  -->
+  <div id="d-tiri-box" class="nascosto">
+    <input type="text" id="d-tiri-testo"
+           placeholder="Soste presenti? Spit presenti? A quanti mt? Soste da integrare? Completamente da proteggere?">
+  </div>
+
+  <!--  compare solo con "Calate"  -->
+  <div id="d-calate-box" class="nascosto">
+    <input type="text" id="d-calate-testo"
+           placeholder="Soste visibili? Spit visibili? Quante calate? Quanti mt a calata? Spuntoni solidi? Roccia marcia?">
+  </div>
+
+  <!--  compare solo con "Cenge o traversi"  -->
+  <div id="d-cenge-box" class="nascosto">
+    <input type="text" id="d-cenge-testo"
+           placeholder="Quanti? Di quanti mt? Da proteggere? Spit presenti? A quanti mt di distanza?">
+  </div>
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
   <div class="scelte-condizioni" id="d-materiale">
-    <label><input type="checkbox" value="corda"> &#129525; Corde: specifica da quanti metri</label>
-    <label><input type="checkbox" value="friend"> &#128295; Friend</label>
-    <label><input type="checkbox" value="nut"> &#128297; Nut</label>
-    <label><input type="checkbox" value="chiodi"> &#128296; Chiodi</label>
+    <label><input type="checkbox" value="corda" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
+    <label><input type="checkbox" value="friend" id="d-friend"> &#128295; Friend</label>
+    <label><input type="checkbox" value="nut" id="d-nut"> &#128297; Nut</label>
+    <label><input type="checkbox" value="chiodi" id="d-chiodi"> &#128296; Chiodi</label>
     <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
     <label><input type="checkbox" value="imbrago"> &#129509; Imbrago</label>
     <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
     <label><input type="checkbox" value="piccozza"> &#9876;&#65039; Piccozza/e</label>
   </div>
   <input type="text" id="d-materiale-testo" placeholder="Altro materiale: per esempio cordini, rinvii, casco…">
+
+  <!--  compare solo con "Corde"  -->
+  <div id="d-corda-box" class="nascosto">
+    <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
+  </div>
+
+  <!--  compaiono solo con la loro casella spuntata  -->
+  <div id="d-friend-box" class="nascosto">
+    <input type="text" id="d-friend-testo" placeholder="Quanti? Quali misure?">
+  </div>
+
+  <div id="d-nut-box" class="nascosto">
+    <input type="text" id="d-nut-testo" placeholder="Quanti? Quali misure?">
+  </div>
+
+  <div id="d-chiodi-box" class="nascosto">
+    <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
+  </div>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
@@ -1864,13 +1963,6 @@ function apriDiario(cimaId) {
   document.querySelectorAll("#d-tecnici input").forEach(c => {
     c.checked = new RegExp("tratti tecnici:[^—]*" + c.value, "i").test(cond);
   });
-  if ($("d-tecnici-testo")) {
-    const pezziTec = cond.match(/tratti tecnici:\s*([^—]+)/gi) || [];
-    const notiTec = [...document.querySelectorAll("#d-tecnici input")].map(c => c.value);
-    const resto = pezziTec.map(s => s.replace(/tratti tecnici:\s*/i, "").trim())
-      .filter(s => !notiTec.some(v => s.toLowerCase() === v));
-    $("d-tecnici-testo").value = resto.join(", ");
-  }
   if ($("d-parcheggio")) $("d-parcheggio").value = trovatoParcheggio ? trovatoParcheggio[1].trim() : "";
   const mateSalvato = (cond.match(/materiale:\s*([^—]+)/gi) || []).join(" ");
   document.querySelectorAll("#d-materiale input").forEach(c => {
@@ -1983,8 +2075,6 @@ function condizioniDalDiario() {
   /* i tratti tecnici: le scelte e poi numero e metri scritti a mano */
   const tecnici = [...document.querySelectorAll("#d-tecnici input:checked")].map(c => c.value);
   if (tecnici.length) pezzi.push("tratti tecnici: " + tecnici.join(", "));
-  const tecniciTesto = ($("d-tecnici-testo") || {}).value ? $("d-tecnici-testo").value.trim() : "";
-  if (tecniciTesto) pezzi.push("tratti tecnici: " + tecniciTesto);
 
   /* il materiale consigliato: le scelte e poi il testo libero */
   const mate = [...document.querySelectorAll("#d-materiale input:checked")].map(c => c.value);
@@ -2791,6 +2881,5 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
