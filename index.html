@@ -685,6 +685,15 @@
   .lista-materiale > div[id$="-box"].nascosto { display:none !important; }
   dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
   dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
+  /*  LE SEZIONI DEL DIARIO: un titolo per gruppo, per non perdersi
+      in una colonna lunghissima.  */
+  dialog#dialog-diario h4.sezione-diario {
+    margin:1.2rem 0 .5rem; padding:.45rem .2rem .35rem;
+    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+    color:#7a5230; font-weight:700;
+    border-top:2px solid #eae2d5; }
+  dialog#dialog-diario h4.sezione-diario:first-of-type { border-top:0; margin-top:.3rem; }
+
 
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
 </style>
@@ -1059,6 +1068,8 @@
   <button type="button" id="d-chiudi-x" class="chiudi-x"
           aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
   <h3 id="d-titolo">Cima fatta</h3>
+
+  <h4 class="sezione-diario">1. L'uscita</h4>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
@@ -1068,6 +1079,8 @@
     <label class="riga-invernale"><input type="checkbox" id="d-trail"> <span>Fatta in Trail running &#127939;</span></label>
   </div>
 
+
+  <h4 class="sezione-diario">2. Relaziona l'uscita</h4>
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
         note consigliate, quelle che vedono tutti.  -->
@@ -1089,6 +1102,8 @@
   </div>
 
   
+
+  <h4 class="sezione-diario">3. Le condizioni trovate</h4>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
   programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
@@ -1165,6 +1180,8 @@
 
   <textarea id="d-condizioni" rows="3" placeholder="Il ritorno è stato fatto da via normale? Altro canale? Relaziona via di ritorno"></textarea>
 
+
+  <h4 class="sezione-diario">4. La parte tecnica</h4>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
@@ -1197,6 +1214,8 @@
   <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
   <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
+
+  <h4 class="sezione-diario">5. Il materiale</h4>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
 
@@ -1315,6 +1334,8 @@
 
   <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
 
+
+  <h4 class="sezione-diario">6. I numeri e l'auto</h4>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
