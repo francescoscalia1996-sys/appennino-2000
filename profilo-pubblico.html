@@ -55,8 +55,6 @@
               border-radius:22px; background:#7a5230; }
   .social a svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .social a img.logo { width:18px; height:18px; object-fit:contain; flex:none; }
-  /* follower e seguiti: due caselle quiete accanto al nome, come su Instagram */
-  /* follower e seguiti: due tasti tondi in linea col nome, come "Amici" */
   .nascosto { display:none !important; }
   .avviso.errore { color:#8e1b1b; background:#fdf1f1; border:1px solid #e5b8b8;
                    border-radius:9px; padding:.7rem .85rem; font-size:.92rem;
@@ -172,11 +170,6 @@
       <!--  Accanto al nome NON ci sono pulsanti: le azioni sono nella
             pagina, non sulla testata.  -->
 
-        </button>
-        <button type="button" class="casella-segui" id="casella-seguiti">
-          <b id="conta-seguiti">0</b><span>seguiti</span>
-        </button>
-      </span>
     </div>
 
     <!--  Regione e due righe su di te NON stanno piu' qui: si vedono
@@ -184,7 +177,6 @@
 
     <!--  Qui c'era il blocco "Aggiungi agli amici", con Accetta/Rifiuta.
           Adesso il collegamento fra utenti e' "segui", a senso unico:
-          al posto suo ci sono le due caselle follower/seguiti. Le richieste
           di amicizia restano solo nella pagina Amici, per il confronto.  -->
 
     <!-- l'elenco degli amici: si apre col pulsante, non da solo -->
@@ -287,7 +279,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     if (pulsanteAmici) pulsanteAmici.classList.toggle("nascosto", !eMio);
 
     /* il pulsante "Segui" accanto al nome: solo sulla pagina di un altro */
-    const b2 = document.getElementById("btn-segui-riga");
     if (b2) b2.classList.toggle("nascosto", eMio || sopPagina === "");
 
     /* i numeri restano sempre visibili: sono il profilo pubblico */
@@ -484,14 +475,6 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
 /* ------------------------------------------------------- dati facoltativi */
 document.getElementById("nome").textContent = PROFILO.nome;
 
-if (PROFILO.regione && PROFILO.regione.trim()) {
-  document.getElementById("regione-testo").textContent = PROFILO.regione;
-  document.getElementById("regione").classList.remove("nascosto");
-}
-if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
-  document.getElementById("presentazione").textContent = PROFILO.presentazione;
-  document.getElementById("presentazione").classList.remove("nascosto");
-}
 /* la foto profilo arriva dal database, dall'archivio pubblico */
 async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
@@ -519,8 +502,7 @@ caricaFotoProfilo();
 function mostraNonPubblico(motivo) {
   document.getElementById("nome").textContent = "Profilo non disponibile";
   document.getElementById("regione").classList.add("nascosto");
-  const bioSec0 = document.getElementById("bio-social");
-  if (bioSec0) bioSec0.classList.add("nascosto");
+
   ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = "—";
@@ -556,14 +538,9 @@ function disegnaSocial(elenco) {
     a.innerHTML = (ICONE[tipo] || ICONE.altro) + "<span>" + esc(s.nome || NOMI[tipo] || "Link") + "</span>";
     cont.appendChild(a);
   });
-  /*  i social sono dentro la Biografia: si mostra la parte solo se ce n'e' almeno uno */
+  /*  i social stanno in fondo alla Biografia: se non ce ne sono, lo dice */
   const bioBox = document.getElementById("bio-social-elenco");
-  const bioTit = document.getElementById("bio-social-titolo");
-  const bioSec = document.getElementById("bio-social");
-  if (cont.children.length) {
-    if (bioSec) bioSec.classList.remove("nascosto");
-    if (bioTit) bioTit.classList.remove("nascosto");
-  }
+  if (bioBox && !cont.children.length) bioBox.textContent = "—";
 }
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
@@ -592,14 +569,15 @@ async function caricaProfilo() {
     document.getElementById("nome").textContent =
       nomeIntero || data.soprannome || "Senza nome";
 
-    if (data.regione && data.regione.trim()) {
-      document.getElementById("regione-testo").textContent = data.regione;
-      document.getElementById("regione").classList.remove("nascosto");
-    }
-    if (data.presentazione && data.presentazione.trim()) {
-      document.getElementById("presentazione").textContent = data.presentazione;
-      document.getElementById("presentazione").classList.remove("nascosto");
-    }
+    /*  LA BIOGRAFIA SI RIEMPIE CON QUELLO CHE E' SCRITTO NEI BOX
+        DELLA PAGINA "MODIFICA PROFILO": regione, due righe su di te,
+        e in fondo l'elenco dei social caricati.  */
+    const bioReg = document.getElementById("bio-regione-testo");
+    if (bioReg) bioReg.textContent = (data.regione && data.regione.trim()) ? data.regione.trim() : "—";
+
+    const bioTesto = document.getElementById("bio-testo");
+    if (bioTesto) bioTesto.textContent = (data.presentazione && data.presentazione.trim())
+      ? data.presentazione.trim() : "—";
     disegnaSocial(data.social);
 
     /* i dati sono pronti: adesso si mostra la testata */
