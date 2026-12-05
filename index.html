@@ -561,6 +561,13 @@
   /* la riga che spiega cosa scrivere nel campo */
   .stat-spiega { display:block; font-size:.78rem; color:#8a8578; line-height:1.35;
     margin-top:.3rem; font-weight:400; }
+
+  /*  IL CAMPO CON L'UNITA' DI MISURA ACCANTO: si scrive solo il numero,
+      l'unita' la mette il sito da solo e resta li' ferma.  */
+  .stat-con-unita { display:flex; align-items:center; gap:.45rem; }
+  .stat-con-unita input[type="text"] { flex:1; min-width:0; }
+  .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
+    color:#7a5230; white-space:nowrap; }
   .stat-campo input[type="text"], .stat-campo select { width:100%; margin:0; }
   .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
     border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
@@ -1245,12 +1252,13 @@
 
   <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Statistiche del percorso</label>
-  <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire com&#8217;&#232; impegnativa la cima.</p>
+  <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire tempistiche e difficolt&#224; complessive.
+  Sii sincero e coerente, &#232; fondamentale.</p>
   <div class="scelte-condizioni" id="d-statistiche">
     <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
-      <input type="text" id="d-km" placeholder="Per esempio: 12,5"></label>
+      <span class="stat-con-unita"><input type="text" id="d-km" placeholder="Per esempio: 12,5"><span class="unita">km</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
-      <input type="text" id="d-dislivello" placeholder="Per esempio: 1200"></label>
+      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Per esempio: 1200, 1300"><span class="unita">m (D+, D&#8722;)</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
       <input type="text" id="d-tipo-percorso" placeholder="Anello, andata e ritorno, traversata"></label>
     <label class="stat-campo"><span class="stat-nome">Esposizione della via</span>
@@ -1323,7 +1331,7 @@
         </optgroup>
       </select></label>
     <label class="stat-campo"><span class="stat-nome">Quota di partenza</span>
-      <input type="text" id="d-quota-partenza" placeholder="Per esempio: 1400"></label>
+      <span class="stat-con-unita"><input type="text" id="d-quota-partenza" placeholder="Per esempio: 1400"><span class="unita">m</span></span></label>
   </div>
 
   <div class="azioni-dialog">
