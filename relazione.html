@@ -19,6 +19,7 @@
     box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
 
   .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
+  .attesa.nascosto { display:none !important; }
   .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
     border:3px solid #e3ded4; border-top-color:var(--verde); animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
@@ -272,6 +273,8 @@ setTimeout(function () {
 
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
+    attesa.classList.add("nascosto");     /* lo spinner sparisce SEMPRE */
+    attesa.style.display = "none";
     finitoInTempo = true;
   } catch (e) {
     attesa.classList.add("nascosto");
