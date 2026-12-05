@@ -967,6 +967,13 @@ async function caricaAmiciScheda() {
       const riga = document.createElement("a");
       riga.className = "uno-amico";
       riga.href = link;
+      /*  il tocco porta SEMPRE al profilo dell'amico: nessun altro
+          pezzo della pagina deve intercettarlo  */
+      riga.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.location.href = link;
+      });
       riga.innerHTML =
         '<span class="iniziale">' + iniziale + '</span>' +
         '<span class="chi"><b>' + esc(chi) + '</b>' +
