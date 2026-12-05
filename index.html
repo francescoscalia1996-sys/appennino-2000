@@ -1193,6 +1193,10 @@
   <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
   parti preparato.</p>
 
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della via seguita</label>
+  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
+  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
+
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
 
@@ -2161,7 +2165,13 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   const uno = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
   const testo_uno = (id) => uno(id) || null;
 
-  riga.relazione  = testo_uno("d-relazione");
+  /*  il nome della via: si mette in cima alla relazione, cosi' si legge
+      subito quale via hai percorso  */
+  const nomeVia = uno("d-nome-via");
+  riga.relazione  = nomeVia
+    ? (nomeVia + (testo_uno("d-relazione") ? " — " + uno("d-relazione") : ""))
+    : testo_uno("d-relazione");
+  riga.nome_via = nomeVia || null;
   riga.via_ritorno = testo_uno("d-condizioni");
 
   riga.note_condizioni = testo_uno("d-parcheggio");
@@ -2319,6 +2329,8 @@ function apriDiario(cimaId) {
   $("d-titolo").textContent = cima.n;
   /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
   $("d-data").value = (esistente && esistente.fatta_il) || "";
+  /* il nome della via: si rilegge da quello salvato */
+  if ($("d-nome-via")) $("d-nome-via").value = (esistente && esistente.nome_via) || "";
   /*  la spunta "Fatta in Trail running": si rilegge da quella salvata  */
   if ($("d-trail")) $("d-trail").checked = !!(esistente && esistente.trail);
 
@@ -2571,6 +2583,8 @@ function condizioniDalDiario() {
   const pezzi = [];
   /*  LA RELAZIONE: sta in cima alle note consigliate, perche' e' la parte
       che racconta l'uscita. La vedono tutti.  */
+  const nomeVia = ($("d-nome-via") || {}).value ? $("d-nome-via").value.trim() : "";
+  if (nomeVia) pezzi.push("via: " + nomeVia);
   const relazione = ($("d-relazione") || {}).value ? $("d-relazione").value.trim() : "";
   if (relazione) pezzi.push(relazione);
 
