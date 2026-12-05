@@ -211,7 +211,10 @@ async function caricaSpunte() {
 
     /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
        una mappa vuota senza spiegazione sembra un guasto della mappa. */
-    const { data, error } = await DB.from("spunte").select("cima_id, invernale, trail");
+    /*  SOLO LE CIME FATTE: quelle tolte restano nel database col loro
+        diario, ma sulla mappa non si mostrano  */
+    const { data, error } = await DB.from("spunte")
+      .select("cima_id, invernale, trail").eq("fatta", true);
     if (error) throw error;
 
     spunte = new Set((data || []).map(r => r.cima_id));
