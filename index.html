@@ -929,21 +929,37 @@
 <dialog id="dialog-diario">
   <h3 id="d-titolo">Cima fatta</h3>
   <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita</label>
-  <input type="date" id="d-data">
-  <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
+  <input type="date" id="d-data" required>
+  <p class="aiuto-data" id="aiuto-data">E' il giorno in cui hai fatto la cima: serve per il diario.
+  La data in cui la spunti la mette il sito da solo, e la trovi nelle note private.</p>
+
+  <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
+        subito sotto il calendario e prima delle opzioni. Va nelle
+        note consigliate, quelle che vedono tutti.  -->
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Racconta l'uscita</label>
+  <p class="aiuto-data">I dettagli principali: com'&#232; andata, il percorso, cosa hai trovato.
+  Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
+  <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
+
   <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Note consigliate (le vedono tutti)</label>
   <p class="aiuto-data">Scrivi cosa hai trovato nel percorso: aiuterai gli altri utenti a
   programmare la prossima uscita. Sii preciso e sincero, &#232; fondamentale!</p>
+  <div id="d-blocco-inverno">
   <div class="scelte-condizioni" id="d-scelte">
     <label><input type="checkbox" value="neve"> &#10052;&#65039; Neve</label>
-    <label><input type="checkbox" value="sentiero libero"> &#128694; Sentiero libero: nessuna valanga o frana</label>
     <label><input type="checkbox" value="sentiero chiuso"> &#128683; Sentiero chiuso</label>
     <label><input type="checkbox" value="acqua presente"> &#128167; Fonti con acqua presente</label>
     <label><input type="checkbox" value="greggi"> &#128017; Presenza di greggi con cani da guardiania</label>
     <label><input type="checkbox" value="valanghe o frane"> &#9888;&#65039; Presenza di valanghe o frane sul percorso o nei pressi</label>
     <label><input type="checkbox" value="cornicioni"> &#9760;&#65039; Possibili distaccamenti di cornicioni di neve</label>
+  </div>
+
+  <!--  compare solo se hai spuntato "Sentiero chiuso"  -->
+  <div id="d-chiuso-box" class="nascosto">
+    <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
+    <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3, ordinanza del comune, cancello chiuso">
   </div>
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
@@ -957,6 +973,7 @@
     <label><input type="checkbox" value="canale non proteggibile"> &#9200; Canale difficile da proteggere</label>
   </div>
   <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli…">
+  </div>
 
   <textarea id="d-condizioni" rows="3" placeholder="Neve dai 1800 in su, sentiero libero fino al rifugio…"></textarea>
 
@@ -1807,6 +1824,25 @@ function apriDiario(cimaId) {
 
   /* le condizioni pubbliche: si rileggono dal testo salvato */
   const cond = (esistente && esistente.condizioni) || "";
+
+  /*  la relazione e' il pezzo che sta in cima alle condizioni consigliate:
+      si rilegge togliendo tutte le voci note, cosi' torna nel suo campo.  */
+  if ($("d-relazione")) {
+    let r = cond
+      .replace(/(neve|sentiero chiuso|acqua presente|greggi|valanghe o frane|cornicioni)/gi, "")
+      .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
+      .replace(/canale:\s*[^—]+/gi, "")
+      .replace(/chiuso perche':\s*[^—]+/gi, "")
+      .replace(/parcheggio:\s*[^—]+/gi, "")
+      .replace(/tratti tecnici:\s*[^—]+/gi, "")
+      .replace(/materiale:\s*[^—]+/gi, "")
+      .replace(/\s*—\s*/g, " ").trim();
+    $("d-relazione").value = r;
+  }
+
+  /* il perche' del sentiero chiuso */
+  const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
+  if ($("d-chiuso-testo")) $("d-chiuso-testo").value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
   document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
@@ -1864,8 +1900,42 @@ function apriDiario(cimaId) {
     notaT.textContent = "Questa cima l'hai fatta piu' di 15 giorni fa: le condizioni non si possono piu' aggiornare. Le note private invece si.";
   } else if (notaT) { notaT.remove(); }
 
+  /*  I BLOCCHI INVERNALI COMPAIONO SOLO SE LA CIMA E' INVERNALE.
+      Neve, valanghe, cornicioni e le condizioni del canale non hanno senso
+      su una cima fatta d'estate: si mostrano solo quando serve.  */
+  function aggiornaInverno() {
+    const inv = $("d-invernale").checked;
+    const box = $("d-blocco-inverno");
+    if (box) box.classList.toggle("nascosto", !inv);
+  }
+  aggiornaInverno();
+
+  /* il campo del perche' chiuso: si vede solo se "sentiero chiuso" e' spuntato */
+  function aggiornaChiuso() {
+    const spuntato = [...document.querySelectorAll("#d-scelte input")]
+      .some(c => c.value === "sentiero chiuso" && c.checked);
+    const box = $("d-chiuso-box");
+    if (box) box.classList.toggle("nascosto", !spuntato);
+  }
+  aggiornaChiuso();
+
   $("dialog-diario").showModal();
 }
+
+/*  la casella "invernale" accende e spegne i blocchi della neve;
+    "sentiero chiuso" apre il campo del perche'.  */
+$("d-invernale").addEventListener("change", () => {
+  const box = $("d-blocco-inverno");
+  if (box) box.classList.toggle("nascosto", !$("d-invernale").checked);
+});
+document.querySelectorAll("#d-scelte input").forEach(c => {
+  if (c.value !== "sentiero chiuso") return;
+  c.addEventListener("change", () => {
+    const box = $("d-chiuso-box");
+    if (box) box.classList.toggle("nascosto", !c.checked);
+    if (!c.checked && $("d-chiuso-testo")) $("d-chiuso-testo").value = "";
+  });
+});
 
 $("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
 
@@ -1877,8 +1947,16 @@ $("d-mappa").onclick = () => {
 /* le condizioni: le quattro scelte, il testo, la neve nei canali e il nome del canale */
 function condizioniDalDiario() {
   const pezzi = [];
+  /*  LA RELAZIONE: sta in cima alle note consigliate, perche' e' la parte
+      che racconta l'uscita. La vedono tutti.  */
+  const relazione = ($("d-relazione") || {}).value ? $("d-relazione").value.trim() : "";
+  if (relazione) pezzi.push(relazione);
+
   const scelte = [...document.querySelectorAll("#d-scelte input:checked")].map(c => c.value);
   if (scelte.length) pezzi.push(scelte.join(", "));
+  const chiusoTesto = ($("d-chiuso-testo") || {}).value ? $("d-chiuso-testo").value.trim() : "";
+  if (chiusoTesto) pezzi.push("chiuso perche': " + chiusoTesto);
+
   const testo = ($("d-condizioni") || {}).value ? $("d-condizioni").value.trim() : "";
   if (testo) pezzi.push(testo);
   const neve = [...document.querySelectorAll("#d-neve input:checked")]
@@ -1922,7 +2000,17 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
 
 /* salva con quello che c'e' nel modulo */
 $("d-salva").onclick = () => {
-  const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
+  /*  LA DATA DELL'USCITA ORA E' OBBLIGATORIA: senza, la cima non si salva.
+      E' il giorno in cui hai fatto la cima, ed e' diverso dal giorno in cui
+      la spunti nel sito.  */
+  const data = $("d-data").value;
+  if (!data) {
+    $("d-data").focus();
+    $("d-data").style.borderColor = "#a33";
+    const av = $("aiuto-data");
+    if (av) { av.textContent = "Scegli la data dell'uscita: senza, la cima non si salva."; av.style.color = "#a33"; }
+    return;
+  }
   const inv = $("d-invernale").checked;
   const note = $("d-note").value.trim();
   const condizioni = condizioniDalDiario();
