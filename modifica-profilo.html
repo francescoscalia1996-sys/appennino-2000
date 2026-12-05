@@ -109,12 +109,17 @@
   .menu-imp .aiuto { margin:.15rem 0 .5rem; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
                  gap:.6rem; flex-wrap:wrap; }
-  .navigazione .barra-imp { margin:0; }
-  .navigazione .comandi-testa { display:flex; gap:.45rem; align-items:center; }
+  .navigazione .barra-imp { margin:0 0 0 auto; flex:0 0 auto; align-self:center; }
+  .navigazione .comandi-testa { display:flex; gap:.45rem; align-items:center;
+                                flex:0 1 auto; min-width:0; }
+  /* i due pulsanti non vanno a capo: restano sulla stessa riga dell'ingranaggio */
+  .navigazione .comandi-testa .link-home { white-space:nowrap; }
   .navigazione .ingranaggio { padding:.3rem .45rem; display:flex; align-items:center; }
   .navigazione .ingranaggio img { width:26px; height:26px; display:block; border-radius:50%; }
-  .navigazione .menu-imp { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
-                           min-width:300px; max-width:min(92vw,420px); }
+  .navigazione .menu-imp { position:absolute; right:0; left:auto;
+                           top:calc(100% + 6px); z-index:1200;
+                           min-width:0; width:max-content;
+                           max-width:min(86vw,340px); }
   .voce-menu { display:block; width:100%; text-align:left; border:0; background:transparent;
                padding:.7rem .3rem; border-bottom:1px solid #f0ede6; cursor:pointer;
                font-family:inherit; font-size:.98rem; color:#3a3a35; }
@@ -122,8 +127,37 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  /* il menu dell'ingranaggio: resta dentro lo schermo, ancorato a destra.
+     Prima si apriva con una larghezza minima fissa e su schermo stretto
+     finiva fuori, tagliato sul bordo sinistro. */
+  .barra-imp { position:relative; }
+  .menu-imp { position:absolute; right:0; left:auto;
+              top:calc(100% + 6px); z-index:1200;
+              width:max-content;
+              min-width:0; max-width:min(86vw,360px); }
+  .menu-imp .voce-menu, .menu-imp .titolo-imp {
+              white-space:normal; overflow-wrap:break-word; }
+  @media (max-width:520px) {
+    .navigazione { position:relative; }
+    .menu-imp { position:absolute; right:0; left:auto;
+                min-width:0; max-width:calc(100vw - 2.2rem); }
+  }
+
+  .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
+          display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .velo.nascosto { display:none; }
+  .finestra { background:#fff; border-radius:14px; padding:1.1rem 1.2rem 1rem;
+              max-width:420px; width:100%; max-height:88vh; overflow-y:auto;
+              box-shadow:0 12px 34px rgba(60,40,20,.3); }
+  .finestra h3 { margin:0 0 .4rem; font-size:1.15rem; }
+  .finestra .aiuto { font-size:.9rem; color:#555; line-height:1.5; margin:.2rem 0 .6rem; }
+  .finestra .barra { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem; }
+  .finestra .barra button { padding:.5rem .95rem; font-family:inherit; font-size:.9rem;
+                            font-weight:600; border-radius:20px; border:1px solid #b9a48c;
+                            background:#f7f1e8; color:#4a3524; cursor:pointer; }
+  .finestra .barra button.principale { border-color:#7a5230; background:#7a5230; color:#fff; }
   .navigazione { display:flex; justify-content:space-between; align-items:center;
-                 gap:.6rem; flex-wrap:wrap; position:relative; }
+                 gap:.6rem; flex-wrap:nowrap; position:relative; }
   .barra-imp { position:relative; }
   .ingranaggio { padding:.3rem .45rem; border:1px solid #b9a48c; border-radius:50%;
                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
@@ -141,6 +175,22 @@
                font-family:inherit; font-size:.98rem; color:#3a3a35; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  /* il menu dell'ingranaggio: resta dentro lo schermo, ancorato a destra.
+     Prima si apriva con una larghezza minima fissa e su schermo stretto
+     finiva fuori, tagliato sul bordo sinistro. */
+  .barra-imp { position:relative; }
+  .menu-imp { position:absolute; right:0; left:auto;
+              top:calc(100% + 6px); z-index:1200;
+              width:max-content;
+              min-width:0; max-width:min(86vw,360px); }
+  .menu-imp .voce-menu, .menu-imp .titolo-imp {
+              white-space:normal; overflow-wrap:break-word; }
+  @media (max-width:520px) {
+    .navigazione { position:relative; }
+    .menu-imp { position:absolute; right:0; left:auto;
+                min-width:0; max-width:calc(100vw - 2.2rem); }
+  }
+
   .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap;
                   margin:.4rem 0 .5rem; }
   .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
@@ -152,7 +202,10 @@
 <body>
 
 <div class="navigazione">
-  <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <span class="comandi-testa">
+    <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+    <a class="link-home nascosto" href="./profilo-pubblico.html" id="btn-mia-pagina">&#128100; Torna al mio profilo</a>
+  </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -161,6 +214,8 @@
     <div id="menu-imp" class="menu-imp nascosto">
       <h2 class="titolo-imp">Privacy e sicurezza</h2>
       <button type="button" class="voce-menu" id="m-password">Cambia la password</button>
+      <button type="button" class="voce-menu" id="m-copia">&#128190; Salva una copia delle tue cime</button>
+      <button type="button" class="voce-menu" id="m-importa">&#128229; Importa cime (file .json)</button>
       <button type="button" class="voce-menu" id="m-scheda">Crea la tua scheda di viaggio</button>
       <button type="button" class="voce-menu rosso" id="m-elimina">Elimina account</button>
       <button type="button" class="voce-menu" id="m-esci">Esci</button>
@@ -169,8 +224,8 @@
 </div>
 
 <h1>Il mio profilo</h1>
-<p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina se la rendi pubblica. Nome, cognome e soprannome sono
-obbligatori: il resto è facoltativo, e quello che lasci vuoto non si vede sulla pagina.</p>
+<p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina se la rendi pubblica. Nome e cognome sono obbligatori,
+tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.</p>
 
 <div id="accesso" class="nascosto">
   <p class="avviso errore">Devi essere collegato ad Appennino 2000 per modificare il profilo.</p>
@@ -185,15 +240,18 @@ obbligatori: il resto è facoltativo, e quello che lasci vuoto non si vede sulla
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome e cognome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome Cognome">
+  <label for="nome">Nome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
 
-  <label for="soprannome">Soprannome della pagina pubblica (obbligatorio)</label>
+  <label for="cognome">Cognome (obbligatorio)</label>
+  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
+
+  <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
-  della tua pagina ed è obbligatorio. Compaiono solo lettere e numeri minuscoli. Sulla pagina
-  si legge comunque il tuo nome e cognome.</p>
+  della tua pagina. Compaiono solo lettere e numeri minuscoli. Sulla pagina si legge comunque
+  il tuo nome e cognome.</p>
   <input type="text" id="soprannome" placeholder="per esempio: francescoscalia" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <p class="aiuto" id="stato-soprannome">Scegli il tuo soprannome: è obbligatorio, come nome e cognome.</p>
+  <p class="aiuto" id="stato-soprannome"></p>
 
   <label for="regione">Regione di residenza (facoltativa)</label>
   <input type="text" id="regione" placeholder="per esempio: Marche">
@@ -252,13 +310,47 @@ obbligatori: il resto è facoltativo, e quello che lasci vuoto non si vede sulla
 
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
-    <button type="button" id="vedi">Guarda la mia pagina</button>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
   <p id="avviso-privato" class="avviso-privato nascosto"></p>
 
 </main>
+
+<div id="finestra-copia" class="velo nascosto">
+  <div class="finestra">
+    <h3>Salva una copia delle tue cime</h3>
+    <p class="aiuto">Scarichi un file in formato <b>JSON</b> con tutte le cime che hai
+    spuntato, con le date e le note. Tienilo da parte: ti serve se cambi telefono o se
+    qualcosa va storto. È una lettura sola, non cambia niente qui dentro.</p>
+    <p id="copia-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="copia-scarica" class="principale" title="Scarica il file con le tue cime spuntate">Scarica il file</button>
+      <button type="button" id="copia-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div id="finestra-importa" class="velo nascosto">
+  <div class="finestra">
+    <h3>Importa cime da un file</h3>
+    <p class="aiuto">Rimetti dentro le cime che avevi salvato con <b>Salva una copia delle tue
+    cime</b>. Scegli il file <b>.json</b> che avevi scaricato: le cime che ci sono dentro
+    vengono aggiunte al tuo profilo, con le date e le note. Quelle che hai gia&#768; spuntato
+    non vengono toccate.</p>
+    <p>
+      <input type="file" id="importa-file" accept=".json,application/json"
+             style="width:100%;font-size:.95rem;padding:.5rem;border:1px solid #ddd6c8;
+                    border-radius:10px;background:#fff">
+    </p>
+    <p id="importa-avviso" class="avviso"></p>
+    <div class="barra">
+      <button type="button" id="importa-avvia" class="principale"
+              title="Legge il file e aggiunge le cime al tuo profilo">Importa le cime</button>
+      <button type="button" id="importa-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -294,6 +386,10 @@ if (btnImp && menuImp) {
   document.getElementById("m-password").onclick = () => { window.location.href = "./cambia-password.html"; };
   document.getElementById("m-elimina").onclick  = () => { window.location.href = "./elimina-account.html"; };
   document.getElementById("m-scheda").onclick   = () => { window.location.href = "./scheda-viaggio.html"; };
+  document.getElementById("m-copia").onclick    = () => apriCopia();
+  collegaCopia();
+  document.getElementById("m-importa").onclick  = () => apriImporta();
+  collegaImporta();
   document.getElementById("m-esci").onclick     = async () => {
     await DB.auth.signOut();
     window.location.replace("./index.html");
@@ -302,6 +398,19 @@ if (btnImp && menuImp) {
 
 let utente = null;
 let social = [];
+let mioSoprannome = "";   /* il mio soprannome: indirizzo della mia pagina pubblica */
+
+/* il pulsante "La mia pagina" si accende solo quando l'indirizzo e' completo */
+function aggiornaPulsanteMiaPagina() {
+  const b = document.getElementById("btn-mia-pagina");
+  if (!b) return;
+  /* si usa il soprannome salvato; se non c'e', quello scritto nel campo adesso */
+  const dalCampo = pulisciSoprannome(($("soprannome") || {}).value || "");
+  const nome = mioSoprannome || dalCampo;
+  if (!nome) { b.classList.add("nascosto"); return; }
+  b.href = "./profilo-pubblico.html?u=" + encodeURIComponent(nome);
+  b.classList.remove("nascosto");
+}
 
 /* indirizzo pubblico della foto: l'archivio e' leggibile da tutti */
 
@@ -380,11 +489,7 @@ $("soprannome").oninput = async () => {
   const pulito = pulisciSoprannome(campo.value);
   if (pulito !== campo.value) campo.value = pulito;
   const stato = $("stato-soprannome");
-  if (!pulito) {
-    stato.textContent = "Il soprannome è obbligatorio: scegline uno.";
-    stato.className = "aiuto errore";
-    return;
-  }
+  if (!pulito) { stato.textContent = ""; stato.className = "aiuto"; return; }
   const { data } = await DB.from("profili").select("id").ilike("soprannome", pulito).maybeSingle();
   if (data && data.id !== utente.id) {
     stato.textContent = "Questo soprannome è già usato da un altro profilo: scegline un altro.";
@@ -394,6 +499,9 @@ $("soprannome").oninput = async () => {
     stato.className = "aiuto ok";
   }
 };
+/* il pulsante in alto si aggiorna mentre si sceglie il soprannome */
+$("soprannome").addEventListener("input", aggiornaPulsanteMiaPagina);
+
 
 $("copia-link").onclick = async () => {
   const s = pulisciSoprannome($("soprannome").value);
@@ -420,15 +528,23 @@ async function carica() {
 
   /* si riparte da zero: nessun dato dell'account precedente nei campi */
   social = [];
-  ["nome", "soprannome", "regione", "presentazione"].forEach(id => $(id).value = "");
+  ["nome", "cognome", "soprannome", "regione", "presentazione"].forEach(id => { const e = $(id); if (e) e.value = ""; });
   $("pubblico").checked = false;
-  $("stato-soprannome").textContent = "Scegli il tuo soprannome: è obbligatorio, come nome e cognome.";
-  $("stato-soprannome").className = "aiuto";
+  $("stato-soprannome").textContent = "";
   disegnaSocial();
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
+    /* il mio soprannome: serve al pulsante "La mia pagina" */
+    mioSoprannome = data.soprannome || "";
     $("nome").value = data.nome || "";
+    /*  se il cognome non c'e' ma il nome contiene DUE parole, la seconda
+        e' quasi certamente il cognome: lo propongo io, e l'utente salva.
+        Cosi' i profili vecchi (nome e cognome in un campo solo) si
+        sistemano con un clic, senza toccare il database.  */
+    const cognomeSalvato = (data.cognome || "").trim();
+    const parti = (data.nome || "").trim().split(/\s+/);
+    $("cognome").value = cognomeSalvato || (parti.length > 1 ? parti.slice(1).join(" ") : "");
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
@@ -439,11 +555,13 @@ async function carica() {
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
+    mioSoprannome = "";
     $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
     /* primo accesso: propongo un soprannome ricavato dal nome */
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
+  aggiornaPulsanteMiaPagina();
 
   /* i dati sono pronti: adesso si mostra il modulo */
   $("attesa-profilo").classList.add("nascosto");
@@ -452,19 +570,14 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  if (!nome) { avviso("Il nome è obbligatorio.", "errore"); return; }
+  const cognome = $("cognome").value.trim();
+  if (!cognome) { avviso("Il cognome è obbligatorio.", "errore"); return; }
   $("salva").disabled = true;
 
-  const soprannome = pulisciSoprannome($("soprannome").value);
-  if (!soprannome) {
-    avviso("Il soprannome della pagina pubblica è obbligatorio: scegline uno, per esempio francescoscalia.", "errore");
-    $("soprannome").focus();
-    $("stato-soprannome").textContent = "Il soprannome è obbligatorio: scegline uno.";
-    $("stato-soprannome").className = "aiuto errore";
-    $("salva").disabled = false;
-    return;
-  }
   avviso("Salvo...");
+  const soprannome = pulisciSoprannome($("soprannome").value);
+  if (!soprannome) { avviso("Scegli un soprannome per la tua pagina pubblica.", "errore"); $("salva").disabled = false; return; }
   const { data: occupato } = await DB.from("profili").select("id").ilike("soprannome", soprannome).maybeSingle();
   if (occupato && occupato.id !== utente.id) {
     avviso("Il soprannome '" + soprannome + "' è già usato: scegline un altro.", "errore");
@@ -474,6 +587,7 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
+    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
@@ -486,24 +600,13 @@ $("salva").onclick = async () => {
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
   /* la conferma compare SOLO in basso, non in alto */
   testoConferma("Profilo salvato. La tua pagina è aggiornata.");
+  /* il soprannome puo' essere cambiato: si riallinea il pulsante */
+  mioSoprannome = soprannome;
+  aggiornaPulsanteMiaPagina();
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
 
-$("vedi").onclick = () => {
-  const s = pulisciSoprannome($("soprannome").value);
-  /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
-     prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
-  if (!$("pubblico").checked) {
-    mostraAvvisoPrivato();
-    return;
-  }
-  if (!s) {
-    mostraAvviso("Scegli un soprannome e salva, poi la tua pagina sarà raggiungibile.", "errore");
-    return;
-  }
-  window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
-};
 
 /* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
 function mostraAvvisoPrivato() {
@@ -532,7 +635,144 @@ function mostraAvviso(testo, tipo) {
   p.className = "avviso-privato " + (tipo || "");
   p.classList.remove("nascosto");
 }
+/* --------------------------------------- importa cime da un file .json
+   Si legge il file salvato con "Salva una copia delle tue cime" e si
+   rimettono dentro le spunte. Ogni riga del file ha:
+     id, fatta_il, note, invernale
+   Le cime gia' spuntate NON si toccano: si aggiungono solo quelle mancanti,
+   cosi' importare due volte non cancella niente e non duplica niente. */
+function apriImporta() {
+  const f = document.getElementById("finestra-importa");
+  const a = document.getElementById("importa-avviso");
+  if (!f) return;
+  if (a) { a.textContent = ""; a.className = "avviso"; }
+  const campo = document.getElementById("importa-file");
+  if (campo) campo.value = "";
+  f.classList.remove("nascosto");
+}
+
+function chiudiImporta() {
+  const f = document.getElementById("finestra-importa");
+  if (f) f.classList.add("nascosto");
+}
+
+function collegaImporta() {
+  const f = document.getElementById("finestra-importa");
+  if (!f) return;
+  const a = document.getElementById("importa-avviso");
+  document.getElementById("importa-chiudi").onclick = chiudiImporta;
+  f.onclick = e => { if (e.target === f) chiudiImporta(); };
+
+  document.getElementById("importa-avvia").onclick = async () => {
+    const scrivi = (t, c) => { if (a) { a.textContent = t; a.className = "avviso " + (c || ""); } };
+    try {
+      if (!utente) throw new Error("devi essere collegato");
+      const campo = document.getElementById("importa-file");
+      const file = campo && campo.files && campo.files[0];
+      if (!file) throw new Error("prima scegli il file .json");
+
+      const testo = await file.text();
+      let dentro;
+      try { dentro = JSON.parse(testo); }
+      catch (e) { throw new Error("il file non e' leggibile: non sembra un file delle cime"); }
+
+      /* il file puo' essere una lista di cime, oppure un oggetto che le contiene */
+      let righe = Array.isArray(dentro) ? dentro
+                : (dentro && Array.isArray(dentro.spunte)) ? dentro.spunte
+                : null;
+      if (!righe) throw new Error("il file non ha l'elenco delle cime");
+      if (!righe.length) throw new Error("il file non contiene nessuna cima");
+
+      /* le cime che ho gia': per non toccarle */
+      const { data: mie, error: e1 } = await DB.from("spunte")
+        .select("cima_id").eq("user_id", utente.id);
+      if (e1) throw e1;
+      const giaviste = new Set((mie || []).map(r => r.cima_id));
+
+      /* si prepara quello che manca davvero */
+      const daMettere = [];
+      righe.forEach(r => {
+        const id = parseInt(r.id != null ? r.id : r.cima_id, 10);
+        if (!id || isNaN(id)) return;
+        if (giaviste.has(id)) return;
+        daMettere.push({
+          user_id: utente.id,
+          cima_id: id,
+          fatta_il: r.fatta_il || null,
+          note: r.note || null,
+          invernale: !!r.invernale
+        });
+      });
+
+      if (!daMettere.length) {
+        scrivi("Niente da importare: le cime del file sono gia' tutte nel tuo profilo.", "ok");
+        return;
+      }
+
+      const { error: e2 } = await DB.from("spunte").insert(daMettere);
+      if (e2) throw e2;
+
+      const gia = mie ? mie.length : 0;
+      scrivi("Fatto: " + daMettere.length + " cime rimesse dentro. " +
+             "Adesso ne hai " + (gia + daMettere.length) + ".", "ok");
+    } catch (e) {
+      scrivi("Non riesco a importare: " + (e.message || e), "errore");
+    }
+  };
+}
+
 /* cambiare la password: due campi, che devono coincidere */
+
+/* ------------------------------------------- salva una copia delle tue cime
+   La finestra spiega cosa fa il file e lo prepara. Il file si legge dal database:
+   ognuno scarica le sue spunte, e nient'altro. */
+function apriCopia() {
+  const f = document.getElementById("finestra-copia");
+  const a = document.getElementById("copia-avviso");
+  if (!f) return;
+  if (a) { a.textContent = ""; a.className = "avviso"; }
+  f.classList.remove("nascosto");
+}
+
+function chiudiCopia() {
+  const f = document.getElementById("finestra-copia");
+  if (f) f.classList.add("nascosto");
+}
+
+function collegaCopia() {
+  const f = document.getElementById("finestra-copia");
+  if (!f) return;
+  const a = document.getElementById("copia-avviso");
+  document.getElementById("copia-chiudi").onclick = chiudiCopia;
+  f.onclick = e => { if (e.target === f) chiudiCopia(); };
+
+  document.getElementById("copia-scarica").onclick = async () => {
+    try {
+      if (!utente) throw new Error("devi essere collegato");
+      /* le spunte si rileggono adesso dal database: cosi' il file e' completo
+         anche se la pagina era aperta da un po' */
+      const { data, error } = await DB.from("spunte")
+        .select("cima_id, fatta_il, note, invernale").eq("user_id", utente.id);
+      if (error) throw error;
+      const righe = data || [];
+      if (!righe.length) throw new Error("non hai ancora spuntato nessuna cima");
+
+      const testo = JSON.stringify(righe.map(r => ({
+        id: r.cima_id, fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale
+      })), null, 1);
+      const blob = new Blob([testo], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const oggi = new Date().toISOString().slice(0, 10);
+      link.href = url; link.download = "appennino-2000-" + oggi + ".json";
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(url);
+      if (a) { a.textContent = "Fatto: " + righe.length + " cime nel file " + link.download; a.className = "avviso ok"; }
+    } catch (e) {
+      if (a) { a.textContent = "Non riesco a preparare il file: " + (e.message || e); a.className = "avviso errore"; }
+    }
+  };
+}
 
 /* eliminare l'account: doppia conferma, poi si cancellano spunte, foto, profilo e utente */
 
@@ -554,6 +794,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+
 </body>
 </html>
