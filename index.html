@@ -558,6 +558,9 @@
   .stat-campo:hover { background:#f9f5ee; }
   .stat-nome { display:block; font-size:.82rem; letter-spacing:.04em; color:#8a8578;
     font-weight:700; text-transform:uppercase; margin-bottom:.25rem; }
+  /* la riga che spiega cosa scrivere nel campo */
+  .stat-spiega { display:block; font-size:.78rem; color:#8a8578; line-height:1.35;
+    margin-top:.3rem; font-weight:400; }
   .stat-campo input[type="text"], .stat-campo select { width:100%; margin:0; }
   .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
     border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
@@ -1250,10 +1253,30 @@
       <input type="text" id="d-dislivello" placeholder="Per esempio: 1200"></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
       <input type="text" id="d-tipo-percorso" placeholder="Anello, andata e ritorno, traversata"></label>
-    <label class="stat-campo"><span class="stat-nome">Esposizione</span>
-      <input type="text" id="d-esposizione" placeholder="Per esempio: sud-ovest"></label>
-    <label class="stat-campo"><span class="stat-nome">Versante del sentiero</span>
-      <input type="text" id="d-versante" placeholder="Per esempio: versante nord"></label>
+    <label class="stat-campo"><span class="stat-nome">Esposizione della via</span>
+      <select id="d-esposizione">
+        <option value="">&#8212; scegli &#8212;</option>
+        <option value="Versante Nord (N) - Settentrionale">Versante Nord (N) &#8212; Settentrionale</option>
+        <option value="Versante Sud (S) - Meridionale">Versante Sud (S) &#8212; Meridionale</option>
+        <option value="Versante Est (E) - Orientale">Versante Est (E) &#8212; Orientale (di Levante)</option>
+        <option value="Versante Ovest (O/W) - Occidentale">Versante Ovest (O/W) &#8212; Occidentale (di Ponente)</option>
+        <option value="Versante Nord-Est (NE) - Grecale">Versante Nord-Est (NE) &#8212; Grecale</option>
+        <option value="Versante Sud-Est (SE) - Scirocco">Versante Sud-Est (SE) &#8212; Scirocco</option>
+        <option value="Versante Sud-Ovest (SO/SW) - Libeccio">Versante Sud-Ovest (SO/SW) &#8212; Libeccio</option>
+        <option value="Versante Nord-Ovest (NO/NW) - Maestrale">Versante Nord-Ovest (NO/NW) &#8212; Maestrale</option>
+        <option value="Versante Nord-Nord-Est (NNE)">Versante Nord-Nord-Est (NNE)</option>
+        <option value="Versante Est-Nord-Est (ENE)">Versante Est-Nord-Est (ENE)</option>
+        <option value="Versante Est-Sud-Est (ESE)">Versante Est-Sud-Est (ESE)</option>
+        <option value="Versante Sud-Sud-Est (SSE)">Versante Sud-Sud-Est (SSE)</option>
+        <option value="Versante Sud-Sud-Ovest (SSO/SSW)">Versante Sud-Sud-Ovest (SSO/SSW)</option>
+        <option value="Versante Ovest-Sud-Ovest (OSO/WSW)">Versante Ovest-Sud-Ovest (OSO/WSW)</option>
+        <option value="Versante Ovest-Nord-Ovest (ONO/WNW)">Versante Ovest-Nord-Ovest (ONO/WNW)</option>
+        <option value="Versante Nord-Nord-Ovest (NNO/NNW)">Versante Nord-Nord-Ovest (NNO/NNW)</option>
+      </select>
+      <span class="stat-spiega">Verso dove guarda la parete: nord, sud-est, ovest.</span></label>
+    <label class="stat-campo"><span class="stat-nome">Versante di salita</span>
+      <input type="text" id="d-versante" placeholder="Per esempio: versante nord">
+      <span class="stat-spiega">Da quale lato si sale: per esempio dal Teramano o da Campo Imperatore.</span></label>
     <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
       <input type="text" id="d-tempo" placeholder="Per esempio: 6 ore"></label>
   </div>
