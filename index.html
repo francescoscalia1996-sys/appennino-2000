@@ -340,6 +340,12 @@
   /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
       E' la parte che faceva sembrare la finestra piena di spazi.  */
   .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
+  /*  IL MESSAGGIO "REL AZIONE SALVATA": verde, dentro il diario  */
+  .avviso-salvato { background:#eef7ef; border:1px solid #7fae8a; border-radius:12px;
+    color:#2f6b3c; font-size:1rem; font-weight:600; line-height:1.5;
+    padding:.9rem 1rem; margin:.9rem 0 .2rem; text-align:center; }
+  .avviso-salvato .piccolo { display:block; font-size:.85rem; font-weight:400;
+    color:#4a6b4a; margin-top:.3rem; }
   .riga-invernale { display:flex; align-items:center; gap:.4rem; border:0;
                     padding:0; margin:0; font-weight:600; color:#3a3a35; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
@@ -1515,10 +1521,18 @@
     <input type="text" id="d-gpx-nome" maxlength="80" placeholder="Nome della traccia (facoltativo)">
   </section>
 
-<div class="azioni-dialog">
+<div class="azioni-dialog" id="d-azioni-salva">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
     <button id="d-salva" title="Salva la cima con la data, le note e il fiocco se l'hai fatta d'inverno" class="principale">Salva</button>
+  </div>
+
+  <!--  LA CONFERMA DEL SALVATAGGIO: compare al posto dei pulsanti
+        quando il salvataggio e' andato a buon fine. Il diario resta
+        aperto finche' non tocchi "Chiudi", cosi' si vede che e' salvata.  -->
+  <div id="esito-salvataggio" class="nascosto"></div>
+  <div class="azioni-dialog nascosto" id="d-chiudi-dopo-salva">
+    <button type="button" id="d-chiudi-dopo-salva-btn" class="principale">Chiudi</button>
   </div>
 </dialog>
 
@@ -2921,6 +2935,12 @@ function chiudiSenzaSalvare() {
   cimaInModifica = null;
 }
 $("d-annulla").onclick = chiudiSenzaSalvare;
+/*  il pulsante "Chiudi" che compare dopo il salvataggio  */
+const chiudiDopo = $("d-chiudi-dopo-salva-btn");
+if (chiudiDopo) chiudiDopo.onclick = () => {
+  $("dialog-diario").close();
+  cimaInModifica = null;
+};
 /* la X fa la stessa cosa di "Annulla": chiude senza salvare */
 $("d-chiudi-x").onclick = chiudiSenzaSalvare;
 
@@ -3043,8 +3063,6 @@ function condizioniDalDiario() {
 
 /* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
 async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
-  $("dialog-diario").close();
-  cimaInModifica = null;
   try {
     /* data vuota = nessuna data salvata (null), non "oggi" */
     /*  IL TRAIL: si legge dalla sua casella, che e' nel diario.
@@ -3052,7 +3070,29 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
     const casellaTrail = $("d-trail");
     const trail = casellaTrail ? !!casellaTrail.checked : false;
     await salvaSpunta(cimaId, data || null, note || "", invernale, condizioni, trail);
-    avviso(etichetta, "ok");
+
+    /*  ================================================================
+        SALVATA: LO SI DICE DENTRO IL DIARIO, E NON SI CHIUDE SUBITO.
+        La finestra resta aperta con il messaggio verde e un pulsante
+        "Chiudi": cosi' si vede che il salvataggio e' andato a buon fine.
+        Prima si chiudeva di colpo, e restava il dubbio.
+        ================================================================ */
+    const av = $("esito-salvataggio");
+    if (av) {
+      av.className = "avviso-salvato";
+      av.innerHTML = "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
+                     "nella pagina della relazione.<br><span class='piccolo'>" + esc(etichetta) + "</span>";
+      av.classList.remove("nascosto");
+      const barra = $("d-azioni-salva");
+      if (barra) barra.classList.add("nascosto");
+      const chiudi = $("d-chiudi-dopo-salva");
+      if (chiudi) chiudi.classList.remove("nascosto");
+    } else {
+      /*  se per qualche motivo il messaggio non c'e', si chiude come prima  */
+      $("dialog-diario").close();
+      cimaInModifica = null;
+      avviso(etichetta, "ok");
+    }
   } catch (e) {
     avviso("Non salvato: " + traduciErrore(e.message), "errore");
   }
