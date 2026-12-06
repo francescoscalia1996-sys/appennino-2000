@@ -1026,25 +1026,23 @@ async function segnalaCommento(id) {
     } catch (e) { mioSop = null; }
 
     /*  DI CHI E' QUESTA RELAZIONE.
-        Si prova prima con l'identificativo dell'autore: e' il dato
-        piu' sicuro, non dipende da maiuscole, spazi o soprannomi
-        scritti in modo diverso.  Se la funzione non lo restituisce,
-        si ripiega sul soprannome.  Nel dubbio NON e' mia.  */
-    const autoreId = (r.user_id != null) ? String(r.user_id)
-                   : (r.autore_id != null) ? String(r.autore_id) : null;
-
-    const autoreSop = ((r.soprannome || "") + "").trim().toLowerCase();
-
+        Si chiede al database chi ha scritto la relazione di questa
+        cima: e' l'unico dato su cui si puo' contare.  Il confronto
+        sui soprannomi NON si usa piu': la funzione "relazione_cima"
+        restituisce quello di chi legge, e sulle relazioni altrui
+        faceva comparire la matita e i pulsanti json.
+        Se la lettura non risponde, "mia" resta falso: nel dubbio
+        non si mostra niente.  */
     let mia = false;
-    if (autoreId !== null) {
-      mia = (autoreId === String(io));
-    } else if (mioSop && autoreSop) {
-      mia = (mioSop === autoreSop);
+    try {
+      const { data: righe } = await DB.from("spunte")
+        .select("user_id")
+        .eq("cima_id", CIMA)
+        .eq("fatta", true);
+      mia = Array.isArray(righe) && righe.some(x => String(x.user_id) === String(io));
+    } catch (e) {
+      mia = false;          /* non si sa: non si mostra */
     }
-
-    /*  se l'identificativo dice che non e' mia, non c'e' soprannome
-        che tenga: i pulsanti restano nascosti  */
-    if (autoreId !== null && autoreId !== String(io)) mia = false;
 
     if (mia) {
       btnMod.classList.remove("nascosto");
