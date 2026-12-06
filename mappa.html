@@ -272,7 +272,7 @@ function disegna() {
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
         (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
-                   (trail ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
+                   (spunteTrail.has(c.id) ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
@@ -282,8 +282,8 @@ function disegna() {
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
               '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (trail ? '0' : '1') + '">' +
-                (trail ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
+                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
+                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
@@ -399,8 +399,8 @@ function vaiA(c) {
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
               '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (trail ? '0' : '1') + '">' +
-                (trail ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
+                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
+                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
@@ -445,6 +445,9 @@ function mostraScheda(idCima) {
   if (!c) return;
   const fatta = spunte.has(c.id);
   const inv = spunteInv.has(c.id);
+  /*  il trail va letto dall'insieme: prima si usava una variabile
+      che qui non esiste, e la scheda mostrava "in trail" a caso.  */
+  const trail = spunteTrail.has(c.id);
 
   L.popup({ maxWidth: 260 })
     .setLatLng([c.lat, c.lon])
@@ -454,7 +457,7 @@ function mostraScheda(idCima) {
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
         (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
-                   (trail ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
+                   (spunteTrail.has(c.id) ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
@@ -464,8 +467,8 @@ function mostraScheda(idCima) {
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
               '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (trail ? '0' : '1') + '">' +
-                (trail ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
+                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
+                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
@@ -659,5 +662,6 @@ avvia();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
