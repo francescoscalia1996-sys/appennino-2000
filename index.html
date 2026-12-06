@@ -207,11 +207,17 @@
               line-height:1.25; }
   .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem;
               line-height:1.25; }
-  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
+  /*  I DUE CONTATORI: stanno su una riga sola, meta' ciascuno.
+      Il testo si adatta alla larghezza, cosi' non vanno a capo.  */
+  .stat-riga { display:flex; gap:.5rem; flex-wrap:nowrap; margin-top:.85rem;
                border-top:1px solid #f1eee6; padding-top:.8rem; }
-  .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
-                      padding:.5rem 1.05rem; font-size:.98rem; color:#55524a; }
-  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; font-weight:700; font-size:1.05rem; }
+  .stat-riga > span { flex:1 1 0; min-width:0;
+                      background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
+                      padding:.5rem .8rem; color:#55524a; text-align:center;
+                      font-size:clamp(.78rem, 2vw, .98rem); line-height:1.3;
+                      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums;
+                 font-weight:700; font-size:1.05em; white-space:nowrap; }
   /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
   @media (max-width:640px) {
     .stat-griglia { grid-template-columns:repeat(3,1fr); }
