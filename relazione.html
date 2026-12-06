@@ -27,7 +27,9 @@
          -webkit-font-smoothing:antialiased; }
 
   /* ------------------------------------------------ i collegamenti in alto */
-  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .navigazione { display:flex; flex-direction:column; gap:.5rem;
+    margin:0 0 1.1rem; }
+  .nav-riga { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
   .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
     padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
@@ -177,17 +179,21 @@
 <body>
 
 <div class="navigazione">
-  <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
-  <!--  la matita: compare solo sulle proprie relazioni  -->
-  <button type="button" id="btn-modifica" class="nav-modifica nascosto"
-          title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
-  <button type="button" id="btn-esporta" class="nav-modifica nascosto"
-          title="Salva la relazione in un file sul tuo dispositivo">&#11015; Esporta relazione in .json</button>
-  <!--  il pulsante Importa apre lui la scelta del file: il campo del
-        browser resta nascosto, altrimenti farebbe la stessa cosa due volte -->
-  <button type="button" id="btn-importa" class="nav-modifica nascosto"
-          title="Rimetti una relazione da un file che hai salvato">&#11014; Importa relazione in .json</button>
+  <div class="nav-riga">
+    <a href="./index.html">&#8962; Torna alla Home</a>
+    <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
+    <!--  la matita: compare solo sulle proprie relazioni  -->
+    <button type="button" id="btn-modifica" class="nav-modifica nascosto"
+            title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
+  </div>
+  <div class="nav-riga">
+    <button type="button" id="btn-esporta" class="nav-modifica nascosto"
+            title="Salva la relazione in un file sul tuo dispositivo">&#11015; Esporta relazione in .json</button>
+    <!--  il pulsante Importa apre lui la scelta del file: il campo del
+          browser resta nascosto, altrimenti farebbe la stessa cosa due volte -->
+    <button type="button" id="btn-importa" class="nav-modifica nascosto"
+            title="Rimetti una relazione da un file che hai salvato">&#11014; Importa relazione in .json</button>
+  </div>
   <input type="file" id="file-importa" accept=".json,application/json" class="nascosto-file">
 </div>
 
