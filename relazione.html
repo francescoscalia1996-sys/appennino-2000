@@ -701,7 +701,7 @@ function dividiVecchio(testo) {
     if (vecchioDiviso && vecchioDiviso.note.length)
       cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
 
-    if (cond) h += "<section class='blocco'><h2>Condizioni trovate</h2>" + cond + "</section>";
+    if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
@@ -1157,8 +1157,13 @@ async function segnalaCommento(id) {
         note: (document.getElementById("mod-note") || {}).value
       };
 
-      /*  IL NOME DELLA VIA  */
-      const pVia = foglio.querySelector("section.blocco .nome-via");
+      /*  ============================================================
+          LA VIA: il nome della via diventa un campo.
+          Si cerca il paragrafo dentro la sezione "La via".
+          ============================================================ */
+      const pVia = foglio.querySelector(".nome-via")
+                || foglio.querySelector("section.blocco .nome-via")
+                || foglio.querySelector(".sotto-nome");
       if (pVia) {
         const campo = document.createElement("input");
         campo.type = "text";
@@ -1168,8 +1173,8 @@ async function segnalaCommento(id) {
         pVia.replaceWith(campo);
       }
 
-      /*  IL RACCONTO  */
-      const pRac = foglio.querySelector("section.blocco .racconto");
+      /*  IL RACCONTO: se c'e' ancora un paragrafo .racconto, si apre  */
+      const pRac = foglio.querySelector(".racconto");
       if (pRac) {
         const campo = document.createElement("textarea");
         campo.id = "mod-racconto";
@@ -1179,11 +1184,41 @@ async function segnalaCommento(id) {
         pRac.replaceWith(campo);
       }
 
-      /*  I TESTI DELLE CONDIZIONI (sentiero chiuso, valanghe,
-          cornicioni, fonti, parcheggio)  */
+      /*  ============================================================
+          LE CONDIZIONI TROVATE.
+          Nel markup ogni voce e' un <li> con il nome nel <b
+          class='tic-nome'> e la spiegazione nel <span class='spiega'>.
+          Si aprono come campi TUTTE le voci, comprese quelle senza
+          spiegazione: cosi' si puo' scriverne una anche da qui.
+          ============================================================ */
+      const vociCond = [...foglio.querySelectorAll("ul.voci.condizioni li")];
+      vociCond.forEach((li, i) => {
+        const nome = li.querySelector(".tic-nome");
+        const spiega = li.querySelector(".spiega");
+        const etichetta = nome ? nome.textContent.trim() : "Condizione";
+
+        const campo = document.createElement("input");
+        campo.type = "text";
+        campo.className = "scrivibile una-riga mod-nota";
+        campo.dataset.etichetta = etichetta;
+        campo.value = spiega ? spiega.textContent.trim() : "";
+        campo.placeholder = "Scrivi la spiegazione: perch\u00e9, dove, come";
+        if (i === 0) campo.id = "mod-note";
+
+        /*  il campo prende il posto della spiegazione; se la voce non
+            ne aveva, si aggiunge sotto il nome  */
+        if (spiega) {
+          spiega.replaceWith(campo);
+        } else {
+          li.appendChild(campo);
+        }
+      });
+
+      /*  e i vecchi paragrafi "Sentiero chiuso: ...", per le relazioni
+          scritte prima che il markup cambiasse  */
       const paragrafi = [...foglio.querySelectorAll("section.blocco p")]
         .filter(p => /^(Sentiero chiuso|Valanghe o frane|Cornicioni|Fonti che erogano acqua|Parcheggio):/.test(p.textContent.trim()));
-      paragrafi.forEach((p, i) => {
+      paragrafi.forEach(p => {
         const etichetta = p.textContent.split(":")[0].trim();
         const testo = p.textContent.slice(p.textContent.indexOf(":") + 1).trim();
         const campo = document.createElement("input");
@@ -1191,7 +1226,6 @@ async function segnalaCommento(id) {
         campo.className = "scrivibile una-riga mod-nota";
         campo.dataset.etichetta = etichetta;
         campo.value = testo;
-        if (i === 0) campo.id = "mod-note";
         p.replaceWith(campo);
       });
 
