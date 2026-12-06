@@ -3343,12 +3343,18 @@ $("lista").addEventListener("click", e => {
     alternaSegno(d.dataset.id, "trail");
     return;
   }
-  /*  IL DIARIO: si apre SEMPRE, che la cima sia spuntata o no.
-      Cosi' si puo' rientrare quando si vuole, senza togliere e
-      rimettere la spunta.  */
-  if (d.classList.contains("nota-cima")) {
+  /*  IL DIARIO: si riconosce dalla sua classe, e viene PRIMA degli
+      altri rami.  Cosi' il tocco apre sempre la finestra, anche se
+      il pulsante avesse piu' classi insieme.  */
+  if (d.classList.contains("apri-diario") || d.classList.contains("nota-cima")) {
     e.preventDefault();
-    apriDiario(Number(d.dataset.id));
+    try {
+      apriDiario(Number(d.dataset.id));
+    } catch (err) {
+      /*  se qualcosa dentro il diario si rompe, la finestra si apre
+          lo stesso: meglio vuota che chiusa senza spiegazione  */
+      alert("Non riesco ad aprire il diario: " + (err.message || err));
+    }
   }
 });
 
@@ -3460,8 +3466,10 @@ function render() {
         : "";
       const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
         .filter(Boolean).join(" ");
+      /*  IL DIARIO: il pulsante compare SOLO sulle cime spuntate.
+          Tocca a chi spunta la cima, poi apre il diario e scrive.  */
       const data = sp
-        ? `<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
+        ? `<button type="button" class="nota-cima apri-diario" data-id="${c.id}" title="Apri il diario di questa cima">📔</button>`
         : "";
       /* localizza questa cima sulla mappa, con la sua scheda gia' aperta */
       const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
