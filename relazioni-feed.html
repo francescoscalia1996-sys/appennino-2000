@@ -92,6 +92,7 @@ Qui si legge com&#8217;era la montagna, e quando.</p>
 <div class="schede">
   <button type="button" id="s-tutti" class="attiva">Tutti</button>
   <button type="button" id="s-amici">Amici</button>
+  <button type="button" id="s-mie">Le mie relazioni</button>
 </div>
 
 <div id="elenco"><p class="caricando">Carico le relazioni&#8230;</p></div>
@@ -114,8 +115,9 @@ const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const elenco = document.getElementById("elenco");
 const bTutti = document.getElementById("s-tutti");
 const bAmici = document.getElementById("s-amici");
+const bMie = document.getElementById("s-mie");
 
-let quale = "tutti";      /* "tutti" oppure "amici" */
+let quale = "tutti";      /* "tutti", "amici" oppure "mie" */
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g,
@@ -175,18 +177,25 @@ async function carica() {
 
     const { data, error } = await DB.rpc("feed_relazioni", {
       p_amici: (quale === "amici"),
+      p_mie: (quale === "mie"),
       p_quante: 60
     });
     if (error) throw error;
 
     const righe = data || [];
     if (!righe.length) {
-      elenco.innerHTML = (quale === "amici")
-        ? "<p class='vuoto'>Nessuna relazione dai tuoi amici, per ora. " +
+      if (quale === "amici") {
+        elenco.innerHTML = "<p class='vuoto'>Nessuna relazione dai tuoi amici, per ora. " +
           "Guarda in <b>Tutti</b>, oppure cerca altri escursionisti in " +
-          "<a href='./profili.html'>Profili pubblici</a>.</p>"
-        : "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione pubblicata. " +
+          "<a href='./profili.html'>Profili pubblici</a>.</p>";
+      } else if (quale === "mie") {
+        elenco.innerHTML = "<p class='vuoto'>Non hai ancora pubblicato nessuna relazione. " +
+          "Le relazioni si scrivono dal <b>diario</b>, sulla cima che hai fatto: " +
+          "torna alla <a href='./index.html'>Home</a> e apri il diario di una cima.</p>";
+      } else {
+        elenco.innerHTML = "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione pubblicata. " +
           "La prima la scrive chi fa una cima, dal diario.</p>";
+      }
       return;
     }
 
@@ -204,14 +213,17 @@ function scegli(q) {
   quale = q;
   bTutti.classList.toggle("attiva", q === "tutti");
   bAmici.classList.toggle("attiva", q === "amici");
+  bMie.classList.toggle("attiva", q === "mie");
   carica();
 }
 
 bTutti.onclick = () => scegli("tutti");
 bAmici.onclick = () => scegli("amici");
+bMie.onclick = () => scegli("mie");
 
 carica();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

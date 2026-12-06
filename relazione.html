@@ -120,6 +120,15 @@
     color:#4c7a3f; font-weight:700; font-size:.95rem; }
   ul.voci li .dopo { color:var(--tenue); }
 
+  /*  LE CONDIZIONI: il nome con il tic, e sotto la spiegazione di chi
+      l'ha trovata.  Stanno nello stesso riquadro, cosi' si legge tutto
+      di seguito senza andare a cercare piu' in basso.  */
+  ul.voci.condizioni li { padding-bottom:.6rem; }
+  ul.voci.condizioni li .tic-nome { display:block; font-size:.95rem;
+    font-weight:700; color:#2e2b26; }
+  ul.voci.condizioni li .spiega { display:block; margin-top:.3rem;
+    font-size:.94rem; line-height:1.55; color:#4a453d; }
+
   /* ------------------------------------------------ i numeri */
   .numeri { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr));
     gap:.55rem; margin:.15rem 0 0; }
@@ -598,14 +607,66 @@ function dividiVecchio(testo) {
 
     /* ------------------------------------------------ le condizioni  */
     const sc = r.condizioni_scelte || {};
-    let cond = listaVoci((sc.note || []).concat(sc.sempre || []));
-    if (sc.chiuso_perche) cond += "<p><b>Sentiero chiuso:</b> " + esc(sc.chiuso_perche) + "</p>";
-    if (sc.valanghe)      cond += "<p><b>Valanghe o frane:</b> " + esc(sc.valanghe) + "</p>";
-    if (sc.cornicioni)    cond += "<p><b>Cornicioni:</b> " + esc(sc.cornicioni) + "</p>";
-    if (sc.acqua)         cond += "<p><b>Fonti che erogano acqua:</b> " + esc(sc.acqua) + "</p>";
-    if (r.note_condizioni) cond += "<p><b>Parcheggio:</b> " + esc(r.note_condizioni) + "</p>";
+
+    /*  OGNI CONDIZIONE E' UN PEZZO SUO: il tic con il nome, e sotto
+        la spiegazione di chi l'ha trovata.  Cosi' si legge "Sentiero
+        chiuso" e subito dopo il perche', senza saltare piu' in basso.  */
+    const SPIGA = {
+      "chiuso_perche": "Sentiero chiuso",
+      "valanghe":      "Valanghe o frane sul percorso",
+      "cornicioni":    "Cornicioni di neve",
+      "acqua":         "Fonti che erogano acqua"
+    };
+
+    const vociCond = [];
+    const viste = new Set();
+
+    /*  quello che si e' spuntato nel diario, con il testo accanto  */
+    (sc.note || []).concat(sc.sempre || []).forEach(v => {
+      const k = String(v).toLowerCase();
+      if (viste.has(k)) return;
+      viste.add(k);
+
+      /*  il tic e' una voce spuntata: si cerca la spiegazione che le
+          corrisponde, se c'e'  */
+      let spiega = null;
+      Object.keys(SPIGA).forEach(chiave => {
+        if (spiega || !sc[chiave]) return;
+        if (etichetta(v).toLowerCase() === SPIGA[chiave].toLowerCase()) spiega = sc[chiave];
+      });
+
+      vociCond.push({ tic: etichetta(v), spiega: spiega });
+    });
+
+    /*  le spiegazioni senza il loro tic (capita con le relazioni
+        vecchie): si mostrano lo stesso, con il loro nome  */
+    Object.keys(SPIGA).forEach(chiave => {
+      if (!sc[chiave]) return;
+      const k = SPIGA[chiave].toLowerCase();
+      if ([...viste].some(x => x === k)) return;
+      if (vociCond.some(v => v.spiega === sc[chiave])) return;
+      viste.add(k);
+      vociCond.push({ tic: SPIGA[chiave], spiega: sc[chiave] });
+    });
+
+    let cond = "";
+    if (vociCond.length) {
+      cond = "<ul class='voci condizioni'>" + vociCond.map(v =>
+        "<li><b class='tic-nome'>" + esc(v.tic) + "</b>" +
+        (v.spiega ? "<span class='spiega'>" + esc(v.spiega) + "</span>" : "") +
+        "</li>").join("") + "</ul>";
+    }
+
+    /*  il parcheggio: e' una nota a se', non una spunta  */
+    if (r.note_condizioni) {
+      cond += "<ul class='voci condizioni'><li><b class='tic-nome'>Parcheggio</b>" +
+        "<span class='spiega'>" + esc(r.note_condizioni) + "</span></li></ul>";
+    }
+
+    /*  le note delle relazioni vecchie  */
     if (vecchioDiviso && vecchioDiviso.note.length)
       cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+
     if (cond) h += "<section class='blocco'><h2>Condizioni trovate</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
