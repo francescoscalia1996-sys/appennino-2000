@@ -1006,7 +1006,7 @@ async function segnalaCommento(id) {
         l'autore della relazione: l'autore risponde.  Si corregge entro
         15 minuti (lo decide il database).  Si segnala con un tasto.
         ================================================================ */
-    await caricaCommenti(r, io ? { id: io } : null);
+    await caricaCommenti(r, null);
 
     /*  ================================================================
         LA MATITA: SOLO SULLE PROPRIE RELAZIONI
