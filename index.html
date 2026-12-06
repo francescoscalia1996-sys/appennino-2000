@@ -195,7 +195,14 @@
                  box-shadow:0 1px 3px rgba(40,40,30,.04); }
   .stat-titolo { margin:0 0 .9rem; font-size:.82rem; letter-spacing:.09em; text-transform:uppercase;
                  color:#8a8578; font-weight:600; border:0; padding:0; }
-  .stat-griglia { display:grid; grid-template-columns:repeat(4,1fr); gap:.65rem; }
+  /*  LE SEI CASELLE IN UNA RIGA SOLA.
+      Erano a quattro colonne, quindi la quinta e la sesta andavano a
+      capo. Adesso sono sei, strette quanto serve.  */
+  .stat-griglia { display:grid; grid-template-columns:repeat(6,1fr); gap:.5rem; }
+  .stat-card { padding:.8rem .35rem .7rem; }
+  .stat-num { font-size:1.7rem; }
+  .stat-lab { font-size:.78rem; }
+  .stat-sub { font-size:.68rem; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
@@ -207,9 +214,14 @@
   .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
                       padding:.5rem 1.05rem; font-size:.98rem; color:#55524a; }
   .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; font-weight:700; font-size:1.05rem; }
+  /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
   @media (max-width:640px) {
+    .stat-griglia { grid-template-columns:repeat(3,1fr); }
+    .stat-num { font-size:1.55rem; }
+    .stat-card { padding:.7rem .25rem .6rem; }
+  }
+  @media (max-width:400px) {
     .stat-griglia { grid-template-columns:repeat(2,1fr); }
-    .stat-num { font-size:1.8rem; }
   }
 
   /* ------------------------------------------------------------------ elenco */
@@ -274,6 +286,24 @@
                   padding:.5rem 1rem; box-shadow:0 1px 2px rgba(60,40,20,.06); }
   .legenda i { width:18px; height:18px; border-radius:5px; display:inline-block; flex:none; }
   .leg-bianca i { background:#fff; border:1px solid #cfcabd; }
+
+  /*  IL PALLINO VERDE: "le cime che mancano a entrambi"  */
+  .pallino-ok { display:inline-block; width:.62rem; height:.62rem; border-radius:50%;
+    background:#5fae5f; border:1px solid #3f7a3f; margin-right:.45rem;
+    vertical-align:middle; }
+
+  /*  LE CATENE DEL CONFRONTO: il titolo si tocca e l'elenco si chiude  */
+  .catena-comuni { margin:.55rem 0 .2rem; }
+  .riga-catena-comuni { display:flex; align-items:baseline; gap:.4rem;
+    margin:0; padding:.35rem .4rem; font-size:.9rem; color:#4a3524;
+    background:#faf6f0; border:1px solid #e6dfd2; border-radius:9px;
+    cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .riga-catena-comuni:hover { background:#f3ece1; }
+  .riga-catena-comuni .freccia-c { display:inline-block; font-size:.8rem;
+    color:#7a5230; transition:transform .18s ease; }
+  .catena-comuni.chiusa .riga-catena-comuni .freccia-c { transform:rotate(-90deg); }
+  .catena-comuni.chiusa .corpo-comuni { display:none; }
+  .corpo-comuni { padding:.2rem 0 0 .2rem; }
   .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
           display:flex; align-items:center; justify-content:center; padding:1rem; }
   .finestra { background:#fff; border-radius:14px; padding:1.1rem 1.2rem 1rem;
@@ -3682,27 +3712,36 @@ async function mostraConfronto(u) {
         const r = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: u.soprannome });
         const comuni = (r.error ? [] : (r.data || []));
         if (comuni.length) {
+          /*  si raggruppa per catena montuosa  */
           const perCatena = new Map();
           comuni.forEach(c => {
             const cat = c.gruppo || "Altre cime";
             if (!perCatena.has(cat)) perCatena.set(cat, []);
             perCatena.get(cat).push(c);
           });
+          /*  LE CATENE IN ORDINE ALFABETICO, come nel profilo pubblico  */
           const catene = [...perCatena.keys()].sort((x, y) => {
-            const mx = Math.max(...perCatena.get(x).map(c => c.quota || 0));
-            const my = Math.max(...perCatena.get(y).map(c => c.quota || 0));
-            return my - mx;
+            const xa = (x === "Altre cime"), ya = (y === "Altre cime");
+            if (xa !== ya) return xa ? 1 : -1;
+            return x.localeCompare(y, "it", { sensitivity: "base" });
           });
-          comuniHTML = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>Cime restanti ad entrambi (" +
+          comuniHTML = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>" +
+            "<span class='pallino-ok'></span>Cime restanti in comune (" +
             comuni.length + ")</h4>";
+          /*  OGNI CATENA SI CHIUDE E SI RIAPRE TOCCANDO IL SUO TITOLO:
+              cosi' l'elenco non diventa lunghissimo.  */
           catene.forEach(cat => {
             const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
-            comuniHTML += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
-                          " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+            comuniHTML += "<div class='catena-comuni'>" +
+              "<h4 class='riga-catena-comuni' role='button' tabindex='0' aria-expanded='true'>" +
+              "<span class='freccia-c'>&#9662;</span>" + esc(cat) +
+              " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>" +
+              "<div class='corpo-comuni'>";
             cime.forEach(c => {
               comuniHTML += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
                             esc(c.nome) + "</div>";
             });
+            comuniHTML += "</div></div>";
           });
         }
       }
@@ -3718,7 +3757,7 @@ async function mostraConfronto(u) {
 
     box.innerHTML =
       "<h3>" + esc(nomeIntero) + "</h3>" +
-      "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
+      "<div class='riga-confronto' style='border:0; color:#8a8578;font-size:.8rem'>" +
         "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
         "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
         "<span class='cifra mia' style='color:#8a8578'>tu</span></div>" +
