@@ -604,7 +604,11 @@
   .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
     font-weight:600; color:#4a3524; padding:.35rem .5rem; border:1px solid #ddd6c8;
     border-radius:8px; background:#fff; }
-  .stat-campo input[type="text"], .stat-campo select { width:100%; margin:0; }
+  /*  la larghezza piena vale per i campi SEMPLICI della sezione.
+      Dentro le righe con l'unita' di misura no: li' il campo prende lo
+      spazio libero e la tendina resta accanto, visibile.  */
+  .stat-campo > input[type="text"], .stat-campo > select { width:100%; margin:0; }
+  .stat-campo .stat-con-unita select { width:auto; }
   .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
     border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
   .stat-campo select:focus { outline:none; border-color:var(--verde);
