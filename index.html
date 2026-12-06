@@ -1416,8 +1416,8 @@
   <div class="scelte-condizioni" id="d-statistiche">
     <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
       <span class="stat-con-unita"><input type="text" id="d-km" placeholder="Per esempio: 12,5"><span class="unita">km</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
-      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Per esempio: 1200, 1300"><span class="unita">m (D+, D&#8722;)</span></span></label>
+    <label class="stat-campo"><span class="stat-nome">Dislivello (D+, D&#8722;)</span>
+      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Prima D+ poi D&#8722;, es. 1332, 1222"><span class="unita">m</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
       <select id="d-tipo-percorso">
         <option value="">&#8212; scegli &#8212;</option>
@@ -2403,7 +2403,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   /* i numeri dell'uscita */
   riga.statistiche = {
     km: testo_uno("d-km"),
-    dislivello: testo_uno("d-dislivello"),
+    dislivello: normalizzaDislivello(testo_uno("d-dislivello")),
     tipo_percorso: testo_uno("d-tipo-percorso"),
     esposizione: testo_uno("d-esposizione"),
     versante: testo_uno("d-versante"),
@@ -3040,7 +3040,7 @@ function condizioniDalDiario() {
   /*  LE STATISTICHE DEL PERCORSO */
   const stat = [
     ["d-km",            "chilometri"],
-    ["d-dislivello",    "dislivello positivo"],
+    ["d-dislivello",    "dislivello (D+, D-)"],
     ["d-tipo-percorso", "tipo di percorso"],
     ["d-esposizione",   "esposizione"],
     ["d-versante",      "versante"],
@@ -3102,6 +3102,20 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
 /* salva con quello che c'e' nel modulo */
 /*  c'e' qualcosa di scritto nel diario? Serve per le conferme:
     se non c'e' niente, non si disturba con le domande.  */
+/*  IL DISLIVELLO: due numeri, il primo in salita (D+) e il secondo in
+    discesa (D-).  Chi scrive li separa con una virgola, una barra o un
+    trattino, e ognuno puo' avere dietro la sua unita' ("1332 m, 1222 m").
+    Qui si tolgono le unita' e si tiene la forma "1332, 1222", che e'
+    quella che legge la pagina della relazione.                        */
+function normalizzaDislivello(testo) {
+  const t = String(testo || "").replace(/\s*m\b/gi, " ").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const n = t.match(/\d+(?:[.,]\d+)?/g) || [];
+  if (!n.length) return t;
+  if (n.length === 1) return n[0];
+  return n[0] + ", " + n[1];
+}
+
 function haQualcosaNelDiario() {
   const campo = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
   const testi = [
@@ -4029,6 +4043,7 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

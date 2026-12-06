@@ -308,12 +308,44 @@ function listaVoci(voci) {
     voci.map(v => "<li>" + esc(etichetta(v)) + "</li>").join("") + "</ul>";
 }
 
+/*  IL DISLIVELLO: sono due numeri, il primo in salita (D+), il secondo
+    in discesa (D-).  Ognuno con la sua unita' di misura, e ognuno con la
+    sua sigla, cosi' si capisce quale e' quale.
+    Il dato puo' arrivare come "1332, 1222" oppure come oggetto
+    {positivo: 1332, negativo: 1222}.                                  */
+function dislivello(dato) {
+  if (dato === null || dato === undefined || dato === "") return [];
+  let su = null, giu = null;
+
+  if (typeof dato === "object") {
+    su  = dato.positivo != null ? dato.positivo
+        : dato.plus     != null ? dato.plus
+        : dato.salita   != null ? dato.salita   : null;
+    giu = dato.negativo != null ? dato.negativo
+        : dato.minus    != null ? dato.minus
+        : dato.discesa  != null ? dato.discesa  : null;
+  } else {
+    const n = (String(dato).match(/\d+/g) || []).map(Number);
+    su  = n.length ? n[0] : null;
+    giu = n.length > 1 ? n[1] : null;
+  }
+
+  const fuori = [];
+  if (su  !== null && su  !== "") fuori.push(["Dislivello positivo (D+)", numerico(su) + " m"]);
+  if (giu !== null && giu !== "") fuori.push(["Dislivello negativo (D\u2212)", numerico(giu) + " m"]);
+  if (!fuori.length) fuori.push(["Dislivello", String(dato) + " m"]);
+  return fuori;
+}
+
+/*  un numero come lo scrive un escursionista: 1332 -> "1332"  */
+function numerico(v) { return String(v).trim().replace(/\s*m$/i, ""); }
+
 /*  I NUMERI: in caselle  */
 function numeri(stat) {
   if (!stat) return "";
   const coppie = [
     ["Chilometri", stat.km ? stat.km + " km" : null],
-    ["Dislivello", stat.dislivello ? stat.dislivello + " m" : null],
+    ...dislivello(stat.dislivello),
     ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null],
     ["Tipo di percorso", stat.tipo_percorso],
     ["Esposizione della via", stat.esposizione],
@@ -793,6 +825,7 @@ function dividiVecchio(testo) {
   }
 }());
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
