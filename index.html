@@ -1002,7 +1002,7 @@
       <div class="stat-card">
         <div class="stat-num" id="s-mancanti">0</div>
         <div class="stat-lab">Restanti</div>
-        <div class="stat-sub">su 264</div>
+        <div class="stat-sub" id="s-mancanti-sub">su 264</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-232">0</div>
@@ -3313,17 +3313,25 @@ function render() {
   const fatteViet = CIME.filter(c => c.s === "vietate" && spunte.has(c.id)).length;
   const fatteInv  = [...spunte.values()].filter(s => s.invernale).length;
 
-  $("s-fatte").textContent = fatte;
-  $("s-fatte-sub").textContent = "su " + TOT;
-  $("s-232").textContent = fatteNormale;
-  $("s-232-sub").textContent = "su " + N_NORMALE;
-  $("s-mancanti").textContent = TOT - fatte;
-  $("s-mancanti-sub").textContent = "su " + TOT;
-  $("s-alp").textContent = fatteAlp + " / " + N_ALP;
-  $("s-viet").textContent = fatteViet + " / " + N_VIET;
-  $("s-inv").textContent = fatteInv;
+  /*  LE SCRITTURE SONO A PROVA DI ID MANCANTE.
+      Se un elemento non c'e', si salta: cosi' un id sbagliato non
+      ferma piu' tutta la pagina, come e' successo.  */
+  const metti = (id, testo) => {
+    const e = document.getElementById(id);
+    if (e) e.textContent = testo;
+  };
+
+  metti("s-fatte", fatte);
+  metti("s-fatte-sub", "su " + TOT);
+  metti("s-232", fatteNormale);
+  metti("s-232-sub", "su " + N_NORMALE);
+  metti("s-mancanti", TOT - fatte);
+  metti("s-mancanti-sub", "su " + TOT);
+  metti("s-alp", fatteAlp + " / " + N_ALP);
+  metti("s-viet", fatteViet + " / " + N_VIET);
+  metti("s-inv", fatteInv);
   const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
-  $("s-trail").textContent = fatteTrail;
+  metti("s-trail", fatteTrail);
 
   /* tabella per catena montuosa */
   let html = '<table>' +
