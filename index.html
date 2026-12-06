@@ -2402,13 +2402,14 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   const uno = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
   const testo_uno = (id) => uno(id) || null;
 
-  /*  il nome della via: si mette in cima alla relazione, cosi' si legge
-      subito quale via hai percorso  */
+  /*  IL RACCONTO E IL NOME DELLA VIA RESTANO SEPARATI.
+      Prima si mettevano insieme in un unico campo, e se nel campo
+      del nome finiva altro testo, il risultato era un miscuglio.
+      Adesso "relazione" contiene solo il racconto, "nome_via" solo
+      il nome: la pagina della relazione li mostra ognuno al suo posto.  */
   const nomeVia = uno("d-nome-via");
-  riga.relazione  = nomeVia
-    ? (nomeVia + (testo_uno("d-relazione") ? " — " + uno("d-relazione") : ""))
-    : testo_uno("d-relazione");
-  riga.nome_via = nomeVia || null;
+  riga.nome_via  = nomeVia || null;
+  riga.relazione = testo_uno("d-relazione");
 
 
   riga.note_condizioni = testo_uno("d-parcheggio");
