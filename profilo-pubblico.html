@@ -155,18 +155,11 @@
   .elenco-amici .uno-amico:last-child { border-bottom:0; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
-  /*  LA RIGA DEL NOME: nome a sinistra, pulsanti di amicizia a destra.
-      Il nome prende lo spazio che serve e puo' accorciarsi; i pulsanti
-      restano di fianco, non vanno a capo sotto.  */
-  .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:nowrap; }
-  .nome-riga h1 { margin:0; flex:1 1 auto; min-width:0; }
-  .nome-riga button.amici { flex:0 0 auto; }
-  /*  sul telefono stretto: il nome puo' andare a capo, i pulsanti no  */
-  @media (max-width:420px) {
-    .nome-riga { flex-wrap:wrap; }
-    .nome-riga h1 { flex:1 1 100%; }
-    .nome-riga button.amici { flex:1 1 auto; justify-content:center; }
-  }
+  /*  LA RIGA DEL NOME, come era prima: se lo spazio non basta,
+      quello che c'e' dopo va a capo. Con "nowrap" i pulsanti uscivano
+      dallo schermo e non si vedevano piu'.  */
+  .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+  .nome-riga h1 { margin:0; }
   /* i pulsanti di fianco al nome: Amici (sulla mia pagina) o Aggiungi (su quella di un altro) */
   button.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
                  padding:.35rem .8rem; font-family:inherit; font-size:.85rem; font-weight:600;
