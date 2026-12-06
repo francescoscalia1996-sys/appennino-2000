@@ -691,15 +691,36 @@ function dividiVecchio(testo) {
         niente di quello che hanno scritto gli altri.
         ================================================================ */
     const btnMod = document.getElementById("btn-modifica");
+    const io = sess.session.user.id;
+
+    /*  IL MIO SOPRANNOME  */
     let mioSop = null;
     try {
       const { data: mio } = await DB.from("profili")
-        .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+        .select("soprannome").eq("id", io).maybeSingle();
       mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
     } catch (e) { mioSop = null; }
 
-    const autore = ((r.soprannome || "") + "").trim().toLowerCase();
-    const mia = !!(btnMod && mioSop && autore && mioSop === autore);
+    /*  DI CHI E' QUESTA RELAZIONE.
+        Si prova prima con l'identificativo dell'autore: e' il dato
+        piu' sicuro, non dipende da maiuscole, spazi o soprannomi
+        scritti in modo diverso.  Se la funzione non lo restituisce,
+        si ripiega sul soprannome.  Nel dubbio NON e' mia.  */
+    const autoreId = (r.user_id != null) ? String(r.user_id)
+                   : (r.autore_id != null) ? String(r.autore_id) : null;
+
+    const autoreSop = ((r.soprannome || "") + "").trim().toLowerCase();
+
+    let mia = false;
+    if (autoreId !== null) {
+      mia = (autoreId === String(io));
+    } else if (mioSop && autoreSop) {
+      mia = (mioSop === autoreSop);
+    }
+
+    /*  se l'identificativo dice che non e' mia, non c'e' soprannome
+        che tenga: i pulsanti restano nascosti  */
+    if (autoreId !== null && autoreId !== String(io)) mia = false;
 
     if (mia) {
       btnMod.classList.remove("nascosto");
