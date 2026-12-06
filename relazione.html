@@ -120,6 +120,47 @@
     color:#4c7a3f; font-weight:700; font-size:.95rem; }
   ul.voci li .dopo { color:var(--tenue); }
 
+  /* ------------------------------------------------ i commenti */
+  .caricando-commenti { color:#8a8578; font-size:.92rem; margin:.2rem 0 0; }
+  .commento { border-top:1px solid #f4f1ea; padding:.75rem 0 .2rem; }
+  .commento:first-child { border-top:0; padding-top:.2rem; }
+  .commento .chi { font-size:.86rem; font-weight:700; color:var(--verde);
+    display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; }
+  .commento .chi .quando { font-weight:400; color:var(--tenue); font-size:.8rem; }
+  .commento .detto { font-size:.95rem; line-height:1.6; color:#2e2b26;
+    margin:.25rem 0 0; white-space:pre-wrap; }
+  .commento .risposta { margin:.5rem 0 0 .9rem; padding-left:.8rem;
+    border-left:3px solid #ece5d9; }
+  .commento .azioni { display:flex; gap:.6rem; flex-wrap:wrap; margin:.35rem 0 0; }
+  .commento .azioni button { font:inherit; font-size:.8rem; font-weight:600;
+    cursor:pointer; padding:.2rem .5rem; border-radius:12px; color:#6a6459;
+    background:none; border:1px solid #e6dfd2; }
+  .commento .azioni button:hover { background:#f3ece1; }
+  .commento .corretto { font-size:.76rem; color:#9a9388; }
+  .commento.segnalato .detto { opacity:.6; }
+
+  /*  il campo per scrivere un commento  */
+  .scrivi-commento { margin:.9rem 0 0; }
+  .scrivi-commento textarea { width:100%; box-sizing:border-box; font:inherit;
+    font-size:.95rem; line-height:1.5; padding:.6rem .7rem; border-radius:10px;
+    border:1px solid #d8c7ab; background:#fffdf8; color:#2b2b28; min-height:3.2rem;
+    resize:vertical; font-family:inherit; }
+  .scrivi-commento textarea:focus { outline:none; border-color:#7a5230;
+    box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  .scrivi-commento .riga { display:flex; gap:.6rem; align-items:center;
+    flex-wrap:wrap; margin:.5rem 0 0; }
+  .scrivi-commento button { font:inherit; font-size:.9rem; font-weight:600;
+    cursor:pointer; padding:.5rem 1.1rem; border-radius:20px; color:#fff;
+    border:1px solid #4c7a3f;
+    background:linear-gradient(180deg,#5f9450 0%,#4c7a3f 54%,#3d6333 100%); }
+  .scrivi-commento button:hover { filter:brightness(1.05); }
+  .scrivi-commento .esito { font-size:.86rem; font-weight:600; }
+  .scrivi-commento .esito.ok { color:#2f6b3c; }
+  .scrivi-commento .esito.errore { color:#a33; }
+  .avviso-commenti { font-size:.88rem; color:#7a6a52; background:#faf8f4;
+    border:1px dashed #e2d6c0; border-radius:10px; padding:.6rem .75rem;
+    margin:.6rem 0 0; line-height:1.5; }
+
   /*  LE CONDIZIONI: il nome con il tic, e sotto la spiegazione di chi
       l'ha trovata.  Stanno nello stesso riquadro, cosi' si legge tutto
       di seguito senza andare a cercare piu' in basso.  */
@@ -525,6 +566,8 @@ function dividiVecchio(testo) {
     const { data, error } = await DB.rpc("relazione_cima", { p_cima: CIMA });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
+    /*  la si tiene da parte: serve ai commenti per ricaricarsi  */
+    window.__RELAZIONE__ = r;
     nascondiAttesa();
     if (!r) {
       foglio.innerHTML = "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione per questa cima: " +
@@ -680,9 +723,290 @@ function dividiVecchio(testo) {
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
 
+    /*  ================================================================
+    I COMMENTI ALLA RELAZIONE
+    Si leggono dalla tabella "commenti", solo da utenti collegati.
+    Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
+    risponde.  Si corregge entro 15 minuti, e lo decide il database.
+    ================================================================ */
+const MINUTI_CORREZIONE = 15;
+
+function escLungo(s) {
+  return esc(s).replace(/\n/g, "<br>");
+}
+
+function minutiDa(quando) {
+  if (!quando) return 99999;
+  return (Date.now() - new Date(quando).getTime()) / 60000;
+}
+
+function daQuanto(v) {
+  const m = minutiDa(v);
+  if (m < 1) return "adesso";
+  if (m < 60) {
+    const n = Math.round(m);
+    return n + (n === 1 ? " minuto fa" : " minuti fa");
+  }
+  const ore = m / 60;
+  if (ore < 24) {
+    const n = Math.round(ore);
+    return n + (n === 1 ? " ora fa" : " ore fa");
+  }
+  const gg = ore / 24;
+  if (gg < 30) {
+    const n = Math.round(gg);
+    return n + (n === 1 ? " giorno fa" : " giorni fa");
+  }
+  return dataIT(v);
+}
+
+function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+  if (mio)
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  if (ctx.sonoAutore && !c.risposta_a)
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+  if (!mio)
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
+      "' data-commento='" + c.id + "'>" +
+      "<div class='chi'>" + esc(c.chi) +
+        " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
+        (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
+        (corretto ? " " + corretto : "") +
+      "</div>" +
+      "<p class='detto'>" + escLungo(c.testo) + "</p>" +
+      (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
+    "</div>";
+}
+
+let COMMENTI_RIGHE = [];
+
+async function caricaCommenti(r, sessione) {
+  const elenco = document.getElementById("commenti-elenco");
+  const scrivi = document.getElementById("commenti-scrivi");
+  if (!elenco) return;
+
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) {
+      elenco.innerHTML = "<p class='avviso-commenti'>Per leggere i commenti " +
+        "devi essere collegato.</p>";
+      if (scrivi) scrivi.innerHTML = "";
+      return;
+    }
+
+    let mioNome = "tu";
+    try {
+      const { data: mp } = await DB.from("profili")
+        .select("soprannome, nome, cognome").eq("id", io).maybeSingle();
+      if (mp) mioNome = [mp.nome, mp.cognome].filter(Boolean).join(" ") ||
+        ("@" + (mp.soprannome || ""));
+    } catch (e) { /* resta "tu" */ }
+
+    const sonoAutore = !!(r && r.user_id && String(r.user_id) === String(io));
+
+    const { data, error } = await DB.from("commenti")
+      .select("id, cima_id, user_id, testo, creato_il, modificato_il, risposta_a, segnalato")
+      .eq("cima_id", CIMA)
+      .order("creato_il", { ascending: true });
+    if (error) throw error;
+
+    const chi = {};
+    const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
+    if (ids.length) {
+      try {
+        const { data: prof } = await DB.from("profili")
+          .select("id, soprannome, nome, cognome").in("id", ids);
+        (prof || []).forEach(p => {
+          chi[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
+            ("@" + (p.soprannome || ""));
+        });
+      } catch (e) { /* senza nomi */ }
+    }
+
+    (data || []).forEach(c => {
+      c.chi = chi[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
+    });
+
+    COMMENTI_RIGHE = data || [];
+    const ctx = { io: io, sonoAutore: sonoAutore };
+
+    const radici = (data || []).filter(c => !c.risposta_a);
+    const risposte = (data || []).filter(c => c.risposta_a);
+
+    if (!radici.length && !risposte.length) {
+      elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
+        "commento. " + (sonoAutore
+          ? "Chi legge la tua relazione puo' scriverne uno."
+          : "Scrivi tu il primo: puo' servire a chi viene dopo.") + "</p>";
+    } else {
+      elenco.innerHTML = radici.map(c => {
+        const sue = risposte.filter(x => x.risposta_a === c.id);
+        if (!sue.length) return schedaCommento(c, ctx);
+        return schedaCommento(c, ctx) +
+          "<div class='risposta'>" + sue.map(x => schedaCommento(x, ctx)).join("") + "</div>";
+      }).join("");
+    }
+
+    if (scrivi) {
+      if (sonoAutore) {
+        scrivi.innerHTML = "<p class='avviso-commenti'>Questa relazione e' tua: " +
+          "puoi rispondere ai commenti con il pulsante <b>Rispondi</b>.</p>";
+      } else {
+        scrivi.innerHTML =
+          "<div class='scrivi-commento'>" +
+            "<textarea id='nuovo-commento' maxlength='2000' " +
+              "placeholder='Scrivi qualcosa: com&#8217;era il sentiero, cosa hai trovato, un consiglio per chi viene dopo...'></textarea>" +
+            "<div class='riga'>" +
+              "<button type='button' id='invia-commento'>Pubblica il commento</button>" +
+              "<span class='esito' id='esito-commento'></span>" +
+            "</div>" +
+          "</div>";
+        document.getElementById("invia-commento").onclick = () => scriviCommento(io);
+      }
+    }
+
+    elenco.querySelectorAll("[data-fai]").forEach(b => {
+      b.onclick = () => {
+        const id = Number(b.dataset.id);
+        const che = b.dataset.fai;
+        const riga = (data || []).find(x => x.id === id) || {};
+        if (che === "correggi") correggiCommento(id, riga.testo);
+        if (che === "cancella") cancellaCommento(id);
+        if (che === "segnala")  segnalaCommento(id);
+        if (che === "rispondi") rispondiCommento(id, io);
+      };
+    });
+
+    async function rispondiCommento(idPadre, io2) {
+      const gia = elenco.querySelector("#risposta-a-" + idPadre);
+      if (gia) { gia.remove(); return; }
+      const box = document.createElement("div");
+      box.className = "scrivi-commento";
+      box.id = "risposta-a-" + idPadre;
+      box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
+        "<div class='riga'><button type='button'>Invia la risposta</button>" +
+        "<span class='esito'></span></div>";
+      const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
+      if (dove) dove.appendChild(box); else elenco.appendChild(box);
+
+      box.querySelector("button").onclick = async () => {
+        const t = box.querySelector("textarea").value.trim();
+        const esito = box.querySelector(".esito");
+        if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+        const { error } = await DB.from("commenti").insert({
+          cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre
+        });
+        if (error) {
+          esito.className = "esito errore";
+          esito.textContent = "Non salvato: " + error.message;
+          return;
+        }
+        ricaricaCommenti();
+      };
+    }
+
+  } catch (e) {
+    elenco.innerHTML = "<p class='avviso-commenti'>Non riesco a leggere i commenti: " +
+      esc(e.message || e) + "</p>";
+  }
+}
+
+/*  ricarica solo i commenti, senza rifare tutta la pagina  */
+function ricaricaCommenti() {
+  var r = window.__RELAZIONE__ || null;
+  caricaCommenti(r, null);
+}
+
+async function scriviCommento(io) {
+  const campo = document.getElementById("nuovo-commento");
+  const esito = document.getElementById("esito-commento");
+  const testo = (campo && campo.value || "").trim();
+  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+
+  const { error } = await DB.from("commenti")
+    .insert({ cima_id: CIMA, user_id: io, testo: testo });
+  if (error) {
+    esito.className = "esito errore";
+    esito.textContent = "Non pubblicato: " + error.message;
+    return;
+  }
+  esito.className = "esito ok";
+  esito.textContent = "Pubblicato.";
+  campo.value = "";
+  ricaricaCommenti();
+}
+
+async function correggiCommento(id, vecchioTesto) {
+  const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
+    vecchioTesto || "");
+  if (nuovo === null) return;
+  const testo = nuovo.trim();
+  if (!testo) { alert("Il commento non puo' restare vuoto."); return; }
+
+  const { error } = await DB.from("commenti")
+    .update({ testo: testo, modificato_il: new Date().toISOString() })
+    .eq("id", id);
+  if (error) {
+    alert("Non riesco a correggere: sono passati piu' di 15 minuti, " +
+      "oppure il commento non e' tuo.\n\n" + error.message);
+    return;
+  }
+  ricaricaCommenti();
+}
+
+async function cancellaCommento(id) {
+  if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
+  const { error } = await DB.from("commenti").delete().eq("id", id);
+  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
+  ricaricaCommenti();
+}
+
+async function segnalaCommento(id) {
+  if (!confirm("Vuoi segnalare questo commento?\n\n" +
+      "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
+  const { error } = await DB.from("commenti")
+    .update({ segnalato: true, segnalato_il: new Date().toISOString() })
+    .eq("id", id);
+  if (error) { alert("Non riesco a segnalare: " + error.message); return; }
+  alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
+  ricaricaCommenti();
+}
+
+/*  ================================================================
+    IL DISEGNO DI UNA RELAZIONE
+    ================================================================ */
+
+/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
+        a parte.  Qui si mette solo il loro posto.  */
+    h += "<section class='blocco' id='blocco-commenti'>" +
+         "<h2>Commenti</h2>" +
+         "<div id='commenti-elenco'><p class='caricando-commenti'>" +
+         "Carico i commenti&#8230;</p></div>" +
+         "<div id='commenti-scrivi'></div>" +
+         "</section>";
+
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
     nascondiAttesa();
+
+    /*  ================================================================
+        I COMMENTI
+        Si leggono dalla tabella "commenti".  Si scrive solo se NON sei
+        l'autore della relazione: l'autore risponde.  Si corregge entro
+        15 minuti (lo decide il database).  Si segnala con un tasto.
+        ================================================================ */
+    await caricaCommenti(r, io ? { id: io } : null);
 
     /*  ================================================================
         LA MATITA: SOLO SULLE PROPRIE RELAZIONI
@@ -1133,7 +1457,6 @@ function dividiVecchio(testo) {
   }
 }());
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
