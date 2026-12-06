@@ -592,6 +592,11 @@
   /*  IL CAMPO CON L'UNITA' DI MISURA ACCANTO: si scrive solo il numero,
       l'unita' la mette il sito da solo e resta li' ferma.  */
   .stat-con-unita { display:flex; align-items:center; gap:.45rem; }
+  /*  IL TEMPO DI PERCORRENZA: meta' riga al numero, meta' alla tendina.
+      Cosi' il campo e' comodo da toccare e la tendina resta accanto,
+      visibile per intero.  */
+  .stat-con-unita.due-meta > input { flex:1 1 50%; width:50%; }
+  .stat-con-unita.due-meta > .unita-select { flex:1 1 50%; width:50%; }
   /*  LA LARGHEZZA VALE PER TUTTI I CAMPI, numerici compresi.
       Il campo prende lo spazio LIBERO della riga e puo' stringersi,
       cosi' la tendina accanto resta visibile: prima prendeva tutta la
@@ -933,7 +938,7 @@
   <!-- le condizioni delle cime, segnalate dagli utenti -->
   <section class="condizioni" id="condizioni">
     <div class="condizioni-testa">
-      <h2 class="condizioni-titolo">Ultime condizioni sulle cime</h2>
+      <h2 class="condizioni-titolo">Uscite recenti e condizioni attuali</h2>
       <a class="condizioni-altro" href="./condizioni-cime.html">Vedi altro &#8594;</a>
     </div>
     <div id="condizioni-elenco"></div>
@@ -1403,7 +1408,7 @@
       <input type="text" id="d-versante" placeholder="Per esempio: versante nord">
       <span class="stat-spiega">Da quale lato si sale: per esempio dal Teramano o da Campo Imperatore.</span></label>
     <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
-      <span class="stat-con-unita">
+      <span class="stat-con-unita due-meta">
         <input type="number" id="d-tempo" inputmode="numeric" min="0" step="1"
                autocomplete="off" placeholder="Per esempio: 6">
         <select id="d-tempo-unita" class="unita-select">
