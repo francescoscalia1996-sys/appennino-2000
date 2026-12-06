@@ -1466,8 +1466,10 @@
   <div class="scelte-condizioni" id="d-statistiche">
     <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
       <span class="stat-con-unita"><input type="text" id="d-km" placeholder="Per esempio: 12,5"><span class="unita">km</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
-      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Per esempio: 1200, 1300"><span class="unita">m (D+, D&#8722;)</span></span></label>
+    <label class="stat-campo"><span class="stat-nome">Dislivello positivo (D+)</span>
+      <span class="stat-con-unita"><input type="text" id="d-dislivello-piu" placeholder="Per esempio: 1200"><span class="unita">m</span></span></label>
+    <label class="stat-campo"><span class="stat-nome">Dislivello negativo (D&#8722;)</span>
+      <span class="stat-con-unita"><input type="text" id="d-dislivello-meno" placeholder="Per esempio: 1300"><span class="unita">m</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
       <select id="d-tipo-percorso">
         <option value="">&#8212; scegli &#8212;</option>
@@ -2456,7 +2458,9 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   /* i numeri dell'uscita */
   riga.statistiche = {
     km: testo_uno("d-km"),
-    dislivello: testo_uno("d-dislivello"),
+    dislivello: (testo_uno("d-dislivello-piu") || testo_uno("d-dislivello-meno"))
+      ? [testo_uno("d-dislivello-piu") || "0", testo_uno("d-dislivello-meno") || "0"].join(", ")
+      : null,
     tipo_percorso: testo_uno("d-tipo-percorso"),
     esposizione: testo_uno("d-esposizione"),
     versante: testo_uno("d-versante"),
@@ -3123,7 +3127,8 @@ function condizioniDalDiario() {
   /*  LE STATISTICHE DEL PERCORSO */
   const stat = [
     ["d-km",            "chilometri"],
-    ["d-dislivello",    "dislivello positivo"],
+    ["d-dislivello-piu",  "dislivello positivo (D+)"],
+    ["d-dislivello-meno", "dislivello negativo (D-)"],
     ["d-tipo-percorso", "tipo di percorso"],
     ["d-esposizione",   "esposizione"],
     ["d-versante",      "versante"],
@@ -3192,7 +3197,8 @@ function haQualcosaNelDiario() {
     "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
     "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
     "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
-    "d-avv-neve-testo", "d-parcheggio", "d-km", "d-dislivello",
+    "d-avv-neve-testo", "d-parcheggio", "d-km",
+    "d-dislivello-piu", "d-dislivello-meno",
     "d-tipo-percorso", "d-esposizione", "d-versante", "d-tempo",
     "d-difficolta", "d-quota-partenza", "d-gpx", "d-gpx-nome"
   ].some(id => campo(id) !== "");
@@ -3229,7 +3235,8 @@ $("d-salva").onclick = () => {
     "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
     "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
     "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
-    "d-avv-neve-testo", "d-parcheggio", "d-km", "d-dislivello",
+    "d-avv-neve-testo", "d-parcheggio", "d-km",
+    "d-dislivello-piu", "d-dislivello-meno",
     "d-tipo-percorso", "d-esposizione", "d-versante", "d-tempo",
     "d-difficolta", "d-quota-partenza"
   ].some(id => valore(id) !== "");
@@ -3282,7 +3289,8 @@ $("d-salva").onclick = () => {
         document.querySelector("#d-lista-multi input:checked") ||
         document.querySelector("#d-lista-inv input:checked") ||
         document.querySelector("#d-lista-scialp input:checked")) quante.push("il materiale");
-    if (valore("d-km") || valore("d-dislivello") || valore("d-tempo")) quante.push("i numeri");
+    if (valore("d-km") || valore("d-dislivello-piu") || valore("d-dislivello-meno")
+        || valore("d-tempo")) quante.push("i numeri");
 
     const elenco = quante.length ? "Hai compilato: " + quante.join(", ") + "." : "";
     if (!confirm("Sei sicuro di salvare?\n\n" + elenco + "\n\n" +
