@@ -3715,19 +3715,6 @@ async function mostraConfronto(u) {
           comuniHTML = "<h4 style='margin:1rem 0 .3rem;font-size:1rem'>" +
             "<span class='pallino-ok'></span>Cime restanti in comune (" +
             comuni.length + ")</h4>";
-          /*  OGNI CATENA SI CHIUDE E SI RIAPRE toccando il suo titolo:
-              cosi' l'elenco non diventa lunghissimo.  */
-          catene.forEach(cat => {
-            const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
-            comuniHTML += "<div class='catena-comuni'>" +
-              "<h4 class='riga-catena-comuni' role='button' tabindex='0' aria-expanded='true'>" +
-              "<span class='freccia-c'>&#9662;</span>" + esc(cat) +
-              " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4><div class='corpo-comuni'>";
-            cime.forEach(c => {
-              comuniHTML += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
-                            esc(c.nome) + "</div>";
-            });
-            comuniHTML += "</div></div>";
           });
         }
       }
