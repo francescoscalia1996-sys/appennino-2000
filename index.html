@@ -229,10 +229,34 @@
   /*  SUL TELEFONO: due per riga, con la larghezza minima che
       lascia respiro al testo  */
   @media (max-width:640px) {
+    /*  le caselle: due per riga, con il testo che respira  */
     .stat-griglia { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .stat-num { font-size:1.55rem; }
-    .stat-card { padding:.7rem .3rem .6rem; }
-    .stat-riga > span { font-size:.85rem; padding:.45rem .8rem; }
+    .stat-card { padding:.7rem .45rem .6rem; }
+    .stat-lab { font-size:.8rem; }
+    .stat-sub { font-size:.7rem; }
+    /*  i due contatori: uno per riga, interi, senza troncature  */
+    .stat-riga > span { flex:1 1 100%; font-size:.85rem;
+                        padding:.5rem .8rem; }
+  }
+
+  /*  LA TABELLA PER CATENA SUL TELEFONO.
+      Su schermo stretto le sei colonne non ci stanno: la colonna
+      della catena si comprimeva e le cifre restavano schiacciate.
+      Qui la tabella scorre di lato, con le colonne larghe il giusto.  */
+  @media (max-width:640px) {
+    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .gruppi table { min-width:560px; }
+    .gruppi th.col-catena { width:34%; }
+    .gruppi th, .gruppi td { padding:.55rem .7rem; font-size:.86rem; }
+    .gruppi th { font-size:.66rem; letter-spacing:.04em; }
+    .gruppi th.num, .gruppi td.num { width:13%; }
+  }
+
+  /*  SUL TELEFONO STRETTO: le intestazioni della tabella vanno a
+      capo una parola per riga, invece di allargarla a dismisura  */
+  @media (max-width:430px) {
+    .gruppi th { white-space:normal; line-height:1.2; }
   }
 
   /* ------------------------------------------------------------------ elenco */
