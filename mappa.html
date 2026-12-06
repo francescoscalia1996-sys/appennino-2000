@@ -405,6 +405,31 @@ function vaiA(c) {
             '</div>') +
       '</div>')
     .openOn(mappa);
+
+  /*  I PULSANTI SI COLLEGANO QUI, SUBITO DOPO AVER DISEGNATO LA SCHEDA.
+      Il popup di Leaflet vive in un contenitore suo e ferma la
+      propagazione del clic: un ascoltatore sul documento non lo
+      raggiungeva, e i pulsanti restavano senza risposta.  */
+  collegaPulsantiScheda();
+  return;
+}
+
+/*  collega ogni pulsante della scheda aperta alla sua azione  */
+function collegaPulsantiScheda() {
+  const radice = document.querySelector(".leaflet-popup-content");
+  if (!radice) return;
+  radice.querySelectorAll("button.spunta-cima").forEach(b => {
+    b.onclick = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const cima = b.getAttribute("data-cima");
+      if (b.classList.contains("togli-spunta")) { spuntaDaMappa(cima, false, null, "togli"); return; }
+      if (b.classList.contains("metti-spunta")) { spuntaDaMappa(cima, false, null, "metti"); return; }
+      const valoreTrail = b.hasAttribute("data-trail") ? (b.getAttribute("data-trail") === "1") : null;
+      const valoreInv   = b.hasAttribute("data-inv") ? (b.getAttribute("data-inv") === "1") : false;
+      spuntaDaMappa(cima, valoreInv, valoreTrail, "segno");
+    };
+  });
 }
 
 /* ------------------------------------------ spuntare una cima dalla mappa */
