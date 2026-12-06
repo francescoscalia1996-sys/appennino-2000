@@ -89,18 +89,18 @@
     font-variant-numeric:tabular-nums; line-height:1.15; letter-spacing:-.01em; }
   .numero span { display:block; font-size:.74rem; color:var(--tenue);
     margin-top:.25rem; letter-spacing:.01em; }
+  /*  QUANDO SI MODIFICA: la casella del numero si apre come un campo.
+      Resta identica all'occhio, solo che si puo' scriverci dentro.  */
+  body.modificando .numero { padding:.35rem .45rem .3rem; }
+  body.modificando .numero .num-scrivibile { display:block; width:100%;
+    box-sizing:border-box; text-align:center; font:inherit; font-size:1.22rem;
+    font-weight:700; color:var(--verde-scuro); font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em; line-height:1.15; background:#fffdf8;
+    border:1px dashed #d8c7ab; border-radius:9px; padding:.25rem .3rem; }
+  body.modificando .numero .num-scrivibile:focus { outline:none;
+    border-color:#7a5230; box-shadow:0 0 0 3px rgba(122,82,48,.14); }
 
   /* ------------------------------------------------ i testi di servizio */
-  /*  I RICONOSCIMENTI  */
-  .reazioni { display:flex; gap:.5rem; flex-wrap:wrap; margin:.2rem 0 0; }
-  .reazione { font:inherit; font-size:.9rem; font-weight:600; cursor:pointer;
-    padding:.45rem .9rem; border-radius:20px; color:#4a3524;
-    background:#faf6f0; border:1px solid #e6dfd2; }
-  .reazione:hover { background:#f3ece1; }
-  .reazione span { margin-right:.35rem; }
-  .reazione.messo { background:#eef7ef; border-color:#7fae8a; color:#2f6b3c; }
-  .nota-reazioni { font-size:.78rem; color:#8a8578; margin:.5rem 0 0; }
-
   /*  LA MATITA: stesso aspetto degli altri pulsanti della barra  */
   /*  LA MATITA: solo l'icona, in un cerchio. La spiegazione compare
       passandoci sopra col cursore (title), e la legge anche chi usa
@@ -344,18 +344,23 @@ function numerico(v) { return String(v).trim().replace(/\s*m$/i, ""); }
 function numeri(stat) {
   if (!stat) return "";
   const coppie = [
-    ["Chilometri", stat.km ? stat.km + " km" : null],
+    ["Chilometri", stat.km ? stat.km + " km" : null, null],
     ...dislivello(stat.dislivello),
-    ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null],
-    ["Tipo di percorso", stat.tipo_percorso],
-    ["Esposizione della via", stat.esposizione],
-    ["Versante di salita", stat.versante],
-    ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null],
-    ["Difficolta'", stat.difficolta]
+    ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null, "quota_partenza"],
+    ["Tipo di percorso", stat.tipo_percorso, null],
+    ["Esposizione della via", stat.esposizione, null],
+    ["Versante di salita", stat.versante, null],
+    ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, null],
+    ["Difficolta'", stat.difficolta, null]
   ].filter(c => c[1]);
   if (!coppie.length) return "";
   return "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><div class='numeri'>" +
-    coppie.map(c => "<div class='numero'><b>" + esc(c[1]) + "</b><span>" + esc(c[0]) + "</span></div>").join("") +
+    coppie.map(c => {
+      /*  ogni casella sa da dove viene: le tre scrivibili portano la
+          loro chiave nell'attributo data-campo  */
+      const via = c[2] ? " data-campo='" + esc(c[2]) + "'" : "";
+      return "<div class='numero'" + via + "><b>" + esc(c[1]) + "</b><span>" + esc(c[0]) + "</span></div>";
+    }).join("") +
     "</div></section>";
 }
 /*  LA TRACCIA GPX: in fondo, un pulsante che apre il percorso.
@@ -556,16 +561,6 @@ function dividiVecchio(testo) {
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
 
-    /*  I RICONOSCIMENTI, in fondo alla relazione (idea presa da Gulliver).
-        Tre giudizi brevi: si toccano, e si vede se li hai gia' messi.  */
-    h += "<section class='blocco riconoscimenti'><h2>Riconoscimenti</h2>" +
-         "<div class='reazioni'>" +
-         [["precisa", "&#128064;", "Precisa"], ["fiuto", "&#129517;", "Che fiuto!"],
-          ["epica", "&#129311;", "Epica"]].map(x =>
-           "<button type='button' class='reazione' data-tipo='" + x[0] + "'>" +
-           "<span>" + x[1] + "</span>" + x[2] + "</button>").join("") +
-         "</div><p class='nota-reazioni'>Tocca un riconoscimento per lasciarlo: vale uno per utente.</p></section>";
-
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
     nascondiAttesa();
@@ -747,6 +742,34 @@ function dividiVecchio(testo) {
         p.replaceWith(campo);
       });
 
+      /*  ============================================================
+          LE CASELLE DEI NUMERI: km, dislivello e quota si aprono
+          anche loro.  Il resto (tipo di percorso, tempo, difficolta')
+          resta come e': non sono numeri da correggere a mano qui.
+          Le tre caselle scrivibili portano la loro chiave in
+          data-campo, che la funzione numeri() ha messo nel markup.
+          ============================================================ */
+      const CHIAVI = { km: "km", dislivello: "dislivello", quota_partenza: "quota_partenza" };
+
+      [...foglio.querySelectorAll(".numero[data-campo]")].forEach(box => {
+        const chiave = box.dataset.campo;
+        if (!(chiave in CHIAVI)) return;
+
+        const b = box.querySelector("b");
+        const valore = b ? b.textContent.trim() : "";
+        const campo = document.createElement("input");
+        campo.type = "text";
+        campo.inputMode = "text";
+        campo.id = "mod-num-" + chiave;
+        campo.className = "num-scrivibile";
+        campo.value = valore;
+        campo.setAttribute("aria-label", box.querySelector("span").textContent.trim());
+        if (b) b.replaceWith(campo);
+      });
+
+      /*  IL DISLIVELLO E' DUE NUMERI: se sono mostrati in due caselle,
+          ognuna ha la sua chiave (dislivello_piu / dislivello_meno) e
+          si scrivono separate.  Se e' una casella sola, si scrive li'.  */
       /*  segno che si sta modificando  */
       document.body.classList.add("modificando");
 
