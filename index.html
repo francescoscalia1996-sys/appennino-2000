@@ -198,7 +198,12 @@
   /*  LE SEI CASELLE IN UNA RIGA SOLA.
       Erano a quattro colonne, quindi la quinta e la sesta andavano a
       capo. Adesso sono sei, strette quanto serve.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem; }
+  /*  LE CASELLE: cinque colonne UGUALI, cosi' nessuna si allarga
+      piu' delle altre e la riga resta piena da un bordo all'altro.  */
+  .stat-griglia { display:grid; grid-template-columns:repeat(5, 1fr);
+                  gap:.5rem; align-items:stretch; }
+  .stat-card { display:flex; flex-direction:column; align-items:center;
+               justify-content:flex-start; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
@@ -209,23 +214,24 @@
               line-height:1.25; }
   /*  I DUE CONTATORI: stanno su una riga sola, meta' ciascuno.
       Il testo si adatta alla larghezza, cosi' non vanno a capo.  */
-  .stat-riga { display:flex; gap:.5rem; flex-wrap:nowrap; margin-top:.85rem;
+  /*  I DUE CONTATORI: affiancati, e il testo si adatta invece di
+      venire tagliato con i puntini.  */
+  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
                border-top:1px solid #f1eee6; padding-top:.8rem; }
-  .stat-riga > span { flex:1 1 0; min-width:0;
+  .stat-riga > span { flex:1 1 45%; min-width:0;
                       background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
-                      padding:.5rem .8rem; color:#55524a; text-align:center;
-                      font-size:clamp(.78rem, 2vw, .98rem); line-height:1.3;
-                      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+                      padding:.5rem .9rem; color:#55524a; text-align:center;
+                      font-size:clamp(.72rem, 1.9vw, .98rem); line-height:1.3; }
   .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums;
                  font-weight:700; font-size:1.05em; white-space:nowrap; }
   /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
+  /*  SUL TELEFONO: due per riga, con la larghezza minima che
+      lascia respiro al testo  */
   @media (max-width:640px) {
-    .stat-griglia { grid-template-columns:repeat(3,1fr); }
+    .stat-griglia { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .stat-num { font-size:1.55rem; }
-    .stat-card { padding:.7rem .25rem .6rem; }
-  }
-  @media (max-width:400px) {
-    .stat-griglia { grid-template-columns:repeat(2,1fr); }
+    .stat-card { padding:.7rem .3rem .6rem; }
+    .stat-riga > span { font-size:.85rem; padding:.45rem .7rem; }
   }
 
   /* ------------------------------------------------------------------ elenco */
@@ -1013,17 +1019,17 @@
       <div class="stat-card">
         <div class="stat-num" id="s-232">0</div>
         <div class="stat-lab">Senza vincoli</div>
-        <div class="stat-sub">su 232</div>
+        <div class="stat-sub" id="s-232-sub">su 232</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-inv">0</div>
         <div class="stat-lab">In invernale</div>
-        <div class="stat-sub">ramponi e piccozza o scialpinismo</div>
+        <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-trail">0</div>
         <div class="stat-lab">In trail running</div>
-        <div class="stat-sub">cime fatte di corsa</div>
+        <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
       </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
