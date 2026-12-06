@@ -586,6 +586,23 @@ async function togliAmico(soprannome, bottone) {
   }
 }
 
+/*  GLI ERRORI DEL DATABASE, DETTI IN ITALIANO.
+    Il vincolo "amicizia_unica" blocca le richieste doppie: e' giusto
+    che lo faccia, ma il suo messaggio e' incomprensibile.  */
+function spiegaErrore(e) {
+  const m = String((e && e.message) || e || "");
+  if (/amicizia_unica|duplicate key/i.test(m)) {
+    return "C'e' gia' una richiesta o un'amicizia con questa persona.";
+  }
+  if (/row-level security|permission denied|42501/i.test(m)) {
+    return "Il database non permette questa operazione. Riprova fra poco.";
+  }
+  if (/Failed to fetch|NetworkError/i.test(m)) {
+    return "Non c'e' collegamento: controlla la rete e riprova.";
+  }
+  return "Non riuscito: " + m;
+}
+
 async function annullaRichiesta(soprannome, bottone) {
   bottone.disabled = true;
   bottone.textContent = "Annullo...";
@@ -608,9 +625,9 @@ async function annullaRichiesta(soprannome, bottone) {
     stato.className = "stato";
   } catch (e) {
     bottone.disabled = false;
-    bottone.textContent = "Annulla richiesta";
-    stato.textContent = "Non riesco ad annullare: " + (e.message || e);
+    stato.textContent = spiegaErrore(e);
     stato.className = "stato errore";
+    await statoPulsante(soprannome, bottone);
   }
 }
 
@@ -637,10 +654,12 @@ async function chiediAmicizia(soprannome, bottone) {
     stato.textContent = "Richiesta inviata a @" + soprannome;
     stato.className = "stato";
   } catch (e) {
+    /*  l'invio non e' riuscito: si dice in italiano e si RILEGGE lo
+        stato vero, invece di lasciare il pulsante sbagliato.  */
     bottone.disabled = false;
-    bottone.textContent = "Aggiungi agli amici";
-    stato.textContent = "Non riesco a mandare la richiesta: " + (e.message || e);
+    stato.textContent = spiegaErrore(e);
     stato.className = "stato errore";
+    await statoPulsante(soprannome, bottone);
   }
 }
 
@@ -719,5 +738,6 @@ document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
