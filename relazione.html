@@ -102,8 +102,11 @@
   .nota-reazioni { font-size:.78rem; color:#8a8578; margin:.5rem 0 0; }
 
   /*  LA MATITA: stesso aspetto degli altri pulsanti della barra  */
-  .nav-modifica { font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;
-    color:#4a3524; padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
+  /*  LA MATITA: solo l'icona, in un cerchio. La spiegazione compare
+      passandoci sopra col cursore (title), e la legge anche chi usa
+      un lettore di schermo (aria-label).  */
+  .nav-modifica { font:inherit; font-size:1.05rem; line-height:1; cursor:pointer;
+    color:#4a3524; padding:.5rem .75rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
     box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95); }
   .nav-modifica:hover { filter:brightness(1.04); }
@@ -168,7 +171,7 @@
   <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
   <!--  la matita: compare solo sulle proprie relazioni  -->
   <button type="button" id="btn-modifica" class="nav-modifica nascosto"
-          title="Modifica questa relazione">&#9998; Modifica</button>
+          title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
 </div>
 
 <div id="attesa" class="attesa">
@@ -642,8 +645,7 @@ function dividiVecchio(testo) {
         /*  le note: si ricompongono in un unico testo, come le legge
             il diario ("Parcheggio: ...")  */
         const noteTesto = note.filter(n => n.testo)
-          .map(n => n.etichetta + ": " + n.testo).join("
-");
+          .map(n => n.etichetta + ": " + n.testo).join("\n");
 
         const aggiorna = {};
         if (campoRac) aggiorna.relazione = campoRac.value.trim() || null;
@@ -670,7 +672,6 @@ function dividiVecchio(testo) {
         salva.disabled = false;
       }
     }
-  } catch (e) {
   } catch (e) {
     nascondiAttesa();
     foglio.innerHTML = "<p class='vuoto'>Non riesco a leggere la relazione: " + esc(e.message || e) + "</p>";
