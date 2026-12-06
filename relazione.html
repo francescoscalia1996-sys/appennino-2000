@@ -101,6 +101,34 @@
   .reazione.messo { background:#eef7ef; border-color:#7fae8a; color:#2f6b3c; }
   .nota-reazioni { font-size:.78rem; color:#8a8578; margin:.5rem 0 0; }
 
+  /*  LA MATITA: stesso aspetto degli altri pulsanti della barra  */
+  .nav-modifica { font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;
+    color:#4a3524; padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95); }
+  .nav-modifica:hover { filter:brightness(1.04); }
+
+  /*  I TESTI SCRIVIBILI: quando si modifica, i box si aprono  */
+  .scrivibile { background:#fffdf8; border:1px dashed #d8c7ab; border-radius:9px;
+    padding:.6rem .7rem; margin:.2rem 0 0; font:inherit; font-size:1rem;
+    line-height:1.6; color:#2b2b28; width:100%; min-height:3.2rem;
+    resize:vertical; font-family:inherit; }
+  .scrivibile:focus { outline:none; border-color:#7a5230;
+    box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  .scrivibile.una-riga { min-height:0; height:auto; }
+  .modificando section.blocco > h2 { color:#a34a1e; }
+  .barra-modifica { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center;
+    margin:1rem 0 .5rem; }
+  .barra-modifica button { font:inherit; font-size:.95rem; font-weight:600;
+    cursor:pointer; padding:.6rem 1.2rem; border-radius:22px; }
+  .barra-modifica .salva { color:#fff; border:1px solid #4c7a3f;
+    background:linear-gradient(180deg,#5f9450 0%,#4c7a3f 54%,#3d6333 100%); }
+  .barra-modifica .salva:hover { filter:brightness(1.05); }
+  .barra-modifica .annulla { color:#4a3524; border:1px solid #c9b79b; background:#faf6f0; }
+  .barra-modifica .esito { font-size:.9rem; font-weight:600; }
+  .barra-modifica .esito.ok { color:#2f6b3c; }
+  .barra-modifica .esito.errore { color:#a33; }
+
   .vuoto { color:#9a9388; font-style:italic; margin:.2rem 0 0; }
   .vecchia { background:#fdf9f2; border:1px dashed #e2d6c0; border-radius:10px;
     padding:.7rem .85rem; margin:.85rem 0 0; font-size:.86rem;
@@ -138,6 +166,9 @@
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
   <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
+  <!--  la matita: compare solo sulle proprie relazioni  -->
+  <button type="button" id="btn-modifica" class="nav-modifica nascosto"
+          title="Modifica questa relazione">&#9998; Modifica</button>
 </div>
 
 <div id="attesa" class="attesa">
