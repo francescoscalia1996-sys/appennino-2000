@@ -182,11 +182,17 @@ async function leggiRelazioni(io, quale) {
   /*  SI LEGGONO DUE CAMPI: "relazione" (le nuove) e "condizioni"
       (quelle scritte prima).  Le relazioni vecchie stanno li': senza
       questa seconda lettura, il feed sembra vuoto.  */
+  /*  SI CHIEDONO AL DATABASE SOLO LE RIGHE CON UN RACCONTO.
+      Sono poche decine su centinaia di spunte: cosi' non si scarica
+      tutto l'archivio, e soprattutto nessuna relazione resta fuori.
+      Le due condizioni sono in OR: la riga passa se ha "relazione"
+      oppure "condizioni" scritti.                                  */
   const { data, error } = await DB.from("spunte")
     .select("cima_id, user_id, fatta_il, relazione, nome_via, condizioni, invernale, trail, condizioni_il")
     .eq("fatta", true)
+    .or("relazione.not.is.null,condizioni.not.is.null")
     .order("fatta_il", { ascending: false })
-    .limit(300);
+    .limit(1000);
   if (error) throw error;
 
   /*  il racconto: si prende "relazione"; se e' vuoto, si ripiega su
