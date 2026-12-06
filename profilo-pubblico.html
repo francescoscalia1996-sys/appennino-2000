@@ -344,6 +344,12 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     btnAggiungi.classList.add("nascosto");
   };
 
+  /*  ALL'INIZIO I PULSANTI NON SI VEDONO E NON DICONO NULLA.
+      Il testo lo si scrive solo quando si sa lo stato vero: cosi' non
+      compare mai "Aggiungi agli amici" su una richiesta gia' inviata.  */
+  nascondiTutti();
+  btnAggiungi.textContent = "";
+
   try {
     
     const { data: sess } = await DB.auth.getSession();
@@ -376,6 +382,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       /*  GIA' AMICI: si mostra SOLO il pulsante rosso.
           Nessun "Aggiungi agli amici": non serve piu'.  */
       btnTogli.classList.remove("nascosto");
+      btnAggiungi.classList.add("nascosto");
       btnTogli.onclick = async () => {
         if (!confirm("Togliere l'amicizia con @" + SOPRANNOME + "?")) return;
         btnTogli.disabled = true;
