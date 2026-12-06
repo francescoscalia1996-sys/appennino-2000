@@ -747,7 +747,6 @@
 }());
 </script>
 
-
 <!-- ==================================================================== -->
 <!--  CONFIGURAZIONE: incolla qui i due valori del tuo progetto Supabase  -->
 <!-- ==================================================================== -->
@@ -844,8 +843,6 @@
     <p id="stato-sop-reg" class="aiuto-sop">Solo minuscole, numeri e trattini: sar&#224; l&#8217;indirizzo
       della tua pagina pubblica.</p>
   </div>
-
-
 
   <!-- le due prese d'atto: compaiono solo quando si crea l'account -->
   <div id="blocco-consenso" class="consensi nascosto">
@@ -1019,8 +1016,6 @@
   <div id="lista"></div>
   </div>
 
-
-
   <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
        La campanella porta qui, sotto l'ultima catena. -->
   <section id="sezione-richieste" class="richieste-app">
@@ -1102,7 +1097,6 @@
     <label class="riga-invernale"><input type="checkbox" id="d-trail"> <span>Fatta in Trail running &#127939;</span></label>
   </div>
 
-
   </section>
 
   <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
@@ -1111,51 +1105,7 @@
   <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
   <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
 
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
-  <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
-  Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
-  <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
-
-
-  <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
-        subito sotto il calendario e prima delle opzioni. Va nelle
-        note consigliate, quelle che vedono tutti.  -->
-
-
-
-
-  
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. La parte tecnica</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
-  <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
-  <div class="scelte-condizioni" id="d-tecnici">
-    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
-    <label><input type="checkbox" value="tiri" id="d-tiri"> &#129495;&#127995; Tiri o multitiro: specifica numero e metri</label>
-    <div id="d-tiri-box" class="nascosto">
-      <input type="text" id="d-tiri-testo"
-             placeholder="Soste e spit presenti? A quanti mt?">
-    </div>
-    <label><input type="checkbox" value="calate" id="d-calate"> &#129525; Calate: specifica numero e metri</label>
-    <div id="d-calate-box" class="nascosto">
-      <input type="text" id="d-calate-testo"
-             placeholder="Quante calate? Quanti mt? Soste?">
-    </div>
-    <label><input type="checkbox" value="cenge o traversi" id="d-cenge"> &#128065;&#65039; Cenge o traversi</label>
-    <div id="d-cenge-box" class="nascosto">
-      <input type="text" id="d-cenge-testo"
-             placeholder="Quanti? Di quanti mt? Spit presenti?">
-    </div>
-  </div>
-  <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
-  parti preparato.</p>
-
-  <!--  CONDIZIONI NEVE DEL CANALE: solo sulle cime INVERNALI.
-      Si accende e si spegne con la casella "Fatta in invernale".  -->
-  <div id="d-blocco-neve-canale" class="nascosto">
+<div id="d-blocco-neve-canale" class="nascosto">
 <!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
     <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
     <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
@@ -1191,7 +1141,47 @@
   </div>
 
 
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
+  <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
+  Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
+  <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
+  <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
+        subito sotto il calendario e prima delle opzioni. Va nelle
+        note consigliate, quelle che vedono tutti.  -->
+
+  
+
+  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. La parte tecnica</h4>
+  <section class="sezione">
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
+  <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
+  <div class="scelte-condizioni" id="d-tecnici">
+    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
+    <label><input type="checkbox" value="tiri" id="d-tiri"> &#129495;&#127995; Tiri o multitiro: specifica numero e metri</label>
+    <div id="d-tiri-box" class="nascosto">
+      <input type="text" id="d-tiri-testo"
+             placeholder="Soste e spit presenti? A quanti mt?">
+    </div>
+    <label><input type="checkbox" value="calate" id="d-calate"> &#129525; Calate: specifica numero e metri</label>
+    <div id="d-calate-box" class="nascosto">
+      <input type="text" id="d-calate-testo"
+             placeholder="Quante calate? Quanti mt? Soste?">
+    </div>
+    <label><input type="checkbox" value="cenge o traversi" id="d-cenge"> &#128065;&#65039; Cenge o traversi</label>
+    <div id="d-cenge-box" class="nascosto">
+      <input type="text" id="d-cenge-testo"
+             placeholder="Quanti? Di quanti mt? Spit presenti?">
+    </div>
+  </div>
+  <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
+  parti preparato.</p>
+
+  <!--  CONDIZIONI NEVE DEL CANALE: solo sulle cime INVERNALI.
+      Si accende e si spegne con la casella "Fatta in invernale".  -->
+  
 
   </section>
 
@@ -1312,11 +1302,7 @@
   </div>
   </div>
 
-
-
   <!--  i box dei dettagli: compaiono con la loro casella  -->
-
-
 
   </section>
 
@@ -1325,7 +1311,6 @@
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
-
 
   <!--  QUELLO CHE TROVI SUL TERRENO: sentieri chiusi, frane, valanghe.
         Le caselle stanno A DUE PER RIGA, per non allungare la pagina.  -->
