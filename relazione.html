@@ -610,21 +610,12 @@ function dividiVecchio(testo) {
     }
 
     /* ------------------------------------------------ il racconto  */
-    /*  LA RELAZIONE SI MOSTRA SEMPRE, anche quando il campo nuovo
-        e' vuoto ma il testo vecchio c'e': prima la pagina restava
-        bianca e sembrava che la relazione fosse sparita.  */
-    const racconto = (r.relazione && r.relazione.trim())
-      ? r.relazione.trim()
-      : ((r.condizioni || "").trim());
-    if (racconto) {
-      h += "<section class='blocco'><h2>La relazione</h2>" +
-           "<p class='racconto'>" + esc(racconto).replace(/\n/g, "<br>") + "</p></section>";
-    } else if (vecchioDiviso && vecchioDiviso.racconto.length) {
-      h += "<section class='blocco'><h2>La relazione</h2>" +
-           "<p class='racconto'>" + esc(vecchioDiviso.racconto.join(" &mdash; ")).replace(/\n/g, "<br>") + "</p>" +
-           "<div class='vecchia'>Questa relazione e&#768; stata scritta prima che il diario salvasse " +
-           "le voci divise: qui si legge come e&#768; stata scritta.</div></section>";
-    }
+    /*  LA SEZIONE E' STATA TOLTA.
+        Mostrava il campo "relazione" e, quando era vuoto, ripiegava
+        su "condizioni": ma quello contiene tutte le voci del diario
+        messe insieme (via, acqua, chilometri, dislivello, tempo),
+        e ne usciva un blocco illeggibile.  Il racconto si legge
+        nella sezione "La via", che ha i campi al loro posto.  */
 
     /* ------------------------------------------------ i tratti tecnici  */
     const te = r.tecnica || {};

@@ -116,7 +116,7 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
+  <a href="./modifica-profilo.html" id="btn-modifica-profilo" class="nascosto">&#9998; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
 </div>
 
@@ -549,11 +549,13 @@ caricaProfilo();
    Prima questa riga interrompeva lo script quando il pulsante non c'era,
    e i contatori non venivano mai caricati. */
 (function collegaIndietro() {
-  const b = document.getElementById("btn-indietro");
+  const b = document.getElementById("btn-modifica-profilo");
   if (!b) return;
 
-  /* si arriva da "Guarda la pagina" (pagina del profilo) o dalla ricerca utenti?
-     Solo nel primo caso ha senso tornare alla pagina del profilo. */
+  /*  IL PULSANTE "MODIFICA PROFILO" COMPARE SOLO SUL PROPRIO PROFILO.
+      Si confronta il soprannome dell'indirizzo (?u=...) con il mio:
+      se sono lo stesso, il pulsante si vede e porta a modifica-profilo.
+      Sul profilo di un altro resta nascosto.  */
   const da = document.referrer || "";
   const dalMioProfilo = da.indexOf("modifica-profilo") !== -1;
 
@@ -569,14 +571,32 @@ caricaProfilo();
     };
   }
 
-  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+  /*  E' IL MIO PROFILO?  Si guarda il soprannome nell'indirizzo e lo
+      si confronta con quello dell'utente collegato.  Se non si sa,
+      il pulsante resta nascosto: nel dubbio non si mostra.  */
+  (async function mostraSeMio() {
+    try {
+      const u = new URLSearchParams(location.search).get("u") || "";
+      const { data: sess } = await DB.auth.getSession();
+      const io = sess && sess.session ? sess.session.user.id : null;
+      if (!u || !io) return;
 
-  b.classList.remove("nascosto");
-  b.onclick = function (e) {
-    e.preventDefault();
-    if (window.history.length > 1) { window.history.back(); }
-    else { window.location.href = "./modifica-profilo.html"; }
-  };
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", io).maybeSingle();
+      const mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
+
+      if (mioSop && mioSop === u.trim().toLowerCase()) {
+        b.classList.remove("nascosto");
+        /*  se si arriva da modifica-profilo, il pulsante riporta li';
+            altrimenti apre la pagina di modifica  */
+        b.onclick = function (e) {
+          e.preventDefault();
+          if (dalMioProfilo && window.history.length > 1) { window.history.back(); }
+          else { window.location.href = "./modifica-profilo.html"; }
+        };
+      }
+    } catch (e) { /* resta nascosto */ }
+  })();
 })();
 
 /* ------------------------------------------------------------ i conteggi */
