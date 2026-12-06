@@ -91,6 +91,16 @@
     margin-top:.25rem; letter-spacing:.01em; }
 
   /* ------------------------------------------------ i testi di servizio */
+  /*  I RICONOSCIMENTI  */
+  .reazioni { display:flex; gap:.5rem; flex-wrap:wrap; margin:.2rem 0 0; }
+  .reazione { font:inherit; font-size:.9rem; font-weight:600; cursor:pointer;
+    padding:.45rem .9rem; border-radius:20px; color:#4a3524;
+    background:#faf6f0; border:1px solid #e6dfd2; }
+  .reazione:hover { background:#f3ece1; }
+  .reazione span { margin-right:.35rem; }
+  .reazione.messo { background:#eef7ef; border-color:#7fae8a; color:#2f6b3c; }
+  .nota-reazioni { font-size:.78rem; color:#8a8578; margin:.5rem 0 0; }
+
   .vuoto { color:#9a9388; font-style:italic; margin:.2rem 0 0; }
   .vecchia { background:#fdf9f2; border:1px dashed #e2d6c0; border-radius:10px;
     padding:.7rem .85rem; margin:.85rem 0 0; font-size:.86rem;
@@ -466,6 +476,16 @@ function dividiVecchio(testo) {
 
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
+
+    /*  I RICONOSCIMENTI, in fondo alla relazione (idea presa da Gulliver).
+        Tre giudizi brevi: si toccano, e si vede se li hai gia' messi.  */
+    h += "<section class='blocco riconoscimenti'><h2>Riconoscimenti</h2>" +
+         "<div class='reazioni'>" +
+         [["precisa", "&#128064;", "Precisa"], ["fiuto", "&#129517;", "Che fiuto!"],
+          ["epica", "&#129311;", "Epica"]].map(x =>
+           "<button type='button' class='reazione' data-tipo='" + x[0] + "'>" +
+           "<span>" + x[1] + "</span>" + x[2] + "</button>").join("") +
+         "</div><p class='nota-reazioni'>Tocca un riconoscimento per lasciarlo: vale uno per utente.</p></section>";
 
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
