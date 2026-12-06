@@ -2361,13 +2361,23 @@ async function controllaRichieste() {
 async function caricaSpunte() {
   /*  SI LEGGONO SOLO LE CIME FATTE: quelle tolte restano nel database
       col loro diario, ma non si mostrano e non entrano nei conti.  */
+  /*  SI LEGGONO TUTTI I CAMPI CHE IL DIARIO SCRIVE.
+      Prima se ne leggevano solo cinque: riaprendo il diario, il
+      racconto, la via, il materiale, i numeri e la traccia non
+      c'erano piu' e sembrava che la relazione fosse persa.  */
   const { data, error } = await DB.from("spunte")
-    .select("cima_id, fatta_il, note, condizioni, invernale, trail")
+    .select("cima_id, fatta_il, note, condizioni, invernale, trail," +
+            "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
+            "condizioni_scelte, tecnica, materiale, statistiche")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
     fatta_il: r.fatta_il, note: r.note, condizioni: r.condizioni,
-    invernale: !!r.invernale, trail: !!r.trail
+    invernale: !!r.invernale, trail: !!r.trail,
+    relazione: r.relazione, nome_via: r.nome_via,
+    note_condizioni: r.note_condizioni, gpx: r.gpx, gpx_nome: r.gpx_nome,
+    condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
+    materiale: r.materiale, statistiche: r.statistiche
   }]));
 }
 
