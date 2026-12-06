@@ -1,7 +1,7 @@
 {
   "name": "Appennino 2000",
-  "short_name": "Appennino",
-  "description": "Le cime sopra i 2000 metri dell'Appennino: spunta le tue e portale sempre con te.",
+  "short_name": "App2000",
+  "description": "Le 264 cime sopra i 2000 metri dell'Appennino: diario, condizioni, meteo e webcam.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
