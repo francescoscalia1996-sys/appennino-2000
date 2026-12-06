@@ -29,25 +29,45 @@
   /* ------------------------------------------------ i collegamenti in alto */
   .navigazione { display:flex; flex-direction:column; gap:.5rem;
     margin:0 0 1.1rem; }
-  .nav-riga { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
-  /*  LA PRIMA RIGA: i tre comandi stanno sempre affiancati, anche sul
-      telefono.  Non vanno mai a capo: si adattano alla larghezza.  */
-  .nav-riga:first-child { flex-wrap:nowrap; }
-  .nav-riga:first-child a { white-space:nowrap; flex:0 1 auto; min-width:0;
-    text-overflow:ellipsis; overflow:hidden; text-align:center;
-    font-size:clamp(.72rem, 2.9vw, .88rem);
-    padding:.45rem clamp(.35rem, 1.8vw, .9rem); }
-  .nav-riga:first-child #btn-modifica { flex:0 0 auto; padding:.45rem .6rem; }
+  /*  OGNI RIGA E' UN BLOCCO CHE PRENDE TUTTA LA LARGHEZZA.
+      I comandi dentro si dividono lo spazio in parti uguali, cosi'
+      riempiono la pagina e i due pulsanti sotto hanno la stessa
+      larghezza di quelli sopra.  */
+  .nav-riga { display:flex; flex-wrap:nowrap; gap:.5rem;
+    align-items:stretch; width:100%; }
+  .nav-riga > * { flex:1 1 0; min-width:0; }
 
-  /*  quando lo spazio e' davvero poco, i collegamenti perdono l'icona
-      e la parola piu' lunga si accorcia: cosi' i tre restano in fila
-      anche sul telefono piu' stretto  */
-  @media (max-width:400px) {
-    .nav-riga:first-child a { font-size:.74rem; padding:.4rem .5rem; }
-    .nav-riga:first-child a .icona-nav { display:none; }
+  /*  la matita non conta nella divisione: e' un cerchio piccolo,
+      quindi gli altri due si spartiscono lo spazio che resta  */
+  .nav-riga:first-child > #btn-modifica { flex:0 0 auto; }
+
+  /*  i due pulsanti sotto: due meta' uguali, della stessa misura
+      dei due collegamenti sopra  */
+  .nav-riga + .nav-riga > * { flex:1 1 50%; max-width:calc(50% - .25rem); }
+
+  /*  I COMANDI: tutti della stessa altezza, con il testo che si adatta
+      alla larghezza della pagina senza mai andare a capo.  */
+  .nav-riga a, .nav-riga .nav-modifica {
+    display:flex; align-items:center; justify-content:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    text-align:center; box-sizing:border-box; width:auto;
+    font-size:clamp(.78rem, 3.4vw, 1rem);
+    padding:.55rem clamp(.3rem, 1.4vw, .8rem); }
+
+  /*  LA MATITA e' un cerchio piccolo: non si allarga come gli altri,
+      ma resta attaccata a loro sulla stessa riga  */
+  .nav-riga #btn-modifica { flex:0 0 auto; padding:.55rem .65rem; }
+
+  /*  quando lo spazio e' davvero poco, sparisce l'icona e il testo si
+      stringe: i comandi restano tutti in fila, larghi uguali  */
+  @media (max-width:430px) {
+    .nav-riga a, .nav-riga .nav-modifica { font-size:.82rem;
+      padding:.5rem .35rem; }
+    .nav-riga a .icona-nav { display:none; }
   }
   @media (max-width:340px) {
-    .nav-riga:first-child a { font-size:.7rem; padding:.36rem .42rem; }
+    .nav-riga a, .nav-riga .nav-modifica { font-size:.74rem;
+      padding:.45rem .3rem; }
   }
   .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
     padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
@@ -124,6 +144,13 @@
   body.modificando .numero .num-unita { font:inherit; font-size:.74rem;
     color:var(--tenue); background:#fffdf8; border:1px dashed #d8c7ab;
     border-radius:7px; padding:.1rem .25rem; }
+  /*  le tendine (tipo di percorso, difficolta'): stanno nella casella
+      come il numero, ma con il testo piu' piccolo per starci dentro  */
+  body.modificando .numero .num-tendina { display:block; width:100%;
+    box-sizing:border-box; font:inherit; font-size:.95rem; font-weight:700;
+    color:var(--verde-scuro); text-align:center; text-align-last:center;
+    background:#fffdf8; border:1px dashed #d8c7ab; border-radius:9px;
+    padding:.3rem .3rem; }
 
   /* ------------------------------------------------ i testi di servizio */
   /*  LA MATITA: stesso aspetto degli altri pulsanti della barra  */
@@ -378,11 +405,11 @@ function numeri(stat) {
     ["Chilometri", stat.km ? stat.km + " km" : null, "km"],
     ...dislivello(stat.dislivello),
     ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null, "quota_partenza"],
-    ["Tipo di percorso", stat.tipo_percorso, null],
+    ["Tipo di percorso", stat.tipo_percorso, "tipo_percorso"],
     ["Esposizione della via", stat.esposizione, null],
     ["Versante di salita", stat.versante, null],
     ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, "tempo"],
-    ["Difficolta'", stat.difficolta, null]
+    ["Difficolta'", stat.difficolta, "difficolta"]
   ].filter(c => c[1]);
   if (!coppie.length) return "";
   return "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><div class='numeri'>" +
@@ -782,7 +809,37 @@ function dividiVecchio(testo) {
           ============================================================ */
       const CHIAVI = { km: "km", tempo: "tempo", dislivello: "dislivello",
                        dislivello_piu: "dislivello_piu",
-                       dislivello_meno: "dislivello_meno", quota_partenza: "quota_partenza" };
+                       dislivello_meno: "dislivello_meno",
+                       quota_partenza: "quota_partenza",
+                       tipo_percorso: "tipo_percorso", difficolta: "difficolta" };
+
+      /*  LE TENDINE.  Le stesse voci del diario, cosi' quello che si
+          sceglie qui e' identico a quello che si sceglie la'.  */
+      const TENDINE = {
+        tipo_percorso: [
+          ["Anello", "Anello"],
+          ["Andata e ritorno", "Andata e ritorno"],
+          ["Traversata", "Traversata"]
+        ],
+        difficolta: [
+          ["T", "T \u2014 Turistico"],
+          ["E", "E \u2014 Escursionistico"],
+          ["EE", "EE \u2014 Escursionisti esperti"],
+          ["EEA", "EEA \u2014 Escursionisti esperti con attrezzatura"],
+          ["F", "F \u2014 Facile"],
+          ["PD", "PD \u2014 Poco difficile"],
+          ["AD", "AD \u2014 Abbastanza difficile"],
+          ["D", "D \u2014 Difficile"],
+          ["TD", "TD \u2014 Molto difficile"],
+          ["ED", "ED \u2014 Estremamente difficile"],
+          ["II", "II"], ["III", "III"], ["IV", "IV"], ["IV+", "IV+"],
+          ["V", "V"], ["V+", "V+"], ["VI", "VI"], ["VI+", "VI+"],
+          ["VII", "VII"], ["VII+", "VII+"], ["VIII", "VIII"], ["VIII+", "VIII+"],
+          ["MS", "MS \u2014 Medio sci"],
+          ["BS", "BS \u2014 Buon sci"],
+          ["OS", "OS \u2014 Ottimo sci"]
+        ]
+      };
 
       [...foglio.querySelectorAll(".numero[data-campo]")].forEach(box => {
         const chiave = box.dataset.campo;
@@ -797,6 +854,31 @@ function dividiVecchio(testo) {
         campo.className = "num-scrivibile";
         campo.value = valore;
         campo.setAttribute("aria-label", box.querySelector("span").textContent.trim());
+
+        /*  TIPO DI PERCORSO e DIFFICOLTA': tendine con le stesse voci
+            del diario, e con quella salvata gia' scelta.  */
+        if (TENDINE[chiave]) {
+          const tendina = document.createElement("select");
+          tendina.id = "mod-num-" + chiave;
+          tendina.className = "num-tendina";
+          tendina.setAttribute("aria-label", box.querySelector("span").textContent.trim());
+
+          /*  la voce vuota in cima: se il dato non e' tra le scelte,
+              resta selezionata cosi' come sta  */
+          const vuota = document.createElement("option");
+          vuota.value = ""; vuota.textContent = "\u2014 scegli \u2014";
+          tendina.appendChild(vuota);
+
+          TENDINE[chiave].forEach(([val, testo]) => {
+            const o = document.createElement("option");
+            o.value = val; o.textContent = testo;
+            if (val === valore || testo === valore) o.selected = true;
+            tendina.appendChild(o);
+          });
+
+          if (b) b.replaceWith(tendina);
+          return;
+        }
 
         /*  IL TEMPO ha anche l'unita': minuti, ore o giorni.
             Il valore mostrato e' "7 ore": si separa il numero.  */
@@ -887,7 +969,8 @@ function dividiVecchio(testo) {
             legge questa stessa pagina.
             ============================================================ */
         const valori = {};
-        ["km", "tempo", "dislivello", "dislivello_piu", "dislivello_meno", "quota_partenza"]
+        ["km", "tempo", "dislivello", "dislivello_piu", "dislivello_meno",
+         "quota_partenza", "tipo_percorso", "difficolta"]
           .forEach(chiave => {
             const c = document.getElementById("mod-num-" + chiave);
             if (c) valori[chiave] = c.value.trim();
@@ -899,6 +982,12 @@ function dividiVecchio(testo) {
           if ("km" in valori) {
             /*  si tiene solo il numero: l'unita' la rimette la pagina  */
             stat.km = valori.km ? valori.km.replace(/\s*km$/i, "").trim() : null;
+          }
+          if ("tipo_percorso" in valori) {
+            stat.tipo_percorso = valori.tipo_percorso || null;
+          }
+          if ("difficolta" in valori) {
+            stat.difficolta = valori.difficolta || null;
           }
           if ("tempo" in valori) {
             /*  il numero e' il campo, l'unita' e' la tendina sotto  */
