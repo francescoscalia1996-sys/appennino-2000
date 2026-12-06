@@ -592,7 +592,11 @@
   /*  IL CAMPO CON L'UNITA' DI MISURA ACCANTO: si scrive solo il numero,
       l'unita' la mette il sito da solo e resta li' ferma.  */
   .stat-con-unita { display:flex; align-items:center; gap:.45rem; }
-  .stat-con-unita input[type="text"] { flex:1; min-width:0; }
+  /*  LA LARGHEZZA VALE PER TUTTI I CAMPI, numerici compresi.
+      Prima valeva solo per i campi di testo: il campo del tempo,
+      diventato numerico, restava una fessura e non si poteva scrivere.  */
+  .stat-con-unita input { flex:1; min-width:0; }
+  .stat-con-unita input[type="number"] { width:100%; }
   .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
     color:#7a5230; white-space:nowrap; }
   .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
