@@ -99,6 +99,10 @@
     border:1px dashed #d8c7ab; border-radius:9px; padding:.25rem .3rem; }
   body.modificando .numero .num-scrivibile:focus { outline:none;
     border-color:#7a5230; box-shadow:0 0 0 3px rgba(122,82,48,.14); }
+  body.modificando .numero .num-unita-riga { display:block; margin-top:.2rem; }
+  body.modificando .numero .num-unita { font:inherit; font-size:.74rem;
+    color:var(--tenue); background:#fffdf8; border:1px dashed #d8c7ab;
+    border-radius:7px; padding:.1rem .25rem; }
 
   /* ------------------------------------------------ i testi di servizio */
   /*  LA MATITA: stesso aspetto degli altri pulsanti della barra  */
@@ -344,13 +348,13 @@ function numerico(v) { return String(v).trim().replace(/\s*m$/i, ""); }
 function numeri(stat) {
   if (!stat) return "";
   const coppie = [
-    ["Chilometri", stat.km ? stat.km + " km" : null, null],
+    ["Chilometri", stat.km ? stat.km + " km" : null, "km"],
     ...dislivello(stat.dislivello),
     ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null, "quota_partenza"],
     ["Tipo di percorso", stat.tipo_percorso, null],
     ["Esposizione della via", stat.esposizione, null],
     ["Versante di salita", stat.versante, null],
-    ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, null],
+    ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, "tempo"],
     ["Difficolta'", stat.difficolta, null]
   ].filter(c => c[1]);
   if (!coppie.length) return "";
@@ -749,7 +753,8 @@ function dividiVecchio(testo) {
           Le tre caselle scrivibili portano la loro chiave in
           data-campo, che la funzione numeri() ha messo nel markup.
           ============================================================ */
-      const CHIAVI = { km: "km", dislivello: "dislivello", dislivello_piu: "dislivello_piu",
+      const CHIAVI = { km: "km", tempo: "tempo", dislivello: "dislivello",
+                       dislivello_piu: "dislivello_piu",
                        dislivello_meno: "dislivello_meno", quota_partenza: "quota_partenza" };
 
       [...foglio.querySelectorAll(".numero[data-campo]")].forEach(box => {
@@ -765,6 +770,32 @@ function dividiVecchio(testo) {
         campo.className = "num-scrivibile";
         campo.value = valore;
         campo.setAttribute("aria-label", box.querySelector("span").textContent.trim());
+
+        /*  IL TEMPO ha anche l'unita': minuti, ore o giorni.
+            Il valore mostrato e' "7 ore": si separa il numero.  */
+        if (chiave === "tempo") {
+          const pezzi = valore.split(/\s+/);
+          campo.value = pezzi[0] || "";
+          if (b) b.replaceWith(campo);
+
+          const unita = document.createElement("select");
+          unita.id = "mod-num-tempo-unita";
+          unita.className = "num-unita";
+          ["minuti", "ore", "giorni"].forEach(u => {
+            const o = document.createElement("option");
+            o.value = u; o.textContent = u;
+            if (pezzi[1] === u) o.selected = true;
+            unita.appendChild(o);
+          });
+          /*  l'unita' sta sotto il numero, dove prima c'era l'etichetta  */
+          const eti = box.querySelector("span");
+          const riga = document.createElement("span");
+          riga.className = "num-unita-riga";
+          box.appendChild(riga);
+          riga.appendChild(unita);
+          return;
+        }
+
         if (b) b.replaceWith(campo);
       });
 
@@ -829,7 +860,7 @@ function dividiVecchio(testo) {
             legge questa stessa pagina.
             ============================================================ */
         const valori = {};
-        ["km", "dislivello", "dislivello_piu", "dislivello_meno", "quota_partenza"]
+        ["km", "tempo", "dislivello", "dislivello_piu", "dislivello_meno", "quota_partenza"]
           .forEach(chiave => {
             const c = document.getElementById("mod-num-" + chiave);
             if (c) valori[chiave] = c.value.trim();
@@ -841,6 +872,13 @@ function dividiVecchio(testo) {
           if ("km" in valori) {
             /*  si tiene solo il numero: l'unita' la rimette la pagina  */
             stat.km = valori.km ? valori.km.replace(/\s*km$/i, "").trim() : null;
+          }
+          if ("tempo" in valori) {
+            /*  il numero e' il campo, l'unita' e' la tendina sotto  */
+            stat.tempo = valori.tempo ? valori.tempo.replace(/[^\d.,]/g, "").trim() : null;
+            const u = document.getElementById("mod-num-tempo-unita");
+            stat.tempo_unita = (u && u.value) ? u.value : (stat.tempo_unita || "ore");
+            if (!stat.tempo) stat.tempo_unita = null;
           }
           if ("quota_partenza" in valori) {
             stat.quota_partenza = valori.quota_partenza
