@@ -339,7 +339,10 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   try {
     
     const { data: sess } = await DB.auth.getSession();
-    if (!sess || !sess.session) { nascondiTutti(); return; }
+    if (!sess || !sess.session) {
+      console.info("[amicizia] nessun pulsante: non sei collegato");
+      nascondiTutti(); return;
+    }
 
     /* e' la mia pagina? allora nessun pulsante */
     const { data: mio } = await DB.from("profili")
@@ -354,8 +357,12 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 
     nascondiTutti();
 
-    /*  e' la mia pagina: nessun pulsante  */
-    if (stato === "io" || stato === "non_trovato") return;
+    /*  e' la mia pagina: nessun pulsante. Il motivo si annota,
+        cosi' non sembra che il pulsante sia rotto.  */
+    if (stato === "io" || stato === "non_trovato") {
+      console.info("[amicizia] nessun pulsante: stato =", stato);
+      return;
+    }
 
     if (stato === "amici") {
       /*  GIA' AMICI: si mostra SOLO il pulsante rosso.
@@ -420,8 +427,10 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       };
     }
   } catch (e) {
-    /* in caso di dubbio non si mostra niente: meglio nessun pulsante
-       che un pulsante che non funziona */
+    /*  in caso di dubbio non si mostra niente: meglio nessun pulsante
+        che un pulsante che non funziona.  Ma il motivo si scrive in
+        console, altrimenti il pulsante sparisce senza spiegazione.  */
+    console.warn("[amicizia] pulsanti non mostrati:", e && e.message ? e.message : e, e);
     nascondiTutti();
   }
 })();
