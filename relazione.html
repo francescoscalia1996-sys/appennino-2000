@@ -59,6 +59,11 @@
   .numero span { font-size:.75rem; color:#6a6459; }
 
   .vuoto { color:#9a9388; font-style:italic; margin:.2rem 0 0; }
+  .apri-traccia { display:inline-block; margin:.15rem 0 0; padding:.55rem 1rem;
+    border:1px solid #b9a48c; border-radius:22px; text-decoration:none;
+    color:#4a3524; font-weight:600; background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  .apri-traccia:hover { filter:brightness(1.04); }
   .vecchia { background:#fdf9f2; border:1px dashed #e2d6c0; border-radius:10px;
     padding:.7rem .85rem; margin:.8rem 0 0; font-size:.86rem; color:#7a6a52; line-height:1.5; }
 
@@ -115,31 +120,76 @@ function nascondiAttesa() {
 
 /*  LE ETICHETTE LEGGIBILI delle voci spuntate  */
 const NOMI = {
-  "neve":"Neve", "sentiero chiuso":"Sentiero chiuso",
-  "acqua presente":"Fonti che erogano acqua",
+  /* --- condizioni trovate nel diario (sezione 5) --- */
+  "neve":"Neve",
+  "sentiero chiuso":"Sentiero chiuso",
+  "valanghe o frane":"Valanghe o frane sul percorso",
   "greggi":"Gregge con cani da guardiania",
-  "valanghe o frane":"Presenza di valanghe o frane sul percorso o nei pressi",
-  "cornicioni":"Possibili distaccamenti di cornicioni di neve",
-  "tiri":"Tiri o multitiro", "calate":"Calate", "cenge o traversi":"Cenge o traversi",
+  "acqua presente":"Fonti che erogano acqua",
+  "cornicioni":"Cornicioni di neve",
+
+  /* --- neve del canale (sezione 2) --- */
   "avvicinamento pulito":"Avvicinamento su sentiero pulito",
   "avvicinamento neve":"Avvicinamento con neve perlopiu' farinosa o sfondosa",
   "neve canale ottimale":"Neve nel canale marmorea o ottimale",
+  "tratti di misto":"Presenza di tratti di misto",
   "canale proteggibile":"Tratti di canale proteggibili",
   "canale non proteggibile":"Canale difficile da proteggere",
-  "tratti di misto":"Presenza di tratti di misto",
-  "corde":"Corde", "mezzecorde":"Mezzecorde", "cordini kevlar dyneema":"Cordini kevlar/dyneema",
+
+  /* --- tratti tecnici (sezione 3) --- */
+  "tiri":"Tiri o multitiro",
+  "calate":"Calate",
+  "cenge o traversi":"Cenge o traversi",
+
+  /* --- materiale: arrampicata --- */
+  "corde":"Corde",
+  "mezzecorde":"Mezze corde",
+  "cordini kevlar dyneema":"Cordini kevlar/dyneema",
   "longe daisy chain":"Longe / daisy chain / spezzone di corda",
-  "scarpette":"Scarpette d'arrampicata", "casco":"Casco", "imbrago":"Imbrago",
+  "scarpette":"Scarpette d'arrampicata",
+  "casco":"Casco",
+  "imbrago":"Imbrago",
   "magnesite":"Sacchetto portamagnesite e magnesite",
   "secchiello discensore":"Secchiello / Discensore",
   "rinvii moschettoni":"Rinvii e moschettoni",
-  "friend":"Friend", "nut":"Nut", "chiodi":"Chiodi",
-  "scarponi alpinismo":"Scarponi da alpinismo", "ramponi":"Ramponi", "piccozza":"Piccozza/e",
-  "artva pala sonda":"Kit Artva, Pala e Sonda", "corde dry":"Corde dry",
-  "fittoni neve":"Fittoni da neve", "viti ghiaccio":"Viti da ghiaccio",
+  "friend":"Friend",
+  "nut":"Nut",
+  "chiodi":"Chiodi",
+
+  /* --- materiale: multitiro (stesse voci, codici con "multi") --- */
+  "corde multi":"Corde",
+  "mezzecorde multi":"Mezze corde",
+  "cordini kevlar dyneema multi":"Cordini kevlar/dyneema",
+  "longe daisy chain multi":"Longe / daisy chain / spezzone di corda",
+  "scarpette multi":"Scarpette d'arrampicata",
+  "casco multi":"Casco",
+  "imbrago multi":"Imbrago",
+  "secchiello discensore multi":"Secchiello / Discensore",
+  "rinvii moschettoni multi":"Rinvii e moschettoni",
+  "magnesite multi":"Sacchetto portamagnesite e magnesite",
+
+  /* --- materiale: invernale --- */
+  "scarponi alpinismo":"Scarponi da alpinismo",
+  "ramponi":"Ramponi",
+  "piccozza":"Piccozza/e",
+  "casco inv":"Casco",
+  "imbrago inv":"Imbrago",
+  "artva pala sonda":"Kit Artva, Pala e Sonda",
+  "corde dry":"Corde dry",
+  "fittoni neve":"Fittoni da neve",
+  "viti ghiaccio":"Viti da ghiaccio",
   "occhiali cat 3 4":"Occhiali cat. 3/4",
-  "sci alpinismo":"Sci da alpinismo", "pelli salita":"Pelli di salita",
-  "bastoncini":"Bastoncini", "zaino abs":"Zaino con airbag (ABS)",
+
+  /* --- materiale: scialpinismo --- */
+  "sci alpinismo":"Sci da alpinismo",
+  "pelli salita":"Pelli di salita",
+  "scarponi scialp":"Scarponi da scialpinismo",
+  "bastoncini":"Bastoncini",
+  "ramponi scialp":"Ramponi",
+  "piccozza scialp":"Piccozza/e",
+  "casco scialp":"Casco",
+  "artva pala sonda scialp":"Kit Artva, Pala e Sonda",
+  "zaino abs":"Zaino con airbag (ABS)",
   "occhiali scialp":"Occhiali / Maschera"
 };
 const etichetta = v => NOMI[v] || v;
@@ -167,6 +217,20 @@ function numeri(stat) {
   return "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><div class='numeri'>" +
     coppie.map(c => "<div class='numero'><b>" + esc(c[1]) + "</b><span>" + esc(c[0]) + "</span></div>").join("") +
     "</div></section>";
+}
+/*  LA TRACCIA GPX: in fondo, un pulsante che apre il percorso.
+    Si mostra solo se c'e' un indirizzo, e dice che l'ha condivisa
+    chi ha fatto la cima.  */
+function traccia(r) {
+  if (!r || !r.gpx) return "";
+  const nome = (r.gpx_nome || "").trim();
+  const titolo = nome ? esc(nome) : "Apri la traccia del percorso";
+  return "<section class='blocco'><h2>La traccia del percorso</h2>" +
+    "<p class='sotto-nome'>Traccia condivisa da chi ha fatto la cima" +
+    (nome ? "" : "") + ".</p>" +
+    "<p><a class='apri-traccia' href='" + esc(r.gpx) +
+      "' target='_blank' rel='noopener'>" + titolo + " &#8594;</a></p>" +
+    "</section>";
 }
 
 /*  IL MATERIALE per famiglie  */
@@ -326,6 +390,9 @@ function dividiVecchio(testo) {
         "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
 
+    /* ------------------------------------------------ il materiale  */
+    h += materiale(r.materiale);
+
     /* ------------------------------------------------ le condizioni  */
     const sc = r.condizioni_scelte || {};
     let cond = listaVoci((sc.note || []).concat(sc.sempre || []));
@@ -338,9 +405,6 @@ function dividiVecchio(testo) {
       cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (cond) h += "<section class='blocco'><h2>Condizioni trovate</h2>" + cond + "</section>";
 
-    /* ------------------------------------------------ il materiale  */
-    h += materiale(r.materiale);
-
     /* ------------------------------------------------ i numeri  */
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
       h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
@@ -348,6 +412,9 @@ function dividiVecchio(testo) {
     } else {
       h += numeri(r.statistiche);
     }
+
+    /*  in fondo, la traccia del percorso se c'e'  */
+    h += traccia(r);
 
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
