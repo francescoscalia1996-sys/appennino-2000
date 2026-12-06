@@ -198,17 +198,26 @@
   /*  LE SEI CASELLE IN UNA RIGA SOLA.
       Erano a quattro colonne, quindi la quinta e la sesta andavano a
       capo. Adesso sono sei, strette quanto serve.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(6,1fr); gap:.5rem; }
-  .stat-card { padding:.8rem .35rem .7rem; }
-  .stat-num { font-size:1.7rem; }
-  .stat-lab { font-size:.78rem; }
-  .stat-sub { font-size:.68rem; }
+  /*  LE CASELLE: tutte della stessa altezza, cosi' la riga resta
+      pareggiata anche se un'etichetta e' piu' lunga delle altre.  */
+  .stat-griglia { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem;
+                  align-items:stretch; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
-               padding:.95rem .5rem .85rem; text-align:center; }
+               padding:.95rem .5rem .85rem; text-align:center;
+               display:flex; flex-direction:column; justify-content:flex-start;
+               min-height:8.2rem; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
               line-height:1.05; letter-spacing:-.02em; }
-  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem; }
-  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem; }
+  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem;
+              line-height:1.25; overflow-wrap:break-word; }
+  /*  la riga sotto: piu' piccola e su una riga sola, senza allargare
+      la casella  */
+  .stat-sub { font-size:.7rem; color:#918b7e; margin-top:.15rem;
+              line-height:1.25; }
+  /*  l'etichetta "Restanti senza vincoli" e la sua riga: un filo piu'
+      strette, per stare nella casella come le altre  */
+  .stat-card .stat-lab { font-size:clamp(.72rem, 1.5vw, .85rem); }
+  .stat-card .stat-sub { font-size:clamp(.62rem, 1.3vw, .7rem); }
   .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
                border-top:1px solid #f1eee6; padding-top:.8rem; }
   .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
@@ -218,7 +227,7 @@
   @media (max-width:640px) {
     .stat-griglia { grid-template-columns:repeat(3,1fr); }
     .stat-num { font-size:1.55rem; }
-    .stat-card { padding:.7rem .25rem .6rem; }
+    .stat-card { padding:.7rem .25rem .6rem; min-height:auto; }
   }
   @media (max-width:400px) {
     .stat-griglia { grid-template-columns:repeat(2,1fr); }
@@ -1002,14 +1011,14 @@
         <div class="stat-sub" id="s-fatte-sub">su 264</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="s-232">0</div>
-        <div class="stat-lab">Senza vincoli</div>
-        <div class="stat-sub" id="s-232-sub">su 232</div>
+        <div class="stat-num" id="s-mancanti">0</div>
+        <div class="stat-lab">Restanti</div>
+        <div class="stat-sub">su 264</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="s-mancanti">0</div>
-        <div class="stat-lab">Restanti senza vincoli</div>
-        <div class="stat-sub" id="s-mancanti-sub">senza vincoli, su 232</div>
+        <div class="stat-num" id="s-232">0</div>
+        <div class="stat-lab">Senza vincoli</div>
+        <div class="stat-sub">su 232</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-inv">0</div>
@@ -1021,7 +1030,6 @@
         <div class="stat-lab">In trail running</div>
         <div class="stat-sub">cime fatte di corsa</div>
       </div>
-    </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
@@ -3320,8 +3328,8 @@ function render() {
   $("s-fatte-sub").textContent = "su " + TOT;
   $("s-232").textContent = fatteNormale;
   $("s-232-sub").textContent = "su " + N_NORMALE;
-  $("s-mancanti").textContent = N_NORMALE - fatteNormale;
-  $("s-mancanti-sub").textContent = "senza vincoli, su " + N_NORMALE;
+  $("s-mancanti").textContent = TOT - fatte;
+  $("s-mancanti-sub").textContent = "su " + TOT;
   $("s-alp").textContent = fatteAlp + " / " + N_ALP;
   $("s-viet").textContent = fatteViet + " / " + N_VIET;
   $("s-inv").textContent = fatteInv;
