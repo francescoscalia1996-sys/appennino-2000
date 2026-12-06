@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#7a5230">
-<link rel="apple-touch-icon" href="icona-192.png">
-<link rel="icon" href="icona-192.png">
-
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -48,13 +43,6 @@
   .elenco .catena h4 { margin:.9rem 0 .35rem; font-size:.95rem; color:#3a3a35;
     text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--verde);
     padding-bottom:.25rem; display:flex; justify-content:space-between; align-items:baseline; }
-  /*  la catena si tocca: la freccia ruota e le cime si chiudono  */
-  .elenco .catena h4.riga-catena { cursor:pointer; user-select:none;
-    -webkit-tap-highlight-color:transparent; }
-  .elenco .catena h4 .freccia-c { display:inline-block; font-size:.85rem;
-    color:#7a5230; transition:transform .18s ease; margin-right:.2rem; }
-  .elenco .catena.chiusa h4 .freccia-c { transform:rotate(-90deg); }
-  .elenco .catena.chiusa ul { display:none; }
   .elenco .catena h4 .conta { font-weight:400; font-size:.82rem; color:#8a8578;
     letter-spacing:0; text-transform:none; }
   .elenco li { display:flex; justify-content:space-between; gap:.8rem;
@@ -78,10 +66,6 @@
                     border:3px solid #e3ded4; border-top-color:var(--verde);
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
-  .pallino-ok { display:inline-block; width:.62rem; height:.62rem; border-radius:50%;
-                background:#3f8f4f; margin-right:.45rem; vertical-align:middle; }
-  .legenda-comune { background:#eef7ef; border:1px solid #9dc0a3; border-radius:10px;
-                    padding:.5rem .7rem; font-size:.86rem; color:#2f6b3c; margin:.3rem 0 .7rem; }
   .caricando { color:#777; font-size:.92rem; }
   .amicizia-blocco { margin:.9rem 0 .2rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
@@ -99,77 +83,10 @@
   .amicizia-blocco button.accetta:hover { background:#e0f0e3; }
   .amicizia-blocco button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .amicizia-blocco button.rifiuta:hover { background:#f6dede; }
-  /* le tre schede del profilo: quella attiva ha la sottolineatura */
-  .schede { display:flex; gap:.3rem; flex-wrap:wrap; border-bottom:2px solid var(--verde);
-            margin:1.6rem 0 .9rem; }
-  .scheda { font:inherit; font-size:1rem; font-weight:600; cursor:pointer; border:0;
-            background:none; color:#6a6459; padding:.6rem .9rem .5rem;
-            border-bottom:3px solid transparent; margin-bottom:-2px; }
-  .scheda:hover { color:var(--verde); }
-  .scheda.attiva { color:var(--verde); border-bottom-color:var(--verde); }
-  .parte-scheda { margin-top:.2rem; }
-
-  /* ---------------------------------------------- la biografia
-     Tre blocchi uno sotto l'altro, senza sfondo bianco: il titolo in
-     piccolo maiuscoletto e sotto il valore. Soltanto il terzo, i social,
-     si distingue con una linea sopra.  */
-  .bio-blocco { padding:.9rem 0 .2rem; }
-  .bio-blocco + .bio-blocco { border-top:1px solid #eae5db; margin-top:.5rem; }
-  .bio-titolo { margin:0 0 .35rem; font-size:.78rem; letter-spacing:.09em;
-    text-transform:uppercase; color:#8a8578; font-weight:700; border:0; padding:0; }
-  .bio-testo { margin:0; font-size:1rem; color:#2c2a25; line-height:1.55;
-    word-break:break-word; }
-
-  /* ---------------------------------------- l'elenco degli amici
-     Scheda bianca per ognuno: cerchio con l'iniziale, nome e sotto il
-     soprannome con la regione. E' lo stesso disegno della pagina
-     "Profili pubblici", cosi' le due pagine si assomigliano.  */
-  .stato-amici { font-size:.88rem; color:#6a6459; min-height:1.2em; margin:.6rem 0 .5rem; }
-  .elenco-amici { display:flex; flex-direction:column; gap:.6rem; }
-  .elenco-amici .uno-amico { display:flex; align-items:center; gap:.8rem;
-    background:#fff; border:1px solid var(--bordo); border-radius:12px;
-    padding:.75rem .85rem; cursor:pointer; text-decoration:none; color:inherit;
-    transition:box-shadow .12s ease, transform .06s ease; }
-  .elenco-amici .uno-amico:hover { box-shadow:0 2px 8px rgba(40,40,30,.07); }
-  .elenco-amici .uno-amico:active { transform:translateY(1px); }
-  .elenco-amici .iniziale { width:48px; height:48px; border-radius:50%; flex:none;
-    background:var(--verde); color:#fff; display:flex; align-items:center;
-    justify-content:center; font-size:1.25rem; font-weight:700; overflow:hidden; }
-  .elenco-amici .iniziale img { width:100%; height:100%; object-fit:cover; display:block; }
-  .elenco-amici .chi { flex:1; min-width:0; }
-  .elenco-amici .chi b { display:block; font-size:1.02rem; color:#2c2a25; }
-  .elenco-amici .chi span { display:block; font-size:.85rem; color:#6a6459;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .elenco-amici .apri { flex:none; font-size:.82rem; font-weight:600; color:#4a3524;
-    border:1px solid #b9a48c; border-radius:16px; padding:.4rem .8rem;
-    background:#f7f1e8; white-space:nowrap; }
-  .elenco-amici .vuoto { color:#6a6459; font-size:.92rem; margin:.2rem 0; }
-
-  /* ---------------------------------------------------- la biografia
-     Una scheda bianca, e dentro le righe: etichetta piccola in maiuscoletto
-     sopra, valore sotto. Ordinata e leggibile, senza titolo ripetuto.  */
-  .bio-riga:last-child { border-bottom:0; }
-  /*  i social sono quelli di prima: pulsanti tondi, ognuno col suo colore
-      e il suo logo. Qui si dice solo che stanno uno accanto all'altro.  */
-  .social-valore { margin-top:.35rem; }
-  .elenco-amici .uno-amico:last-child { border-bottom:0; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
-  /*  LA RIGA DEL NOME, come era prima: se lo spazio non basta,
-      quello che c'e' dopo va a capo. Con "nowrap" i pulsanti uscivano
-      dallo schermo e non si vedevano piu'.  */
   .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .nome-riga h1 { margin:0; }
-  /* i pulsanti di fianco al nome: Amici (sulla mia pagina) o Aggiungi (su quella di un altro) */
-  button.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
-                 padding:.35rem .8rem; font-family:inherit; font-size:.85rem; font-weight:600;
-                 border:1px solid #9dc0a3; border-radius:18px; background:#eef7ef;
-                 color:#2f6b3c; cursor:pointer; }
-  /* il pulsante "Rimuovi dagli amici": rosso, per farlo riconoscere */
-  button.amici.rimuovi { border-color:#d49a9a; background:#fbeaea; color:#a33; }
-  button.amici.rimuovi:hover { background:#f6dede; }
-  button.amici:hover { background:#e0f0e3; }
-  button.amici.amico { background:#dcecdf; border-color:#7fae8a; }
   a.amici { display:inline-flex; align-items:center; gap:.3rem; flex:none;
             padding:.3rem .75rem; font-size:.85rem; font-weight:600; text-decoration:none;
             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef; color:#2f6b3c; }
@@ -199,8 +116,8 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
+  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
-  <a href="./modifica-profilo.html" id="btn-modifica" class="nascosto">&#9998; Modifica profilo</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -217,43 +134,29 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <!-- di fianco al nome: gli amici, sulla propria pagina; aggiungi, su quella di un altro -->
-      <!-- sulla PROPRIA pagina: il pulsante "Amici"; su quella di un ALTRO:
-           "Aggiungi agli amici". Non si vedono mai tutti e due insieme. -->
-      <!--  Su un ALTRO utente: se siamo gia' amici, il pulsante rosso
-            "Rimuovi dagli amici" — cosi' si vede che lo e' e si puo' togliere.  -->
-      <button type="button" id="btn-rimuovi-riga" class="amici rimuovi nascosto">Rimuovi dagli amici</button>
-      <button type="button" id="btn-amicizia-riga" class="amici nascosto">Aggiungi agli amici</button>
-
+      <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
     </div>
-
-    <!--  Regione e due righe su di te NON stanno piu' qui: si vedono
-          soltanto nella scheda "Biografia".  -->
-
-    <!--  Qui c'era il blocco "Aggiungi agli amici", con Accetta/Rifiuta.
-          Adesso il collegamento fra utenti e' "segui", a senso unico:
-          di amicizia restano solo nella pagina Amici, per il confronto.  -->
-
-    <!-- l'elenco degli amici: si apre col pulsante, non da solo -->
-    <div id="elenco-amici" class="elenco-amici nascosto"></div>
+    <div id="regione" class="regione nascosto">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="#7a5230" aria-hidden="true">
+        <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+      </svg>
+      <span id="regione-testo"></span>
+    </div>
+    <p id="presentazione" class="presentazione nascosto"></p>
+  </div>
+  <div id="blocco-amicizia" class="amicizia-blocco nascosto">
+    <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
+    <span id="amicizia-nota" class="amicizia-nota"></span>
   </div>
 </header>
 
-<!--  TRE SCHEDE: Le mie cime, Biografia, Amici.
-      Toccandone una si vede solo quella parte.  -->
-<div id="schede" class="schede nascosto">
-  <button type="button" class="scheda attiva" id="scheda-cime" data-parte="cime">Le mie cime</button>
-  <button type="button" class="scheda" id="scheda-bio" data-parte="bio">Biografia</button>
-  <button type="button" class="scheda" id="scheda-amici" data-parte="amici">Amici</button>
-
-</div>
-
-<div id="sezione-cime" class="parte-scheda nascosto" data-parte="cime">
+<div id="sezione-cime" class="nascosto">
+<h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
   <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti su tutte le 264</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
   <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
     <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
@@ -261,47 +164,17 @@
     <button type="button" class="consulta" data-elenco="viet">Vedi</button></div>
   <div class="numero"><b id="n-inv">—</b><span>Invernale</span>
     <button type="button" class="consulta" data-elenco="inv">Vedi</button></div>
-  <div class="numero"><b id="n-trail">—</b><span>Trail running</span>
-    <button type="button" class="consulta" data-elenco="trail">Vedi</button></div>
 </div>
 <div id="elenco" class="elenco nascosto"></div>
 <div class="barra"><i id="barra"></i></div>
 <p class="barra-testo" id="barra-testo"></p>
-<p class="caricando" id="avviso-cime"></p>
 </div>
+<p class="caricando" id="avviso-cime"></p>
 
-<section id="parte-bio" class="parte-scheda nascosto" data-parte="bio">
-
-  <!--  LA BIOGRAFIA: tre blocchi distinti, ognuno col suo titolo.
-        Niente sfondo bianco: le voci stanno sulla pagina.  -->
-  <div class="bio-blocco">
-    <h3 class="bio-titolo">Regione di residenza</h3>
-    <p class="bio-testo" id="bio-regione-testo">&#8212;</p>
-  </div>
-
-  <div class="bio-blocco">
-    <h3 class="bio-titolo">Su di me</h3>
-    <p class="bio-testo" id="bio-testo">&#8212;</p>
-  </div>
-
-  <div class="bio-blocco">
-    <h3 class="bio-titolo">Dove mi trovi</h3>
-    <div class="social" id="bio-social-elenco"></div>
-  </div>
-
+<section id="blocco-social" class="nascosto">
+  <h2>Dove mi trovi</h2>
+  <div id="social" class="social"></div>
 </section>
-
-<section id="parte-amici" class="parte-scheda nascosto" data-parte="amici">
-
-  <!--  L'ELENCO DEGLI AMICI, con lo stesso aspetto della pagina "Profili
-        pubblici": scheda bianca, cerchio con l'iniziale o la foto, nome,
-        soprannome e regione, e il pulsante per aprire la pagina.  -->
-  <p id="amici-stato" class="stato-amici"></p>
-  <div id="amici-elenco" class="elenco-amici"></div>
-</section>
-
-
-<!--  "Dove mi trovi" e' dentro la scheda Biografia (vedi #bio-social).  -->
 
 <footer>
   <span>Appennino 2000 — le cime sopra i 2000 m dell'Appennino</span>
@@ -314,140 +187,195 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
-/*  FOLLOWER E SEGUITI: tolti. Il collegamento fra utenti resta quello
-    degli amici, col pulsante "Amici" accanto al nome.  */
-
-/*  NOTE
-    Qui c'era un blocco che decideva quali pulsanti mostrare confrontando
-    i soprannomi e parlando di "follower" e del pulsante "btn-amici", che
-    nel markup non esiste piu'. Girava DOPO il blocco nuovo e nascondeva
-    quello che il nuovo aveva appena mostrato: per questo il pulsante
-    "Rimuovi dagli amici" non compariva mai.
-    Adesso decide tutto il blocco qui sotto, leggendo lo stato dal database.  */
-
-/* ===========================================================================
-   LO STATO DELL'AMICIZIA, SULLA PAGINA DI UN ALTRO
-   Quattro casi, e per ognuno il suo pulsante:
-     "io"        -> e' la mia pagina: nessun pulsante
-     "amici"     -> RIMUOVI DAGLI AMICI  (si vede che lo e' e si puo' togliere)
-     "in_attesa_inviata"  -> Annulla la richiesta
-     "in_attesa_ricevuta" -> Accetta / Rifiuta
-     niente      -> Aggiungi agli amici
-   =========================================================================== */
 (async () => {
-  const btnTogli   = document.getElementById("btn-rimuovi-riga");
-  const btnAggiungi = document.getElementById("btn-amicizia-riga");
-  if (!btnTogli || !btnAggiungi || !SOPRANNOME) return;
-
-  const nascondiTutti = () => {
-    btnTogli.classList.add("nascosto");
-    btnAggiungi.classList.add("nascosto");
-  };
-
-  /*  ALL'INIZIO I PULSANTI NON SI VEDONO E NON DICONO NULLA.
-      Il testo lo si scrive solo quando si sa lo stato vero: cosi' non
-      compare mai "Aggiungi agli amici" su una richiesta gia' inviata.  */
-  nascondiTutti();
-  btnAggiungi.textContent = "";
+  const blocco = document.getElementById("blocco-amicizia");
+  const bottone = document.getElementById("btn-amicizia");
+  const nota = document.getElementById("amicizia-nota");
+  if (!blocco || !SOPRANNOME) return;
 
   try {
-    
-    const { data: sess } = await DB.auth.getSession();
-    if (!sess || !sess.session) {
-      console.info("[amicizia] nessun pulsante: non sei collegato");
-      nascondiTutti(); return;
-    }
+    const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB2.auth.getSession();
+    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
 
-    /* e' la mia pagina? allora nessun pulsante */
-    const { data: mio } = await DB.from("profili")
-      .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
-    /*  NON si indovina se la pagina e' la mia: lo dice la funzione del
-        database, che risponde "io". Prima lo si capiva confrontando i
-        soprannomi, e se il confronto sbagliava (maiuscole, spazi) i
-        pulsanti sparivano tutti.  */
-    const { data: stato, error } = await DB.rpc("stato_amicizia",
-      { soprannome_utente: SOPRANNOME });
-    if (error) throw error;
+    const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
-    nascondiTutti();
+    /* se la lettura fallisce, NON resto senza pulsante: mostro comunque
+       "Aggiungi agli amici", che e' il caso piu' comune. Meglio un pulsante
+       in piu' che una pagina muta. */
+    if (stato === "io" || stato === "non_trovato") return;
 
-    /*  e' la mia pagina: nessun pulsante. Il motivo si annota,
-        cosi' non sembra che il pulsante sia rotto.  */
-    if (stato === "io" || stato === "non_trovato") {
-      console.info("[amicizia] nessun pulsante: stato =", stato);
+    blocco.classList.remove("nascosto");
+
+    if (error || !stato) {
+      /* dubbio: si mostra "Aggiungi agli amici" e si lascia provare */
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.onclick = () => chiedi(DB2);
       return;
     }
 
     if (stato === "amici") {
-      /*  GIA' AMICI: si mostra SOLO il pulsante rosso.
-          Nessun "Aggiungi agli amici": non serve piu'.  */
-      btnTogli.classList.remove("nascosto");
-      btnAggiungi.classList.add("nascosto");
-      btnTogli.onclick = async () => {
-        if (!confirm("Togliere l'amicizia con @" + SOPRANNOME + "?")) return;
-        btnTogli.disabled = true;
-        try {
-          const { data: altro } = await DB.from("profili")
-            .select("id").ilike("soprannome", SOPRANNOME).limit(1);
-          const idAltro = altro && altro[0] && altro[0].id;
-          if (!idAltro) throw new Error("profilo non trovato");
-          const mioId = sess.session.user.id;
-          /* si cancellano le righe in entrambi i versi */
-          await DB.from("amicizie").delete()
-            .eq("chiede", mioId).eq("riceve", idAltro).eq("stato", "accettata");
-          await DB.from("amicizie").delete()
-            .eq("chiede", idAltro).eq("riceve", mioId).eq("stato", "accettata");
-          btnTogli.classList.add("nascosto");
-          btnAggiungi.classList.remove("nascosto");
-        } catch (e) {
-          alert("Non riesco a togliere l'amicizia: " + (e.message || e));
-        }
-        btnTogli.disabled = false;
-      };
+      bottone.textContent = "\u2713 Amici";
+      bottone.classList.add("amico");
+      bottone.disabled = true;
+      nota.textContent = "Siete amici: le sue cime sono visibili.";
+      /* accanto, il pulsante rosso per troncare l'amicizia */
+      if (!document.getElementById("btn-rimuovi")) {
+        const togli = document.createElement("button");
+        togli.type = "button";
+        togli.id = "btn-rimuovi";
+        togli.className = "rimuovi";
+        togli.textContent = "Rimuovi dagli amici";
+        togli.onclick = () => togliAmico(DB2);
+        blocco.appendChild(togli);
+      }
     } else if (stato === "in_attesa_inviata") {
-      btnAggiungi.classList.remove("nascosto");
-      btnAggiungi.textContent = "Richiesta inviata · annulla";
-      btnAggiungi.classList.add("attesa");
-      btnAggiungi.onclick = async () => {
-        btnAggiungi.disabled = true;
-        try {
-          await DB.from("amicizie").delete().eq("chiede", sess.session.user.id);
-          btnAggiungi.textContent = "Aggiungi agli amici";
-          btnAggiungi.classList.remove("attesa");
-        } catch (e) { alert("Non riesco ad annullare: " + (e.message || e)); }
-        btnAggiungi.disabled = false;
-      };
+      bottone.textContent = "Annulla richiesta";
+      bottone.classList.add("annulla");
+      bottone.disabled = false;
+      bottone.onclick = () => annulla(DB2);
+      nota.textContent = "Aspetti che risponda.";
+    } else if (stato === "in_attesa_ricevuta") {
+      /* ti ha scritto lui: due pulsanti, accetta o rifiuta */
+      bottone.textContent = "Accetta";
+      bottone.className = "accetta";
+      bottone.onclick = () => rispondi(DB2, "accettata");
+      /* il secondo pulsante, "Rifiuta", accanto al primo */
+      if (!document.getElementById("btn-rifiuta")) {
+        const no = document.createElement("button");
+        no.type = "button";
+        no.id = "btn-rifiuta";
+        no.className = "rifiuta";
+        no.textContent = "Rifiuta";
+        no.onclick = () => rispondi(DB2, "rifiutata");
+        bottone.parentNode.insertBefore(no, bottone.nextSibling);
+      }
+      nota.textContent = "Ti ha inviato una richiesta d\'amicizia";
     } else {
-      /*  NON AMICI (o in attesa ricevuta): si mostra "Aggiungi agli amici".
-          Se la richiesta e' arrivata da lui, il testo lo dice.  */
-      btnAggiungi.classList.remove("nascosto");
-      btnAggiungi.textContent = stato === "in_attesa_ricevuta"
-        ? "Ti ha chiesto l'amicizia · accetta"
-        : "Aggiungi agli amici";
-      btnAggiungi.onclick = async () => {
-        btnAggiungi.disabled = true;
-        try {
-          const { data: altro } = await DB.from("profili")
-            .select("id").ilike("soprannome", SOPRANNOME).limit(1);
-          const idAltro = altro && altro[0] && altro[0].id;
-          if (!idAltro) throw new Error("profilo non trovato");
-          await DB.from("amicizie").insert({
-            chiede: sess.session.user.id, riceve: idAltro,
-            stato: stato === "in_attesa_ricevuta" ? "accettata" : "in_attesa"
-          });
-          btnAggiungi.textContent = stato === "in_attesa_ricevuta"
-            ? "Amici" : "Richiesta inviata · annulla";
-        } catch (e) { alert("Non riesco a mandare la richiesta: " + (e.message || e)); }
-        btnAggiungi.disabled = false;
-      };
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.onclick = () => chiedi(DB2);
     }
-  } catch (e) {
-    /*  in caso di dubbio non si mostra niente: meglio nessun pulsante
-        che un pulsante che non funziona.  Ma il motivo si scrive in
-        console, altrimenti il pulsante sparisce senza spiegazione.  */
-    console.warn("[amicizia] pulsanti non mostrati:", e && e.message ? e.message : e, e);
-    nascondiTutti();
-  }
+
+    /* Tronca l'amicizia dal profilo pubblico: si cancellano le righe che ci
+   legano, nei due versi. La conferma c'e' perche' non si torna indietro. */
+    async function togliAmico(DB2) {
+      if (!confirm("Vuoi togliere @" + SOPRANNOME + " dai tuoi amici?")) return;
+      const togli = document.getElementById("btn-rimuovi");
+      if (togli) { togli.disabled = true; togli.textContent = "Rimuovo..."; }
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; } return; }
+      const { error: e1 } = await DB2.from("amicizie").delete()
+        .eq("chiede", sess.session.user.id).eq("riceve", altro.id);
+      const { error: e2 } = await DB2.from("amicizie").delete()
+        .eq("chiede", altro.id).eq("riceve", sess.session.user.id);
+      if (e1 || e2) {
+        if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; }
+        nota.textContent = "Non riesco a togliere l'amicizia.";
+        return;
+      }
+      /* il verde torna ad "Aggiungi agli amici", il rosso sparisce */
+      if (togli) togli.remove();
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.className = "";
+      bottone.disabled = false;
+      bottone.onclick = () => chiedi(DB2);
+      nota.textContent = "@" + SOPRANNOME + " non e' piu' fra i tuoi amici.";
+    }
+
+async function annulla(DB2) {
+      bottone.disabled = true;
+      bottone.textContent = "Annullo...";
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { bottone.disabled = false; bottone.textContent = "Annulla richiesta"; return; }
+      const { error: e } = await DB2.from("amicizie").delete()
+        .eq("chiede", sess.session.user.id).eq("riceve", altro.id).eq("stato", "in_attesa");
+      if (e) {
+        bottone.disabled = false;
+        bottone.textContent = "Annulla richiesta";
+        nota.textContent = "Non riesco ad annullare: " + e.message;
+        return;
+      }
+      /* subito, senza ricaricare */
+      bottone.textContent = "Aggiungi agli amici";
+      bottone.className = "";
+      bottone.disabled = false;
+      bottone.onclick = () => chiedi(DB2);
+      nota.textContent = "Richiesta annullata.";
+    }
+
+    async function chiedi(DB2) {
+      bottone.disabled = true;
+      bottone.textContent = "Invio...";
+      const { data: prof } = await DB2.from("profili")
+        .select("id").ilike("soprannome", SOPRANNOME).limit(1);
+      const altro = prof && prof[0];
+      if (!altro) { bottone.textContent = "Aggiungi agli amici"; bottone.disabled = false; return; }
+      const { error: e } = await DB2.from("amicizie")
+        .insert({ chiede: sess.session.user.id, riceve: altro.id, stato: "in_attesa" });
+      if (e) {
+        bottone.textContent = "Aggiungi agli amici";
+        bottone.disabled = false;
+        nota.textContent = "Non riesco a mandare la richiesta: " + e.message;
+        return;
+      }
+      /* subito, senza ricaricare la pagina */
+      bottone.textContent = "Annulla richiesta";
+      bottone.className = "annulla";
+      bottone.disabled = false;
+      bottone.onclick = () => annulla(DB2);
+      nota.textContent = "Aspetti che risponda.";
+    }
+
+    async function rispondi(DB2, scelta) {
+      bottone.disabled = true;
+      const { data: riga } = await DB2.from("amicizie")
+        .select("id").eq("riceve", sess.session.user.id).eq("stato", "in_attesa");
+      const mia = (riga || []).map(r => r.id);
+      if (!mia.length) { bottone.disabled = false; return; }
+      const { error: e } = await DB2.from("amicizie")
+        .update({ stato: scelta, risposto_il: new Date().toISOString() })
+        .in("id", mia);
+      if (e) { bottone.disabled = false; nota.textContent = "Non riesco a rispondere: " + e.message; return; }
+      bottone.textContent = "\u2713 Amici";
+      bottone.className = "amico";
+      nota.textContent = "Siete amici: le sue cime sono visibili.";
+    }
+  } catch (e) { /* senza pulsante: la pagina resta come prima */ }
+})();
+
+/* il pulsante "Amici": solo sul proprio profilo, e solo se si e' collegati */
+(async () => {
+  const ba = document.getElementById("btn-amici");
+  if (!ba) return;
+  try {
+    const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB3.auth.getSession();
+    if (!sess || !sess.session) return;
+    /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
+       Il pulsante si mostra quando la pagina e' il MIO profilo. */
+    const { data: mio } = await DB3.from("profili")
+      .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+    const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
+    const sopPagina = (SOPRANNOME || "").toLowerCase();
+    /* si mostra SOLO se e' il mio profilo:
+       l'indirizzo porta il mio soprannome, oppure non ne porta nessuno
+       (pagina aperta dal mio account). In ogni altro caso resta nascosto. */
+    /* sono io quando l'indirizzo non porta nessun soprannome, o porta il mio */
+    const eMio = !!mioSop && (sopPagina === "" || sopPagina === mioSop);
+    /* il pulsante "Amici" compare SOLO sul mio profilo: e' la porta
+       per consultare gli amici che ho stretto */
+    const pulsanteAmici = document.getElementById("btn-amici");
+    if (pulsanteAmici) {
+      if (eMio) pulsanteAmici.classList.remove("nascosto");
+      else pulsanteAmici.classList.add("nascosto");
+    }
+    /* se per qualche motivo non riesco a leggere il mio soprannome,
+       ma la pagina NON e' dichiaratamente di un altro, lo mostro lo stesso */
+  } catch (e) { /* dubbio: nessun pulsante */ }
 })();
 
 </script>
@@ -460,134 +388,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 /* il soprannome arriva dall'indirizzo: profilo-pubblico.html?u=francescoscalia */
 const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
 
-/* chi sta guardando la pagina, se e' collegato: serve a mostrare "Modifica profilo"
-   solo sulla propria pagina, non su quella degli altri */
-let SOPRANNOME_MIO = null;
-/* gli amici: si mostrano solo sulla PROPRIA pagina, e la lista si apre col pulsante */
-async function caricaMieiAmici() {
-  const btn = document.getElementById("btn-miei-amici");
-  const box = document.getElementById("elenco-amici");
-  if (!btn || !box) return;
-
-  const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
-  btn.classList.toggle("nascosto", !mia);
-
-  /* il pulsante apre la PAGINA degli amici, con l'elenco completo:
-     li' ci sono anche le richieste da accettare e il confronto delle cime */
-  btn.onclick = () => { window.location.href = "./amici.html"; };
-
-  /*  QUI NON SI TOCCA IL PULSANTE DI AMICIZIA IN ALTO.
-      Prima questa funzione gli agganciava il clic e poi usciva, senza
-      mai togliergli la classe "nascosto": cosi' il pulsante restava
-      invisibile sul profilo di un altro, e la funzione che lo mostra
-      veniva scavalcata. Ognuna si occupa delle sue cose.  */
-  if (!mia) return;
-
-
-  btn.onclick = async () => {
-    const chiuso = box.classList.contains("nascosto");
-    box.classList.toggle("nascosto", !chiuso);
-    btn.textContent = chiuso ? "Nascondi gli amici" : "👥 Amici";
-    if (!chiuso) return;
-
-    box.innerHTML = "<p class='caricando'>Carico i tuoi amici…</p>";
-    try {
-      const { data: sess } = await DB.auth.getSession();
-      const io = sess && sess.session && sess.session.user;
-      if (!io) throw new Error("non sei collegato");
-
-      /* le amicizie ACCETTATE, in un verso o nell'altro */
-      const { data: righe, error } = await DB.from("amicizie")
-        .select("chiede, riceve, stato")
-        .eq("stato", "accettata")
-        .or("chiede.eq." + io.id + ",riceve.eq." + io.id);
-      if (error) throw error;
-
-      const altri = (righe || []).map(r => (r.chiede === io.id ? r.riceve : r.chiede));
-      if (!altri.length) {
-        box.innerHTML = "<h4>Amici</h4><p class='vuoto'>Non hai ancora amici.</p>";
-        return;
-      }
-
-      const { data: prof, error: e2 } = await DB.from("profili")
-        .select("soprannome, nome, cognome").in("id", altri);
-      if (e2) throw e2;
-
-      const elenco = (prof || []).filter(u => u.soprannome)
-        .map(u => {
-          const nome = ((u.nome || "") + " " + (u.cognome || "")).trim() || u.soprannome;
-          return { nome: nome, sop: u.soprannome };
-        })
-        .sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-
-      if (!elenco.length) {
-        box.innerHTML = "<h4>Amici</h4><p class='vuoto'>Non hai ancora amici.</p>";
-        return;
-      }
-
-      box.innerHTML = "<h4>Amici (" + elenco.length + ")</h4>" +
-        elenco.map(u =>
-          "<div class='uno-amico'><a class='apri-amico' href='./profilo-pubblico.html?u=" +
-          encodeURIComponent(u.sop) + "'>" + esc(u.nome) + "</a>" +
-          "<span style='color:#8a8578;font-size:.82rem'>@" + esc(u.sop) + "</span></div>").join("");
-    } catch (e) {
-      box.innerHTML = "<h4>Amici</h4><p class='vuoto'>Elenco non disponibile: " +
-        esc(e.message || e) + "</p>";
-    }
-  };
-}
-
-async function leggiChiSono() {
-  try {
-    const { data: sess } = await DB.auth.getSession();
-    const io = sess && sess.session && sess.session.user;
-    if (!io) return;
-    const { data: mio } = await DB.from("profili")
-      .select("soprannome").eq("id", io.id).maybeSingle();
-    SOPRANNOME_MIO = ((mio && mio.soprannome) || "").toLowerCase().trim() || null;
-  } catch (e) { SOPRANNOME_MIO = null; }
-}
-
-/* il pulsante di modifica compare solo se questa e' la mia pagina */
-function mostraPulsantiMiei() {
-  const modifica = document.getElementById("btn-modifica");
-  const pubblici = document.getElementById("btn-pubblici");
-  const mia = !!(SOPRANNOME_MIO && SOPRANNOME_MIO === SOPRANNOME);
-
-  if (modifica) modifica.classList.toggle("nascosto", !mia);
-  if (pubblici) pubblici.classList.toggle("nascosto", mia);
-}
-
-/*  IL PULSANTE "MODIFICA PROFILO" DEVE ACCENDERSI SEMPRE SULLA MIA PAGINA.
-    Prima dipendeva da una sola lettura, e se quella falliva restava nascosto
-    per sempre: la pagina pubblica sembrava senza la via per modificare.
-    Qui si guarda la sessione per conto suo, e se sono collegato e la pagina
-    e' la mia (o non dice di chi e'), il pulsante si accende.  */
-(async function accendiModifica() {
-  const modifica = document.getElementById("btn-modifica");
-  if (!modifica) return;
-  try {
-    const { data } = await DB.auth.getSession();
-    const io = data && data.session && data.session.user;
-    if (!io) return;                       /* non collegato: nessun pulsante */
-
-    let mia = false;
-    if (!SOPRANNOME) {
-      mia = true;                          /* pagina aperta senza soprannome: e' la mia */
-    } else {
-      const { data: mio } = await DB.from("profili")
-        .select("soprannome").eq("id", io.id).maybeSingle();
-      const mioSop = ((mio && mio.soprannome) || "").toLowerCase().trim();
-      mia = !!mioSop && mioSop === SOPRANNOME;
-    }
-    if (mia) {
-      modifica.classList.remove("nascosto");
-      const pub = document.getElementById("btn-pubblici");
-      if (pub) pub.classList.add("nascosto");
-    }
-  } catch (e) { /* in caso di dubbio, resta solo "Torna alla Home" */ }
-})();
-
 const PROFILO = {
   "nome": "",
   "regione": "",
@@ -598,24 +398,6 @@ const PROFILO = {
   "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
   "noindex": true
 };
-
-/*  ============================================================
-    UN SOLO CLIENT PER TUTTA LA PAGINA, e sta FUORI da ogni funzione:
-    cosi' lo vedono sia i contatori sia i pulsanti di amicizia.
-    Prima ne venivano creati undici, e l'ultimo tentativo di unirli
-    era finito dentro una funzione anonima: da li' fuori non si vedeva.
-    ============================================================ */
-const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-
-
-/*  ============================================================
-    UN SOLO CLIENT PER TUTTA LA PAGINA.
-    Prima ne venivano creati undici, uno per ogni funzione che
-    leggeva dal database: cosi' Supabase avvisava di "piu' client
-    GoTrue nello stesso contesto", e la sessione poteva non essere
-    letta al momento giusto.  Ora e' uno, e vale per tutte.
-    ============================================================ */
-
 
 /* ---------------------------------------------------------------- social */
 const ICONE = {
@@ -649,10 +431,19 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
 /* ------------------------------------------------------- dati facoltativi */
 document.getElementById("nome").textContent = PROFILO.nome;
 
+if (PROFILO.regione && PROFILO.regione.trim()) {
+  document.getElementById("regione-testo").textContent = PROFILO.regione;
+  document.getElementById("regione").classList.remove("nascosto");
+}
+if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
+  document.getElementById("presentazione").textContent = PROFILO.presentazione;
+  document.getElementById("presentazione").classList.remove("nascosto");
+}
 /* la foto profilo arriva dal database, dall'archivio pubblico */
 async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
   try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data } = await DB.from("profili")
       .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
@@ -675,8 +466,8 @@ caricaFotoProfilo();
 function mostraNonPubblico(motivo) {
   document.getElementById("nome").textContent = "Profilo non disponibile";
   document.getElementById("regione").classList.add("nascosto");
-
-  ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv", "n-trail"].forEach(id => {
+  document.getElementById("blocco-social").classList.add("nascosto");
+  ["n-totali", "n-fatte", "n-mancanti", "n-alp", "n-viet", "n-inv"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = "—";
   });
@@ -696,7 +487,7 @@ function $finitoCarica() {
 }
 
 function disegnaSocial(elenco) {
-  const cont = document.getElementById("bio-social-elenco") || document.getElementById("social");
+  const cont = document.getElementById("social");
   cont.innerHTML = "";
   (elenco || []).forEach(s => {
     if (!s || !s.link) return;
@@ -705,27 +496,19 @@ function disegnaSocial(elenco) {
     a.href = s.link;
     a.target = "_blank";
     a.rel = "noopener";
-    /*  il pulsante e' BIANCO con il logo colorato del social e il bordo
-      dello stesso colore: e' l'aspetto che aveva all'inizio.  */
     a.style.background = "#fff";
-    a.style.border = "1px solid " + (COLORI[tipo] || "#7a5230");
+    a.style.borderColor = COLORI[tipo] || "#7a5230";
     a.style.color = COLORI[tipo] || "#7a5230";
     a.innerHTML = (ICONE[tipo] || ICONE.altro) + "<span>" + esc(s.nome || NOMI[tipo] || "Link") + "</span>";
     cont.appendChild(a);
   });
-  /*  i social stanno in fondo alla Biografia: se non ce ne sono, lo dice */
-  const bioBox = document.getElementById("bio-social-elenco");
-  if (bioBox && !cont.children.length) bioBox.textContent = "—";
+  if (cont.children.length) document.getElementById("blocco-social").classList.remove("nascosto");
 }
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
 async function caricaProfilo() {
-  /* prima si sa chi sono, cosi' i pulsanti sono giusti subito */
-  await leggiChiSono();
-  mostraPulsantiMiei();
-  caricaMieiAmici();
-
   try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     const { data: righe, error: eProf } = await DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
       .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
@@ -743,15 +526,14 @@ async function caricaProfilo() {
     document.getElementById("nome").textContent =
       nomeIntero || data.soprannome || "Senza nome";
 
-    /*  LA BIOGRAFIA SI RIEMPIE CON QUELLO CHE E' SCRITTO NEI BOX
-        DELLA PAGINA "MODIFICA PROFILO": regione, due righe su di te,
-        e in fondo l'elenco dei social caricati.  */
-    const bioReg = document.getElementById("bio-regione-testo");
-    if (bioReg) bioReg.textContent = (data.regione && data.regione.trim()) ? data.regione.trim() : "—";
-
-    const bioTesto = document.getElementById("bio-testo");
-    if (bioTesto) bioTesto.textContent = (data.presentazione && data.presentazione.trim())
-      ? data.presentazione.trim() : "—";
+    if (data.regione && data.regione.trim()) {
+      document.getElementById("regione-testo").textContent = data.regione;
+      document.getElementById("regione").classList.remove("nascosto");
+    }
+    if (data.presentazione && data.presentazione.trim()) {
+      document.getElementById("presentazione").textContent = data.presentazione;
+      document.getElementById("presentazione").classList.remove("nascosto");
+    }
     disegnaSocial(data.social);
 
     /* i dati sono pronti: adesso si mostra la testata */
@@ -763,28 +545,46 @@ async function caricaProfilo() {
 }
 caricaProfilo();
 
-/* ------------------------------------------- il ritorno ai profili pubblici
-   Si collega per conto suo, senza fermare il resto della pagina. */
-function collegaProfiliPubblici() {
-  try {
-    const bp = document.getElementById("btn-pubblici");
-    if (!bp) return;
-    const da = document.referrer || "";
-    if (da.indexOf("profili.html") === -1) return;
+/* "Torna indietro": si collega SOLO se il pulsante esiste davvero.
+   Prima questa riga interrompeva lo script quando il pulsante non c'era,
+   e i contatori non venivano mai caricati. */
+(function collegaIndietro() {
+  const b = document.getElementById("btn-indietro");
+  if (!b) return;
+
+  /* si arriva da "Guarda la pagina" (pagina del profilo) o dalla ricerca utenti?
+     Solo nel primo caso ha senso tornare alla pagina del profilo. */
+  const da = document.referrer || "";
+  const dalMioProfilo = da.indexOf("modifica-profilo") !== -1;
+
+  /* il pulsante dei profili pubblici: solo se si arriva da quella pagina */
+  const bp = document.getElementById("btn-pubblici");
+  const daiProfili = da.indexOf("profili.html") !== -1;
+  if (bp && daiProfili) {
     bp.classList.remove("nascosto");
     bp.onclick = function (e) {
       e.preventDefault();
       if (window.history.length > 1) { window.history.back(); }
       else { window.location.href = "./profili.html"; }
     };
-  } catch (e) { /* se non riesce, resta solo "Torna alla Home" */ }
-}
+  }
+
+  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+
+  b.classList.remove("nascosto");
+  b.onclick = function (e) {
+    e.preventDefault();
+    if (window.history.length > 1) { window.history.back(); }
+    else { window.location.href = "./modifica-profilo.html"; }
+  };
+})();
 
 /* ------------------------------------------------------------ i conteggi */
 async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
     const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
@@ -798,7 +598,6 @@ async function caricaConteggi() {
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
-    metti("n-trail",    r.in_trail);
 
     /* la scelta dell'utente: con la spunta tolta, la casella
        "Riserva integrale" non compare nella sua pagina pubblica */
@@ -822,7 +621,7 @@ async function caricaConteggi() {
   } catch (e) {
     /* qui si scrive il motivo vero: cosi' si vede subito cosa non va */
     const motivo = (e && e.message) ? e.message : String(e);
-    ["n-fatte","n-totali","n-mancanti","n-alp","n-viet","n-inv","n-trail"].forEach(id => metti(id, "—"));
+    ["n-fatte","n-totali","n-mancanti","n-alp","n-viet","n-inv"].forEach(id => metti(id, "—"));
     avviso.textContent = "Contatori non leggibili: " + motivo;
     avviso.className = "avviso errore";
   }
@@ -832,27 +631,14 @@ let cimeProfilo = null;   /* le cime fatte, lette una volta sola */
 
 async function leggiCime() {
   if (cimeProfilo) return cimeProfilo;
+  const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
   const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
   if (error) throw error;
   cimeProfilo = data || [];
   return cimeProfilo;
 }
 
-/* le cime restanti a tutti e due: le calcola il database, con i due soprannomi.
-   E' la stessa funzione che usa il confronto nella home. */
-let cimeInComune = null;
-async function caricaCimeInComune() {
-  if (cimeInComune) return cimeInComune;
-  cimeInComune = new Set();
-  if (!SOPRANNOME_MIO || SOPRANNOME_MIO === SOPRANNOME) return cimeInComune;
-  try {
-    const { data, error } = await DB.rpc("cime_comuni", { a: SOPRANNOME_MIO, b: SOPRANNOME });
-    if (!error) cimeInComune = new Set((data || []).map(c => c.cima_id || c.id));
-  } catch (e) { /* senza i dati, l'elenco si mostra senza pallini */ }
-  return cimeInComune;
-}
-
-function disegnaElenco(titolo, righe, comuni) {
+function disegnaElenco(titolo, righe) {
   const box = document.getElementById("elenco");
   if (!righe.length) {
     box.innerHTML = "<h3>" + titolo + "</h3><p class=\"caricando\">Nessuna cima in questo elenco.</p>";
@@ -869,52 +655,26 @@ function disegnaElenco(titolo, righe, comuni) {
     perCatena.get(cat).push(c);
   });
 
-  /*  LE CATENE IN ORDINE ALFABETICO.
-      Prima si ordinavano per quota (prima quella con la cima piu' alta),
-      e nell'elenco sembravano messe a caso. Ora vanno dalla A alla Z,
-      con l'alfabeto italiano: "Altre cime" resta in fondo.  */
+  /* le catene in ordine di quota: prima quella con la cima piu' alta */
   const catene = [...perCatena.keys()].sort((a, b) => {
-    const aAltre = a === "Altre cime", bAltre = b === "Altre cime";
-    if (aAltre !== bAltre) return aAltre ? 1 : -1;
-    return a.localeCompare(b, "it", { sensitivity: "base" });
+    const maxA = Math.max(...perCatena.get(a).map(c => c.quota));
+    const maxB = Math.max(...perCatena.get(b).map(c => c.quota));
+    return maxB - maxA;
   });
 
-  /* con le restanti si segnano le cime che mancano anche a chi guarda */
-  const segna = comuni instanceof Set && comuni.size > 0;
-  let html = "";
-  if (segna) {
-    html += "<div class='legenda-comune'><span class='pallino-ok'></span>" +
-            "Le cime col pallino verde mancano ad entrambi.</div>";
-  }
-  html += "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
+  let html = "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
-    /*  e le cime dentro la catena, anch'esse in alfabetico  */
-    const cime = perCatena.get(cat).slice()
-      .sort((x, y) => String(x.nome || "").localeCompare(String(y.nome || ""), "it", { sensitivity: "base" }));
+    const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
     html += "<div class=\"catena\">" +
-              "<h4 class=\"riga-catena\" role=\"button\" tabindex=\"0\" aria-expanded=\"true\">" +
-              "<span class=\"freccia-c\">&#9662;</span>" + esc(cat) +
-              " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
+              "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
-      const segnata = segna && comuni.has(c.id) ? "<span class='pallino-ok'></span>" : "";
-      html += "<li><span>" + segnata + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
     });
     html += "</ul></div>";
   });
 
   box.innerHTML = html;
   box.classList.remove("nascosto");
-
-  /*  IL TOCCO SULLA CATENA: le cime si chiudono e si riaprono,
-      come nella home.  */
-  box.querySelectorAll(".riga-catena").forEach(r => {
-    r.onclick = () => {
-      const cat = r.parentElement;
-      const chiusa = cat.classList.toggle("chiusa");
-      r.setAttribute("aria-expanded", chiusa ? "false" : "true");
-    };
-  });
-
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -924,6 +684,7 @@ document.querySelectorAll(".consulta").forEach(b => {
     box.classList.remove("nascosto");
     box.innerHTML = "<p class=\"caricando\">Preparo l'elenco…</p>";
     try {
+      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
       const fatti = new Set(fatte.map(c => c.cima_id));
       const tipo = b.dataset.elenco;
@@ -942,151 +703,25 @@ document.querySelectorAll(".consulta").forEach(b => {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
-        /* le restanti: servono tutte le cime, non solo quelle fatte.
-           i nomi servono anche per sapere quali portano il pallino verde */
+        /* le restanti: servono tutte le cime, non solo quelle fatte */
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime che restano da fare";
         righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ id: c.id, nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
-        /* le cime restanti a tutti e due: quelle col pallino */
-        await caricaCimeInComune();
+                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
       }
-      disegnaElenco(titolo, righe, tipo === "mancanti" ? cimeInComune : null);
+      disegnaElenco(titolo, righe);
     } catch (e) {
       box.innerHTML = "<p class=\"caricando\">Elenco non disponibile: " + esc(e.message || e) + "</p>";
     }
   };
 });
 
+/* i contatori partono per conto loro: nessun errore precedente li puo' fermare */
+window.addEventListener("DOMContentLoaded", caricaConteggi);
+if (document.readyState !== "loading") caricaConteggi();
 
-
-/* ---------------------------------------------------------------------------
-   LA SCHEDA "AMICI": l'elenco degli amici che hanno accettato, con il
-   collegamento alla pagina di ciascuno.
-   --------------------------------------------------------------------------- */
-let amiciGiaCaricati = false;
-async function caricaAmiciScheda() {
-  if (amiciGiaCaricati) return;
-  const stato = document.getElementById("amici-stato");
-  const cont  = document.getElementById("amici-elenco");
-  if (!stato || !cont) return;
-
-  try {
-    const { data, error } = await DB.rpc("amici_miei");
-    if (error) throw error;
-    const amici = data || [];
-    amiciGiaCaricati = true;
-    cont.innerHTML = "";
-
-    if (!amici.length) {
-      stato.textContent = "Non hai ancora amici: puoi aggiungerne dalla pagina degli altri profili.";
-      stato.className = "stato-amici";
-      return;
-    }
-    stato.textContent = amici.length === 1 ? "1 amico" : amici.length + " amici";
-    stato.className = "stato-amici";
-
-    amici.forEach(a => {
-      const iniziale = ((a.nome || a.soprannome || "?").trim().charAt(0) || "?").toUpperCase();
-      const chi = a.nome || a.soprannome || "Senza nome";
-      const sotto = (a.regione ? a.regione + " \u00b7 " : "") + "@" + (a.soprannome || "");
-      const link = "./profilo-pubblico.html?u=" + encodeURIComponent(a.soprannome || "");
-
-      /*  tutta la scheda si tocca: porta alla pagina dell'amico.
-          Il pulsante a destra e' la stessa cosa, ma si vede.  */
-      const riga = document.createElement("a");
-      riga.className = "uno-amico";
-      riga.href = link;
-      /*  il tocco porta SEMPRE al profilo dell'amico: nessun altro
-          pezzo della pagina deve intercettarlo  */
-      riga.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        window.location.href = link;
-      });
-      riga.innerHTML =
-        '<span class="iniziale">' + iniziale + '</span>' +
-        '<span class="chi"><b>' + esc(chi) + '</b>' +
-        '<span>' + esc(sotto) + '</span></span>' +
-        '<span class="apri">Apri</span>';
-      cont.appendChild(riga);
-    });
-  } catch (e) {
-    stato.textContent = "Non riesco a leggere l'elenco degli amici.";
-    stato.className = "stato-amici";
-    amiciGiaCaricati = false;
-  }
-}
-
-/*  I CONTATORI DELLE CIME PARTONO SEMPRE, APPENA LA PAGINA E' PRONTA.
-    Stavano dentro il blocco dell'amicizia: quando quel blocco e' stato
-    tolto, nessuno ha piu' chiamato caricaConteggi(), e il profilo restava
-    senza numeri e senza elenco. Adesso la chiamata sta qui, da sola,
-    e niente puo' impedirle di partire.  */
-function avviaContatori() {
-  /*  i conteggi si caricano, e APPENA hanno finito si apre la scheda.
-      Cosi' all'apertura non si vede mai una scheda sbagliata: finche'
-      i numeri non sono pronti, tutto e' nascosto.  */
-  caricaConteggi()
-    .then(function () {
-      if (typeof window.apriSchedaProfilo === "function") window.apriSchedaProfilo();
-      collegaProfiliPubblici();
-    })
-    .catch(function () {
-      if (typeof window.apriSchedaProfilo === "function") window.apriSchedaProfilo();
-      collegaProfiliPubblici();
-    });
-}
-window.addEventListener("DOMContentLoaded", avviaContatori);
-if (document.readyState !== "loading") avviaContatori();
-
-/* ----------------------- le tre schede: codice isolato ------------------- */
-/* ===========================================================================
-   LE TRE SCHEDE: Le mie cime, Biografia, Amici.
-   Toccandone una si vede SOLO quella parte: le altre si nascondono.
-   =========================================================================== */
-(function collegaSchede() {
-  const barra = document.getElementById("schede");
-  if (!barra) return;
-
-  function apri(quale) {
-    barra.querySelectorAll(".scheda").forEach(b => {
-      b.classList.toggle("attiva", b.getAttribute("data-parte") === quale);
-    });
-    document.querySelectorAll(".parte-scheda").forEach(s => {
-      s.classList.toggle("nascosto", s.getAttribute("data-parte") !== quale);
-    });
-    try { sessionStorage.setItem("scheda-profilo", quale); } catch (e) {}
-    if (quale === "amici") caricaAmiciScheda();
-  }
-
-  barra.querySelectorAll(".scheda").forEach(b => {
-    b.onclick = () => apri(b.getAttribute("data-parte"));
-  });
-
-  /*  LA BARRA COMPARE SEMPRE, E SUBITO.
-      Prima aspettava che la testata del profilo fosse visibile: se la lettura
-      del profilo falliva o tardava, la barra restava nascosta per sempre e
-      le schede sembravano sparite. Adesso si mostra all'istante, senza
-      dipendere da nient'altro.  */
-  /*  ALL'AVVIO NESSUNA SCHEDA E' APERTA: la scelta si fa quando il profilo
-      ha finito di caricare, cosi' non si vede mai la scheda sbagliata
-      per un istante (era il caso dei conteggi che comparivano in Biografia).
-      Intanto la barra e' visibile, e si puo' toccare.  */
-  barra.classList.remove("nascosto");
-  document.querySelectorAll(".parte-scheda").forEach(s => s.classList.add("nascosto"));
-
-  window.apriSchedaProfilo = function (quale) {
-    let scelta = quale;
-    if (!scelta) {
-      scelta = "cime";
-      try { scelta = sessionStorage.getItem("scheda-profilo") || "cime"; } catch (e) {}
-    }
-    apri(scelta);
-  };
-})();
 </script>
 <div class="piede-pagina">
   <a href="./aiuto.html">Aiuto</a>
@@ -1094,6 +729,5 @@ if (document.readyState !== "loading") avviaContatori();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
