@@ -3147,6 +3147,29 @@ $("d-salva").onclick = () => {
   const etichetta = data
     ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
     : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
+
+  /*  LA CONFERMA PRIMA DI SALVARE.
+      Se hai scritto qualcosa, si chiede se sei sicuro: cosi' non si
+      salva per sbaglio, e ci si accorge se manca una parte.  */
+  if (staScrivendo) {
+    const quante = [];
+    if ($("d-relazione") && $("d-relazione").value.trim()) quante.push("la relazione");
+    if (document.querySelector("#d-tecnici input:checked")) quante.push("i tratti tecnici");
+    if (document.querySelector("#d-lista-arp input:checked") ||
+        document.querySelector("#d-lista-multi input:checked") ||
+        document.querySelector("#d-lista-inv input:checked") ||
+        document.querySelector("#d-lista-scialp input:checked")) quante.push("il materiale");
+    if (valore("d-km") || valore("d-dislivello") || valore("d-tempo")) quante.push("i numeri");
+
+    const elenco = quante.length ? "Hai compilato: " + quante.join(", ") + "." : "";
+    if (!confirm("Sei sicuro di salvare?\n\n" + elenco + "\n\n" +
+                 "Tocca OK per salvare, oppure Annulla per tornare a controllare " +
+                 "che non manchi niente.")) return;
+  }
+
+  /*  SI SALVA, E POI SI DICE CHE E' SALVATA.
+      Prima la finestra si chiudeva subito e l'avviso restava sulla home:
+      chi non lo vedeva restava col dubbio di aver perso tutto.  */
   salvaCima(cimaInModifica, data, note, inv, etichetta, condizioni);
  } catch (e) {
    /*  se qualcosa va storto prima del salvataggio, lo si dice invece
