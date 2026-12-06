@@ -461,13 +461,11 @@ async function caricaMieiAmici() {
      li' ci sono anche le richieste da accettare e il confronto delle cime */
   btn.onclick = () => { window.location.href = "./amici.html"; };
 
-  /* di fianco al nome, sulla pagina di un ALTRO: "Aggiungi agli amici".
-     Il pulsante e' lo stesso della richiesta, ma mostrato in alto. */
-  const btnRiga = document.getElementById("btn-amicizia-riga");
-  const btnSotto = document.getElementById("btn-amicizia");
-  if (btnRiga && btnSotto) {
-    btnRiga.onclick = () => btnSotto.click();
-  }
+  /*  QUI NON SI TOCCA IL PULSANTE DI AMICIZIA IN ALTO.
+      Prima questa funzione gli agganciava il clic e poi usciva, senza
+      mai togliergli la classe "nascosto": cosi' il pulsante restava
+      invisibile sul profilo di un altro, e la funzione che lo mostra
+      veniva scavalcata. Ognuna si occupa delle sue cose.  */
   if (!mia) return;
 
 
