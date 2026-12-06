@@ -172,6 +172,15 @@
   <!--  la matita: compare solo sulle proprie relazioni  -->
   <button type="button" id="btn-modifica" class="nav-modifica nascosto"
           title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
+  <!--  solo sulle proprie relazioni: salvare la relazione in un file,
+        e rimetterla dentro  -->
+  <button type="button" id="btn-esporta" class="nav-modifica nascosto"
+          title="Salva la relazione in un file sul tuo dispositivo"
+          aria-label="Salva la relazione in un file">&#11015;</button>
+  <button type="button" id="btn-importa" class="nav-modifica nascosto"
+          title="Rimetti una relazione da un file che hai salvato"
+          aria-label="Importa una relazione da un file">&#11014;</button>
+  <input type="file" id="file-importa" accept=".json,application/json" class="nascosto">
 </div>
 
 <div id="attesa" class="attesa">
@@ -545,6 +554,107 @@ function dividiVecchio(testo) {
     if (mia) {
       btnMod.classList.remove("nascosto");
       btnMod.onclick = () => apriModifica();
+
+      /*  ============================================================
+          ESPORTA: un file .json con la relazione, sul tuo dispositivo.
+          Serve a tenerla al sicuro: se si perdesse, la rimetti con
+          "Importa" senza riscriverla.
+          ============================================================ */
+      const btnEsp = document.getElementById("btn-esporta");
+      const btnImp = document.getElementById("btn-importa");
+      const fileImp = document.getElementById("file-importa");
+
+      if (btnEsp) {
+        btnEsp.classList.remove("nascosto");
+        btnEsp.onclick = () => {
+          /*  tutto quello che compone la relazione, preso dal
+              risultato della funzione: si puo' rimettere tale e quale  */
+          const dati = {
+            tipo: "appennino2000-relazione",
+            versione: 1,
+            esportata_il: new Date().toISOString(),
+            cima_id: r.cima_id,
+            cima: r.nome,
+            quota: r.quota,
+            gruppo: r.gruppo,
+            fatta_il: r.fatta_il,
+            invernale: !!r.invernale,
+            trail: !!r.trail,
+            nome_via: r.nome_via || r.via_ritorno || null,
+            relazione: r.relazione || null,
+            condizioni: r.condizioni || null,
+            note_condizioni: r.note_condizioni || null,
+            statistiche: r.statistiche || null,
+            tecnica: r.tecnica || null,
+            materiale: r.materiale || null,
+            condizioni_scelte: r.condizioni_scelte || null,
+            gpx: r.gpx || null,
+            gpx_nome: r.gpx_nome || null
+          };
+          const testo = JSON.stringify(dati, null, 2);
+          const blob = new Blob([testo], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const nomeFile = "relazione-" +
+            String(r.nome || "cima").toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+            (r.fatta_il ? "-" + String(r.fatta_il).slice(0, 10) : "") + ".json";
+          a.href = url;
+          a.download = nomeFile;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        };
+      }
+
+      /*  ============================================================
+          IMPORTA: si sceglie il file e la relazione si rimette dentro.
+          Si chiede conferma, perche' sovrascrive quello che c'e'.
+          ============================================================ */
+      if (btnImp && fileImp) {
+        btnImp.classList.remove("nascosto");
+        btnImp.onclick = () => fileImp.click();
+
+        fileImp.onchange = async () => {
+          const f = fileImp.files && fileImp.files[0];
+          if (!f) return;
+          try {
+            const testo = await f.text();
+            const d = JSON.parse(testo);
+            if (!d || d.tipo !== "appennino2000-relazione") {
+              alert("Questo file non e' una relazione di Appennino 2000.");
+              return;
+            }
+            if (!confirm("Rimettere la relazione dal file?\n\n" +
+                         "Cima: " + (d.cima || "?") + "\n" +
+                         "Uscita: " + (d.fatta_il || "senza data") + "\n\n" +
+                         "Quello che c'e' adesso nella pagina viene sostituito.")) return;
+
+            const aggiorna = {
+              nome_via: d.nome_via || null,
+              relazione: d.relazione || null,
+              condizioni: d.condizioni || null,
+              note_condizioni: d.note_condizioni || null,
+              statistiche: d.statistiche || null,
+              tecnica: d.tecnica || null,
+              materiale: d.materiale || null,
+              condizioni_scelte: d.condizioni_scelte || null,
+              gpx: d.gpx || null,
+              gpx_nome: d.gpx_nome || null
+            };
+            const { error } = await DB.from("spunte")
+              .update(aggiorna)
+              .eq("cima_id", CIMA)
+              .eq("user_id", sess.session.user.id);
+            if (error) throw error;
+
+            alert("Relazione rimessa. La pagina si aggiorna adesso.");
+            location.reload();
+          } catch (e) {
+            alert("Non riesco a importare: " + (e.message || e));
+          }
+        };
+      }
     }
 
     /*  ================================================================
