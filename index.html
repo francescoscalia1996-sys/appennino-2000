@@ -1070,7 +1070,7 @@
   <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
        La campanella porta qui, sotto l'ultima catena. -->
   <section id="sezione-richieste" class="richieste-app">
-    <h2 class="titolo-richieste">&#128276; Richieste di amicizia</h2>
+    <h2 class="titolo-richieste">&#128276; Amici e novita'</h2>
     <div id="notifiche-elenco"></div>
   </section>
 
@@ -2167,8 +2167,9 @@ async function mostraNotifiche() {
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
       elenco.innerHTML =
-        "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
-        "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
+        "<p class='vuoto'>Niente di nuovo per ora.</p>" +
+        "<p class='vuoto piccolo'>Qui arrivano due cose: le <b>richieste di amicizia</b> " +
+        "che ricevi, e le <b>relazioni nuove</b> pubblicate dai tuoi amici. " +
         "Puoi cercare montanari in " +
         "<a href='./profili.html' class='link-profili'>Profili pubblici</a>.</p>";
       return;
