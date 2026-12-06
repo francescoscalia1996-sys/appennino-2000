@@ -179,15 +179,24 @@ function scheda(r) {
     "mie"    -> solo le mie
     ================================================================ */
 async function leggiRelazioni(io, quale) {
+  /*  SI LEGGONO DUE CAMPI: "relazione" (le nuove) e "condizioni"
+      (quelle scritte prima).  Le relazioni vecchie stanno li': senza
+      questa seconda lettura, il feed sembra vuoto.  */
   const { data, error } = await DB.from("spunte")
-    .select("cima_id, user_id, fatta_il, relazione, nome_via, invernale, trail, condizioni_il")
+    .select("cima_id, user_id, fatta_il, relazione, nome_via, condizioni, invernale, trail, condizioni_il")
     .eq("fatta", true)
     .order("fatta_il", { ascending: false })
-    .limit(200);
+    .limit(300);
   if (error) throw error;
 
+  /*  il racconto: si prende "relazione"; se e' vuoto, si ripiega su
+      "condizioni", che e' dove stanno le relazioni piu' vecchie  */
+  (data || []).forEach(r => {
+    r.__racconto = (r.relazione || "").trim() || (r.condizioni || "").trim();
+  });
+
   let righe = (data || []).filter(r =>
-    (r.relazione || "").trim() || (r.nome_via || "").trim());
+    r.__racconto || (r.nome_via || "").trim());
 
   /*  GLI AMICI: si chiede al database chi sono  */
   if (quale === "amici") {
@@ -223,7 +232,7 @@ async function leggiRelazioni(io, quale) {
 
   return righe.map(r => {
     const c = CIME[r.cima_id] || {};
-    const testo = String(r.relazione || "").trim();
+    const testo = String(r.__racconto || "").trim();
     const tagliata = testo.indexOf(" — ");
     const racconto = (r.nome_via && tagliata > -1)
       ? testo.slice(tagliata + 3).trim() : testo;
