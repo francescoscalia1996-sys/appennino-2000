@@ -2908,9 +2908,21 @@ document.querySelectorAll("#d-scelte input").forEach(c => {
   });
 });
 
-$("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
+/*  ANNULLARE: si avvisa che si perde tutto quello che c'e' scritto.
+    Prima si chiudeva senza dire niente, e chi aveva compilato il diario
+    perdeva il lavoro senza accorgersene.  */
+function chiudiSenzaSalvare() {
+  if (haQualcosaNelDiario()) {
+    if (!confirm("Sei sicuro di annullare?\n\nTutto quello che hai scritto va perso: " +
+                 "la relazione, le condizioni, il materiale, i numeri.\n\n" +
+                 "Tocca OK per annullare, o Annulla per tornare a scrivere.")) return;
+  }
+  $("dialog-diario").close();
+  cimaInModifica = null;
+}
+$("d-annulla").onclick = chiudiSenzaSalvare;
 /* la X fa la stessa cosa di "Annulla": chiude senza salvare */
-$("d-chiudi-x").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
+$("d-chiudi-x").onclick = chiudiSenzaSalvare;
 
 $("d-mappa").onclick = () => {
   if (!cimaInModifica) return;
@@ -3048,6 +3060,28 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
 }
 
 /* salva con quello che c'e' nel modulo */
+/*  c'e' qualcosa di scritto nel diario? Serve per le conferme:
+    se non c'e' niente, non si disturba con le domande.  */
+function haQualcosaNelDiario() {
+  const campo = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
+  const testi = [
+    "d-relazione", "d-nome-via", "d-chiuso-testo", "d-valanghe-testo",
+    "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
+    "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
+    "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
+    "d-avv-neve-testo", "d-parcheggio", "d-km", "d-dislivello",
+    "d-tipo-percorso", "d-esposizione", "d-versante", "d-tempo",
+    "d-difficolta", "d-quota-partenza", "d-gpx", "d-gpx-nome"
+  ].some(id => campo(id) !== "");
+  const caselle = [
+    "#d-scelte input:checked", "#d-scelte-sempre input:checked",
+    "#d-neve input:checked", "#d-tecnici input:checked",
+    "#d-lista-arp input:checked", "#d-lista-multi input:checked",
+    "#d-lista-inv input:checked", "#d-lista-scialp input:checked"
+  ].some(sel => document.querySelector(sel));
+  return testi || caselle;
+}
+
 $("d-salva").onclick = () => {
  try {
   /*  LA DATA DELL'USCITA ORA E' OBBLIGATORIA: senza, la cima non si salva.
