@@ -110,25 +110,16 @@
      del sito (marrone, senza sottolineatura). Le regole sono forzate perche'
      dentro <main> valgono anche gli stili generali, che li rendevano viola
      e li tiravano a sinistra. */
-  main .piede-pagina { display:flex !important; justify-content:center !important;
-                  align-items:center; gap:1.4rem; flex-wrap:wrap;
-                  width:100% !important; max-width:100%; text-align:center;
-                  margin:.2rem auto .3rem !important; padding:0; }
-  /* le tre voci del piede sempre centrate */
-  .piede-pagina { display:flex !important; justify-content:center !important;
-                  align-items:center; gap:1.4rem; flex-wrap:wrap;
-                  width:100% !important; margin:.2rem auto .3rem !important;
-                  padding:0; text-align:center; }
-  main .piede-pagina a,
-  .piede-pagina a {
-    text-decoration:none !important; color:#7a5230 !important;
-    font-weight:600 !important; font-size:.9rem !important;
-    background:none; border:0; padding:0; display:inline-block; text-align:center; }
-  main .piede-pagina a:hover,
-  .piede-pagina a:hover { text-decoration:underline !important; }
-  main .avviso-visite, .avviso-visite {
-    text-align:center !important; font-size:.8rem; color:#8a7a66;
-    margin:.2rem 0 .8rem; line-height:1.5; width:100%; }
+  /*  IL PIEDE: gli stessi stili del profilo pubblico.
+      Niente piu' regole forzate: ora il piede sta fuori da <main>,
+      e bastano le regole normali.  */
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem;
+                  flex-wrap:wrap; margin:.4rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:#7a5230;
+                    font-weight:600; font-size:.9rem; }
+  .piede-pagina a:hover { text-decoration:underline; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+                   margin:.2rem 0 2rem; line-height:1.5; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -1042,13 +1033,17 @@
     </button>
   </p>
 
-  <div class="piede-pagina">
-    <a href="./aiuto.html">Aiuto</a>
-    <a href="./condizioni.html">Condizioni</a>
-    <a href="./privacy.html">Privacy</a>
-  </div>
-  <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </main>
+
+<!--  IL PIEDE STA FUORI DA <main>: dentro, gli stili generali lo
+      tiravano a sinistra e gli cambiavano il colore. Fuori, resta
+      centrato come su tutte le altre pagine.  -->
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <div id="finestra-segnala" class="velo nascosto">
   <div class="finestra">
