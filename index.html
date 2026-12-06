@@ -1464,6 +1464,20 @@
   </div>
 
   </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>7. Link traccia GPX</h4>
+  <section class="sezione">
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Indirizzo della traccia</label>
+    <p class="aiuto-data">Se hai registrato il percorso con un&#8217;app (Komoot, Wikiloc, Garmin, Strava&#8230;),
+    incolla qui il link pubblico della traccia: chi legge potr&#224; aprirla o scaricarla sul suo telefono.
+    Deve iniziare con <b>http</b>.</p>
+    <input type="url" id="d-gpx" inputmode="url" autocomplete="off"
+           placeholder="Per esempio: https://www.wikiloc.com/percorsi/&#8230;">
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.85rem 0 0;padding:0">Come si chiama la traccia</label>
+    <p class="aiuto-data">Facoltativo: serve a riconoscerla nell&#8217;elenco. Per esempio <i>&#171;Salita dal campo sportivo&#187;</i>.</p>
+    <input type="text" id="d-gpx-nome" maxlength="80" placeholder="Nome della traccia (facoltativo)">
+  </section>
+
 <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
