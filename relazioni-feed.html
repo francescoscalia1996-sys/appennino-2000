@@ -170,6 +170,85 @@ function scheda(r) {
     Si mostrano solo quelle che hanno davvero un racconto: una spunta
     senza relazione non e' una relazione pubblicata.
     ================================================================ */
+/*  ================================================================
+    LEGGERE LE RELAZIONI DALLA TABELLA
+    Sono le righe del diario: si mostrano solo quelle che hanno un
+    racconto vero.  Una spunta senza relazione non e' una relazione.
+    "tutti"  -> tutte (anche degli altri)
+    "amici"  -> solo quelle dei miei amici
+    "mie"    -> solo le mie
+    ================================================================ */
+async function leggiRelazioni(io, quale) {
+  const { data, error } = await DB.from("spunte")
+    .select("cima_id, user_id, fatta_il, relazione, nome_via, invernale, trail, condizioni_il")
+    .eq("fatta", true)
+    .order("fatta_il", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+
+  let righe = (data || []).filter(r =>
+    (r.relazione || "").trim() || (r.nome_via || "").trim());
+
+  /*  GLI AMICI: si chiede al database chi sono  */
+  if (quale === "amici") {
+    let amici = [];
+    try {
+      const { data: a } = await DB.from("amicizie")
+        .select("riceve, chiede").or("chiede.eq." + io + ",riceve.eq." + io);
+      (a || []).forEach(x => {
+        const altro = (String(x.chiede) === String(io)) ? x.riceve : x.chiede;
+        if (altro) amici.push(String(altro));
+      });
+    } catch (e) { /* senza elenco: nessun amico */ }
+    righe = righe.filter(r => amici.includes(String(r.user_id)));
+  }
+
+  if (quale === "mie") righe = righe.filter(r => String(r.user_id) === String(io));
+
+  /*  i nomi di chi ha scritto  */
+  const nomi = {};
+  const ids = [...new Set(righe.map(r => r.user_id).filter(Boolean))];
+  if (ids.length) {
+    try {
+      const { data: prof } = await DB.from("profili")
+        .select("id, soprannome, nome, cognome").in("id", ids);
+      (prof || []).forEach(p => {
+        nomi[p.id] = {
+          nome: [p.nome, p.cognome].filter(Boolean).join(" ") || "",
+          soprannome: p.soprannome || ""
+        };
+      });
+    } catch (e) { /* senza nomi */ }
+  }
+
+  return righe.map(r => {
+    const c = CIME[r.cima_id] || {};
+    const testo = String(r.relazione || "").trim();
+    const tagliata = testo.indexOf(" — ");
+    const racconto = (r.nome_via && tagliata > -1)
+      ? testo.slice(tagliata + 3).trim() : testo;
+    const anteprima = racconto.length > 190
+      ? racconto.slice(0, 190).replace(/\s+\S*$/, "") + "…" : racconto;
+
+    const p = nomi[r.user_id] || {};
+    return {
+      cima_id: r.cima_id,
+      nome_cima: c.n || ("Cima " + r.cima_id),
+      gruppo: c.g || "",
+      quota: c.q || null,
+      fatta_il: r.fatta_il,
+      scritto_il: r.condizioni_il,
+      anteprima: anteprima,
+      invernale: !!r.invernale,
+      trail: !!r.trail,
+      soprannome: p.soprannome || "",
+      nome_utente: p.nome || "",
+      e_mio_amico: false,
+      e_mio: String(r.user_id) === String(io)
+    };
+  });
+}
+
 async function mieRelazioni(io) {
   const { data, error } = await DB.from("spunte")
     .select("cima_id, fatta_il, relazione, nome_via, invernale, trail, condizioni_scelte, condizioni_il")
@@ -247,18 +326,10 @@ async function carica() {
         conosce ancora il filtro sulle proprie).  Si leggono direttamente
         dalla tabella "spunte", le stesse righe che scrive il diario, e si
         mostrano con lo stesso disegno delle altre.                    */
-    let righe;
-    if (quale === "mie") {
-      righe = await mieRelazioni(sess.session.user.id);
-    } else {
-      const { data, error } = await DB.rpc("feed_relazioni", {
-        p_amici: (quale === "amici"),
-        p_mie: false,
-        p_quante: 60
-      });
-      if (error) throw error;
-      righe = data || [];
-    }
+    /*  SI LEGGE SEMPRE DALLA TABELLA "spunte", mai dalla funzione del
+        feed: cosi' la pagina non dipende da una funzione che puo'
+        cambiare o mancare, e le tre schede funzionano tutte.  */
+    righe = await leggiRelazioni(sess.session.user.id, quale);
     if (!righe.length) {
       if (quale === "amici") {
         elenco.innerHTML = "<p class='vuoto'>Nessuna relazione dai tuoi amici, per ora. " +
@@ -299,7 +370,6 @@ bMie.onclick = () => scegli("mie");
 
 carica();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
