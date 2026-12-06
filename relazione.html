@@ -30,6 +30,25 @@
   .navigazione { display:flex; flex-direction:column; gap:.5rem;
     margin:0 0 1.1rem; }
   .nav-riga { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+  /*  LA PRIMA RIGA: i tre comandi stanno sempre affiancati, anche sul
+      telefono.  Non vanno mai a capo: si adattano alla larghezza.  */
+  .nav-riga:first-child { flex-wrap:nowrap; }
+  .nav-riga:first-child a { white-space:nowrap; flex:0 1 auto; min-width:0;
+    text-overflow:ellipsis; overflow:hidden; text-align:center;
+    font-size:clamp(.72rem, 2.9vw, .88rem);
+    padding:.45rem clamp(.35rem, 1.8vw, .9rem); }
+  .nav-riga:first-child #btn-modifica { flex:0 0 auto; padding:.45rem .6rem; }
+
+  /*  quando lo spazio e' davvero poco, i collegamenti perdono l'icona
+      e la parola piu' lunga si accorcia: cosi' i tre restano in fila
+      anche sul telefono piu' stretto  */
+  @media (max-width:400px) {
+    .nav-riga:first-child a { font-size:.74rem; padding:.4rem .5rem; }
+    .nav-riga:first-child a .icona-nav { display:none; }
+  }
+  @media (max-width:340px) {
+    .nav-riga:first-child a { font-size:.7rem; padding:.36rem .42rem; }
+  }
   .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
     padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
@@ -168,6 +187,8 @@
     margin:.2rem 0 2rem; line-height:1.5; }
 
   /* ------------------------------------------------ schermo stretto */
+  /*  schermo stretto: i comandi in alto si rimpiccioliscono un poco,
+      perche' i tre della prima riga restino affiancati  */
   @media (max-width:520px) {
     h1 { font-size:1.35rem; }
     section.blocco { padding:.9rem 1rem 1rem; border-radius:12px; }
@@ -180,8 +201,8 @@
 
 <div class="navigazione">
   <div class="nav-riga">
-    <a href="./index.html">&#8962; Torna alla Home</a>
-    <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
+    <a href="./index.html"><span class="icona-nav">&#8962;</span> Torna alla Home</a>
+    <a href="./relazioni-feed.html"><span class="icona-nav">&#128203;</span> Tutte le relazioni</a>
     <!--  la matita: compare solo sulle proprie relazioni  -->
     <button type="button" id="btn-modifica" class="nav-modifica nascosto"
             title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
