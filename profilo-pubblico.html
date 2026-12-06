@@ -337,7 +337,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   };
 
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    
     const { data: sess } = await DB.auth.getSession();
     if (!sess || !sess.session) { nascondiTutti(); return; }
 
@@ -576,6 +576,15 @@ const PROFILO = {
   "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
   "noindex": true
 };
+
+/*  ============================================================
+    UN SOLO CLIENT PER TUTTA LA PAGINA, e sta FUORI da ogni funzione:
+    cosi' lo vedono sia i contatori sia i pulsanti di amicizia.
+    Prima ne venivano creati undici, e l'ultimo tentativo di unirli
+    era finito dentro una funzione anonima: da li' fuori non si vedeva.
+    ============================================================ */
+const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+
 
 /*  ============================================================
     UN SOLO CLIENT PER TUTTA LA PAGINA.
