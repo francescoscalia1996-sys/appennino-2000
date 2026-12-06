@@ -156,7 +156,7 @@
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
   <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti su tutte le 264</span>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti su tutte le cime</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
   <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
     <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
@@ -707,7 +707,7 @@ document.querySelectorAll(".consulta").forEach(b => {
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
-        titolo = "Cime che restano da fare";
+        titolo = "Cime senza vincoli che restano da fare";
         righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
                             .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
       }

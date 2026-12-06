@@ -2806,6 +2806,53 @@ function apriDiario(cimaId) {
     box.classList.toggle("nascosto", !casella.checked);
   });
 
+  /*  ============================================================
+      I NUMERI TORNANO NEI LORO CAMPI.
+      Si riprende quello che sta in "statistiche" e si riscrive
+      nelle caselle: riaprendo il diario si ritrova tutto, e
+      salvando si aggiorna invece di ricominciare.
+      ============================================================ */
+  const st = (esistente && esistente.statistiche) || {};
+
+  const mettiVal = (id, v) => {
+    const e = document.getElementById(id);
+    if (e) e.value = (v === null || v === undefined) ? "" : String(v);
+  };
+
+  mettiVal("d-km", st.km);
+
+  /*  il dislivello: "1200, 1300" si divide nelle due caselle.
+      Con un numero solo, va in D+ e D- resta com'e'.  */
+  const disl = String(st.dislivello || "").match(/\d+(?:[.,]\d+)?/g) || [];
+  mettiVal("d-dislivello-piu",  disl.length ? disl[0] : "");
+  mettiVal("d-dislivello-meno", disl.length > 1 ? disl[1] : "");
+
+  mettiVal("d-quota-partenza", st.quota_partenza);
+  mettiVal("d-tipo-percorso",  st.tipo_percorso);
+  mettiVal("d-esposizione",    st.esposizione);
+  mettiVal("d-versante",       st.versante);
+  mettiVal("d-tempo",          st.tempo);
+  mettiVal("d-tempo-unita",    st.tempo_unita);
+  mettiVal("d-difficolta",     st.difficolta);
+
+  /*  e il materiale: se c'era un testo libero, torna nel suo campo  */
+  const matSalv = (esistente && esistente.materiale) || {};
+  const dett = matSalv.dettagli || {};
+  mettiVal("d-corda-testo", dett.corda);
+  mettiVal("d-rinvii-testo", dett.rinvii);
+  mettiVal("d-piccozza-testo", dett.piccozza);
+
+  /*  e i campi delle condizioni, presi da "condizioni_scelte"  */
+  const cs = (esistente && esistente.condizioni_scelte) || {};
+  const mettiTesto = (id, v) => {
+    const e = document.getElementById(id);
+    if (e && !e.value) e.value = v || "";
+  };
+  mettiTesto("d-chiuso-testo", cs.chiuso_perche);
+  mettiTesto("d-valanghe-testo", cs.valanghe);
+  mettiTesto("d-cornicioni-testo", cs.cornicioni);
+  mettiTesto("d-acqua-testo", cs.acqua);
+
 $("dialog-diario").showModal();
 }
 
@@ -3192,9 +3239,16 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
         ================================================================ */
     const av = $("esito-salvataggio");
     if (av) {
+      /*  ERA GIA' NEL DIARIO?  Se si', questo salvataggio e' un
+          aggiornamento, e il messaggio lo dice.  Se no, e' nuovo.  */
+      const ceraGia = !!(cimaInModifica != null && spunte.has(cimaInModifica));
+
       av.className = "avviso-salvato";
-      av.innerHTML = "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
-                     "nella pagina della relazione.<br><span class='piccolo'>" + esc(etichetta) + "</span>";
+      av.innerHTML = (ceraGia
+          ? "&#10004; Relazione aggiornata. Le modifiche sono nel tuo diario."
+          : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
+            "nella pagina della relazione.") +
+        "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
       av.classList.remove("nascosto");
       const barra = $("d-azioni-salva");
       if (barra) barra.classList.add("nascosto");
