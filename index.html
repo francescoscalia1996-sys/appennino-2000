@@ -2690,14 +2690,14 @@ function apriDiario(cimaId) {
     .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
     .replace(/canale:\s*[^—]+/gi, "")
     .replace(/\s*—\s*/g, " ").trim();
-  /*  il campo delle note e' stato tolto: si scrive solo se esiste  */
-  if ($("d-condizioni")) $("d-condizioni").value = testoLibero;
+  /*  il campo delle note non esiste piu': non si scrive da nessuna parte.
+      Il testo libero delle condizioni resta dentro "d-scelte".  */
   if ($("d-canale")) $("d-canale").value = trovatoCanale ? trovatoCanale[1].trim() : "";
 
   /* se la cima e' di piu' di 15 giorni fa, le condizioni non si aggiornano piu' */
   const troppoTempo = !!(esistente && esistente.fatta_il &&
     (Date.now() - new Date(esistente.fatta_il).getTime()) > 15 * 86400000);
-  [$("d-scelte"), $("d-condizioni"), $("d-neve"), $("d-canale")].filter(Boolean).forEach(el => {
+  [$("d-scelte"), $("d-neve"), $("d-canale")].filter(Boolean).forEach(el => {
     if (!el) return;
     el.disabled = troppoTempo;
     el.style.opacity = troppoTempo ? ".55" : "1";
@@ -2708,7 +2708,16 @@ function apriDiario(cimaId) {
       notaT = document.createElement("p");
       notaT.id = "d-nota-tempo";
       notaT.className = "aiuto-data";
-      $("d-condizioni").parentNode.insertBefore(notaT, $("d-condizioni"));
+      /*  la nota si mette PRIMA della sezione delle condizioni.
+          Si usa un elemento che esiste di sicuro: se non c'e',
+          la nota si aggancia lo stesso, senza far fallire il diario.  */
+      const dove = $("d-scelte") || $("d-neve") || $("d-canale");
+      if (dove && dove.parentNode) {
+        dove.parentNode.insertBefore(notaT, dove);
+      } else {
+        const dlg = document.getElementById("dialog-diario");
+        if (dlg) dlg.appendChild(notaT);
+      }
     }
     notaT.textContent = "Questa cima l'hai fatta piu' di 15 giorni fa: le condizioni non si possono piu' aggiornare. Le note private invece si.";
   } else if (notaT) { notaT.remove(); }
