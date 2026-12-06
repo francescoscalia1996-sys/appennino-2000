@@ -340,6 +340,12 @@
   /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
       E' la parte che faceva sembrare la finestra piena di spazi.  */
   .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
+  /*  L'AVVISO SULLA RELAZIONE PUBBLICA: compare solo a chi ha il profilo
+      privato. Giallo tenue, cosi' si nota senza sembrare un errore.  */
+  .avviso-relazione { background:#fdf7e0; border:1px solid #ddb63c;
+    border-left:5px solid #cf9d20; border-radius:11px; color:#6b4e08;
+    font-size:.92rem; line-height:1.5; padding:.7rem .85rem; margin:.5rem 0 .7rem; }
+  .avviso-relazione.nascosto { display:none !important; }
   /*  IL MESSAGGIO "REL AZIONE SALVATA": verde, dentro il diario  */
   .avviso-salvato { background:#eef7ef; border:1px solid #7fae8a; border-radius:12px;
     color:#2f6b3c; font-size:1rem; font-weight:600; line-height:1.5;
@@ -1199,6 +1205,16 @@
 
 
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
+
+  <!--  L'AVVISO SULLA PUBBLICITA DELLA RELAZIONE.
+        Compare SOLO a chi ha il profilo privato: la relazione, con il suo
+        racconto, va comunque in "Tutte le relazioni" e la leggono tutti.
+        Meglio dirlo qui, prima di scrivere, che lasciarlo scoprire dopo.  -->
+  <p id="avviso-relazione-pubblica" class="avviso-relazione nascosto">
+    &#9888;&#65039; Il tuo profilo &#232; privato ma la tua relazione sar&#224; visibile per tutti in
+    &laquo;Tutte le relazioni&raquo;: Aiuterai altri montanari con le tue informazioni.
+  </p>
+
   <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
   Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
   <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
@@ -1416,8 +1432,8 @@
   <div class="scelte-condizioni" id="d-statistiche">
     <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
       <span class="stat-con-unita"><input type="text" id="d-km" placeholder="Per esempio: 12,5"><span class="unita">km</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Dislivello (D+, D&#8722;)</span>
-      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Prima D+ poi D&#8722;, es. 1332, 1222"><span class="unita">m</span></span></label>
+    <label class="stat-campo"><span class="stat-nome">Dislivello positivo</span>
+      <span class="stat-con-unita"><input type="text" id="d-dislivello" placeholder="Per esempio: 1200, 1300"><span class="unita">m (D+, D&#8722;)</span></span></label>
     <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
       <select id="d-tipo-percorso">
         <option value="">&#8212; scegli &#8212;</option>
@@ -1564,6 +1580,9 @@ let utente = null;
 let filtro = "tutte";
 let cimaInModifica = null;
 let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
+/*  IL PROFILO E' PUBBLICO O PRIVATO: serve per l'avviso sulla relazione.
+    Parte da true: finche' non si sa, non si mostra nessun avviso.  */
+let PROFILO_PUBBLICO = true;
 let SOPRANNOME_MIO = "";   /* serve per leggere la preferenza con la funzione */
 
 const $ = id => document.getElementById(id);
@@ -2403,7 +2422,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   /* i numeri dell'uscita */
   riga.statistiche = {
     km: testo_uno("d-km"),
-    dislivello: normalizzaDislivello(testo_uno("d-dislivello")),
+    dislivello: testo_uno("d-dislivello"),
     tipo_percorso: testo_uno("d-tipo-percorso"),
     esposizione: testo_uno("d-esposizione"),
     versante: testo_uno("d-versante"),
@@ -2538,6 +2557,12 @@ function apriDiario(cimaId) {
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
+
+  /*  L'AVVISO: si vede solo se il tuo profilo e' privato.  La relazione
+      che scrivi qui va comunque in "Tutte le relazioni", quindi e' bene
+      dirlo prima, non dopo.  */
+  const avvisoPub = $("avviso-relazione-pubblica");
+  if (avvisoPub) avvisoPub.classList.toggle("nascosto", PROFILO_PUBBLICO);
   /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
   $("d-data").value = (esistente && esistente.fatta_il) || "";
   /* il nome della via: si rilegge da quello salvato */
@@ -3040,7 +3065,7 @@ function condizioniDalDiario() {
   /*  LE STATISTICHE DEL PERCORSO */
   const stat = [
     ["d-km",            "chilometri"],
-    ["d-dislivello",    "dislivello (D+, D-)"],
+    ["d-dislivello",    "dislivello positivo"],
     ["d-tipo-percorso", "tipo di percorso"],
     ["d-esposizione",   "esposizione"],
     ["d-versante",      "versante"],
@@ -3102,20 +3127,6 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
 /* salva con quello che c'e' nel modulo */
 /*  c'e' qualcosa di scritto nel diario? Serve per le conferme:
     se non c'e' niente, non si disturba con le domande.  */
-/*  IL DISLIVELLO: due numeri, il primo in salita (D+) e il secondo in
-    discesa (D-).  Chi scrive li separa con una virgola, una barra o un
-    trattino, e ognuno puo' avere dietro la sua unita' ("1332 m, 1222 m").
-    Qui si tolgono le unita' e si tiene la forma "1332, 1222", che e'
-    quella che legge la pagina della relazione.                        */
-function normalizzaDislivello(testo) {
-  const t = String(testo || "").replace(/\s*m\b/gi, " ").replace(/\s+/g, " ").trim();
-  if (!t) return null;
-  const n = t.match(/\d+(?:[.,]\d+)?/g) || [];
-  if (!n.length) return t;
-  if (n.length === 1) return n[0];
-  return n[0] + ", " + n[1];
-}
-
 function haQualcosaNelDiario() {
   const campo = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
   const testi = [
@@ -3572,10 +3583,13 @@ async function entra(utenteLoggato) {
   let valoreLetto = "non letto";
   try {
     const { data: pr0, error: ePr } = await DB.from("profili")
-      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+      .select("mostra_vietate, pubblico").eq("id", utente.id).maybeSingle();
     if (!ePr && pr0) {
       mostraVietate = pr0.mostra_vietate !== false;
       valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
+      /*  SE IL PROFILO E' PRIVATO, la relazione va comunque in
+          "Tutte le relazioni": chi scrive deve saperlo prima.  */
+      PROFILO_PUBBLICO = pr0.pubblico !== false;
     }
   } catch (e) { /* si prova con la funzione */ }
 
