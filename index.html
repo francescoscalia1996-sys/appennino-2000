@@ -235,9 +235,15 @@
     .stat-card { padding:.7rem .45rem .6rem; }
     .stat-lab { font-size:.8rem; }
     .stat-sub { font-size:.7rem; }
-    /*  i due contatori: uno per riga, interi, senza troncature  */
-    .stat-riga > span { flex:1 1 100%; font-size:.85rem;
-                        padding:.5rem .8rem; }
+    /*  I DUE CONTATORI: uno per riga, larghi quanto lo schermo.
+        Il testo puo' andare a capo DENTRO la pillola, cosi' non
+        esce piu' dal bordo come faceva "Riserva integrale o vietate".  */
+    .stat-riga { flex-wrap:wrap; }
+    .stat-riga > span { flex:1 1 100%; max-width:100%; box-sizing:border-box;
+                        font-size:.85rem; padding:.5rem .8rem;
+                        white-space:normal; overflow-wrap:anywhere;
+                        text-align:center; }
+    .stat-riga b { white-space:normal; }
   }
 
   /*  LA TABELLA PER CATENA SUL TELEFONO.
