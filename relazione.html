@@ -11,65 +11,116 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Relazione dell'uscita — Appennino 2000</title>
 <style>
-  :root { --verde:#7a5230; --sfondo:#f5f3ee; --bordo:#ddd8cc; }
+  /*  ============================================================
+      LA PAGINA DELLA RELAZIONE
+      Lo schema resta quello di prima: intestazione, poi le sezioni
+      una dopo l'altra. Qui si cura solo l'aspetto: piu' aria,
+      titoli piu' netti, righe comode da leggere sul telefono.
+      ============================================================ */
+  :root { --verde:#7a5230; --verde-scuro:#5c3d22; --sfondo:#f5f3ee;
+          --carta:#fff; --bordo:#e6e1d6; --testo:#2b2b28; --tenue:#6a6459; }
+
   * { box-sizing:border-box; }
-  body { font-family:system-ui,sans-serif; background:var(--sfondo); color:#222;
-         max-width:720px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         background:var(--sfondo); color:var(--testo);
+         max-width:720px; margin:0 auto; padding:1rem .9rem 3rem;
+         -webkit-font-smoothing:antialiased; }
 
-  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
-  .navigazione a { font-size:.9rem; text-decoration:none; color:#4a3524; font-weight:600;
-    padding:.5rem .95rem; border-radius:20px; border:1px solid #b9a48c;
-    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
-    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
+  /* ------------------------------------------------ i collegamenti in alto */
+  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
+    padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95);
+    transition:filter .12s ease; }
+  .navigazione a:hover { filter:brightness(1.04); }
 
+  /* ------------------------------------------------ l'attesa */
   .attesa { text-align:center; padding:3rem 0 2rem; color:#8a8578; }
   .attesa.nascosto { display:none !important; }
-  .attesa-spinner { width:34px; height:34px; margin:0 auto; border-radius:50%;
-    border:3px solid #e3ded4; border-top-color:var(--verde); animation:gira .8s linear infinite; }
+  .attesa-spinner { width:32px; height:32px; margin:0 auto; border-radius:50%;
+    border:3px solid #e3ded4; border-top-color:var(--verde);
+    animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
 
-  header.testata { background:#fff; border:1px solid var(--bordo); border-radius:14px;
-    padding:1.1rem 1.2rem 1.2rem; margin-bottom:1.1rem; }
-  h1 { font-size:1.5rem; margin:0 0 .3rem; line-height:1.2; }
-  .sotto-nome { color:#6a6459; font-size:.92rem; margin:.15rem 0 0; }
-  .segni { display:flex; gap:.45rem; flex-wrap:wrap; margin:.7rem 0 0; }
-  .segno { font-size:.82rem; font-weight:700; border-radius:16px; padding:.3rem .75rem;
-    background:#faf6f0; border:1px solid var(--bordo); color:#4a3524; }
+  /* ------------------------------------------------ l'intestazione della cima */
+  header.testata { background:linear-gradient(180deg,#fff 0%,#fdfbf7 100%);
+    border:1px solid var(--bordo); border-left:5px solid var(--verde);
+    border-radius:14px; padding:1.15rem 1.25rem 1.25rem; margin-bottom:1rem;
+    box-shadow:0 1px 4px rgba(60,40,20,.05); }
+  h1 { font-size:1.55rem; margin:0 0 .35rem; line-height:1.2;
+       letter-spacing:-.015em; color:#221f1a; }
+  .sotto-nome { color:var(--tenue); font-size:.92rem; margin:.2rem 0 0; line-height:1.4; }
+  .segni { display:flex; gap:.45rem; flex-wrap:wrap; margin:.75rem 0 0; }
+  .segno { font-size:.8rem; font-weight:700; border-radius:16px;
+    padding:.32rem .8rem; background:#faf6f0; border:1px solid #e3d9c9;
+    color:#4a3524; }
 
-  section.blocco { background:#fff; border:1px solid var(--bordo); border-radius:14px;
-    padding:.95rem 1.15rem 1.1rem; margin:0 0 .9rem; }
-  section.blocco > h2 { margin:0 0 .6rem; font-size:.78rem; letter-spacing:.1em;
-    text-transform:uppercase; color:#7a5230; border:0; padding:0; }
-  .racconto { font-size:1.02rem; line-height:1.65; margin:.2rem 0 0; }
-  .nome-via { font-size:1.12rem; font-weight:700; color:var(--verde); margin:.1rem 0 .35rem; }
+  /* ------------------------------------------------ le sezioni */
+  section.blocco { background:var(--carta); border:1px solid var(--bordo);
+    border-radius:14px; padding:1rem 1.15rem 1.1rem; margin:0 0 .85rem;
+    box-shadow:0 1px 3px rgba(60,40,20,.045); }
+  section.blocco > h2 { margin:0 0 .7rem; font-size:.76rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--verde); border:0; padding:0 0 .45rem;
+    border-bottom:1px solid #f0ebe2; font-weight:700; }
 
+  /* ------------------------------------------------ il racconto e la via */
+  .racconto { font-size:1.03rem; line-height:1.7; margin:.2rem 0 0;
+              color:#2e2b26; }
+  .nome-via { font-size:1.14rem; font-weight:700; color:var(--verde);
+    margin:.1rem 0 .35rem; line-height:1.3; }
+
+  /* ------------------------------------------------ le voci spuntate */
   ul.voci { list-style:none; padding:0; margin:.15rem 0 0; }
-  ul.voci li { padding:.42rem .1rem .42rem 1.35rem; position:relative;
-    border-bottom:1px solid #f1ede5; font-size:.95rem; line-height:1.45; }
+  ul.voci li { padding:.5rem .1rem .5rem 1.5rem; position:relative;
+    border-bottom:1px solid #f4f1ea; font-size:.95rem; line-height:1.45; }
   ul.voci li:last-child { border-bottom:0; }
-  ul.voci li::before { content:"\2713"; position:absolute; left:0; color:#3f6b34; font-weight:700; }
-  ul.voci li .dopo { color:#6a6459; }
+  ul.voci li::before { content:"\2713"; position:absolute; left:.15rem; top:.5rem;
+    color:#4c7a3f; font-weight:700; font-size:.95rem; }
+  ul.voci li .dopo { color:var(--tenue); }
 
-  .numeri { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:.5rem;
-    margin:.15rem 0 0; }
-  .numero { background:#faf8f4; border:1px solid #ece5d9; border-radius:11px;
-    padding:.65rem .5rem; text-align:center; }
-  .numero b { display:block; font-size:1.18rem; color:var(--verde);
-    font-variant-numeric:tabular-nums; line-height:1.2; }
-  .numero span { font-size:.75rem; color:#6a6459; }
+  /* ------------------------------------------------ i numeri */
+  .numeri { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr));
+    gap:.55rem; margin:.15rem 0 0; }
+  .numero { background:linear-gradient(180deg,#fdfbf7 0%,#f7f3ec 100%);
+    border:1px solid #ece5d9; border-radius:12px; padding:.75rem .5rem .65rem;
+    text-align:center; }
+  .numero b { display:block; font-size:1.22rem; color:var(--verde-scuro);
+    font-variant-numeric:tabular-nums; line-height:1.15; letter-spacing:-.01em; }
+  .numero span { display:block; font-size:.74rem; color:var(--tenue);
+    margin-top:.25rem; letter-spacing:.01em; }
 
+  /* ------------------------------------------------ i testi di servizio */
   .vuoto { color:#9a9388; font-style:italic; margin:.2rem 0 0; }
-  .apri-traccia { display:inline-block; margin:.15rem 0 0; padding:.55rem 1rem;
-    border:1px solid #b9a48c; border-radius:22px; text-decoration:none;
-    color:#4a3524; font-weight:600; background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
-    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
-  .apri-traccia:hover { filter:brightness(1.04); }
   .vecchia { background:#fdf9f2; border:1px dashed #e2d6c0; border-radius:10px;
-    padding:.7rem .85rem; margin:.8rem 0 0; font-size:.86rem; color:#7a6a52; line-height:1.5; }
+    padding:.7rem .85rem; margin:.85rem 0 0; font-size:.86rem;
+    color:#7a6a52; line-height:1.5; }
 
-  .piede-pagina { display:flex; justify-content:center; gap:1.4rem; flex-wrap:wrap; margin:1.6rem 0 .5rem; }
-  .piede-pagina a { text-decoration:none; color:#7a5230; font-weight:600; font-size:.9rem; }
-  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66; margin:.2rem 0 2rem; }
+  /* ------------------------------------------------ la traccia */
+  .apri-traccia { display:inline-block; margin:.2rem 0 0; padding:.6rem 1.1rem;
+    border:1px solid #b9a48c; border-radius:22px; text-decoration:none;
+    color:#4a3524; font-weight:600; font-size:.95rem;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95);
+    transition:filter .12s ease; }
+  .apri-traccia:hover { filter:brightness(1.04); }
+
+  /* ------------------------------------------------ in fondo */
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem;
+    flex-wrap:wrap; margin:1.6rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:var(--verde);
+    font-weight:600; font-size:.9rem; }
+  .piede-pagina a:hover { text-decoration:underline; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+    margin:.2rem 0 2rem; line-height:1.5; }
+
+  /* ------------------------------------------------ schermo stretto */
+  @media (max-width:520px) {
+    h1 { font-size:1.35rem; }
+    section.blocco { padding:.9rem 1rem 1rem; border-radius:12px; }
+    .numeri { grid-template-columns:repeat(2,1fr); }
+    .racconto { font-size:1rem; }
+  }
 </style>
 </head>
 <body>
