@@ -604,8 +604,11 @@ function dividiVecchio(testo) {
     if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
       h += "<section class='blocco'><h2>La via</h2>";
       if (nomeVia) h += "<p class='nome-via'>" + esc(nomeVia) + "</p>";
+      /*  IL TIPO DI PERCORSO: una voce con il suo segno, come le altre,
+          cosi' la matita la trasforma in tendina.  */
       if (r.statistiche && r.statistiche.tipo_percorso)
-        h += "<p class='sotto-nome'>Percorso: " + esc(r.statistiche.tipo_percorso) + "</p>";
+        h += "<p class='sotto-nome' data-campo='tipo_percorso'>Percorso: " +
+             esc(r.statistiche.tipo_percorso) + "</p>";
       h += "</section>";
     }
 
@@ -1173,6 +1176,33 @@ async function segnalaCommento(id) {
         pVia.replaceWith(campo);
       }
 
+      /*  ============================================================
+          IL TIPO DI PERCORSO: diventa una tendina con le stesse voci
+          del diario (Anello, Andata e ritorno, Traversata).  Si sceglie
+          da qui e il salvataggio lo riscrive in "statistiche".
+          ============================================================ */
+      const pPerc = foglio.querySelector("[data-campo='tipo_percorso']");
+      if (pPerc) {
+        const testoOra = pPerc.textContent.replace(/^Percorso:\s*/i, "").trim();
+
+        const tendina = document.createElement("select");
+        tendina.id = "mod-tipo-percorso";
+        tendina.className = "num-tendina";
+        tendina.setAttribute("aria-label", "Tipo di percorso");
+
+        [["", "\u2014 scegli \u2014"],
+         ["Anello", "Anello"],
+         ["Andata e ritorno", "Andata e ritorno"],
+         ["Traversata", "Traversata"]].forEach(([val, lab]) => {
+          const o = document.createElement("option");
+          o.value = val; o.textContent = lab;
+          if (val === testoOra) o.selected = true;
+          tendina.appendChild(o);
+        });
+
+        pPerc.replaceWith(tendina);
+      }
+
       /*  IL RACCONTO: se c'e' ancora un paragrafo .racconto, si apre  */
       const pRac = foglio.querySelector(".racconto");
       if (pRac) {
@@ -1387,6 +1417,14 @@ async function segnalaCommento(id) {
           .map(n => n.etichetta + ": " + n.testo).join("\n");
 
         const aggiorna = {};
+        /*  IL TIPO DI PERCORSO scelto nella tendina  */
+        const campoPerc = document.getElementById("mod-tipo-percorso");
+        if (campoPerc) {
+          const stat0 = Object.assign({}, r.statistiche || {});
+          stat0.tipo_percorso = campoPerc.value || null;
+          aggiorna.statistiche = stat0;
+        }
+
         if (campoRac) aggiorna.relazione = campoRac.value.trim() || null;
         if (campoVia) aggiorna.nome_via = campoVia.value.trim() || null;
 
