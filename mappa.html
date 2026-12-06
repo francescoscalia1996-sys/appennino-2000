@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icona-192.png">
-<link rel="icon" href="icona-192.png">
-
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,16 +46,10 @@
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
   .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
-  /*  I PULSANTI UNO SOTTO L'ALTRO: con tre affiancati i nomi lunghi
-      si tagliavano. In colonna ognuno si legge per intero.  */
-  .scheda-cima .pulsanti-cima { display:flex; flex-direction:column; gap:.4rem; }
-  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; width:100%; padding:.5rem .6rem;
-                                             flex:none; text-align:center;
+  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
+    font-size:.8rem; white-space:nowrap; }
   .scheda-cima .spunta-inv { border-color:#7fb3d5; background:#eaf4fb; color:#1c5b85; }
   .scheda-cima .spunta-inv:hover { background:#dcecf8; }
-  /* il pulsante del trail: giallo, come il segnalino sulla mappa */
-  .scheda-cima .spunta-trail { border-color:#ddb63c; background:#fdf7e0; color:#7a5c0a; }
-  .scheda-cima .spunta-trail:hover { background:#fbf1cd; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -113,7 +103,6 @@
     <button data-f="alpinistiche">Alpinistiche</button>
     <button data-f="vietate">Riserva integrale</button>
     <button data-f="invernali">&#10052; Invernale</button>
-    <button data-f="trail">&#127939; Trail running</button>
     <span class="contatore" id="contatore"></span>
   </div>
 </div>
@@ -172,22 +161,6 @@ function gocciaFiocco() {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-/*  CIME FATTE IN TRAIL RUNNING: goccia GIALLA ACCESA, con la sagoma
-    di chi corre dentro. E' il segnalino che le distingue sulla mappa.  */
-function gocciaTrail() {
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
-    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
-    'fill="#ffd21e" stroke="#a8791a" stroke-width="2.2"/>' +
-    '<g stroke="#8a5f10" stroke-width="1.7" stroke-linecap="round" fill="none">' +
-    '<circle cx="15.6" cy="10.2" r="1.7" fill="#8a5f10"/>' +
-    '<path d="M15.4 12.4l-1.6 3.2 2.4 1.8-.8 3.4"/>' +
-    '<path d="M13.4 15.2l-2.6 1M17.2 15l2.4-1.2"/>' +
-    '<path d="M15.4 21l-2.6 3M15.4 21l2.4 2.6"/>' +
-    '</g></svg>';
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-}
-
 function gocciaBianca() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
@@ -201,7 +174,6 @@ const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva
 
 let spunte = new Set();
 let spunteInv = new Set();
-let spunteTrail = new Set();
 let filtro = "tutte";
 let mappa = null;
 let segni = [];
@@ -215,17 +187,12 @@ async function caricaSpunte() {
 
     /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
        una mappa vuota senza spiegazione sembra un guasto della mappa. */
-    /*  SOLO LE CIME FATTE: quelle tolte restano nel database col loro
-        diario, ma sulla mappa non si mostrano  */
-    const { data, error } = await DB.from("spunte")
-      .select("cima_id, invernale, trail").eq("fatta", true);
+    const { data, error } = await DB.from("spunte").select("cima_id, invernale");
     if (error) throw error;
 
     spunte = new Set((data || []).map(r => r.cima_id));
     /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
     spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
-    /* le cime fatte in trail running: hanno il segnalino giallo */
-    spunteTrail = new Set((data || []).filter(r => r.trail).map(r => r.cima_id));
   } catch (e) {
     /* la lettura e' fallita: lo si scrive nel contatore, in chiaro */
     const c = document.getElementById("contatore");
@@ -244,8 +211,6 @@ function disegna() {
     if (filtro === "vietate") return c.s === "vietate";
     /* il filtro "invernale": solo le cime che HAI FATTO d'inverno */
     if (filtro === "invernali") return spunteInv.has(c.id);
-    /* il filtro "trail": solo le cime che hai fatto correndo */
-    if (filtro === "trail") return spunteTrail.has(c.id);
     return true;
   });
 
@@ -255,12 +220,10 @@ function disegna() {
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
     const inv = spunteInv.has(c.id);
-    const trail = spunteTrail.has(c.id);
     /* segnalino a goccia per tutte le cime, col colore della categoria;
        quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
     const icona = L.icon({
-      iconUrl: (fatta && trail) ? gocciaTrail()
-               : (fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s])),
+      iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
       iconSize:    [38, 52],
       iconAnchor:  [19, 51],
       popupAnchor: [0, -46]
@@ -271,24 +234,19 @@ function disegna() {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
-                   (spunteTrail.has(c.id) ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
           ? '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
-                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>'
     );
@@ -326,19 +284,10 @@ async function avvia() {
             '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
             '" target="_blank" rel="noopener">Portami qui</a>' +
             (spunte.has(c.id)
-              ? '<div class="pulsanti-cima">' +
-                  '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>' +
-                  '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
-                    '" data-inv="' + (spunteInv.has(c.id) ? '0' : '1') + '">' +
-                    (spunteInv.has(c.id) ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
-                  '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                    '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
-                    (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
-                '</div>'
+              ? '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>'
               : '<div class="pulsanti-cima">' +
-                  '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+                  '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
                   '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
-                  '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
                 '</div>') +
           '</div>'
         )
@@ -394,46 +343,17 @@ function vaiA(c) {
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (spunte.has(c.id)
           ? '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
-                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
-
-  /*  I PULSANTI SI COLLEGANO QUI, SUBITO DOPO AVER DISEGNATO LA SCHEDA.
-      Il popup di Leaflet vive in un contenitore suo e ferma la
-      propagazione del clic: un ascoltatore sul documento non lo
-      raggiungeva, e i pulsanti restavano senza risposta.  */
-  collegaPulsantiScheda();
-  return;
-}
-
-/*  collega ogni pulsante della scheda aperta alla sua azione  */
-function collegaPulsantiScheda() {
-  const radice = document.querySelector(".leaflet-popup-content");
-  if (!radice) return;
-  radice.querySelectorAll("button.spunta-cima").forEach(b => {
-    b.onclick = (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const cima = b.getAttribute("data-cima");
-      if (b.classList.contains("togli-spunta")) { spuntaDaMappa(cima, false, null, "togli"); return; }
-      if (b.classList.contains("metti-spunta")) { spuntaDaMappa(cima, false, null, "metti"); return; }
-      const valoreTrail = b.hasAttribute("data-trail") ? (b.getAttribute("data-trail") === "1") : null;
-      const valoreInv   = b.hasAttribute("data-inv") ? (b.getAttribute("data-inv") === "1") : false;
-      spuntaDaMappa(cima, valoreInv, valoreTrail, "segno");
-    };
-  });
 }
 
 /* ------------------------------------------ spuntare una cima dalla mappa */
@@ -445,9 +365,6 @@ function mostraScheda(idCima) {
   if (!c) return;
   const fatta = spunte.has(c.id);
   const inv = spunteInv.has(c.id);
-  /*  il trail va letto dall'insieme: prima si usava una variabile
-      che qui non esiste, e la scheda mostrava "in trail" a caso.  */
-  const trail = spunteTrail.has(c.id);
 
   L.popup({ maxWidth: 260 })
     .setLatLng([c.lat, c.lon])
@@ -456,38 +373,25 @@ function mostraScheda(idCima) {
         '<b>' + c.n + '</b>' +
         '<span class="quota">' + c.q + ' m</span>' +
         '<div class="tipo">' + c.g + ' · ' + TIPI[c.s] + '</div>' +
-        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') +
-                   (spunteTrail.has(c.id) ? ' &middot; &#127939; in trail' : '') + '</div>' : '') +
+        (fatta ? '<div class="tipo">&#10003; fatta' + (inv ? ' &middot; &#10052; d\'inverno' : '') + '</div>' : '') +
         '<a href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lon +
         '" target="_blank" rel="noopener">Portami qui</a>' +
         (fatta
           ? '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima togli-spunta" data-cima="' + c.id + '">Togli la spunta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">Togli la spunta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
-                '" data-trail="' + (spunteTrail.has(c.id) ? '0' : '1') + '">' +
-                (spunteTrail.has(c.id) ? '&#127939; Togli il trail' : '&#127939; Fatta in trail running') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
-              '<button type="button" class="spunta-cima metti-spunta" data-cima="' + c.id + '">&#10003; Fatta</button>' +
+              '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
-              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id + '" data-trail="1">&#127939; Fatta in trail running?</button>' +
             '</div>') +
       '</div>')
     .openOn(mappa);
 }
 
-async function spuntaDaMappa(idCima, invernale, trail, cosa) {
-  /*  SE LA CIMA NON E' SPUNTATA, "mettere" e "togliere" i segni non ha
-      senso: prima si spunta. Cosi' nessuna chiamata arriva con valori
-      che non servono.  */
-  idCima = Number(idCima);
-  /*  valori di riserva: se qualcuno chiama la funzione senza dirli,
-      non si rompe niente  */
-  invernale = (invernale === true);
-  trail = (trail === true) ? true : (trail === false ? false : null);
+async function spuntaDaMappa(idCima, invernale) {
   const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
@@ -496,45 +400,12 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
   }
   /* se la cima e' gia' spuntata, il pulsante del fiocco cambia solo quello:
      la spunta resta, cosi' la cima non esce dal conto delle fatte */
-  /*  SE IL PULSANTE CHIEDE DI TOGLIERE LA SPUNTA, si toglie: la cima
-      torna fra quelle DA FARE. Non si passa dal ramo dei segni.  */
-  if (cosa === "togli") {
-    try {
-      const { error } = await DB.from("spunte")
-        .update({ fatta: false })
-        .eq("cima_id", idCima)
-        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
-      if (error) throw error;
-      spunte.delete(idCima);
-      spunteInv.delete(idCima);
-      spunteTrail.delete(idCima);
-      disegna();
-      mostraScheda(idCima);   /* la scheda si aggiorna: ora si puo' rispuntare */
-    } catch (e) {
-      alert("Non riuscito: " + (e.message || e));
-    }
-    return;
-  }
-
   if (spunte.has(idCima)) {
-    /*  LA CIMA E' GIA' FATTA: si cambia solo il segno.
-        Se il clic e' arrivato dal pulsante del trail, si cambia il trail;
-        altrimenti il fiocco invernale.  */
-    if (trail !== null && trail !== undefined) {
-      const { error: erroreTrail } = await DB.from("spunte")
-        .update({ trail: !!trail })
-        .eq("cima_id", idCima)
-        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
-      if (erroreTrail) { alert("Non riesco a cambiare il trail: " + erroreTrail.message); return; }
-      if (trail) spunteTrail.add(idCima); else spunteTrail.delete(idCima);
-    } else {
-      const { error: erroreInv } = await DB.from("spunte")
-        .update({ invernale: !!invernale })
-        .eq("cima_id", idCima)
-        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
-      if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
-      if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
-    }
+    const { error: erroreInv } = await DB.from("spunte")
+      .update({ invernale: !!invernale })
+      .eq("cima_id", idCima);
+    if (erroreInv) { alert("Non riesco a cambiare il fiocco: " + erroreInv.message); return; }
+    if (invernale) spunteInv.add(idCima); else spunteInv.delete(idCima);
     disegna();
     return;
   }
@@ -542,36 +413,36 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
   const cimaId = Number(idCima);
   const gia = spunte.has(cimaId);
 
+  /*  IL SALVAVITA.  Da qui "Togli la spunta" NON si limita a nascondere
+      la cima: cancella la riga, e con lei la relazione, le condizioni e
+      i numeri.  Prima si chiede conferma, con il nome della cima.  */
+  if (gia) {
+    const c = (typeof CIME !== "undefined" && CIME.find)
+      ? CIME.find(x => x.id === cimaId) : null;
+    if (!confirm("Sei sicuro di voler togliere la spunta?\n\n" +
+        (c && c.n ? c.n + "\n\n" : "") +
+        "Da qui la spunta si cancella davvero: la relazione, le condizioni " +
+        "e i numeri di questa cima vanno persi, e non si recuperano.\n\n" +
+        "Se vuoi solo nasconderla, togli la spunta dalla home: li' resta tutto.\n\n" +
+        "Togliere la spunta?")) {
+      return;
+    }
+  }
+
   try {
-    if (gia && cosa !== "togli") {
-      const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId)
-        .eq("user_id", sess.session.user.id);   /*  SOLO LA PROPRIA  */
+    if (gia) {
+      const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
       if (error) throw error;
       spunte.delete(cimaId);
-    } else if (cosa === "togli") {
-      /*  non e' spuntata e il pulsante chiedeva di togliere: niente da fare  */
-      disegna();
-      mostraScheda(cimaId);
-      return;
     } else {
       /* oggi, nel formato che usa l'app */
       const oggi = new Date().toISOString().slice(0, 10);
-      /*  IL TRAIL E IL FIOCCO SI SALVANO ANCHE QUI.
-          Prima questo ramo scriveva solo l'invernale: il trail mandato
-          dal pulsante andava perso, e la pagina dava "trail is not
-          defined" quando si spuntava una cima non ancora fatta.  */
-      const trailScelto = (trail === true);
       const { error } = await DB.from("spunte").upsert(
-        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null,
-          invernale: !!invernale, trail: trailScelto },
+        { user_id: utente.id, cima_id: cimaId, fatta_il: oggi, note: null, invernale: !!invernale },
         { onConflict: "user_id,cima_id" }
       );
       if (error) throw error;
       spunte.add(cimaId);
-      /*  e gli insiemi in memoria si aggiornano subito, cosi' i segnalini
-          e i filtri sono giusti senza ricaricare  */
-      if (invernale) spunteInv.add(cimaId); else spunteInv.delete(cimaId);
-      if (trailScelto) spunteTrail.add(cimaId); else spunteTrail.delete(cimaId);
     }
     disegna();          /* i segnalini cambiano subito */
     /* la scheda resta aperta, aggiornata: si puo' correggere subito */
@@ -584,28 +455,7 @@ async function spuntaDaMappa(idCima, invernale, trail, cosa) {
 /* il pulsante si collega a ogni scheda che si apre */
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".spunta-cima");
-  if (!b) return;
-  e.preventDefault();
-
-  /*  COSA VUOLE IL PULSANTE. Tre intenzioni diverse:
-      - "togli-spunta"  -> la cima torna fra quelle DA FARE
-      - "metti-spunta"  -> la cima viene spuntata
-      - i due segni     -> si cambia solo il fiocco o il trail
-      Prima non si distingueva, e "Togli la spunta" rispuntava la cima.  */
-  const cima = b.getAttribute("data-cima");
-  if (b.classList.contains("togli-spunta")) {
-    spuntaDaMappa(cima, false, null, "togli");
-    return;
-  }
-  if (b.classList.contains("metti-spunta")) {
-    spuntaDaMappa(cima, false, null, "metti");
-    return;
-  }
-  /*  i valori dei segni si leggono SEMPRE, anche quando l'attributo
-      non c'e': cosi' non esiste una variabile "trail" non definita  */
-  const valoreTrail = b.hasAttribute("data-trail") ? (b.getAttribute("data-trail") === "1") : null;
-  const valoreInv   = b.hasAttribute("data-inv") ? (b.getAttribute("data-inv") === "1") : false;
-  spuntaDaMappa(cima, valoreInv, valoreTrail, "segno");
+  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1"); }
 });
 
 const xCerca = document.getElementById("x-cima");

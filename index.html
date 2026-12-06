@@ -2535,6 +2535,30 @@ async function togliSoloFiocco(cimaId) {
 }
 
 async function toggle(cimaId) {
+  /*  IL SALVAVITA.  Togliere la spunta e' un gesto che si fa per sbaglio:
+      la cima sparisce dalla home, e con lei spariscono il diario e la
+      relazione (che resta nel database, ma non si vede piu').
+      Prima di toglierla si chiede conferma, con il nome della cima
+      davanti: cosi' si vede subito se e' quella che si voleva.  */
+  if (spunte.has(cimaId)) {
+    const cima = CIME.find(c => c.id === cimaId) || {};
+    const avevaScritto = !!(spunte.get(cimaId) && (
+      spunte.get(cimaId).note || spunte.get(cimaId).condizioni));
+
+    if (!confirm("Sei sicuro di voler togliere la spunta?\n\n" +
+        (cima.n ? cima.n + "\n\n" : "") +
+        "La cima sparisce dalla home." +
+        (avevaScritto
+          ? "\n\nQuello che avevi scritto (relazione, condizioni, numeri) " +
+            "resta nel database, ma non sara' piu' visibile: se la rispunti, lo ritrovi."
+          : "") +
+        "\n\nTogliere la spunta?")) {
+      /*  ha detto no: la casella torna come stava  */
+      render();
+      return;
+    }
+  }
+
   try {
     if (spunte.has(cimaId)) {
       await togliSpunta(cimaId);
