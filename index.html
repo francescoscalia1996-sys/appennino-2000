@@ -1409,7 +1409,8 @@
       <span class="stat-spiega">Da quale lato si sale: per esempio dal Teramano o da Campo Imperatore.</span></label>
     <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
       <span class="stat-con-unita">
-        <input type="text" id="d-tempo" placeholder="Per esempio: 6">
+        <input type="number" id="d-tempo" inputmode="numeric" min="0" step="1"
+               autocomplete="off" placeholder="Per esempio: 6">
         <select id="d-tempo-unita" class="unita-select">
           <option value="minuti">minuti</option>
           <option value="ore" selected>ore</option>
@@ -2243,6 +2244,13 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
 
   riga.note_condizioni = testo_uno("d-parcheggio");
 
+  /*  LA TRACCIA GPX: si salva l'indirizzo, non il file.
+      Se non e' un indirizzo valido, non si salva niente (meglio vuoto
+      che un link rotto nella relazione).  */
+  const gpxTesto = uno("d-gpx");
+  riga.gpx = /^https?:\/\//i.test(gpxTesto) ? gpxTesto : null;
+  riga.gpx_nome = testo_uno("d-gpx-nome");
+
   /* le caselle spuntate delle note */
   const scelteNote = [...document.querySelectorAll("#d-scelte input:checked")].map(c => c.value);
   const sempre = [...document.querySelectorAll("#d-scelte-sempre input:checked")].map(c => c.value);
@@ -2473,6 +2481,9 @@ function apriDiario(cimaId) {
     c.checked = new RegExp("tratti tecnici:[^—]*" + c.value, "i").test(cond);
   });
   if ($("d-parcheggio")) $("d-parcheggio").value = trovatoParcheggio ? trovatoParcheggio[1].trim() : "";
+  /*  e i due campi della traccia GPX  */
+  if ($("d-gpx")) $("d-gpx").value = (esistente && esistente.gpx) || "";
+  if ($("d-gpx-nome")) $("d-gpx-nome").value = (esistente && esistente.gpx_nome) || "";
   const mateSalvato = (cond.match(/materiale:\s*([^—]+)/gi) || []).join(" ");
   document.querySelectorAll("#d-materiale input").forEach(c => {
     c.checked = new RegExp("materiale:[^—]*" + c.value, "i").test(mateSalvato);
