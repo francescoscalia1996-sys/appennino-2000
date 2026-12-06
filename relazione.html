@@ -105,8 +105,14 @@
   /*  LA MATITA: solo l'icona, in un cerchio. La spiegazione compare
       passandoci sopra col cursore (title), e la legge anche chi usa
       un lettore di schermo (aria-label).  */
-  .nav-modifica { font:inherit; font-size:1.05rem; line-height:1; cursor:pointer;
-    color:#4a3524; padding:.5rem .75rem; border-radius:20px; border:1px solid #c9b79b;
+  /*  IL CAMPO DEL BROWSER "Scegli file": non deve mai vedersi.
+      La classe "nascosto" non bastava, perche' su un campo di questo
+      tipo il browser la ignora.  */
+  .nascosto-file { display:none !important; visibility:hidden; position:absolute;
+                   left:-9999px; width:1px; height:1px; }
+
+  .nav-modifica { font:inherit; font-size:.9rem; line-height:1; cursor:pointer;
+    color:#4a3524; padding:.55rem .95rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
     box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95); }
   .nav-modifica:hover { filter:brightness(1.04); }
@@ -172,15 +178,13 @@
   <!--  la matita: compare solo sulle proprie relazioni  -->
   <button type="button" id="btn-modifica" class="nav-modifica nascosto"
           title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
-  <!--  solo sulle proprie relazioni: salvare la relazione in un file,
-        e rimetterla dentro  -->
   <button type="button" id="btn-esporta" class="nav-modifica nascosto"
-          title="Salva la relazione in un file sul tuo dispositivo"
-          aria-label="Salva la relazione in un file">&#11015;</button>
+          title="Salva la relazione in un file sul tuo dispositivo">&#11015; Esporta relazione in .json</button>
+  <!--  il pulsante Importa apre lui la scelta del file: il campo del
+        browser resta nascosto, altrimenti farebbe la stessa cosa due volte -->
   <button type="button" id="btn-importa" class="nav-modifica nascosto"
-          title="Rimetti una relazione da un file che hai salvato"
-          aria-label="Importa una relazione da un file">&#11014;</button>
-  <input type="file" id="file-importa" accept=".json,application/json" class="nascosto">
+          title="Rimetti una relazione da un file che hai salvato">&#11014; Importa relazione in .json</button>
+  <input type="file" id="file-importa" accept=".json,application/json" class="nascosto-file">
 </div>
 
 <div id="attesa" class="attesa">
