@@ -521,6 +521,156 @@ function dividiVecchio(testo) {
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
     nascondiAttesa();
+
+    /*  ================================================================
+        LA MATITA: SOLO SULLE PROPRIE RELAZIONI
+        Si confronta il soprannome dell'autore con il mio. Se non e'
+        il mio, la matita resta nascosta e non si puo' modificare
+        niente di quello che hanno scritto gli altri.
+        ================================================================ */
+    const btnMod = document.getElementById("btn-modifica");
+    let mioSop = null;
+    try {
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+      mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
+    } catch (e) { mioSop = null; }
+
+    const autore = ((r.soprannome || "") + "").trim().toLowerCase();
+    const mia = !!(btnMod && mioSop && autore && mioSop === autore);
+
+    if (mia) {
+      btnMod.classList.remove("nascosto");
+      btnMod.onclick = () => apriModifica();
+    }
+
+    /*  ================================================================
+        APRI MODIFICA: i testi diventano scrivibili DENTRO la pagina.
+        I tre testi sono quelli che il diario salva nei campi
+        "relazione", "nome_via" e "note_condizioni": modificando qui,
+        si modifica lo stesso dato che si legge dal diario.
+        ================================================================ */
+    function apriModifica() {
+      /*  si evita di aprire due volte  */
+      if (foglio.querySelector(".barra-modifica")) return;
+
+      const vecchio = {
+        nomeVia: (document.getElementById("mod-nome-via") || {}).value,
+        racconto: (document.getElementById("mod-racconto") || {}).value,
+        note: (document.getElementById("mod-note") || {}).value
+      };
+
+      /*  IL NOME DELLA VIA  */
+      const pVia = foglio.querySelector("section.blocco .nome-via");
+      if (pVia) {
+        const campo = document.createElement("input");
+        campo.type = "text";
+        campo.id = "mod-nome-via";
+        campo.className = "scrivibile una-riga";
+        campo.value = pVia.textContent.trim();
+        pVia.replaceWith(campo);
+      }
+
+      /*  IL RACCONTO  */
+      const pRac = foglio.querySelector("section.blocco .racconto");
+      if (pRac) {
+        const campo = document.createElement("textarea");
+        campo.id = "mod-racconto";
+        campo.className = "scrivibile";
+        campo.rows = 6;
+        campo.value = pRac.innerText.trim();
+        pRac.replaceWith(campo);
+      }
+
+      /*  I TESTI DELLE CONDIZIONI (sentiero chiuso, valanghe,
+          cornicioni, fonti, parcheggio)  */
+      const paragrafi = [...foglio.querySelectorAll("section.blocco p")]
+        .filter(p => /^(Sentiero chiuso|Valanghe o frane|Cornicioni|Fonti che erogano acqua|Parcheggio):/.test(p.textContent.trim()));
+      paragrafi.forEach((p, i) => {
+        const etichetta = p.textContent.split(":")[0].trim();
+        const testo = p.textContent.slice(p.textContent.indexOf(":") + 1).trim();
+        const campo = document.createElement("input");
+        campo.type = "text";
+        campo.className = "scrivibile una-riga mod-nota";
+        campo.dataset.etichetta = etichetta;
+        campo.value = testo;
+        if (i === 0) campo.id = "mod-note";
+        p.replaceWith(campo);
+      });
+
+      /*  segno che si sta modificando  */
+      document.body.classList.add("modificando");
+
+      /*  I PULSANTI  */
+      const barra = document.createElement("div");
+      barra.className = "barra-modifica";
+      barra.innerHTML = "<button type='button' class='salva' id='btn-salva-mod'>Salva</button>" +
+                        "<button type='button' class='annulla' id='btn-annulla-mod'>Annulla</button>" +
+                        "<span class='esito' id='esito-mod'></span>";
+      foglio.appendChild(barra);
+
+      document.getElementById("btn-salva-mod").onclick = salvaModifica;
+      document.getElementById("btn-annulla-mod").onclick = () => {
+        document.body.classList.remove("modificando");
+        foglio.querySelector(".barra-modifica").remove();
+        location.reload();
+      };
+    }
+
+    /*  ================================================================
+        SALVA: scrive nella riga che usa anche il diario.
+        "spunte", il mio utente e questa cima. Se la relazione era
+        scritta nel vecchio campo "condizioni", si porta nel campo
+        nuovo "relazione": da quel momento e' modificabile campo
+        per campo.
+        ================================================================ */
+    async function salvaModifica() {
+      const esito = document.getElementById("esito-mod");
+      const salva = document.getElementById("btn-salva-mod");
+      salva.disabled = true;
+      esito.className = "esito";
+      esito.textContent = "Salvo…";
+
+      try {
+        const campoVia = document.getElementById("mod-nome-via");
+        const campoRac = document.getElementById("mod-racconto");
+        const note = [...foglio.querySelectorAll(".mod-nota")].map(c => ({
+          etichetta: c.dataset.etichetta,
+          testo: c.value.trim()
+        }));
+
+        /*  le note: si ricompongono in un unico testo, come le legge
+            il diario ("Parcheggio: ...")  */
+        const noteTesto = note.filter(n => n.testo)
+          .map(n => n.etichetta + ": " + n.testo).join("
+");
+
+        const aggiorna = {};
+        if (campoRac) aggiorna.relazione = campoRac.value.trim() || null;
+        if (campoVia) aggiorna.nome_via = campoVia.value.trim() || null;
+        aggiorna.note_condizioni = noteTesto || null;
+        /*  se il racconto c'era solo nel campo vecchio, questo lo
+            sposta nel campo nuovo: cosi' resta modificabile  */
+        if (campoRac && campoRac.value.trim()) aggiorna.condizioni = null;
+
+        const { error } = await DB.from("spunte")
+          .update(aggiorna)
+          .eq("cima_id", CIMA)
+          .eq("user_id", sess.session.user.id);
+        if (error) throw error;
+
+        esito.className = "esito ok";
+        esito.textContent = "Salvato. Il diario e' aggiornato.";
+        document.body.classList.remove("modificando");
+        /*  e la pagina si ridisegna con i testi nuovi  */
+        setTimeout(() => location.reload(), 700);
+      } catch (e) {
+        esito.className = "esito errore";
+        esito.textContent = "Non salvato: " + (e.message || e);
+        salva.disabled = false;
+      }
+    }
+  } catch (e) {
   } catch (e) {
     nascondiAttesa();
     foglio.innerHTML = "<p class='vuoto'>Non riesco a leggere la relazione: " + esc(e.message || e) + "</p>";
