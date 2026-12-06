@@ -198,26 +198,15 @@
   /*  LE SEI CASELLE IN UNA RIGA SOLA.
       Erano a quattro colonne, quindi la quinta e la sesta andavano a
       capo. Adesso sono sei, strette quanto serve.  */
-  /*  LE CASELLE: tutte della stessa altezza, cosi' la riga resta
-      pareggiata anche se un'etichetta e' piu' lunga delle altre.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem;
-                  align-items:stretch; }
+  .stat-griglia { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
-               padding:.95rem .5rem .85rem; text-align:center;
-               display:flex; flex-direction:column; justify-content:flex-start;
-               min-height:8.2rem; }
+               padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
               line-height:1.05; letter-spacing:-.02em; }
   .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem;
-              line-height:1.25; overflow-wrap:break-word; }
-  /*  la riga sotto: piu' piccola e su una riga sola, senza allargare
-      la casella  */
-  .stat-sub { font-size:.7rem; color:#918b7e; margin-top:.15rem;
               line-height:1.25; }
-  /*  l'etichetta "Restanti senza vincoli" e la sua riga: un filo piu'
-      strette, per stare nella casella come le altre  */
-  .stat-card .stat-lab { font-size:clamp(.72rem, 1.5vw, .85rem); }
-  .stat-card .stat-sub { font-size:clamp(.62rem, 1.3vw, .7rem); }
+  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem;
+              line-height:1.25; }
   .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
                border-top:1px solid #f1eee6; padding-top:.8rem; }
   .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
@@ -227,7 +216,7 @@
   @media (max-width:640px) {
     .stat-griglia { grid-template-columns:repeat(3,1fr); }
     .stat-num { font-size:1.55rem; }
-    .stat-card { padding:.7rem .25rem .6rem; min-height:auto; }
+    .stat-card { padding:.7rem .25rem .6rem; }
   }
   @media (max-width:400px) {
     .stat-griglia { grid-template-columns:repeat(2,1fr); }
