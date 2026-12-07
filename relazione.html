@@ -969,10 +969,16 @@ async function cancellaCommento(id) {
 async function segnalaCommento(id) {
   if (!confirm("Vuoi segnalare questo commento?\n\n" +
       "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
-  const { error } = await DB.from("commenti")
-    .update({ segnalato: true, segnalato_il: new Date().toISOString() })
-    .eq("id", id);
-  if (error) { alert("Non riesco a segnalare: " + error.message); return; }
+
+  /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
+      Quella tocca SOLO i campi della segnalazione: cosi' nessuno
+      puo' approfittarne per riscrivere il testo di un commento
+      che non e' suo.  */
+  const { error } = await DB.rpc("segnala_commento", { p_id: id });
+  if (error) {
+    alert("Non riesco a segnalare: " + error.message);
+    return;
+  }
   alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
   ricaricaCommenti();
 }
@@ -1518,6 +1524,7 @@ async function segnalaCommento(id) {
   }
 }());
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
