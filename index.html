@@ -138,12 +138,6 @@
   .notifica .vuoto { color:#777; font-size:.86rem; } right:0; top:calc(100% + 6px); z-index:1200;
     min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
-  .menu-impostazioni a.voce-facebook { display:flex; align-items:center; gap:.45rem;
-      width:100%; text-align:left; text-decoration:none; padding:.6rem .7rem;
-      font-family:inherit; font-size:.94rem; color:#222; border-radius:8px; }
-  .menu-impostazioni a.voce-facebook:hover { background:#f7f1e8; }
-  .icona-fb { display:inline-flex; align-items:center; justify-content:center;
-              width:20px; height:20px; flex:none; background:#1877f2; border-radius:5px; }
   .menu-impostazioni button { display:block; width:100%; text-align:left; border:0;
     background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
     font-family:inherit; font-size:.92rem; color:#3a3a35; }
@@ -996,16 +990,6 @@
         <button type="button" id="m-webcam" title="Le webcam dell&#39;Appennino, divise per catena montuosa">🎥 Consulta Webcam d&#39;Appennino</button>
         <button type="button" id="m-meteo" title="Previsioni e bollettini meteo, cima per cima">&#127780;&#65039; Meteo e bollettini</button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
-        <a class="voce-facebook" href="https://www.facebook.com/groups/1696994639104672"
-           target="_blank" rel="noopener" id="m-facebook"
-           title="Apri il gruppo Appennino 2000 su Facebook">
-          <span class="icona-fb" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="#fff">
-              <path d="M15.5 8.5h-2V7.2c0-.6.4-.8.7-.8h1.3V4.1L13.9 4c-2 0-3.1 1.4-3.1 3v1.5H9v2.6h1.8V20h3v-8.9h2.1l.6-2.6z"/>
-            </svg>
-          </span>
-          Gruppo Facebook
-        </a>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
         <button type="button" id="m-esci" title="Chiudi la sessione su questo dispositivo">Esci</button>
@@ -2092,7 +2076,6 @@ async function apriMioProfilo() {
     window.location.href = "./modifica-profilo.html";
   }
 }
-$("m-facebook").onclick = () => { chiudiMenu(); };
 $("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
 $("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
 $("m-webcam").onclick       = () => { chiudiMenu(); window.location.href = "./webcam.html"; };
@@ -4219,6 +4202,7 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
