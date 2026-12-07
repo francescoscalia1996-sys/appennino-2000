@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a5230">
+<title>Segnalazioni — Appennino 2000</title>
+<style>
+  :root { --verde:#7a5230; --verde-scuro:#5c3d22; --sfondo:#f5f3ee;
+          --carta:#fff; --bordo:#e6e1d6; --testo:#2b2b28; --tenue:#6a6459; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         background:var(--sfondo); color:var(--testo);
+         max-width:760px; margin:0 auto; padding:1rem .9rem 3rem; }
+
+  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
+  .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
+    padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
+    box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95); }
+
+  h1 { font-size:1.5rem; margin:.2rem 0 .3rem; letter-spacing:-.015em; }
+  .sotto { color:var(--tenue); font-size:.92rem; margin:0 0 1.1rem; line-height:1.5; }
+
+  .caricando { color:#8a8578; font-size:.95rem; padding:1.2rem 0; }
+  .vuoto { background:#faf8f4; border:1px dashed #e2d6c0; border-radius:12px;
+    padding:1rem 1.1rem; color:#7a6a52; font-size:.92rem; line-height:1.55; }
+
+  .segnalato { background:var(--carta); border:1px solid var(--bordo);
+    border-left:5px solid #a33; border-radius:13px;
+    padding:.95rem 1.1rem 1rem; margin:0 0 .8rem;
+    box-shadow:0 1px 3px rgba(60,40,20,.05); }
+  .segnalato .chi { font-size:.86rem; font-weight:700; color:var(--verde);
+    display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; }
+  .segnalato .chi .quando { font-weight:400; color:var(--tenue); font-size:.8rem; }
+  .segnalato .detto { font-size:.95rem; line-height:1.6; color:#2e2b26;
+    margin:.35rem 0 0; white-space:pre-wrap; }
+  .segnalato .dove { font-size:.85rem; color:var(--tenue); margin:.4rem 0 0; }
+  .segnalato .azioni { display:flex; gap:.6rem; flex-wrap:wrap; margin:.7rem 0 0; }
+  .segnalato .azioni button { font:inherit; font-size:.88rem; font-weight:600;
+    cursor:pointer; padding:.45rem 1rem; border-radius:20px; }
+  .segnalato .azioni .cancella { color:#fff; border:1px solid #8e1b1b;
+    background:linear-gradient(180deg,#b33 0%,#a33 54%,#8e1b1b 100%); }
+  .segnalato .azioni .assolvi { color:#4a3524; border:1px solid #c9b79b;
+    background:#faf6f0; }
+  .segnalato .azioni .apri { color:#4a3524; border:1px solid #b9a48c; text-decoration:none;
+    padding:.45rem 1rem; border-radius:20px; font-size:.88rem; font-weight:600;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+
+  .piede-pagina { display:flex; justify-content:center; gap:1.4rem;
+    flex-wrap:wrap; margin:1.6rem 0 .5rem; }
+  .piede-pagina a { text-decoration:none; color:var(--verde); font-weight:600; font-size:.9rem; }
+  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
+    margin:.2rem 0 2rem; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="navigazione">
+  <a href="./index.html">&#8962; Torna alla Home</a>
+  <a href="./relazioni-feed.html">&#128203; Tutte le relazioni</a>
+</div>
+
+<h1>Segnalazioni</h1>
+<p class="sotto">I commenti segnalati dagli utenti. Qui si legge cosa hanno scritto,
+si apre la relazione dove si trova, e si decide se cancellarlo. Questa pagina la vede
+solo chi cura l&#8217;app.</p>
+
+<div id="elenco"><p class="caricando">Carico le segnalazioni&#8230;</p></div>
+
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+
+/*  CHI PUO' VEDERE QUESTA PAGINA: l'amministratore.  */
+const AMMINISTRATORE = "c4a76d1c-7682-4e86-a477-744feaff10d7";
+
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const elenco = document.getElementById("elenco");
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function dataIT(v) {
+  if (!v) return "";
+  try {
+    return new Date(v).toLocaleString("it-IT",
+      { day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit" });
+  } catch (e) { return String(v); }
+}
+
+/*  LE CIME: nome e catena, per dire dove sta il commento  */
+const CIME = {"1":{"n":"Monte Corno Grande, vetta occidentale","g":"Gran Sasso"},"2":{"n":"Monte Corno Grande, vetta orientale","g":"Gran Sasso"},"3":{"n":"Monte Corno Grande, vetta centrale","g":"Gran Sasso"},"4":{"n":"Torrione Cambi","g":"Gran Sasso"},"5":{"n":"Monte Corno Piccolo","g":"Gran Sasso"},"6":{"n":"Pizzo d'Intermesoli","g":"Gran Sasso"},"7":{"n":"Monte Corvo","g":"Gran Sasso"},"8":{"n":"Punta dei Due","g":"Gran Sasso"},"9":{"n":"Monte Camicia","g":"Gran Sasso"},"10":{"n":"Monte Prena","g":"Gran Sasso"},"11":{"n":"Monte Corvo, vetta occidentale","g":"Gran Sasso"},"12":{"n":"Pizzo Cefalone","g":"Gran Sasso"},"13":{"n":"Monte Aquila","g":"Gran Sasso"},"14":{"n":"Pizzo d'Intermesoli, vetta settentrionale","g":"Gran Sasso"},"15":{"n":"Monte Infornace","g":"Gran Sasso"},"16":{"n":"Cima delle Malecoste","g":"Gran Sasso"},"17":{"n":"Cima Giovanni Paolo II","g":"Gran Sasso"},"18":{"n":"Monte Portella, anticima nord-est","g":"Gran Sasso"},"19":{"n":"Monte Brancastello","g":"Gran Sasso"},"20":{"n":"Monte Portella","g":"Gran Sasso"},"21":{"n":"Pizzo Cefalone, anticima est","g":"Gran Sasso"},"22":{"n":"Cima Il Carabiniere o Venacquaro","g":"Gran Sasso"},"23":{"n":"Torri di Casanova","g":"Gran Sasso"},"24":{"n":"Monte Tremoggia","g":"Gran Sasso"},"25":{"n":"Pizzo di Camarda","g":"Gran Sasso"},"26":{"n":"Cima del Vado di Piaverano","g":"Gran Sasso"},"27":{"n":"Cima Falasca","g":"Gran Sasso"},"28":{"n":"Dente del Lupo","g":"Gran Sasso"},"29":{"n":"Cima del Mozzone","g":"Gran Sasso"},"30":{"n":"Cima di Iaccio del Vaduccio","g":"Gran Sasso"},"31":{"n":"Picco Pio XI","g":"Gran Sasso"},"32":{"n":"Monte della Scindarella","g":"Gran Sasso"},"33":{"n":"Pizzo S. Gabriele","g":"Gran Sasso"},"34":{"n":"Monte Ienca","g":"Gran Sasso"},"35":{"n":"Monte San Franco","g":"Gran Sasso"},"36":{"n":"Monte S. Gregorio di Paganica","g":"Gran Sasso"},"37":{"n":"Cima delle Veticole","g":"Gran Sasso"},"38":{"n":"Monte Siella","g":"Gran Sasso"},"39":{"n":"Monte Gorzano","g":"Monti della Laga"},"40":{"n":"Cima Lepri","g":"Monti della Laga"},"41":{"n":"Pizzo di Sevo","g":"Monti della Laga"},"42":{"n":"Pizzo di Moscio","g":"Monti della Laga"},"43":{"n":"Cima della Laghetta, anticima nord","g":"Monti della Laga"},"44":{"n":"Cima della Laghetta","g":"Monti della Laga"},"45":{"n":"Monte Spaccato","g":"Monti della Laga"},"46":{"n":"Cima della Laghetta, anticima sud","g":"Monti della Laga"},"47":{"n":"Monte Pelone meridionale","g":"Monti della Laga"},"48":{"n":"Monte Pizzitello","g":"Monti della Laga"},"49":{"n":"Monte di Mezzo di Campotosto","g":"Monti della Laga"},"50":{"n":"Monte di Mezzo del Sevo","g":"Monti della Laga"},"51":{"n":"Macera della Morte","g":"Monti della Laga"},"52":{"n":"Monte Pelone settentrionale","g":"Monti della Laga"},"53":{"n":"Monte Le Vene","g":"Monti della Laga"},"54":{"n":"Monte Amaro","g":"Maiella"},"55":{"n":"Monte Acquaviva","g":"Maiella"},"56":{"n":"Monte Acquaviva, anticima ovest","g":"Maiella"},"57":{"n":"Monte Focalone","g":"Maiella"},"58":{"n":"Cima dei 3 Portoni","g":"Maiella"},"59":{"n":"Monte S. Angelo","g":"Maiella"},"60":{"n":"Monte Rotondo","g":"Maiella"},"61":{"n":"Monte Pescofalcone","g":"Maiella"},"62":{"n":"Cima Pomilio","g":"Maiella"},"63":{"n":"Monte Macellaro","g":"Maiella"},"64":{"n":"Cima delle Murelle","g":"Maiella"},"65":{"n":"Cima di Fondo di Maiella","g":"Maiella"},"66":{"n":"Cima dell'Altare","g":"Maiella"},"67":{"n":"Cima di Fondo di Femmina Morta","g":"Maiella"},"68":{"n":"Tavola Rotonda","g":"Maiella"},"69":{"n":"Il Martellese","g":"Maiella"},"70":{"n":"Cima Forcone","g":"Maiella"},"71":{"n":"Cima Sala del Monaco (o delle Mandrelle)","g":"Maiella"},"72":{"n":"Monte Pizzone","g":"Maiella"},"73":{"n":"Monte Cavallo","g":"Maiella"},"74":{"n":"Blockhaus","g":"Maiella"},"75":{"n":"Monte Porrara","g":"Maiella"},"76":{"n":"Monte Rotella","g":"Maiella"},"77":{"n":"Cima Ogniquota","g":"Maiella"},"78":{"n":"Monte d'Ugni","g":"Maiella"},"79":{"n":"Monte Morrone","g":"Maiella"},"80":{"n":"Monte Rapina","g":"Maiella"},"81":{"n":"Cima Macirenelle","g":"Maiella"},"82":{"n":"Cima Sulmona o Cima di Mucchia di Pacentro","g":"Maiella"},"83":{"n":"Monte Miletto","g":"Matese"},"84":{"n":"Monte Greco","g":"PNALM"},"85":{"n":"Serra Rocca Chiarano","g":"PNALM"},"86":{"n":"Monte Marsicano, cima est","g":"PNALM"},"87":{"n":"Monte Petroso","g":"PNALM"},"88":{"n":"Monte Marsicano","g":"PNALM"},"89":{"n":"La Meta","g":"PNALM"},"90":{"n":"Monte Forcone","g":"PNALM"},"91":{"n":"Monte Ninna","g":"PNALM"},"92":{"n":"Cima di Colle Angelo","g":"PNALM"},"93":{"n":"Cima dello Scalone","g":"PNALM"},"94":{"n":"La Terratta","g":"PNALM"},"95":{"n":"Monte Petroso, anticima sud o Innominata","g":"PNALM"},"96":{"n":"Monte Tartaro","g":"PNALM"},"97":{"n":"Gendarme de La Meta","g":"PNALM"},"98":{"n":"Monte della Corte","g":"PNALM"},"99":{"n":"Monte Chiarano","g":"PNALM"},"100":{"n":"Rocca Chiarano","g":"PNALM"},"101":{"n":"Monte Altare","g":"PNALM"},"102":{"n":"Monte Genzana","g":"PNALM"},"103":{"n":"Monte Calanga","g":"PNALM"},"104":{"n":"Monte a Mare","g":"PNALM"},"105":{"n":"Monte Argatone","g":"PNALM"},"106":{"n":"Toppe del Tesoro","g":"PNALM"},"107":{"n":"Serra della Terratta, cima sud","g":"PNALM"},"108":{"n":"La Metuccia","g":"PNALM"},"109":{"n":"Monte Capraro","g":"PNALM"},"110":{"n":"Monte Rognone","g":"PNALM"},"111":{"n":"Cima delle Gravare di Sotto","g":"PNALM"},"112":{"n":"Serra del Carapale settentrionale","g":"PNALM"},"113":{"n":"Serra Leardi","g":"PNALM"},"114":{"n":"Coste dell'Altare","g":"PNALM"},"115":{"n":"Monte Iamiccio","g":"PNALM"},"116":{"n":"Balzo della Chiesa","g":"PNALM"},"117":{"n":"Monte Bellaveduta","g":"PNALM"},"118":{"n":"Cima Antone Rotondo Nord","g":"PNALM"},"119":{"n":"Monte Pratello","g":"PNALM"},"120":{"n":"Serra Cappella, cima sud","g":"PNALM"},"121":{"n":"Monte Cavallo","g":"PNALM"},"122":{"n":"Serra Cappella, cima nord","g":"PNALM"},"123":{"n":"Monte Forcellone","g":"PNALM"},"124":{"n":"Serra del Campitello","g":"PNALM"},"125":{"n":"Monte Mare","g":"PNALM"},"126":{"n":"Rocca Altiera","g":"PNALM"},"127":{"n":"Cima a Mare o Cima Campaglione","g":"PNALM"},"128":{"n":"Monte del Campitello","g":"PNALM"},"129":{"n":"Cappello del Prete","g":"PNALM"},"130":{"n":"Monte Palombo","g":"PNALM"},"131":{"n":"La Navetta","g":"PNALM"},"132":{"n":"Monte Godi","g":"PNALM"},"133":{"n":"Cima di Serra Matarazzo","g":"PNALM"},"134":{"n":"La Vedetta (Cima dei Biscurri)","g":"PNALM"},"135":{"n":"Monte Ferruccia","g":"PNALM"},"136":{"n":"Monte Cornacchia","g":"PNALM"},"137":{"n":"Cima Est del Passo Cavuto","g":"PNALM"},"138":{"n":"Serra di Monte Canzoni","g":"PNALM"},"139":{"n":"Serra Dolcedorme","g":"Pollino"},"140":{"n":"Monte Pollino","g":"Pollino"},"141":{"n":"Serra del Prete","g":"Pollino"},"142":{"n":"Timpa Valle Piana","g":"Pollino"},"143":{"n":"Serra delle Ciavole","g":"Pollino"},"144":{"n":"Serra di Crispo","g":"Pollino"},"145":{"n":"Monte Terminillo","g":"Reatini"},"146":{"n":"Vetta Sassetelli","g":"Reatini"},"147":{"n":"Monte Terminilletto","g":"Reatini"},"148":{"n":"Monte di Cambio","g":"Reatini"},"149":{"n":"Cima Vall'Organo","g":"Reatini"},"150":{"n":"Monte Elefante","g":"Reatini"},"151":{"n":"Monte Valloni","g":"Reatini"},"152":{"n":"Monte Viglio","g":"Simbruini-Ernici-Càntari"},"153":{"n":"I Cantari","g":"Simbruini-Ernici-Càntari"},"154":{"n":"Monte del Passeggio","g":"Simbruini-Ernici-Càntari"},"155":{"n":"Pizzo Deta","g":"Simbruini-Ernici-Càntari"},"156":{"n":"Monte Cotento","g":"Simbruini-Ernici-Càntari"},"157":{"n":"Monte Pratillo","g":"Simbruini-Ernici-Càntari"},"158":{"n":"Monte Fragara","g":"Simbruini-Ernici-Càntari"},"159":{"n":"Monte Ginepro","g":"Simbruini-Ernici-Càntari"},"160":{"n":"Monte Vettore","g":"Sibillini"},"161":{"n":"Cima del Redentore","g":"Sibillini"},"162":{"n":"Cima del Lago","g":"Sibillini"},"163":{"n":"Pizzo del Diavolo","g":"Sibillini"},"164":{"n":"Punta di Prato Pulito","g":"Sibillini"},"165":{"n":"Cima dell'Osservatorio","g":"Sibillini"},"166":{"n":"Monte Priora","g":"Sibillini"},"167":{"n":"Cima di Pretare o Il Pizzo","g":"Sibillini"},"168":{"n":"Pizzo Berro","g":"Sibillini"},"169":{"n":"Quarto S. Lorenzo o Cima di Castelluccio","g":"Sibillini"},"170":{"n":"Monte Porche","g":"Sibillini"},"171":{"n":"Cima di Forca Viola","g":"Sibillini"},"172":{"n":"Cima di Vallelunga","g":"Sibillini"},"173":{"n":"Monte Argentella","g":"Sibillini"},"174":{"n":"Monte Sibilla","g":"Sibillini"},"175":{"n":"Monte Bove sud","g":"Sibillini"},"176":{"n":"Palazzo Borghese","g":"Sibillini"},"177":{"n":"Sasso di Palazzo Borghese","g":"Sibillini"},"178":{"n":"Monte Torrone","g":"Sibillini"},"179":{"n":"Cima di Vallinfante","g":"Sibillini"},"180":{"n":"Monte Bove nord","g":"Sibillini"},"181":{"n":"Monte Rotondo","g":"Sibillini"},"182":{"n":"Sasso d'Andrè","g":"Sibillini"},"183":{"n":"Pizzo Tre Vescovi","g":"Sibillini"},"184":{"n":"Cima di Passo Cattivo","g":"Sibillini"},"185":{"n":"Monte Bicco","g":"Sibillini"},"186":{"n":"Monte Vettoretto","g":"Sibillini"},"187":{"n":"Monte Pizzo Acuto","g":"Sibillini"},"188":{"n":"Monte del Papa (Sirino)","g":"Sirino"},"189":{"n":"Monte Cimone","g":"Tosco-Emiliano"},"190":{"n":"Monte Cusna","g":"Tosco-Emiliano"},"191":{"n":"Monte Cimoncino","g":"Tosco-Emiliano"},"192":{"n":"Sasso del Morto","g":"Tosco-Emiliano"},"193":{"n":"Monte La Piella","g":"Tosco-Emiliano"},"194":{"n":"Monte Prado","g":"Tosco-Emiliano"},"195":{"n":"Alpe di Succiso","g":"Tosco-Emiliano"},"196":{"n":"Monte Velino","g":"Sirente-Velino"},"197":{"n":"Monte Cafornia","g":"Sirente-Velino"},"198":{"n":"Cima Avezzano","g":"Sirente-Velino"},"199":{"n":"Monte di Sevice","g":"Sirente-Velino"},"200":{"n":"Monte Sirente","g":"Sirente-Velino"},"201":{"n":"Costognillo","g":"Sirente-Velino"},"202":{"n":"Cimata Fossa dei Cavalli","g":"Sirente-Velino"},"203":{"n":"La Castellina","g":"Sirente-Velino"},"204":{"n":"Il Costone","g":"Sirente-Velino"},"205":{"n":"Punta Macerola","g":"Sirente-Velino"},"206":{"n":"Punta Trento","g":"Sirente-Velino"},"207":{"n":"Costone, vetta occidentale","g":"Sirente-Velino"},"208":{"n":"Punta Trieste","g":"Sirente-Velino"},"209":{"n":"Monte Magnola","g":"Sirente-Velino"},"210":{"n":"Monte Ocre","g":"Sirente-Velino"},"211":{"n":"Murolungo","g":"Sirente-Velino"},"212":{"n":"Costa della Tavola","g":"Sirente-Velino"},"213":{"n":"Capo di Pezza","g":"Sirente-Velino"},"214":{"n":"Monte Puzzillo","g":"Sirente-Velino"},"215":{"n":"Cima di Roscia Grande","g":"Sirente-Velino"},"216":{"n":"Monte il Bicchero","g":"Sirente-Velino"},"217":{"n":"Cimata della Cerasa","g":"Sirente-Velino"},"218":{"n":"Monte Cagno","g":"Sirente-Velino"},"219":{"n":"Monte di Canale","g":"Sirente-Velino"},"220":{"n":"Monte Cefalone","g":"Sirente-Velino"},"221":{"n":"Monte Morrone","g":"Sirente-Velino"},"222":{"n":"Cimata di Puzzillo","g":"Sirente-Velino"},"223":{"n":"Cimata di Pezza","g":"Sirente-Velino"},"224":{"n":"Cima Campitello o Cima Nord del Passo del Puzzillo","g":"Sirente-Velino"},"225":{"n":"Cima ZIS","g":"Sirente-Velino"},"226":{"n":"Monte Cornacchia","g":"Sirente-Velino"},"227":{"n":"Sperone Tiburtini","g":"Sirente-Velino"},"228":{"n":"Cimata Fossa Palomba","g":"Sirente-Velino"},"229":{"n":"Il Tempio","g":"Sirente-Velino"},"230":{"n":"Cima del Morretano","g":"Sirente-Velino"},"231":{"n":"Cimata di Macchia Triste","g":"Sirente-Velino"},"232":{"n":"Cimata di Pezza, anticima est","g":"Sirente-Velino"},"233":{"n":"La Torricella","g":"Sirente-Velino"},"234":{"n":"Monte Rozza","g":"Sirente-Velino"},"235":{"n":"Monte Rotondo","g":"Sirente-Velino"},"236":{"n":"Monte Orsello","g":"Sirente-Velino"},"237":{"n":"Monte S. Nicola","g":"Sirente-Velino"},"238":{"n":"Punta dell'Uccettù","g":"Sirente-Velino"},"239":{"n":"Monte Cava","g":"Sirente-Velino"},"240":{"n":"Monte Corno Grande, vetta or. anticima nord","g":"Gran Sasso"},"241":{"n":"La Cimetta","g":"Gran Sasso"},"242":{"n":"Monte della Scindarella, anticima nord-ovest","g":"Gran Sasso"},"243":{"n":"Il Morrone","g":"Gran Sasso"},"244":{"n":"La Cipollara","g":"Monti della Laga"},"245":{"n":"La Montagnola","g":"Monti della Laga"},"246":{"n":"Colle del Vento","g":"Monti della Laga"},"247":{"n":"Cima di Femmina Morta","g":"Maiella"},"248":{"n":"Altare dello Stincone","g":"Maiella"},"249":{"n":"Colle d'Acquaviva","g":"Maiella"},"250":{"n":"Petrosello","g":"PNALM"},"251":{"n":"Serra della Terratta","g":"PNALM"},"252":{"n":"Serra del Carapale meridionale","g":"PNALM"},"253":{"n":"Serra le Gravare","g":"PNALM"},"254":{"n":"Argatone, anticima nord","g":"PNALM"},"255":{"n":"Serra delle Ciavole, cima sud","g":"Pollino"},"256":{"n":"Timpa Pino di Michele","g":"Pollino"},"257":{"n":"Serra del Pollinello","g":"Pollino"},"258":{"n":"Serretta della Porticella","g":"Pollino"},"259":{"n":"Gendarme del Viglio","g":"Simbruini-Ernici-Càntari"},"260":{"n":"La Sentinella","g":"Sirente-Velino"},"261":{"n":"Costone della Cerasa","g":"Sirente-Velino"},"262":{"n":"Cima di Iaccio dei Montoni","g":"Sirente-Velino"},"263":{"n":"Cima dei Monti di Bagno","g":"Sirente-Velino"},"264":{"n":"Costa Stellata","g":"Sirente-Velino"}};
+
+async function carica() {
+  elenco.innerHTML = "<p class='caricando'>Carico le segnalazioni&#8230;</p>";
+
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+
+    if (!io) {
+      elenco.innerHTML = "<p class='vuoto'>Per vedere le segnalazioni devi essere " +
+        "collegato. <a href='./index.html'>Torna alla Home ed entra</a>.</p>";
+      return;
+    }
+    if (String(io) !== AMMINISTRATORE) {
+      elenco.innerHTML = "<p class='vuoto'>Questa pagina &#232; riservata a chi cura " +
+        "l&#8217;app.</p>";
+      return;
+    }
+
+    const { data, error } = await DB.from("commenti")
+      .select("id, cima_id, user_id, testo, creato_il, segnalato_il, segnalato_da")
+      .eq("segnalato", true)
+      .order("segnalato_il", { ascending: false });
+    if (error) throw error;
+
+    const righe = data || [];
+    if (!righe.length) {
+      elenco.innerHTML = "<p class='vuoto'>Nessun commento segnalato. Quando qualcuno " +
+        "segnala un commento, lo trovi qui.</p>";
+      return;
+    }
+
+    /*  i nomi di chi ha scritto e di chi ha segnalato  */
+    const nomi = {};
+    const ids = [...new Set(righe.flatMap(c => [c.user_id, c.segnalato_da]).filter(Boolean))];
+    if (ids.length) {
+      try {
+        const { data: prof } = await DB.from("profili")
+          .select("id, soprannome, nome, cognome").in("id", ids);
+        (prof || []).forEach(p => {
+          nomi[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
+            ("@" + (p.soprannome || ""));
+        });
+      } catch (e) { /* senza nomi */ }
+    }
+
+    elenco.innerHTML = righe.map(c => {
+      const cima = CIME[c.cima_id] || {};
+      const chi = nomi[c.user_id] || "un montanaro";
+      const da = c.segnalato_da ? (nomi[c.segnalato_da] || "un utente") : "";
+      return "<div class='segnalato'>" +
+        "<div class='chi'>" + esc(chi) +
+          " <span class='quando'>" + dataIT(c.creato_il) + "</span></div>" +
+        "<p class='detto'>" + esc(c.testo) + "</p>" +
+        "<p class='dove'>" + esc(cima.n || ("Cima " + c.cima_id)) +
+          (cima.g ? " &middot; " + esc(cima.g) : "") +
+          (da ? " &middot; segnalato da " + esc(da) +
+                (c.segnalato_il ? " il " + dataIT(c.segnalato_il) : "") : "") + "</p>" +
+        "<div class='azioni'>" +
+          "<a class='apri' href='./relazione.html?cima=" + c.cima_id + "'>Apri la relazione</a>" +
+          "<button type='button' class='assolvi' data-assolvi='" + c.id + "'>Non &#232; un problema</button>" +
+          "<button type='button' class='cancella' data-cancella='" + c.id + "'>Cancella il commento</button>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+
+    /*  i pulsanti  */
+    elenco.querySelectorAll("[data-cancella]").forEach(b => {
+      b.onclick = () => cancella(Number(b.dataset.cancella));
+    });
+    elenco.querySelectorAll("[data-assolvi]").forEach(b => {
+      b.onclick = () => assolvi(Number(b.dataset.assolvi));
+    });
+
+  } catch (e) {
+    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le segnalazioni: " +
+      esc(e.message || e) + "</p>";
+  }
+}
+
+/*  CANCELLARE il commento segnalato  */
+async function cancella(id) {
+  if (!confirm("Sei sicuro di voler cancellare questo commento?\n\n" +
+      "Sparisce dalla relazione e da questa pagina. Non si recupera.")) return;
+  const { error } = await DB.from("commenti").delete().eq("id", id);
+  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
+  carica();
+}
+
+/*  TOGLIERE la segnalazione: il commento resta  */
+async function assolvi(id) {
+  const { error } = await DB.from("commenti")
+    .update({ segnalato: false })
+    .eq("id", id);
+  if (error) { alert("Non riesco a togliere la segnalazione: " + error.message); return; }
+  carica();
+}
+
+carica();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

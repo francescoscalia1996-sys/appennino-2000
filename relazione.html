@@ -280,6 +280,8 @@
   <div class="nav-riga">
     <a href="./index.html"><span class="icona-nav">&#8962;</span> Torna alla Home</a>
     <a href="./relazioni-feed.html"><span class="icona-nav">&#128203;</span> Tutte le relazioni</a>
+    <!--  LE SEGNALAZIONI: si vede solo con l'account di chi cura l'app  -->
+    <a href="./segnalazioni.html" id="btn-segnalazioni" class="nascosto"><span class="icona-nav">&#9873;</span> Segnalazioni</a>
     <!--  la matita: compare solo sulle proprie relazioni  -->
     <button type="button" id="btn-modifica" class="nav-modifica nascosto"
             title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
@@ -318,6 +320,10 @@ const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const foglio = document.getElementById("foglio");
 const attesa = document.getElementById("attesa");
 const CIMA = parseInt((new URLSearchParams(location.search).get("cima") || ""), 10);
+
+/*  CHI CURA L'APP: solo questo account vede il collegamento alle
+    segnalazioni.  La protezione vera e' sulla pagina stessa.  */
+const AMMINISTRATORE = "c4a76d1c-7682-4e86-a477-744feaff10d7";
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g,
@@ -1016,6 +1022,10 @@ async function segnalaCommento(id) {
         ================================================================ */
     const btnMod = document.getElementById("btn-modifica");
     const io = sess.session.user.id;
+
+    /*  IL COLLEGAMENTO ALLE SEGNALAZIONI: solo per chi cura l'app  */
+    const btnSeg = document.getElementById("btn-segnalazioni");
+    if (btnSeg && String(io) === AMMINISTRATORE) btnSeg.classList.remove("nascosto");
 
     /*  IL MIO SOPRANNOME  */
     let mioSop = null;
