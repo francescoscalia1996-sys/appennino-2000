@@ -185,8 +185,19 @@ async function caricaSpunte() {
     const { data: sess } = await DB.auth.getSession();
     if (!sess || !sess.session) return;
 
-    /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
-       una mappa vuota senza spiegazione sembra un guasto della mappa. */
+    /*  SI ASPETTA LA SESSIONE, POI SI LEGGONO LE SPUNTE.
+        Se la lettura parte senza autenticazione, il database non
+        restituisce le cime fatte e la mappa le disegna tutte come
+        "da fare": sembra che i segnalini manchino.  */
+    const leggiSessione = async () => {
+      const { data: s1 } = await DB.auth.getSession();
+      if (s1 && s1.session) return s1.session;
+      await new Promise(ok => setTimeout(ok, 800));
+      const { data: s2 } = await DB.auth.getSession();
+      return (s2 && s2.session) ? s2.session : null;
+    };
+    await leggiSessione();
+
     const { data, error } = await DB.from("spunte").select("cima_id, invernale");
     if (error) throw error;
 
@@ -413,22 +424,6 @@ async function spuntaDaMappa(idCima, invernale) {
   const cimaId = Number(idCima);
   const gia = spunte.has(cimaId);
 
-  /*  IL SALVAVITA.  Da qui "Togli la spunta" NON si limita a nascondere
-      la cima: cancella la riga, e con lei la relazione, le condizioni e
-      i numeri.  Prima si chiede conferma, con il nome della cima.  */
-  if (gia) {
-    const c = (typeof CIME !== "undefined" && CIME.find)
-      ? CIME.find(x => x.id === cimaId) : null;
-    if (!confirm("Sei sicuro di voler togliere la spunta?\n\n" +
-        (c && c.n ? c.n + "\n\n" : "") +
-        "Da qui la spunta si cancella davvero: la relazione, le condizioni " +
-        "e i numeri di questa cima vanno persi, e non si recuperano.\n\n" +
-        "Se vuoi solo nasconderla, togli la spunta dalla home: li' resta tutto.\n\n" +
-        "Togliere la spunta?")) {
-      return;
-    }
-  }
-
   try {
     if (gia) {
       const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
@@ -513,5 +508,8 @@ avvia();
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+eacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
