@@ -107,8 +107,20 @@ async function carica() {
   elenco.innerHTML = "<p class='caricando'>Carico le segnalazioni&#8230;</p>";
 
   try {
-    const { data: sess } = await DB.auth.getSession();
-    const io = sess && sess.session ? sess.session.user.id : null;
+    /*  SI ASPETTA LA SESSIONE, POI SI RIPROVA.
+        Se la si legge troppo presto, la richiesta parte senza
+        autenticazione e il database risponde "permission denied"
+        anche a chi ha fatto l'accesso.  */
+    const leggiSessione = async () => {
+      const { data: s1 } = await DB.auth.getSession();
+      if (s1 && s1.session) return s1.session;
+      await new Promise(ok => setTimeout(ok, 800));
+      const { data: s2 } = await DB.auth.getSession();
+      return (s2 && s2.session) ? s2.session : null;
+    };
+
+    const sessione = await leggiSessione();
+    const io = sessione ? sessione.user.id : null;
 
     if (!io) {
       elenco.innerHTML = "<p class='vuoto'>Per vedere le segnalazioni devi essere " +

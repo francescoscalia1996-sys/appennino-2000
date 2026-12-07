@@ -796,8 +796,21 @@ async function caricaCommenti(r, sessione) {
   if (!elenco) return;
 
   try {
-    const { data: sess } = await DB.auth.getSession();
-    const io = sess && sess.session ? sess.session.user.id : null;
+    /*  SI ASPETTA LA SESSIONE.
+        Se la si legge troppo presto, la richiesta dei commenti parte
+        senza autenticazione e il database risponde "permission denied"
+        anche a chi ha fatto l'accesso.  Qui si prova, si aspetta un
+        momento e si riprova: solo dopo si dichiara l'errore.  */
+    const leggiSessione = async () => {
+      const { data: s1 } = await DB.auth.getSession();
+      if (s1 && s1.session) return s1.session;
+      await new Promise(ok => setTimeout(ok, 600));
+      const { data: s2 } = await DB.auth.getSession();
+      return (s2 && s2.session) ? s2.session : null;
+    };
+
+    const sessione = await leggiSessione();
+    const io = sessione ? sessione.user.id : null;
     if (!io) {
       elenco.innerHTML = "<p class='avviso-commenti'>Per leggere i commenti " +
         "devi essere collegato.</p>";
