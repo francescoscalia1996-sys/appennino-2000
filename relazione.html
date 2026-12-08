@@ -1552,6 +1552,37 @@ async function segnalaCommento(id) {
         const noteTesto = note.filter(n => n.testo)
           .map(n => n.etichetta + ": " + n.testo).join("\n");
 
+        /*  ============================================================
+            LE VOCI CHE HANNO UN LORO CAMPO.
+            Il diario non legge "Fonti che erogano acqua" da
+            note_condizioni: la legge da condizioni_scelte.acqua, e i
+            rifugi da condizioni_scelte.rifugi.  Se qui si scrivesse solo
+            note_condizioni, la modifica arriverebbe nel database ma non
+            dove quella voce viene letta, e sembrerebbe non salvata.
+            Percio' ogni nota riconosciuta si scrive ANCHE nel suo campo.
+            ============================================================ */
+        const CHIAVI_NOTA = {
+          "sentiero chiuso":            "chiuso_perche",
+          "valanghe o frane":           "valanghe",
+          "valanghe o frane sul percorso": "valanghe",
+          "cornicioni":                 "cornicioni",
+          "cornicioni di neve":         "cornicioni",
+          "fonti che erogano acqua":    "acqua",
+          "acqua":                      "acqua",
+          "rifugi o bivacchi":          "rifugi",
+          "rifugi":                     "rifugi"
+        };
+
+        const scelte0 = Object.assign({}, r.condizioni_scelte || {});
+        let scelteCambiate = false;
+        note.forEach(n => {
+          const chiave = CHIAVI_NOTA[String(n.etichetta).toLowerCase().trim()];
+          if (!chiave) return;                 /* il parcheggio resta dov'e' */
+          scelte0[chiave] = n.testo || null;
+          scelteCambiate = true;
+        });
+        if (scelteCambiate) aggiorna.condizioni_scelte = scelte0;
+
         const aggiorna = {};
         /*  IL TIPO DI PERCORSO scelto nella tendina  */
         const campoPerc = document.getElementById("mod-tipo-percorso");
