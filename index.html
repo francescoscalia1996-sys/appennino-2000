@@ -115,13 +115,25 @@
   /*  IL PIEDE: gli stessi stili del profilo pubblico.
       Niente piu' regole forzate: ora il piede sta fuori da <main>,
       e bastano le regole normali.  */
-  .piede-pagina { display:flex; justify-content:center; gap:1.4rem;
-                  flex-wrap:wrap; margin:.4rem 0 .5rem; }
+  .piede-pagina { display:flex; justify-content:center; align-items:center;
+                  gap:1.4rem; flex-wrap:wrap; margin:.4rem 0 .5rem;
+                  width:100%; text-align:center; }
   .piede-pagina a { text-decoration:none; color:#7a5230;
                     font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 2rem; line-height:1.5; }
+                   margin:.2rem 0 2rem; line-height:1.5;
+                   width:100%; }
+
+  /*  il piede non deve mai finire dentro un contenitore che lo
+      tira a sinistra: si centra comunque, in ogni pagina  */
+  body > .piede-pagina,
+  body > .avviso-visite { display:block; }
+  body > .piede-pagina { display:flex; justify-content:center; }
+  main .piede-pagina, #app .piede-pagina,
+  .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
+  main .avviso-visite, #app .avviso-visite,
+  .accesso .avviso-visite { text-align:center !important; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -910,6 +922,29 @@
 </script>
 
 <div id="caricamento" class="caricamento">Caricamento…</div>
+
+<script>
+/*  ================================================================
+    IL SALVAVITA DELLA PRIMA SCHERMATA.
+    Si decide cosa mostrare: l'app se sei collegato, la schermata
+    di accesso se no.  Se dopo 4 secondi nessuna delle due e'
+    comparsa, si mostra l'accesso: meglio chiedere di entrare che
+    restare fermi su "Caricamento…".
+    ================================================================ */
+setTimeout(function () {
+  const app = document.getElementById("app");
+  const acc = document.getElementById("schermata-accesso");
+  const car = document.getElementById("caricamento");
+  if (!app || !acc) return;
+
+  const appVisibile = app && !app.classList.contains("nascosto");
+  const accVisibile = acc && !acc.classList.contains("nascosto");
+  if (appVisibile || accVisibile) return;
+
+  if (car) car.classList.add("nascosto");
+  acc.classList.remove("nascosto");
+}, 4000);
+</script>
 
 <!-- ------------------------------------------------------- schermata accesso -->
 <section id="schermata-accesso" class="nascosto">
