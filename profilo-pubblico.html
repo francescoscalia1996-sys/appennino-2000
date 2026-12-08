@@ -514,9 +514,27 @@ function disegnaSocial(elenco) {
 async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: righe, error: eProf } = await DB.from("profili")
+
+    /* chi sta guardando? Se l'indirizzo porta il MIO soprannome, il mio profilo
+       lo vedo sempre, pubblico o no: la riga privata resta leggibile a me solo
+       perche' la policy "vedo e modifico il mio" me la concede */
+    let sonoIo = false;
+    try {
+      const { data: sess } = await DB.auth.getSession();
+      if (sess && sess.session) {
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+        const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
+        sonoIo = !!mioSop && mioSop === SOPRANNOME;
+      }
+    } catch (e) { sonoIo = false; }
+
+    /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
+    let lettura = DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
-      .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
+      .ilike("soprannome", SOPRANNOME);
+    if (!sonoIo) lettura = lettura.eq("pubblico", true);
+    const { data: righe, error: eProf } = await lettura.limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
     if (!data) {
@@ -529,7 +547,11 @@ async function caricaProfilo() {
         esiste = si === true;
       } catch (e) { esiste = false; }
       $finitoCarica();
-      if (esiste) {
+      if (sonoIo) {
+        document.getElementById("nome").textContent = "Il tuo profilo";
+        mostraNonPubblico("Il tuo profilo non e' pubblico: gli altri non lo vedono. " +
+                          "Puoi renderlo visibile dalla pagina di modifica profilo.");
+      } else if (esiste) {
         document.getElementById("nome").textContent = "Profilo non pubblico";
         mostraNonPubblico("Il profilo di @" + SOPRANNOME + " esiste, ma non e' pubblico. " +
                           "Chi lo possiede puo' renderlo visibile dalla pagina di modifica profilo.");
