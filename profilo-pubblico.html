@@ -596,6 +596,14 @@ async function caricaProfilo() {
     }
     disegnaSocial(data.social);
 
+    /* il profilo si e' letto: se e' il MIO, il pulsante per modificarlo
+       compare qui, dove SONO_IO e' ormai certo — sia che il profilo sia
+       pubblico, sia che sia privato */
+    if (sonoIo) {
+      const bt = document.getElementById("btn-indietro");
+      if (bt) bt.classList.remove("nascosto");
+    }
+
     /* i dati sono pronti: adesso si mostra la testata */
     document.getElementById("attesa").classList.add("nascosto");
     document.getElementById("testata").classList.remove("nascosto");
@@ -629,10 +637,11 @@ caricaProfilo();
     };
   }
 
-  /* il pulsante "Torna al mio profilo" si mostra anche quando arriviamo da
-     un link esterno (WhatsApp, un messaggio): basta che la pagina sia la MIA.
-     Il referrer non e' affidabile: un link condiviso non lo porta. */
-  if (!dalMioProfilo && !SONO_IO) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+  /* Qui si guarda SOLO il referrer: SONO_IO non e' ancora calcolato, perche'
+     la sessione arriva dal database piu' tardi. Se si arriva dalla mia pagina
+     di modifica il pulsante si mostra subito; negli altri casi lo decide
+     caricaProfilo(), che sa chi sta guardando. */
+  if (!dalMioProfilo) return;
 
   b.classList.remove("nascosto");
   b.onclick = function (e) {
