@@ -370,6 +370,8 @@ const NOMI = {
   "greggi":"Gregge con cani da guardiania",
   "acqua presente":"Fonti che erogano acqua",
   "cornicioni":"Cornicioni di neve",
+  "rifugi o bivacchi":"Rifugi o bivacchi",
+  "rifugi":"Rifugi o bivacchi",
 
   /* --- neve del canale (sezione 2) --- */
   "avvicinamento pulito":"Avvicinamento su sentiero pulito",
@@ -550,7 +552,7 @@ function dividiVecchio(testo) {
   const racconto = [], tecnica = [], numeri = [], note = [];
   const etichettaTecnica = /^(tiri|calate|cenge o traversi|tratti tecnici|attrezzatura multitiro|attrezzatura arrampicata|attrezzatura invernale|attrezzatura scialpinismo|corda multitiro|rinvii e moschettoni|corda|friend|nut|chiodi|piccozza|viti)\s*:/i;
   const etichettaNumero = /^(tipo di percorso|difficolta'?|chilometri|dislivello|esposizione|versante|tempo|quota di partenza)\s*:/i;
-  const etichettaNota = /^(parcheggio|sentiero chiuso|valanghe o frane|cornicioni|acqua|greggi|fonti)\s*:/i;
+  const etichettaNota = /^(parcheggio|sentiero chiuso|valanghe o frane|cornicioni|acqua|greggi|fonti|rifugi o bivacchi|rifugi)\s*:/i;
 
   parti.forEach(p => {
     if (etichettaTecnica.test(p) || /tiri:|calate:|cenge/i.test(p)) { tecnica.push(p); return; }
@@ -808,7 +810,8 @@ function dividiVecchio(testo) {
       "chiuso_perche": "Sentiero chiuso",
       "valanghe":      "Valanghe o frane sul percorso",
       "cornicioni":    "Cornicioni di neve",
-      "acqua":         "Fonti che erogano acqua"
+      "acqua":         "Fonti che erogano acqua",
+      "rifugi":        "Rifugi o bivacchi"
     };
 
     const vociCond = [];
@@ -1338,7 +1341,7 @@ async function segnalaCommento(id) {
       /*  e i vecchi paragrafi "Sentiero chiuso: ...", per le relazioni
           scritte prima che il markup cambiasse  */
       const paragrafi = [...foglio.querySelectorAll("section.blocco p")]
-        .filter(p => /^(Sentiero chiuso|Valanghe o frane|Cornicioni|Fonti che erogano acqua|Parcheggio):/.test(p.textContent.trim()));
+        .filter(p => /^(Sentiero chiuso|Valanghe o frane|Cornicioni|Fonti che erogano acqua|Rifugi o bivacchi|Parcheggio):/.test(p.textContent.trim()));
       paragrafi.forEach(p => {
         const etichetta = p.textContent.split(":")[0].trim();
         const testo = p.textContent.slice(p.textContent.indexOf(":") + 1).trim();
