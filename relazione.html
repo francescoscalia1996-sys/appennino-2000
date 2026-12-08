@@ -113,7 +113,6 @@
 
   /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
   .cime-testa { display:flex; align-items:center; gap:.5rem; }
-  .cime-vuote { color:#8a8578; font-size:.9rem; margin:.3rem 0 0; }
   .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
     border-top:1px solid #f0ebe2; }
   .cime-toccate > b { display:block; font-size:.78rem; letter-spacing:.1em;
@@ -661,25 +660,25 @@ function dividiVecchio(testo) {
           }
         } catch (e) { /* resta quello che c'e' */ }
       }
-      /*  LA LISTA SI VEDE SEMPRE, anche quando e' vuota: e' da qui
-          che si aggiunge una cima dimenticata.  La matita accanto
-          apre la modifica.  */
-      h += "<div class='cime-toccate'>" +
-             "<div class='cime-testa'>" +
-               "<b>Cime toccate in questo giro:</b>" +
-             "</div>";
-      if (toccate.length) {
-        h += "<ul>" + toccate.map(id => {
-            const c = CIME[id] || null;
-            const nome = c ? c.n : ("Cima " + id);
-            const cat = c ? c.g : "";
-            return "<li><span>" + esc(nome) + "</span>" +
-                   (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
-          }).join("") + "</ul>";
-      } else {
-        h += "<p class='cime-vuote'>Nessuna cima collegata a questo giro.</p>";
+      /*  ============================================================
+          LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
+          Se la relazione parla di una cima sola, la voce "cime toccate"
+          non serve: si toglie del tutto, e la sezione resta pulita.
+          ============================================================ */
+      if (toccate.length > 1) {
+        h += "<div class='cime-toccate'>" +
+               "<div class='cime-testa'>" +
+                 "<b>Cime toccate in questo giro:</b>" +
+               "</div>" +
+               "<ul>" + toccate.map(id => {
+                  const c = CIME[id] || null;
+                  const nome = c ? c.n : ("Cima " + id);
+                  const cat = c ? c.g : "";
+                  return "<li><span>" + esc(nome) + "</span>" +
+                         (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
+                }).join("") + "</ul>" +
+               "</div>";
       }
-      h += "</div>";
 
       h += "</section>";
     }
