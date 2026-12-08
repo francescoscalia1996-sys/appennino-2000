@@ -12,6 +12,27 @@
          max-width:760px; margin:0 auto; padding:1.1rem 1rem 3rem; line-height:1.55; }
   h1 { font-size:1.5rem; margin:.2rem 0 .3rem; }
   .sotto { color:#666; font-size:.92rem; margin:0 0 1.2rem; }
+
+  /*  IL RIQUADRO IN CIMA: marrone, con la frase e il pulsante  */
+  .invito { background:#7a5230; border-radius:16px; padding:1.2rem 1.1rem 1.3rem;
+    text-align:center; color:#fff; margin:.2rem 0 1.6rem; }
+  .invito p { margin:0 0 .9rem; font-size:1.02rem; line-height:1.5; }
+  .invito-pulsante { display:inline-block; text-decoration:none;
+    background:#fff; color:#7a5230; font-weight:700; font-size:.98rem;
+    padding:.65rem 1.4rem; border-radius:24px; }
+  .invito-pulsante:hover { filter:brightness(.96); }
+
+  /*  L'INTRODUZIONE: il titolo, il paragrafo e le voci in elenco  */
+  .introduzione { margin:1.6rem 0 1rem; }
+  .titolo-intro { font-size:1.15rem; margin:0 0 .7rem; color:var(--verde);
+    border-bottom:2px solid var(--verde); padding-bottom:.3rem;
+    display:block; justify-content:flex-start; }
+  .introduzione p { margin:0 0 .9rem; }
+  .voci-intro { list-style:none; margin:0; padding:0; }
+  .voci-intro li { padding:.55rem 0; border-bottom:1px solid #ece7dc;
+    line-height:1.55; }
+  .voci-intro li:last-child { border-bottom:0; }
+  .voci-intro b { color:#3a3a35; }
   .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524;
          font-weight:600; border:1px solid #b9a48c; border-radius:20px;
          padding:.45rem .9rem; margin-bottom:1rem;
@@ -57,9 +78,63 @@
 <body>
 <a class="nav" href="./index.html">&#8962; Torna alla Home</a>
 
+<!--  ============================================================
+      IL RIQUADRO IN CIMA: invito a registrarsi e a spuntare le cime.
+      Il pulsante porta all'app, dove si fa l'accesso o l'account.
+      ============================================================ -->
+<section class="invito">
+  <p><b>Registrati e inizia a spuntare le tue cime.</b>
+     Basta l'email: gratuito, senza pubblicit&#224;.</p>
+  <a class="invito-pulsante" href="./index.html">Entra o crea l&#8217;account &#8594;</a>
+</section>
+
 <h1>&#9968; Le cime sopra i 2000 m dell&#8217;Appennino</h1>
 <p class="sotto">Le <b>264 cime</b> del sito, divise per catena montuosa e in ordine di
    altezza. Questa &egrave; l&#8217;anteprima: le spunte si fanno dall&#8217;app.</p>
+
+<!--  ============================================================
+      L'INTRODUZIONE: che cosa si trova dentro Appennino 2000.
+      ============================================================ -->
+<section class="introduzione">
+  <h2 class="titolo-intro">Che cosa trovi dentro Appennino 2000</h2>
+
+  <p>Il sito raccoglie l'elenco di <b>tutte le 264 cime sopra i 2000 metri
+  dell'Appennino</b> &#8212; dal Gran Sasso alla Maiella, dal Tosco-Emiliano al
+  Pollino &#8212; in un unico posto, con le quote ufficiali ed il tipo di salita:
+  vie normali, alpinistiche ed anche in invernale.</p>
+
+  <ul class="voci-intro">
+    <li><b>&#10003; Spunta le cime che hai fatto</b> Una cima alla volta, dalla
+      lista qui sotto o dalla mappa. La spunti e poi punti alla prossima.
+      Tieni il conto ma tranquillo/a, non &#232; una gara!</li>
+
+    <li><b>&#128211; Il diario di ogni uscita</b> Data, condizioni trovate
+      &#8212; manto nevoso, frane, valanghe, sentiero, fonti d'acqua &#8212;,
+      neve nei canali, pareti d'arrampicata, strade aperte o chiuse,
+      materiale consigliato ed altro ancora.</li>
+
+    <li><b>&#128101; Gli altri montanari</b> Connettiti con altri escursionisti,
+      confronta le cime gi&#224; raggiunte e scopri quelle restanti in comune
+      &#8212; e magari organizza la prossima uscita insieme.</li>
+
+    <li><b>&#9729; Le condizioni segnalate dagli utenti</b> Chi ha fatto una
+      cima o perlustrato una determinata zona negli ultimi giorni ne scrive i
+      dettagli: la pagina delle condizioni raccoglie le segnalazioni dalla
+      pi&#249; recente alla pi&#249; datata.</li>
+
+    <li><b>&#127780;&#65039; Meteo cima per cima</b> Previsioni con vento,
+      temperature e quota neve, pi&#249; i bollettini neve e pioggia dei
+      principali canali ufficiali.</li>
+
+    <li><b>&#127909; Le webcam dell'Appennino</b> Divise per catena montuosa,
+      per tenere sotto controllo la zona interessata e decidere l'uscita con
+      cognizione.</li>
+
+    <li><b>&#128506;&#65039; La mappa delle cime</b> Tutte le 264 cime
+      localizzate: cercale per nome, catena e quota, e apri la scheda di
+      ognuna.</li>
+  </ul>
+</section>
 
 <div class="legenda">
   <span><i></i>Cima normale</span>
@@ -84,7 +159,7 @@
 <h2>Simbruini-Ernici-Càntari <span class="conta">9 cime</span></h2>
 <ul class="elenco"><li class="cima"><span class="nome">Monte Viglio</span><span class="quota">2156 m</span></li><li class="cima"><span class="nome">Gendarme del Viglio</span><span class="quota">2113 m</span></li><li class="cima"><span class="nome">I Cantari</span><span class="quota">2103 m</span></li><li class="cima"><span class="nome">Monte del Passeggio</span><span class="quota">2064 m</span></li><li class="cima"><span class="nome">Pizzo Deta</span><span class="quota">2041 m</span></li><li class="cima"><span class="nome">Monte Cotento</span><span class="quota">2015 m</span></li><li class="cima"><span class="nome">Monte Pratillo</span><span class="quota">2007 m</span></li><li class="cima"><span class="nome">Monte Fragara</span><span class="quota">2005 m</span></li><li class="cima"><span class="nome">Monte Ginepro</span><span class="quota">2004 m</span></li></ul>
 <h2>Sibillini <span class="conta">28 cime</span></h2>
-<ul class="elenco"><li class="cima"><span class="nome">Monte Vettore</span><span class="quota">2476 m</span></li><li class="cima"><span class="nome">Cima del Redentore</span><span class="quota">2448 m</span></li><li class="cima"><span class="nome">Cima del Lago</span><span class="quota">2422 m</span></li><li class="cima"><span class="nome">Pizzo del Diavolo</span><span class="quota">2410 m</span></li><li class="cima"><span class="nome">Punta di Prato Pulito</span><span class="quota">2373 m</span></li><li class="cima"><span class="nome">Cima dell'Osservatorio</span><span class="quota">2350 m</span></li><li class="cima"><span class="nome">Monte Priora</span><span class="quota">2333 m</span></li><li class="cima"><span class="nome">Cima di Pretare o Il Pizzo</span><span class="quota">2281 m</span></li><li class="cima"><span class="nome">Pizzo Berro</span><span class="quota">2259 m</span></li><li class="cima"><span class="nome">Quarto S. Lorenzo o Cima di Castelluccio</span><span class="quota">2247 m</span></li><li class="cima"><span class="nome">Monte Porche</span><span class="quota">2233 m</span></li><li class="cima"><span class="nome">Cima di Forca Viola</span><span class="quota">2230 m</span></li><li class="cima"><span class="nome">Cima di Vallelunga</span><span class="quota">2221 m</span></li><li class="cima"><span class="nome">Monte Argentella</span><span class="quota">2200 m</span></li><li class="cima"><span class="nome">Monte Sibilla</span><span class="quota">2173 m</span></li><li class="cima"><span class="nome">Monte Bove sud</span><span class="quota">2169 m</span></li><li class="cima"><span class="nome">Palazzo Borghese</span><span class="quota">2145 m</span></li><li class="cima"><span class="nome">Sasso di Palazzo Borghese</span><span class="quota">2119 m</span></li><li class="cima"><span class="nome">Monte Torrone</span><span class="quota">2117 m</span></li><li class="cima"><span class="nome">Cima di Vallinfante</span><span class="quota">2113 m</span></li><li class="cima"><span class="nome">Monte Bove nord</span><span class="quota">2112 m</span></li><li class="cima"><span class="nome">Monte Rotondo</span><span class="quota">2102 m</span></li><li class="cima"><span class="nome">Sasso d'Andrè</span><span class="quota">2100 m</span></li><li class="cima"><span class="nome">Pizzo Tre Vescovi</span><span class="quota">2092 m</span></li><li class="cima"><span class="nome">Cima di Passo Cattivo</span><span class="quota">2065 m</span></li><li class="cima"><span class="nome">Monte Bicco</span><span class="quota">2052 m</span></li><li class="cima"><span class="nome">Monte Vettoretto</span><span class="quota">2052 m</span></li><li class="cima"><span class="nome">Monte Pizzo Acuto</span><span class="quota">2035 m</span></li></ul>
+<ul class="elenco"><li class="cima"><span class="nome">Monte Vettore</span><span class="quota">2476 m</span></li><li class="cima"><span class="nome">Cima del Redentore</span><span class="quota">2448 m</span></li><li class="cima"><span class="nome">Cima del Lago</span><span class="quota">2422 m</span></li><li class="cima"><span class="nome">Pizzo del Diavolo</span><span class="quota">2410 m</span></li><li class="cima"><span class="nome">Punta di Prato Pulito</span><span class="quota">2373 m</span></li><li class="cima"><span class="nome">Cima dell'Osservatorio</span><span class="quota">2350 m</span></li><li class="cima"><span class="nome">Monte Priora</span><span class="quota">2332 m</span></li><li class="cima"><span class="nome">Cima di Pretare o Il Pizzo</span><span class="quota">2281 m</span></li><li class="cima"><span class="nome">Pizzo Berro</span><span class="quota">2259 m</span></li><li class="cima"><span class="nome">Quarto S. Lorenzo o Cima di Castelluccio</span><span class="quota">2247 m</span></li><li class="cima"><span class="nome">Monte Porche</span><span class="quota">2233 m</span></li><li class="cima"><span class="nome">Cima di Forca Viola</span><span class="quota">2230 m</span></li><li class="cima"><span class="nome">Cima di Vallelunga</span><span class="quota">2221 m</span></li><li class="cima"><span class="nome">Monte Argentella</span><span class="quota">2200 m</span></li><li class="cima"><span class="nome">Monte Sibilla</span><span class="quota">2173 m</span></li><li class="cima"><span class="nome">Monte Bove sud</span><span class="quota">2169 m</span></li><li class="cima"><span class="nome">Palazzo Borghese</span><span class="quota">2145 m</span></li><li class="cima"><span class="nome">Sasso di Palazzo Borghese</span><span class="quota">2119 m</span></li><li class="cima"><span class="nome">Monte Torrone</span><span class="quota">2117 m</span></li><li class="cima"><span class="nome">Cima di Vallinfante</span><span class="quota">2113 m</span></li><li class="cima"><span class="nome">Monte Bove nord</span><span class="quota">2112 m</span></li><li class="cima"><span class="nome">Monte Rotondo</span><span class="quota">2102 m</span></li><li class="cima"><span class="nome">Sasso d'Andrè</span><span class="quota">2100 m</span></li><li class="cima"><span class="nome">Pizzo Tre Vescovi</span><span class="quota">2092 m</span></li><li class="cima"><span class="nome">Cima di Passo Cattivo</span><span class="quota">2065 m</span></li><li class="cima"><span class="nome">Monte Bicco</span><span class="quota">2052 m</span></li><li class="cima"><span class="nome">Monte Vettoretto</span><span class="quota">2052 m</span></li><li class="cima"><span class="nome">Monte Pizzo Acuto</span><span class="quota">2035 m</span></li></ul>
 <h2>Sirino <span class="conta">1 cime</span></h2>
 <ul class="elenco"><li class="cima"><span class="nome">Monte del Papa (Sirino)</span><span class="quota">2005 m</span></li></ul>
 <h2>Tosco-Emiliano <span class="conta">7 cime</span></h2>
@@ -106,6 +181,5 @@
   </div>
   <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </footer>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
