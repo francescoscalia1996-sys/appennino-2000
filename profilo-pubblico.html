@@ -49,8 +49,10 @@
                padding:.45rem .2rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
   /* le cime con un vincolo si riconoscono dal colore del nome:
      rosso = alpinistiche, marrone scuro = riserva integrale o vietate */
-  .elenco li.alp  > span:first-child { color:#b3261e; font-weight:600; }
-  .elenco li.viet > span:first-child { color:#5c3d22; font-weight:600; }
+  .elenco li.alp  { background:#fbecea; border-bottom-color:#eccfcb; }
+  .elenco li.viet { background:#f6efe6; border-bottom-color:#e3d5c2; }
+  .elenco li.alp  > span { color:#b3261e; font-weight:600; }
+  .elenco li.viet > span { color:#5c3d22; font-weight:600; }
   /* la catena e' comprimibile: si clicca sul titolo e l'elenco si chiude */
   .elenco .catena h4 { cursor:pointer; user-select:none; }
   .elenco .catena h4 .freccia { display:inline-block; transition:transform .15s ease;
@@ -680,7 +682,10 @@ async function caricaConteggi() {
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("la funzione non ha restituito nessun dato");
 
-    metti("n-fatte",    r.fatte);
+    /*  "Cime fatte senza vincoli": dalle fatte si tolgono quelle con un
+        vincolo, cioe' le alpinistiche e le riserve integrali.
+        217 - 1 - 6 = 210  */
+    metti("n-fatte",    (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0));
     metti("n-totali",   r.totali);
     metti("n-mancanti", r.mancanti);
     metti("n-alp",      r.alpinistiche);
