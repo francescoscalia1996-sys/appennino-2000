@@ -111,20 +111,7 @@
   .nome-via { font-size:1.14rem; font-weight:700; color:var(--verde);
     margin:.1rem 0 .35rem; line-height:1.3; }
 
-  /*  LE CIME TOCCATE: il nome a sinistra, la quota a filo destro  */
-  .cime-titolo { margin:.9rem 0 .35rem; }
-  .cime-elenco { list-style:none; padding:0; margin:0; }
-  .cime-elenco li { display:flex; align-items:baseline;
-    justify-content:space-between; gap:.75rem;
-    padding:.45rem .1rem; border-bottom:1px solid #f4f1ea;
-    font-size:.95rem; }
-  .cime-elenco li:last-child { border-bottom:0; }
-  .cime-elenco li > span:first-child { flex:1 1 auto; min-width:0; }
-  .cime-elenco li .cat { flex:0 0 auto; color:var(--tenue);
-    font-size:.88rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .cime-elenco li .togli-cima { flex:0 0 auto; width:1.6rem; height:1.6rem;
-    border-radius:50%; border:1px solid #e3d9c9; background:#faf6f0;
-    color:#7a5230; font-size:.9rem; cursor:pointer; padding:0; line-height:1; }
+  /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
   .cime-testa { display:flex; align-items:center; gap:.5rem; }
   .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
     border-top:1px solid #f0ebe2; }
@@ -645,14 +632,12 @@ function dividiVecchio(testo) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate):
-          la tabella "spunte" si legge solo dal proprietario.  */
       let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
       if (toccate.length && !toccate.includes(Number(r.cima_id))) {
         toccate = [Number(r.cima_id), ...toccate];
       }
 
-      /*  I NOMI E LE QUOTE: si chiedono alla tabella "cime", pubblica.  */
+      /*  I NOMI E LE QUOTE: dalla tabella "cime", che e' pubblica  */
       const nomiCime = {};
       if (toccate.length) {
         try {
@@ -668,6 +653,7 @@ function dividiVecchio(testo) {
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
       if (toccate.length > 1) {
+        /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
                 const c = nomiCime[id] || null;
@@ -677,16 +663,22 @@ function dividiVecchio(testo) {
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
 
-        /*  LE CIME E I LORO NOMI: si tengono qui, dove esistono  */
+        /*  ============================================================
+            I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
+            del giro e i loro nomi esistono.  Fuori da questa funzione
+            "toccate" non c'e', ed era quello a rompere la pagina.
+            ============================================================ */
         window.__cimeGiro = toccate.slice();
         window.__nomiCime = nomiCime;
         window.__preparaCime = function () {
           const lista = document.getElementById("cime-vista");
           if (!lista || lista.dataset.mod) return;
           lista.dataset.mod = "1";
+
           let cime = [...lista.querySelectorAll("li[data-id]")]
             .map(li => Number(li.dataset.id)).filter(x => x);
           const nomi = window.__nomiCime || {};
+
           function disegna() {
             lista.innerHTML = cime.map(id => {
               const c = nomi[id] || null;
@@ -708,6 +700,7 @@ function dividiVecchio(testo) {
             window.__cimeGiro = cime.slice();
           }
           disegna();
+
           if (!document.getElementById("cime-cerca-box")) {
             const box = document.createElement("div");
             box.id = "cime-cerca-box";
@@ -716,8 +709,10 @@ function dividiVecchio(testo) {
                 " placeholder='Cerca una cima da aggiungere e toccala' autocomplete='off'>" +
               "<div id='cime-proposte' class='nascosto'></div>";
             lista.parentNode.insertBefore(box, lista.nextSibling);
+
             const campo = box.querySelector("#cime-cerca");
             const proposte = box.querySelector("#cime-proposte");
+
             campo.oninput = async () => {
               const t = campo.value.trim();
               proposte.innerHTML = "";
@@ -1156,9 +1151,6 @@ async function segnalaCommento(id) {
          "</section>";
 
     foglio.innerHTML = h;
-    /*  le cime del giro e i loro nomi: servono alla matita  */
-    /* le cime si tengono dove nascono */
-    /*  i nomi si tengono dove nascono  */
     foglio.classList.remove("nascosto");
     nascondiAttesa();
 
@@ -1214,7 +1206,8 @@ async function segnalaCommento(id) {
       btnMod.classList.remove("nascosto");
       btnMod.onclick = () => apriModifica();
 
-      
+          }
+
     /*  ================================================================
         APRI MODIFICA: i testi diventano scrivibili DENTRO la pagina.
         I tre testi sono quelli che il diario salva nei campi
@@ -1273,13 +1266,7 @@ async function segnalaCommento(id) {
 
         pPerc.replaceWith(tendina);
 
-      /*  ============================================================
-          LE CIME TOCCATE: TOGLIERE E AGGIUNGERE
-          La lista si rende modificabile: ogni cima ha la sua X, e
-          sotto c'e' la casella per cercarne una da aggiungere.
-          Le cime si salvano insieme al resto della relazione.
-          ============================================================ */
-      /*  le cime si preparano dentro la funzione che le disegna  */
+      /*  le cime del giro: si rendono modificabili dalla matita  */
       if (typeof window.__preparaCime === "function") window.__preparaCime();
       }
 
@@ -1569,59 +1556,6 @@ async function segnalaCommento(id) {
           aggiorna.statistiche = stat;
         }
 
-        /*  ============================================================
-            LE CIME TOCCATE: quelle scelte nella matita si scrivono
-            nella relazione.  Per ogni cima AGGIUNTA nasce la riga nel
-            diario (fatta, con la data del giro), cosi' compare anche
-            nella home e nel profilo.
-            ============================================================ */
-        const cimeOra = Array.isArray(window.__cimeGiro)
-          ? window.__cimeGiro.map(Number).filter(x => x) : [];
-        const cimePrima = Array.isArray(r.cime_collegate)
-          ? r.cime_collegate.map(Number).filter(x => x) : [];
-
-        if (String(cimeOra.join(",")) !== String(cimePrima.join(","))) {
-          /*  la cima della pagina resta fuori dall'elenco delle toccate  */
-          aggiorna.cime_collegate = cimeOra.filter(x => x !== Number(r.cima_id));
-
-          /*  le cime aggiunte: nasce la loro riga nel diario  */
-          const aggiunte = cimeOra.filter(x => !cimePrima.includes(x));
-          for (const id of aggiunte) {
-            const { error: eA } = await DB.from("spunte")
-              .upsert({
-                user_id: sess.session.user.id,
-                cima_id: id,
-                fatta: true,
-                fatta_il: r.fatta_il,
-                invernale: !!r.invernale,
-                trail: !!r.trail,
-                cime_collegate: null,
-                relazione_di: Number(r.cima_id)
-              }, { onConflict: "user_id,cima_id" });
-            if (eA) throw eA;
-          }
-
-          /*  le cime tolte: la loro riga esce dal diario — solo se non
-              hanno un racconto proprio  */
-          const tolte = cimePrima.filter(x => !cimeOra.includes(x));
-          if (tolte.length) {
-            const { data: daTogliere } = await DB.from("spunte")
-              .select("cima_id, relazione, nome_via")
-              .eq("user_id", sess.session.user.id)
-              .in("cima_id", tolte);
-            const soloCopie = (daTogliere || [])
-              .filter(x => !(x.relazione || "").trim() && !(x.nome_via || "").trim())
-              .map(x => Number(x.cima_id));
-            if (soloCopie.length) {
-              const { error: eT } = await DB.from("spunte")
-                .update({ fatta: false, relazione_di: null })
-                .eq("user_id", sess.session.user.id)
-                .in("cima_id", soloCopie);
-              if (eT) throw eT;
-            }
-          }
-        }
-
         aggiorna.note_condizioni = noteTesto || null;
         /*  se il racconto c'era solo nel campo vecchio, questo lo
             sposta nel campo nuovo: cosi' resta modificabile  */
@@ -1654,8 +1588,5 @@ async function segnalaCommento(id) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
 
-
-</body>
-</html>
 </body>
 </html>
