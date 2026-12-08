@@ -3856,13 +3856,16 @@ async function caricaCondizioni() {
         filtro occupano tutto lo spazio e nascondono le relazioni degli
         altri.  Si tiene la prima riga di ogni coppia cima+data, e si
         scartano le successive che ripetono la stessa uscita.  */
-    const giaViste = new Set();
-    const unaPerGiro = conRelazione.filter(r => {
-      const chiave = String(r.cima_id || "") + "|" + String(r.fatta_il || "");
-      if (giaViste.has(chiave)) return false;
-      giaViste.add(chiave);
-      return true;
+    const gruppi = new Map();
+    conRelazione.forEach(r => {
+      const chiave = String(r.user_id || "") + "|" + String(r.fatta_il || "");
+      const ora = gruppi.get(chiave);
+      const sonoPrincipale = (x) => x.relazione_di != null
+        && Number(x.relazione_di) === Number(x.cima_id);
+      if (!ora) { gruppi.set(chiave, r); return; }
+      if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
     });
+    const unaPerGiro = [...gruppi.values()];
     if (!unaPerGiro.length) {
       elenco.innerHTML = "";
       if (nota) nota.textContent = "Nessuna relazione pubblicata per ora.";

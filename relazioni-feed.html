@@ -214,9 +214,15 @@ async function leggiRelazioni(io, quale) {
     const gruppi = new Map();
     righe.forEach(r => {
       const chiave = String(r.user_id || "") + "|" + String(r.fatta_il || "");
-      const n = Number(r.cima_id) || 999999;
       const ora = gruppi.get(chiave);
-      if (!ora || n < Number(ora.cima_id || 999999)) gruppi.set(chiave, r);
+      /*  SI TIENE LA RIGA CHE PUNTA A SE' STESSA: e' la principale
+          del giro, quella che si e' aperta scrivendo la relazione.
+          Il numero di cima non serve: la piu' bassa del giro era la
+          86, una cima che non e' quella scelta.  */
+      const sonoPrincipale = (x) => x.relazione_di != null
+        && Number(x.relazione_di) === Number(x.cima_id);
+      if (!ora) { gruppi.set(chiave, r); return; }
+      if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
     });
     righe = [...gruppi.values()];
   }
