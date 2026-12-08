@@ -216,9 +216,9 @@ async function leggiRelazioni(io, quale) {
       const chiave = String(r.user_id || "") + "|" + String(r.fatta_il || "");
       const ora = gruppi.get(chiave);
       /*  SI TIENE LA RIGA CHE PUNTA A SE' STESSA: e' la principale
-          del giro, quella che si e' aperta scrivendo la relazione.
-          Il numero di cima non serve: la piu' bassa del giro era la
-          86, una cima che non e' quella scelta.  */
+          del giro, la cima che si e' aperta scrivendo la relazione.
+          La quota non si usa: la piu' alta del giro e' la 86, che
+          non e' la cima scelta.  */
       const sonoPrincipale = (x) => x.relazione_di != null
         && Number(x.relazione_di) === Number(x.cima_id);
       if (!ora) { gruppi.set(chiave, r); return; }
