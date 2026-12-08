@@ -853,10 +853,43 @@ function dividiVecchio(testo) {
         "</li>").join("") + "</ul>";
     }
 
-    /*  il parcheggio: e' una nota a se', non una spunta  */
+    /*  LE NOTE DEL PARCHEGGIO E DELLE CONDIZIONI.
+        Dopo una modifica dalla matita, in "note_condizioni" finisce il
+        testo di TUTTE le voci, una per riga, con il titolo davanti
+        ("Sentiero chiuso: ...", "Rifugi o bivacchi: ...").  Prima si
+        mostrava tutto sotto un unico titolo "Parcheggio": cosi' le voci
+        si ripetevano e il loro nome si perdeva.  Qui ogni riga riprende
+        il titolo che porta davanti, e le voci gia' mostrate sopra non si
+        ripetono.  */
     if (r.note_condizioni) {
-      cond += "<ul class='voci condizioni'><li><b class='tic-nome'>Parcheggio</b>" +
-        "<span class='spiega'>" + esc(r.note_condizioni) + "</span></li></ul>";
+      const righeNota = String(r.note_condizioni).split("\n")
+        .map(x => x.trim()).filter(Boolean);
+
+      const vociNota = [];
+      righeNota.forEach(riga => {
+        /*  la riga e' "Titolo: testo": si separa al primo due punti  */
+        const i = riga.indexOf(":");
+        let titolo = "Parcheggio", testo = riga;
+        if (i > 0 && i < 60) {
+          titolo = riga.slice(0, i).trim();
+          testo  = riga.slice(i + 1).trim();
+        }
+        if (!testo) return;
+
+        /*  se questa voce e' gia' comparsa col suo tic, non si ripete  */
+        const k = titolo.toLowerCase();
+        const gia = viste.has(k) || vociCond.some(v => String(v.tic).toLowerCase() === k);
+        if (gia) return;
+
+        viste.add(k);
+        vociNota.push({ tic: titolo, spiega: testo });
+      });
+
+      if (vociNota.length) {
+        cond += "<ul class='voci condizioni'>" + vociNota.map(v =>
+          "<li><b class='tic-nome'>" + esc(v.tic) + "</b>" +
+          "<span class='spiega'>" + esc(v.spiega) + "</span></li>").join("") + "</ul>";
+      }
     }
 
     /*  le note delle relazioni vecchie  */
