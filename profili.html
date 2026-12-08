@@ -366,26 +366,29 @@ async function bloccoComuniHTML(soprannome, suo) {
       return maxY - maxX;
     });
 
-    /* titolo, pulsante ed elenco: tutto in un pezzo solo, cosi' il clic
-       apre e chiude davvero l'elenco */
+    /*  L'ELENCO DELLE CIME IN COMUNE: non c'e' piu' bisogno di un pulsante
+        per aprirlo, era una ripetizione.  Si vede subito, e ogni catena si
+        comprime cliccando sul suo titolo.  */
     let html = "<div id='comuni-tutto'>" +
       "<h4 style='margin:1rem 0 .3rem;font-size:1.05rem'>Cime restanti ad entrambi (" +
       comuni.length + ")</h4>" +
-      "<button type='button' id='mostra-comuni' style='margin:.6rem 0 .4rem;padding:.45rem .9rem;" +
-      "font-family:inherit;font-size:.88rem;font-weight:600;border:1px solid #b9a48c;" +
-      "border-radius:18px;background:#f7f1e8;color:#4a3524;cursor:pointer'>" +
-      "Vedi le cime restanti in comune</button>" +
-      "<div id='blocco-comuni' class='nascosto'>";
-    catene.forEach(cat => {
+      "<div id='blocco-comuni'>";
+    catene.forEach((cat, nCat) => {
       const cime = perCatena.get(cat).slice().sort((x, y) => (y.quota || 0) - (x.quota || 0));
-      html += "<h4 style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524'>" + esc(cat) +
-              " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>";
+      const idCat = "cat-com-" + nCat;
+      html += "<h4 class='cat-comune' role='button' tabindex='0' data-gruppo='" + idCat + "' " +
+              "style='margin:.7rem 0 .2rem;font-size:.9rem;color:#4a3524;cursor:pointer;" +
+              "user-select:none'><span class='freccia-com' style='display:inline-block;" +
+              "transition:transform .15s ease;color:#8a8578'>&#9662;</span> " + esc(cat) +
+              " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>" +
+              "<div id='" + idCat + "'>";
       cime.forEach(c => {
         html += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
                 esc(c.nome) + "</div>";
       });
+      html += "</div>";
     });
-    html += "</div></div>";   /* chiude l'elenco e il pezzo con titolo e pulsante */
+    html += "</div></div>";
     return html;
   } catch (e) { return ""; }
 }
@@ -464,17 +467,20 @@ async function apriConfronto(soprannome) {
     if (bChiudi) bChiudi.onclick = chiudiTendina;
 
     /* il pulsante apre e richiude l'elenco delle cime in comune */
-    const bCom = document.getElementById("mostra-comuni");
-    const zonaCom = document.getElementById("blocco-comuni");
-    if (bCom && zonaCom) {
-      bCom.onclick = () => {
-        const chiuso = zonaCom.classList.contains("nascosto");
-        zonaCom.classList.toggle("nascosto", !chiuso);
-        bCom.textContent = chiuso
-          ? "Nascondi le cime restanti in comune"
-          : "Vedi le cime restanti in comune";
+    /*  IL PULSANTE NON C'E' PIU': l'elenco si vede subito.  Le catene
+        invece si comprimono, cliccando sul loro titolo.  */
+    document.querySelectorAll(".cat-comune").forEach(h => {
+      const chiudi = () => {
+        const g = document.getElementById(h.dataset.gruppo);
+        if (!g) return;
+        const chiuso = g.style.display === "none";
+        g.style.display = chiuso ? "" : "none";
+        const f = h.querySelector(".freccia-com");
+        if (f) f.style.transform = chiuso ? "" : "rotate(-90deg)";
       };
-    }
+      h.onclick = chiudi;
+      h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chiudi(); } };
+    });
 
   } catch (e) {
     tendinaBox.innerHTML = "<button type='button' class='chiudi-x' id='x-tendina'>&#10005;</button>" +
