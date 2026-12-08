@@ -646,14 +646,24 @@ function dividiVecchio(testo) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate).
-          NON si leggono dalla tabella "spunte": quella si legge solo
-          dal proprietario, e da anonima la richiesta torna errore —
-          l'elenco restava vuoto e la dicitura non compariva.
-          Le cime vietate NON si escludono: restano come le altre.  */
-      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
-      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
-        toccate = [Number(r.cima_id), ...toccate];
+      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
+      if (!toccate.length && r.user_id && r.fatta_il) {
+        try {
+          const { data: gemelle } = await DB.from("spunte")
+            .select("cime_collegate, cima_id")
+            .eq("user_id", r.user_id)
+            .eq("fatta_il", r.fatta_il)
+            .not("cime_collegate", "is", null);
+          (gemelle || []).forEach(g => {
+            const e = Array.isArray(g.cime_collegate) ? g.cime_collegate : [];
+            if (e.length > toccate.length) toccate = e;
+          });
+          /*  e la cima di questa pagina fa parte del giro: se
+              l'elenco non la nomina, la si aggiunge  */
+          if (toccate.length && !toccate.map(Number).includes(Number(r.cima_id))) {
+            toccate = [Number(r.cima_id), ...toccate];
+          }
+        } catch (e) { /* resta quello che c'e' */ }
       }
       /*  ============================================================
           LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
@@ -1900,5 +1910,6 @@ async function apriCime(r, io) {
   };
 }
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
