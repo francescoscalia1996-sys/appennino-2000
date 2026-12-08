@@ -40,7 +40,11 @@
   .elenco h3 { margin:.2rem 0 .6rem; font-size:1rem; color:var(--verde); }
   .elenco ul { list-style:none; padding:0; margin:0; }
   .elenco .catena { margin:0 0 1.1rem; }
-  .elenco .catena h4 { margin:.9rem 0 .35rem; font-size:.95rem; color:#3a3a35;
+  .elenco .catena h4 .freccia { display:inline-block; font-size:.8rem; color:#7a5230;
+    transition:transform .15s ease; margin-right:.25rem; }
+  .catena.chiusa > h4 .freccia { transform:rotate(-90deg); }
+  .catena.chiusa > ul { display:none; }
+  .catena h4 { margin:.9rem 0 .35rem; font-size:.95rem; color:#3a3a35;
     text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--verde);
     padding-bottom:.25rem; display:flex; justify-content:space-between; align-items:baseline; }
   .elenco .catena h4 .conta { font-weight:400; font-size:.82rem; color:#8a8578;
@@ -577,14 +581,20 @@ caricaProfilo();
       il pulsante resta nascosto: nel dubbio non si mostra.  */
   (async function mostraSeMio() {
     try {
-      const u = new URLSearchParams(location.search).get("u") || "";
+      let u = new URLSearchParams(location.search).get("u") || "";
       const { data: sess } = await DB.auth.getSession();
       const io = sess && sess.session ? sess.session.user.id : null;
-      if (!u || !io) return;
+      if (!io) return;
 
       const { data: mio } = await DB.from("profili")
         .select("soprannome").eq("id", io).maybeSingle();
       const mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
+
+      /*  SE L'INDIRIZZO NON PORTA IL SOPRANNOME (?u=...), la pagina
+          non si arrende: prende quello dell'utente collegato.  Cosi'
+          il pulsante compare anche aprendo il profilo dalla voce
+          "Il mio profilo", che non lo mette nell'indirizzo.  */
+      if (!u) u = mioSop;
 
       if (mioSop && mioSop === u.trim().toLowerCase()) {
         b.classList.remove("nascosto");
@@ -701,6 +711,7 @@ function disegnaElenco(titolo, righe) {
 
   box.innerHTML = html;
   box.classList.remove("nascosto");
+  if (typeof cateneApribili === "function") cateneApribili();
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -769,5 +780,39 @@ if (document.readyState !== "loading") caricaConteggi();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script>
+/*  ================================================================
+    LE CATENE DELLA LISTA SI APRONO E SI CHIUDONO.
+    Si tocca il nome della catena e la lista si chiude; di nuovo e
+    si riapre.  La prima resta aperta, le altre partono chiuse.
+    ================================================================ */
+function cateneApribili() {
+  const box = document.getElementById("elenco");
+  if (!box) return;
+  const catene = [...box.querySelectorAll(".catena")];
+  catene.forEach((catena, i) => {
+    const titolo = catena.querySelector("h4");
+    if (!titolo || titolo.dataset.apribile) return;
+    titolo.dataset.apribile = "1";
+
+    const f = document.createElement("span");
+    f.className = "freccia";
+    f.textContent = "\u25BE";
+    titolo.insertBefore(f, titolo.firstChild);
+
+    catena.classList.toggle("chiusa", i !== 0);
+    titolo.onclick = () => catena.classList.toggle("chiusa");
+    titolo.setAttribute("role", "button");
+    titolo.setAttribute("tabindex", "0");
+    titolo.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        catena.classList.toggle("chiusa");
+      }
+    };
+  });
+}
+</script>
+
 </body>
 </html>
