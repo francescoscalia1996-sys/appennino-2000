@@ -116,6 +116,7 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
+  <a href="./modifica-profilo.html" id="btn-torna-profilo" class="nascosto">&#8592; Torna al mio profilo</a>
   <a href="./modifica-profilo.html" id="btn-modifica-profilo" class="nascosto">&#9998; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
 </div>
@@ -587,6 +588,11 @@ caricaProfilo();
 
       if (mioSop && mioSop === u.trim().toLowerCase()) {
         b.classList.remove("nascosto");
+
+        /*  E TORNA IL PULSANTE "Torna al mio profilo", che serve a
+            rientrare nella pagina di modifica dopo averla lasciata.  */
+        const bTorna = document.getElementById("btn-torna-profilo");
+        if (bTorna) bTorna.classList.remove("nascosto");
         /*  se si arriva da modifica-profilo, il pulsante riporta li';
             altrimenti apre la pagina di modifica  */
         b.onclick = function (e) {
