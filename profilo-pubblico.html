@@ -168,7 +168,7 @@
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
   <div class="numero"><b id="n-fatte">—</b><span>Cime fatte senza vincoli</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti senza vincoli</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
   <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
     <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
@@ -687,7 +687,11 @@ async function caricaConteggi() {
         217 - 1 - 6 = 210  */
     metti("n-fatte",    (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0));
     metti("n-totali",   r.totali);
-    metti("n-mancanti", r.mancanti);
+    /*  "Restanti senza vincoli": dalle 232 (le cime senza vincoli) si
+        tolgono le fatte che stanno dentro le 232, cioe' le normali.
+        Le alpinistiche e le vietate sono fuori da questo insieme.  */
+    const fatteSenzaVincoli = (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0);
+    metti("n-mancanti", (r.totali || 0) - (r.vietate || 0) - (r.alpinistiche || 0) - fatteSenzaVincoli);
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
@@ -817,13 +821,15 @@ document.querySelectorAll(".consulta").forEach(b => {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
-        /* le restanti: servono tutte le cime, non solo quelle fatte */
+        /*  LE RESTANTI: tutte le cime non ancora spuntate, 47 in tutto,
+            comprese le alpinistiche e le riserve integrali.  Si colorano
+            come nell'elenco delle fatte, cosi' le due liste si leggono
+            allo stesso modo.  */
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime che restano da fare";
-        righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+        righe = (tutte || []).filter(c => !fatti.has(c.id));
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
