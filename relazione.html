@@ -672,11 +672,6 @@ function dividiVecchio(testo) {
                 return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
-
-        /*  LE CIME E I LORO NOMI: si tengono qui, dove "toccate"
-            e "nomiCime" esistono.  La matita li legge da qui.  */
-        window.__cimeGiro = toccate.slice();
-        window.__nomiCime = nomiCime;
       }
 
       h += "</section>";
@@ -1080,6 +1075,9 @@ async function segnalaCommento(id) {
          "</section>";
 
     foglio.innerHTML = h;
+    /*  le cime del giro e i loro nomi: servono alla matita  */
+    window.__cimeGiro = toccate.slice();
+    window.__nomiCime = nomiCime;
     foglio.classList.remove("nascosto");
     nascondiAttesa();
 
