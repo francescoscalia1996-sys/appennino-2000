@@ -113,10 +113,6 @@
 
   /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
   .cime-testa { display:flex; align-items:center; gap:.5rem; }
-  .matita-cime { flex:0 0 auto; width:1.9rem; height:1.9rem; border-radius:50%;
-    border:1px solid #d9c9b4; background:#f6efe4; color:#7a5230; font-size:.9rem;
-    cursor:pointer; padding:0; line-height:1; }
-  .matita-cime:hover { background:#efe2cf; }
   .cime-vuote { color:#8a8578; font-size:.9rem; margin:.3rem 0 0; }
   .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
     border-top:1px solid #f0ebe2; }
@@ -641,16 +637,36 @@ function dividiVecchio(testo) {
           Si leggono dalla riga della relazione e si mostrano come
           elenco: la relazione e' una sola, e vale per tutte.
           ============================================================ */
-      const toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
+      /*  L'ELENCO PUO' STARE SU UN'ALTRA RIGA DEL GIRO.
+          cime_collegate si scrive sulla cima principale: aprendo una
+          cima toccata il campo e' vuoto, e la lista sembrava vuota.
+          Se qui non c'e', si prende dalla riga dello stesso giro che
+          lo porta (stesso autore e stessa data).  */
+      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
+      if (!toccate.length && r.user_id && r.fatta_il) {
+        try {
+          const { data: gemelle } = await DB.from("spunte")
+            .select("cime_collegate, cima_id")
+            .eq("user_id", r.user_id)
+            .eq("fatta_il", r.fatta_il)
+            .not("cime_collegate", "is", null);
+          (gemelle || []).forEach(g => {
+            const e = Array.isArray(g.cime_collegate) ? g.cime_collegate : [];
+            if (e.length > toccate.length) toccate = e;
+          });
+          /*  e la cima di questa pagina fa parte del giro: se
+              l'elenco non la nomina, la si aggiunge  */
+          if (toccate.length && !toccate.map(Number).includes(Number(r.cima_id))) {
+            toccate = [Number(r.cima_id), ...toccate];
+          }
+        } catch (e) { /* resta quello che c'e' */ }
+      }
       /*  LA LISTA SI VEDE SEMPRE, anche quando e' vuota: e' da qui
           che si aggiunge una cima dimenticata.  La matita accanto
           apre la modifica.  */
       h += "<div class='cime-toccate'>" +
              "<div class='cime-testa'>" +
                "<b>Cime toccate in questo giro:</b>" +
-               "<button type='button' class='matita-cime nascosto' id='btn-cime'" +
-               " title='Modifica le cime toccate' aria-label='Modifica le cime toccate'" +
-               ">&#9998;</button>" +
              "</div>";
       if (toccate.length) {
         h += "<ul>" + toccate.map(id => {
@@ -1115,14 +1131,6 @@ async function segnalaCommento(id) {
       mia = Array.isArray(righe) && righe.some(x => String(x.user_id) === String(io));
     } catch (e) {
       mia = false;          /* non si sa: non si mostra */
-    }
-
-    /*  LA MATITA DELLE CIME TOCCATE: si accende solo sulla propria
-        relazione, perche' scrive nel diario (righe "spunte").  */
-    const btnCime = document.getElementById("btn-cime");
-    if (mia && btnCime) {
-      btnCime.classList.remove("nascosto");
-      btnCime.onclick = () => apriCime(r, io);
     }
 
     if (mia) {
