@@ -124,6 +124,21 @@
   .cime-toccate li .cat { color:var(--tenue); font-size:.85rem;
     white-space:nowrap; }
 
+  /*  LE CIME DEL GIRO: le classi che il codice scrive davvero sono
+      "cime-elenco" e "cat". Prima esistevano solo le regole per
+      "cime-toccate", quindi nome e quota finivano attaccati uno
+      all'altro. Qui la quota va a destra, in ordine.  */
+  .cime-titolo { margin:.9rem 0 .35rem; }
+  ul.cime-elenco { list-style:none; padding:0; margin:0; }
+  ul.cime-elenco li { display:flex; justify-content:space-between;
+    align-items:baseline; gap:.8rem; padding:.45rem .1rem;
+    border-bottom:1px solid #f4f1ea; font-size:.95rem; line-height:1.4; }
+  ul.cime-elenco li:last-child { border-bottom:0; }
+  ul.cime-elenco li > span:first-child { flex:1 1 auto; }
+  ul.cime-elenco li .cat { flex:none; margin-left:auto; color:var(--tenue);
+    font-size:.88rem; font-variant-numeric:tabular-nums;
+    white-space:nowrap; text-align:right; }
+
   /* ------------------------------------------------ le voci spuntate */
   ul.voci { list-style:none; padding:0; margin:.15rem 0 0; }
   ul.voci li { padding:.5rem .1rem .5rem 1.5rem; position:relative;
