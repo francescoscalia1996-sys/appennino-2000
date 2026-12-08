@@ -654,6 +654,17 @@ function dividiVecchio(testo) {
         toccate = [Number(r.cima_id), ...toccate];
       }
 
+      /*  I NOMI DELLE CIME: si chiedono alla tabella "cime", che e'
+          pubblica e si legge anche da anonimi.  */
+      const nomiCime = {};
+      if (toccate.length) {
+        try {
+          const { data: cimeLette } = await DB.from("cime")
+            .select("id, nome, gruppo, quota").in("id", toccate);
+          (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
+        } catch (e) { /* senza nomi: si mostra il numero */ }
+      }
+
       /*  ============================================================
           LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
           Se la relazione parla di una cima sola, la voce "cime toccate"
@@ -665,9 +676,9 @@ function dividiVecchio(testo) {
       if (toccate.length > 1) {
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco'>" + toccate.map(id => {
-                const c = (r.cime_dettagli && r.cime_dettagli[String(id)]) || null;
-                const nome = (c && c.n) ? c.n : ("Cima " + id);
-                const cat  = (c && c.g) ? c.g : "";
+                const c = nomiCime[id] || null;
+                const nome = (c && c.nome) ? c.nome : ("Cima " + id);
+                const cat  = (c && c.gruppo) ? c.gruppo : "";
                 return "<li><span>" + esc(nome) + "</span>" +
                        (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
@@ -1717,16 +1728,7 @@ async function segnalaCommento(id) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-a, le si crea la riga nel diario (fatta, con la data del giro),
-    e si riscrive "relazione_di" su tutte in modo che puntino alla
-    principale.  Togliendone una, la sua riga sparisce dal diario.
-    ================================================================ */
-async function apriCime(r, io) {
-  if (document.getElementById("pannello-cime")) return;
-
-  const principale = Number(r.cima_id);
-  const collegate = new Set(
-    (Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
+Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
       .map(Number).filter(n => n && n !== principale)
   );
 
