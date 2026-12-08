@@ -876,10 +876,19 @@ function dividiVecchio(testo) {
         }
         if (!testo) return;
 
-        /*  se questa voce e' gia' comparsa col suo tic, non si ripete  */
+        /*  QUESTE RIGHE SONO LE PIU' RECENTI: sono quello che si e'
+            scritto con la matita.  Percio' se la stessa voce compare
+            anche col suo tic (dal campo singolo), quella di qui vince
+            e prende il posto di la'.  Prima veniva scartata, e la
+            modifica sembrava non salvata.  */
         const k = titolo.toLowerCase();
-        const gia = viste.has(k) || vociCond.some(v => String(v.tic).toLowerCase() === k);
-        if (gia) return;
+        const gia = vociCond.findIndex(v => String(v.tic).toLowerCase() === k);
+        if (gia >= 0) {
+          vociCond[gia] = { tic: titolo, spiega: testo };
+          viste.add(k);
+          return;
+        }
+        if (viste.has(k)) return;
 
         viste.add(k);
         vociNota.push({ tic: titolo, spiega: testo });
