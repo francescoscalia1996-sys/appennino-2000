@@ -674,10 +674,9 @@ function dividiVecchio(testo) {
               }).join("") + "</ul>";
 
         /*  ============================================================
-            I CONTROLLI DELLA MATITA si preparano QUI: la funzione
-            che disegna ha gia' le cime del giro e i loro nomi.
-            Fuori da qui "toccate" non esiste, ed era quello a
-            fermare la pagina con "toccate is not defined".
+            I CONTROLLI DELLA MATITA si preparano QUI: questa funzione
+            ha gia' le cime del giro e i loro nomi.  Fuori da qui
+            "toccate" non esiste, ed e' quello che fermava la pagina.
             ============================================================ */
         window.__cimeGiro = toccate.slice();
         window.__nomiCime = nomiCime;
@@ -1489,8 +1488,7 @@ async function segnalaCommento(id) {
           sotto c'e' la casella per cercarne una da aggiungere.
           Le cime si salvano insieme al resto della relazione.
           ============================================================ */
-      /*  le cime si preparano dentro la funzione che disegna:
-          li' "toccate" e i nomi delle cime esistono  */
+      /*  le cime si preparano dentro la funzione che disegna  */
       if (typeof window.__preparaCime === "function") window.__preparaCime();
       }
 
@@ -1863,5 +1861,10 @@ async function segnalaCommento(id) {
 }());
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+
+
+
+</body>
+</html>
 </body>
 </html>
