@@ -1552,6 +1552,8 @@ async function segnalaCommento(id) {
         const noteTesto = note.filter(n => n.testo)
           .map(n => n.etichetta + ": " + n.testo).join("\n");
 
+
+        const aggiorna = {};
         /*  ============================================================
             LE VOCI CHE HANNO UN LORO CAMPO.
             Il diario non legge "Fonti che erogano acqua" da
@@ -1582,8 +1584,6 @@ async function segnalaCommento(id) {
           scelteCambiate = true;
         });
         if (scelteCambiate) aggiorna.condizioni_scelte = scelte0;
-
-        const aggiorna = {};
         /*  IL TIPO DI PERCORSO scelto nella tendina  */
         const campoPerc = document.getElementById("mod-tipo-percorso");
         if (campoPerc) {
