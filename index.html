@@ -2546,34 +2546,17 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     difficolta: testo_uno("d-difficolta"),
     quota_partenza: testo_uno("d-quota-partenza")
   };
-  /*  L'ELENCO DELLE CIME TOCCATE si salva sulla riga principale  */
-  riga.cime_collegate = CIME_TOCCATE.length ? CIME_TOCCATE : null;
-
   /*  ============================================================
-      NON SI CANCELLA QUELLO CHE C'ERA GIA'.
-      Se questa cima ha gia' una riga con la sua relazione, si
-      conservano la data, il racconto e i numeri: si aggiorna solo
-      la spunta.  Cosi' togliere e rimettere la spunta non perde
-      piu' niente, e la relazione si ritrova com'era.
+      LA CIMA CHE APRI E' LA PRINCIPALE DEL GIRO.
+      Si scrive "relazione_di" = questa cima: e' l'unica riga del
+      giro che punta a se' stessa, cosi' le pagine la riconoscono
+      senza dover scegliere fra righe che si assomigliano.
+      L'elenco delle cime toccate NON contiene la principale: e'
+      gia' lei, e ci finirebbe due volte.
       ============================================================ */
-  try {
-    const { data: primaRiga } = await DB.from("spunte")
-      .select("relazione, condizioni, statistiche, nome_via, fatta_il, cime_collegate, relazione_di")
-      .eq("user_id", riga.user_id).eq("cima_id", riga.cima_id).maybeSingle();
-
-    if (primaRiga && (primaRiga.relazione || primaRiga.nome_via || primaRiga.statistiche)) {
-      /*  la relazione c'e' gia': non si riscrive con vuoto  */
-      if (primaRiga.relazione)      riga.relazione      = primaRiga.relazione;
-      if (primaRiga.condizioni)     riga.condizioni     = primaRiga.condizioni;
-      if (primaRiga.nome_via)       riga.nome_via       = primaRiga.nome_via;
-      if (primaRiga.statistiche)    riga.statistiche    = primaRiga.statistiche;
-      if (primaRiga.cime_collegate) riga.cime_collegate = primaRiga.cime_collegate;
-      if (primaRiga.relazione_di)   riga.relazione_di   = primaRiga.relazione_di;
-      /*  e la data non si azzera: se non ne e' stata scelta una
-          nuova, resta quella del giro a cui appartiene  */
-      if (!riga.fatta_il && primaRiga.fatta_il) riga.fatta_il = primaRiga.fatta_il;
-    }
-  } catch (e) { /* se la lettura non risponde, si scrive come prima */ }
+  riga.relazione_di = Number(cimaId);
+  const altreCime = CIME_TOCCATE.map(Number).filter(x => x !== Number(cimaId));
+  riga.cime_collegate = altreCime.length ? altreCime : null;
 
   const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
   if (error) throw error;
@@ -2586,8 +2569,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       La riga principale e' gia' salvata sopra: qui si salvano le
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
-  for (const altra of CIME_TOCCATE) {
-    if (Number(altra) === Number(cimaId)) continue;
+  for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
       cima_id: altra,
@@ -3011,7 +2993,7 @@ function apriDiario(cimaId) {
 
   /*  LE CIME TOCCATE: si rileggono dalla riga salvata  */
   CIME_TOCCATE = Array.isArray(esistente && esistente.cime_collegate)
-    ? esistente.cime_collegate.map(Number)
+    ? esistente.cime_collegate.map(Number).filter(x => x !== Number(cimaId))
     : [];
   disegnaCimeScelte();
   collegaCercaCime();
