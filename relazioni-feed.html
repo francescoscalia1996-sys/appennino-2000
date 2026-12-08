@@ -199,6 +199,23 @@ async function leggiRelazioni(io, quale) {
   let righe = (data || []).filter(r =>
     r.__racconto || (r.nome_via || "").trim());
 
+  /*  ============================================================
+      UNA RELAZIONE SOLA PER OGNI USCITA.
+      Le cime toccate dello stesso giro portano la stessa relazione
+      copiata: senza questo filtro il feed mostra cinque schede
+      identiche per un solo giro.  Si tiene la prima scheda di ogni
+      coppia autore+data, che e' esattamente un'uscita.
+      ============================================================ */
+  {
+    const viste = new Set();
+    righe = righe.filter(r => {
+      const chiave = String(r.user_id || "") + "|" + String(r.fatta_il || "");
+      if (viste.has(chiave)) return false;
+      viste.add(chiave);
+      return true;
+    });
+  }
+
   /*  GLI AMICI: si chiede al database chi sono  */
   if (quale === "amici") {
     let amici = [];
