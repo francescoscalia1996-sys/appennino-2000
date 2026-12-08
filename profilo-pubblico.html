@@ -511,6 +511,12 @@ function disegnaSocial(elenco) {
 }
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
+/* chi sta guardando questa pagina, e con quale account:
+   servono sia per decidere se il profilo si vede, sia per dire alla funzione
+   dei conteggi chi la sta chiamando */
+let MIO_ID = null;      /* l'identificativo dell'utente collegato */
+let SONO_IO = false;    /* true quando la pagina e' il mio profilo */
+
 async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
@@ -518,16 +524,17 @@ async function caricaProfilo() {
     /* chi sta guardando? Se l'indirizzo porta il MIO soprannome, il mio profilo
        lo vedo sempre, pubblico o no: la riga privata resta leggibile a me solo
        perche' la policy "vedo e modifico il mio" me la concede */
-    let sonoIo = false;
     try {
       const { data: sess } = await DB.auth.getSession();
       if (sess && sess.session) {
+        MIO_ID = sess.session.user.id;
         const { data: mio } = await DB.from("profili")
-          .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
+          .select("soprannome").eq("id", MIO_ID).maybeSingle();
         const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
-        sonoIo = !!mioSop && mioSop === SOPRANNOME;
+        SONO_IO = !!mioSop && mioSop === SOPRANNOME;
       }
-    } catch (e) { sonoIo = false; }
+    } catch (e) { SONO_IO = false; }
+    const sonoIo = SONO_IO;
 
     /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
     let lettura = DB.from("profili")
@@ -548,9 +555,21 @@ async function caricaProfilo() {
       } catch (e) { esiste = false; }
       $finitoCarica();
       if (sonoIo) {
+        /* il mio profilo, anche se privato: vedo il mio nome. Non passo da
+           mostraNonPubblico(), che chiuderebbe la sezione delle mie cime */
         document.getElementById("nome").textContent = "Il tuo profilo";
-        mostraNonPubblico("Il tuo profilo non e' pubblico: gli altri non lo vedono. " +
-                          "Puoi renderlo visibile dalla pagina di modifica profilo.");
+        document.getElementById("testata").classList.remove("nascosto");
+        /* il pulsante per andare a modificare il profilo: da qui Roberta puo'
+           rendere il profilo pubblico, o lasciarlo com'e' */
+        const bt = document.getElementById("btn-indietro");
+        if (bt) bt.classList.remove("nascosto");
+        const avv = document.getElementById("avviso-cime");
+        if (avv) {
+          avv.innerHTML = 'Il tuo profilo non e\' pubblico: gli altri non lo vedono. ' +
+                          'Puoi renderlo visibile da <a href="./modifica-profilo.html">' +
+                          'modifica profilo</a>.';
+          avv.className = "avviso";
+        }
       } else if (esiste) {
         document.getElementById("nome").textContent = "Profilo non pubblico";
         mostraNonPubblico("Il profilo di @" + SOPRANNOME + " esiste, ma non e' pubblico. " +
@@ -610,7 +629,10 @@ caricaProfilo();
     };
   }
 
-  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+  /* il pulsante "Torna al mio profilo" si mostra anche quando arriviamo da
+     un link esterno (WhatsApp, un messaggio): basta che la pagina sia la MIA.
+     Il referrer non e' affidabile: un link condiviso non lo porta. */
+  if (!dalMioProfilo && !SONO_IO) return;   /* profilo di un altro: resta solo "Torna alla Home" */
 
   b.classList.remove("nascosto");
   b.onclick = function (e) {
@@ -628,7 +650,13 @@ async function caricaConteggi() {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
+    /* il secondo parametro dice alla funzione chi la sta chiamando:
+       cosi' il proprietario vede i propri conteggi anche con profilo privato,
+       mentre per gli altri resta in vigore il filtro sul profilo pubblico */
+    const { data, error } = await DB.rpc("conteggi_cime", {
+      soprannome_utente: SOPRANNOME,
+      chiamante: SONO_IO ? MIO_ID : null
+    });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("la funzione non ha restituito nessun dato");
