@@ -712,9 +712,15 @@ document.querySelectorAll(".consulta").forEach(b => {
     try {
       const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
-      /*  le cime fatte: le chiavi si tengono in testo, cosi' il
-          confronto con i numeri delle cime funziona sempre  */
-      const fatti = new Set(fatte.map(c => String(c.cima_id)));
+      /*  LE CIME FATTE: si legge il numero della cima da tutti i campi
+          che possono portarlo.  La funzione restituisce "id", ma la
+          pagina cercava solo "cima_id": con quello vuoto, nessuna cima
+          risultava fatta e la lista mostrava sempre tutte le 232.  */
+      const numeroCima = (c) => c.cima_id != null ? c.cima_id
+                              : (c.id != null ? c.id : null);
+      const fatti = new Set(
+        (fatte || []).map(numeroCima).filter(v => v != null).map(v => String(v))
+      );
       const tipo = b.dataset.elenco;
       let righe = [], titolo = "";
 
