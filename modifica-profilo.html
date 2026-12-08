@@ -152,7 +152,10 @@
 <body>
 
 <div class="navigazione">
-  <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <span class="comandi-testa">
+    <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+    <a class="link-home nascosto" href="#" id="btn-mio-profilo">&#128100; Il mio profilo</a>
+  </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -252,7 +255,6 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
-    <button type="button" id="vedi">Guarda la mia pagina</button>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
@@ -423,6 +425,20 @@ async function carica() {
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
+    /* il pulsante in alto porta alla MIA pagina, con i miei conteggi:
+       il profilo pubblico la mostra anche se privata, perche' chi guarda e' il
+       proprietario (la pagina riconosce la sessione) */
+    const bp = document.getElementById("btn-mio-profilo");
+    if (bp) {
+      const sop = (data.soprannome || "").trim();
+      if (sop) {
+        bp.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
+        bp.classList.remove("nascosto");
+      } else {
+        bp.classList.add("nascosto");
+      }
+    }
+
     $("nome").value = data.nome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
