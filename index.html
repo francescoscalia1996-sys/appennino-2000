@@ -3828,6 +3828,23 @@ async function caricaCondizioni() {
     /*  OGNI RIGA: la cima, la catena, quanto tempo fa, e il pulsante che
         apre la relazione completa. Il testo lungo non si mette piu' qui:
         si legge male, e sta tutto nella pagina della relazione.  */
+    /*  SI TENGONO SOLO LE RIGHE CON UNA RELAZIONE PROPRIA.
+        Le cime toccate hanno una riga (fatta, con la data) ma senza
+        racconto: non devono comparire qui, o l'elenco si riempie di
+        righe uguali per la stessa uscita.  */
+    const conRelazione = righe.filter(r => {
+      const testo = (r.relazione || r.anteprima || "").trim();
+      const via = (r.nome_via || "").trim();
+      return testo || via;
+    });
+    if (!conRelazione.length) {
+      elenco.innerHTML = "";
+      if (nota) nota.textContent = "Nessuna relazione pubblicata per ora.";
+      fascia.classList.remove("nascosto");
+      return;
+    }
+    righe = conRelazione;
+
     elenco.innerHTML = righe.slice(0, 4).map(r =>
       "<div class='c-riga'>" +
         "<div class='c-sopra'>" +

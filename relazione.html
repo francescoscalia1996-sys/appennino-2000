@@ -637,7 +637,7 @@ function dividiVecchio(testo) {
           ============================================================ */
       const toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
       if (toccate.length) {
-        h += "<div class='cime-toccate'><b>Cime toccate in questa uscita</b><ul>" +
+        h += "<div class='cime-toccate'><b>Cime toccate in questo giro:</b><ul>" +
           toccate.map(id => {
             const c = CIME[id] || null;
             const nome = c ? c.n : ("Cima " + id);
