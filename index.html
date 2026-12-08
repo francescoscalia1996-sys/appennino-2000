@@ -3814,7 +3814,11 @@ async function caricaCondizioni() {
       const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: giorni, p_catena: null });
       if (error) throw error;
       righe = data || [];
-      if (righe.length) { righe.diQuantiGiorni = giorni; break; }
+      /*  si allarga finche' non ci sono almeno quattro uscite da
+          mostrare: con una sola recente, le altre resterebbero
+          fuori per sempre  */
+      if (righe.length >= 4) { righe.diQuantiGiorni = giorni; break; }
+      righe.diQuantiGiorni = giorni;
     }
     if (!righe.length) {
       elenco.innerHTML = "";
@@ -3881,6 +3885,12 @@ async function caricaCondizioni() {
       if (vecchie) {
         nota.textContent = "Nessuna uscita recente: si vedono le relazioni piu' fresche fra quelle pubblicate.";
       } else {
+        /*  puo' capitare che l'elenco si sia allargato oltre i sette
+            giorni pur avendo trovato qualcosa di recente: in quel
+            caso lo si dice, o la data vecchia sembra sbagliata  */
+        if (righe.some(r => r.fatta_il && (Date.now() - new Date(r.fatta_il).getTime()) > 7 * 86400000)) {
+          nota.textContent = "Poche uscite recenti: si vedono anche le piu' vecchie fra quelle pubblicate.";
+        }
         nota.textContent = righe.length > 4
           ? "E altre " + (righe.length - 4) + " negli ultimi sette giorni." : "";
       }
