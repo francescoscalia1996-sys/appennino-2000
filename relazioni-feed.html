@@ -207,13 +207,18 @@ async function leggiRelazioni(io, quale) {
       coppia autore+data, che e' esattamente un'uscita.
       ============================================================ */
   {
-    const viste = new Set();
-    righe = righe.filter(r => {
+    /*  si raggruppa per autore+data (un giro), e di ogni gruppo si
+        tiene UNA riga sola: quella con il numero di cima piu' basso.
+        Cosi' la scheda mostra sempre la stessa cima, e non cambia
+        a seconda dell'ordine in cui risponde il database.  */
+    const gruppi = new Map();
+    righe.forEach(r => {
       const chiave = String(r.user_id || "") + "|" + String(r.fatta_il || "");
-      if (viste.has(chiave)) return false;
-      viste.add(chiave);
-      return true;
+      const n = Number(r.cima_id) || 999999;
+      const ora = gruppi.get(chiave);
+      if (!ora || n < Number(ora.cima_id || 999999)) gruppi.set(chiave, r);
     });
+    righe = [...gruppi.values()];
   }
 
   /*  GLI AMICI: si chiede al database chi sono  */
