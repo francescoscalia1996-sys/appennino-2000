@@ -2549,6 +2549,32 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   /*  L'ELENCO DELLE CIME TOCCATE si salva sulla riga principale  */
   riga.cime_collegate = CIME_TOCCATE.length ? CIME_TOCCATE : null;
 
+  /*  ============================================================
+      NON SI CANCELLA QUELLO CHE C'ERA GIA'.
+      Se questa cima ha gia' una riga con la sua relazione, si
+      conservano la data, il racconto e i numeri: si aggiorna solo
+      la spunta.  Cosi' togliere e rimettere la spunta non perde
+      piu' niente, e la relazione si ritrova com'era.
+      ============================================================ */
+  try {
+    const { data: primaRiga } = await DB.from("spunte")
+      .select("relazione, condizioni, statistiche, nome_via, fatta_il, cime_collegate, relazione_di")
+      .eq("user_id", riga.user_id).eq("cima_id", riga.cima_id).maybeSingle();
+
+    if (primaRiga && (primaRiga.relazione || primaRiga.nome_via || primaRiga.statistiche)) {
+      /*  la relazione c'e' gia': non si riscrive con vuoto  */
+      if (primaRiga.relazione)      riga.relazione      = primaRiga.relazione;
+      if (primaRiga.condizioni)     riga.condizioni     = primaRiga.condizioni;
+      if (primaRiga.nome_via)       riga.nome_via       = primaRiga.nome_via;
+      if (primaRiga.statistiche)    riga.statistiche    = primaRiga.statistiche;
+      if (primaRiga.cime_collegate) riga.cime_collegate = primaRiga.cime_collegate;
+      if (primaRiga.relazione_di)   riga.relazione_di   = primaRiga.relazione_di;
+      /*  e la data non si azzera: se non ne e' stata scelta una
+          nuova, resta quella del giro a cui appartiene  */
+      if (!riga.fatta_il && primaRiga.fatta_il) riga.fatta_il = primaRiga.fatta_il;
+    }
+  } catch (e) { /* se la lettura non risponde, si scrive come prima */ }
+
   const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
   if (error) throw error;
 
