@@ -678,9 +678,9 @@ function dividiVecchio(testo) {
              "<ul class='cime-elenco'>" + toccate.map(id => {
                 const c = nomiCime[id] || null;
                 const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-                const cat  = (c && c.gruppo) ? c.gruppo : "";
+                const q = (c && c.quota != null) ? (c.quota + " m") : "";
                 return "<li><span>" + esc(nome) + "</span>" +
-                       (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
+                       (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
       }
 
@@ -1728,7 +1728,7 @@ async function segnalaCommento(id) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
+Array(r.cime_collegate) ? r.cime_collegate : [])
       .map(Number).filter(n => n && n !== principale)
   );
 
