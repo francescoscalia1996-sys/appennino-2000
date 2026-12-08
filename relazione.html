@@ -112,6 +112,12 @@
     margin:.1rem 0 .35rem; line-height:1.3; }
 
   /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
+  .cime-testa { display:flex; align-items:center; gap:.5rem; }
+  .matita-cime { flex:0 0 auto; width:1.9rem; height:1.9rem; border-radius:50%;
+    border:1px solid #d9c9b4; background:#f6efe4; color:#7a5230; font-size:.9rem;
+    cursor:pointer; padding:0; line-height:1; }
+  .matita-cime:hover { background:#efe2cf; }
+  .cime-vuote { color:#8a8578; font-size:.9rem; margin:.3rem 0 0; }
   .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
     border-top:1px solid #f0ebe2; }
   .cime-toccate > b { display:block; font-size:.78rem; letter-spacing:.1em;
@@ -636,16 +642,28 @@ function dividiVecchio(testo) {
           elenco: la relazione e' una sola, e vale per tutte.
           ============================================================ */
       const toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
+      /*  LA LISTA SI VEDE SEMPRE, anche quando e' vuota: e' da qui
+          che si aggiunge una cima dimenticata.  La matita accanto
+          apre la modifica.  */
+      h += "<div class='cime-toccate'>" +
+             "<div class='cime-testa'>" +
+               "<b>Cime toccate in questo giro:</b>" +
+               "<button type='button' class='matita-cime nascosto' id='btn-cime'" +
+               " title='Modifica le cime toccate' aria-label='Modifica le cime toccate'" +
+               ">&#9998;</button>" +
+             "</div>";
       if (toccate.length) {
-        h += "<div class='cime-toccate'><b>Cime toccate in questo giro:</b><ul>" +
-          toccate.map(id => {
+        h += "<ul>" + toccate.map(id => {
             const c = CIME[id] || null;
             const nome = c ? c.n : ("Cima " + id);
             const cat = c ? c.g : "";
             return "<li><span>" + esc(nome) + "</span>" +
                    (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
-          }).join("") + "</ul></div>";
+          }).join("") + "</ul>";
+      } else {
+        h += "<p class='cime-vuote'>Nessuna cima collegata a questo giro.</p>";
       }
+      h += "</div>";
 
       h += "</section>";
     }
@@ -1097,6 +1115,14 @@ async function segnalaCommento(id) {
       mia = Array.isArray(righe) && righe.some(x => String(x.user_id) === String(io));
     } catch (e) {
       mia = false;          /* non si sa: non si mostra */
+    }
+
+    /*  LA MATITA DELLE CIME TOCCATE: si accende solo sulla propria
+        relazione, perche' scrive nel diario (righe "spunte").  */
+    const btnCime = document.getElementById("btn-cime");
+    if (mia && btnCime) {
+      btnCime.classList.remove("nascosto");
+      btnCime.onclick = () => apriCime(r, io);
     }
 
     if (mia) {
@@ -1686,5 +1712,195 @@ async function segnalaCommento(id) {
 }());
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+
+/*  ================================================================
+    LE CIME TOCCATE: AGGIUNGERE E TOGLIERE
+    La relazione e' una sola e sta sulla cima principale.  Questa
+    lista dice quali altre cime tocca lo stesso giro: aggiungendone
+    una, le si crea la riga nel diario (fatta, con la data del giro),
+    e si riscrive "relazione_di" su tutte in modo che puntino alla
+    principale.  Togliendone una, la sua riga sparisce dal diario.
+    ================================================================ */
+async function apriCime(r, io) {
+  if (document.getElementById("pannello-cime")) return;
+
+  const principale = Number(r.cima_id);
+  const collegate = new Set(
+    (Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
+      .map(Number).filter(n => n && n !== principale)
+  );
+
+  const pannello = document.createElement("div");
+  pannello.id = "pannello-cime";
+  pannello.className = "pannello-cime";
+  pannello.innerHTML =
+    "<h3>Cime toccate in questo giro</h3>" +
+    "<p class='aiuto-cime'>La relazione resta sulla cima principale: <b>" +
+      esc((CIME[principale] || {}).n || ("Cima " + principale)) + "</b>. " +
+      "Qui si aggiungono o si tolgono le altre cime del giro." +
+    "</p>" +
+    "<ul id='cime-scelte' class='cime-scelte'></ul>" +
+    "<div class='riga-cerca'>" +
+      "<input type='text' id='cerca-cima' class='scrivibile una-riga'" +
+        " placeholder='Cerca una cima e aggiungila' autocomplete='off'>" +
+      "<div id='proposte-cime' class='proposte-cime nascosto'></div>" +
+    "</div>" +
+    "<div class='piede-pannello'>" +
+      "<button type='button' id='cime-annulla' class='tondo'>Annulla</button>" +
+      "<button type='button' id='cime-salva' class='tondo forte'>Salva</button>" +
+      "<span id='cime-esito' class='esito'></span>" +
+    "</div>";
+
+  document.body.appendChild(pannello);
+
+  /*  le cime collegate, ognuna con la sua X  */
+  const lista = pannello.querySelector("#cime-scelte");
+  function ridisegna() {
+    lista.innerHTML = [...collegate].map(id => {
+      const c = CIME[id] || null;
+      return "<li><span>" + esc(c ? c.n : ("Cima " + id)) + "</span>" +
+        (c ? "<span class='cat'>" + esc(c.g) + "</span>" : "") +
+        "<button type='button' class='togli-cima' data-id='" + id + "'" +
+        " title='Togli questa cima'>&times;</button></li>";
+    }).join("") || "<li class='vuota'>Nessuna cima collegata.</li>";
+
+    lista.querySelectorAll(".togli-cima").forEach(b => {
+      b.onclick = () => { collegate.delete(Number(b.dataset.id)); ridisegna(); };
+    });
+  }
+  ridisegna();
+
+  /*  la ricerca: si cercano le cime per nome, si sceglie, si aggiunge  */
+  const campo = pannello.querySelector("#cerca-cima");
+  const proposte = pannello.querySelector("#proposte-cime");
+
+  campo.oninput = () => {
+    const q = campo.value.trim().toLowerCase();
+    proposte.innerHTML = "";
+    if (q.length < 2) { proposte.classList.add("nascosto"); return; }
+
+    /*  si escludono quelle gia' collegate e la principale  */
+    const trovate = Object.keys(CIME)
+      .map(k => CIME[k])
+      .filter(c => c && (c.n || "").toLowerCase().includes(q))
+      .slice(0, 12);
+
+    if (!trovate.length) { proposte.classList.add("nascosto"); return; }
+
+    proposte.innerHTML = trovate.map(c =>
+      "<button type='button' class='voce-cima" +
+      (collegate.has(Number(c.id)) ? " attiva" : "") +
+      "' data-id='" + c.id + "'>" +
+      "<span>" + esc(c.n) + "</span><span class='cat'>" + esc(c.g || "") +
+      " &middot; " + (c.q || "") + " m</span></button>").join("");
+    proposte.classList.remove("nascosto");
+
+    proposte.querySelectorAll(".voce-cima").forEach(b => {
+      b.onclick = () => {
+        const id = Number(b.dataset.id);
+        if (id === principale) return;
+        collegate.add(id);
+        campo.value = "";
+        proposte.classList.add("nascosto");
+        ridisegna();
+      };
+    });
+  };
+
+  pannello.querySelector("#cime-annulla").onclick = () => pannello.remove();
+
+  /*  ============================================================
+      IL SALVATAGGIO
+      ============================================================ */
+  pannello.querySelector("#cime-salva").onclick = async (ev) => {
+    const esito = pannello.querySelector("#cime-esito");
+    const salva = ev.target;
+    salva.disabled = true;
+    esito.className = "esito";
+    esito.textContent = "Salvo…";
+
+    try {
+      const elenco = [...collegate];
+      const dataGiro = r.fatta_il || null;
+
+      /*  1) LA RIGA PRINCIPALE: le cime collegate e il puntatore a se'
+              stessa, cosi' resta l'unica che porta la relazione  */
+      {
+        const { error } = await DB.from("spunte")
+          .update({
+            cime_collegate: elenco.length ? elenco : null,
+            relazione_di: principale
+          })
+          .eq("cima_id", principale)
+          .eq("user_id", io);
+        if (error) throw error;
+      }
+
+      /*  2) LE CIME AGGIUNTE: si legge prima cosa c'e' gia' nel diario,
+              per non toccare le righe che esistono  */
+      const { data: esistenti } = await DB.from("spunte")
+        .select("cima_id")
+        .eq("user_id", io)
+        .in("cima_id", elenco.length ? elenco : [-1]);
+      const gia = new Set((esistenti || []).map(x => Number(x.cima_id)));
+
+      for (const id of elenco) {
+        const riga = {
+          user_id: io,
+          cima_id: id,
+          fatta: true,
+          fatta_il: dataGiro,
+          invernale: !!r.invernale,
+          trail: !!r.trail,
+          cime_collegate: null,
+          relazione_di: principale
+        };
+        /*  se la riga c'e' gia', si aggiorna solo il legame: non si
+            cancellano racconto e numeri che ci fossero  */
+        const { error } = await DB.from("spunte")
+          .upsert(gia.has(id) ? { user_id: io, cima_id: id, relazione_di: principale } : riga,
+                  { onConflict: "user_id,cima_id" });
+        if (error) throw error;
+      }
+
+      /*  3) LE CIME TOLTE: la loro riga esce dal diario.  Si tolgono
+              solo quelle che non hanno racconto proprio, per non
+              cancellare una relazione scritta per sbaglio  */
+      const prima = new Set(
+        (Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
+          .map(Number).filter(n => n && n !== principale)
+      );
+      const tolte = [...prima].filter(id => !collegate.has(id));
+
+      if (tolte.length) {
+        const { data: daTogliere } = await DB.from("spunte")
+          .select("cima_id, relazione, nome_via")
+          .eq("user_id", io)
+          .in("cima_id", tolte);
+
+        const soloCopie = (daTogliere || [])
+          .filter(x => !(x.relazione || "").trim() && !(x.nome_via || "").trim())
+          .map(x => Number(x.cima_id));
+
+        if (soloCopie.length) {
+          const { error } = await DB.from("spunte")
+            .update({ fatta: false, relazione_di: null })
+            .eq("user_id", io)
+            .in("cima_id", soloCopie);
+          if (error) throw error;
+        }
+      }
+
+      esito.className = "esito ok";
+      esito.textContent = "Salvato. Il diario e' aggiornato.";
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      esito.className = "esito errore";
+      esito.textContent = "Non salvato: " + (e.message || e);
+      salva.disabled = false;
+    }
+  };
+}
+</script>
 </body>
 </html>
