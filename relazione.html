@@ -801,7 +801,35 @@ function dividiVecchio(testo) {
     h += materiale(r.materiale);
 
     /* ------------------------------------------------ le condizioni  */
-    const sc = r.condizioni_scelte || {};
+    /*  LE CONDIZIONI POSSONO STARE SU UN'ALTRA RIGA DEL GIRO.
+        Sono salvate sulla cima principale: aprendo una cima toccata
+        (Monte Forcone, il Marsicano est) la riga di questa cima non le
+        ha, e il testo dei rifugi sembrava sparito.  Se qui non ci sono,
+        si cercano sulle altre cime dello stesso giro — le stesse che
+        la lista "Cime toccate in questo giro" ha gia' calcolato.  */
+    let sc = r.condizioni_scelte || {};
+    if (!Object.keys(sc).length && typeof window !== "undefined"
+        && Array.isArray(window.__cimeGiro) && window.__cimeGiro.length) {
+      try {
+        const altre = window.__cimeGiro.filter(x => Number(x) !== Number(r.cima_id));
+        if (altre.length) {
+          const { data: righeGiro } = await DB.from("spunte")
+            .select("cima_id, condizioni_scelte, note_condizioni")
+            .in("cima_id", altre)
+            .eq("user_id", r.user_id);
+          const conDati = (righeGiro || []).find(x =>
+            (x.condizioni_scelte && Object.keys(x.condizioni_scelte).length)
+            || x.note_condizioni);
+          if (conDati) {
+            sc = conDati.condizioni_scelte || {};
+            /*  se le condizioni stanno solo nel testo unico, si usa
+                quello: la sezione le sa leggere riga per riga  */
+            if (!Object.keys(sc).length && conDati.note_condizioni)
+              r.note_condizioni = r.note_condizioni || conDati.note_condizioni;
+          }
+        }
+      } catch (e) { /* senza condizioni: la sezione resta come prima */ }
+    }
 
     /*  OGNI CONDIZIONE E' UN PEZZO SUO: il tic con il nome, e sotto
         la spiegazione di chi l'ha trovata.  Cosi' si legge "Sentiero
