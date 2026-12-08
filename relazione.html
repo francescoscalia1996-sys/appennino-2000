@@ -646,10 +646,9 @@ function dividiVecchio(testo) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate):
-          la tabella "spunte" si legge solo dal proprietario, e da li'
-          la richiesta torna errore, lasciando la lista vuota.
-          Le cime vietate non si escludono.  */
+      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate).
+          La tabella "spunte" si legge solo dal proprietario: da li'
+          la richiesta torna errore e la lista restava vuota.  */
       let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
       if (toccate.length && !toccate.includes(Number(r.cima_id))) {
         toccate = [Number(r.cima_id), ...toccate];
@@ -660,12 +659,15 @@ function dividiVecchio(testo) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
+      /*  ATTENZIONE: qui NON si usa "CIME": in questa pagina quell'elenco
+          non esiste (si chiama CIMA ed e' la cima aperta).  Il nome delle
+          cime toccate lo manda la funzione, quando c'e'.  */
       if (toccate.length > 1) {
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco'>" + toccate.map(id => {
-                const c = CIME[id] || null;
-                const nome = c ? c.n : ("Cima " + id);
-                const cat = c ? c.g : "";
+                const c = (r.cime_dettagli && r.cime_dettagli[String(id)]) || null;
+                const nome = (c && c.n) ? c.n : ("Cima " + id);
+                const cat  = (c && c.g) ? c.g : "";
                 return "<li><span>" + esc(nome) + "</span>" +
                        (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
@@ -1176,11 +1178,11 @@ async function segnalaCommento(id) {
             ["Nome traccia", r.gpx_nome || ""],
             /*  l'elenco delle cime toccate, in una casella sola  */
             ["Cime toccate",
+              /*  QUI "CIME" NON ESISTE (l'elenco in questa pagina si
+                  chiama CIMA): si scrive il numero della cima, che e'
+                  il dato che arriva.  */
               (Array.isArray(r.cime_collegate) ? r.cime_collegate : [])
-                .map(id => {
-                  const c = CIME[id] || null;
-                  return c ? c.n : ("Cima " + id);
-                }).join(" | ")]
+                .map(id => "Cima " + id).join(" | ")]
           ];
 
           /*  si scrive il file con la libreria Excel  */
@@ -1715,12 +1717,7 @@ async function segnalaCommento(id) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-LkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-</body>
-</html>
-pale.  Questa
-    lista dice quali altre cime tocca lo stesso giro: aggiungendone
-    una, le si crea la riga nel diario (fatta, con la data del giro),
+a, le si crea la riga nel diario (fatta, con la data del giro),
     e si riscrive "relazione_di" su tutte in modo che puntino alla
     principale.  Togliendone una, la sua riga sparisce dal diario.
     ================================================================ */
