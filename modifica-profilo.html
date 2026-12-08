@@ -153,8 +153,8 @@
 
 <div class="navigazione">
   <span class="comandi-testa">
-    <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-    <a class="link-home nascosto" href="#" id="btn-mio-profilo">&#128100; Il mio profilo</a>
+  <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <a class="link-home" href="./profilo-pubblico.html" id="btn-mio-profilo" style="display:none">&#128100; Il mio profilo</a>
   </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
@@ -407,6 +407,20 @@ $("copia-link").onclick = async () => {
   }
 };
 
+/* il pulsante in alto: si accende quando si conosce il soprannome.
+   Sta fuori dal caricamento dei campi: se qualcosa qui non riesce, il modulo
+   si mostra lo stesso */
+function accendiPulsanteProfilo(soprannome) {
+  try {
+    const bp = document.getElementById("btn-mio-profilo");
+    if (!bp) return;
+    const sop = (soprannome || "").trim();
+    if (!sop) { bp.style.display = "none"; return; }
+    bp.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
+    bp.style.display = "";
+  } catch (e) { /* niente pulsante: la pagina funziona come prima */ }
+}
+
 async function carica() {
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
@@ -425,25 +439,12 @@ async function carica() {
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
-    /* il pulsante in alto porta alla MIA pagina, con i miei conteggi:
-       il profilo pubblico la mostra anche se privata, perche' chi guarda e' il
-       proprietario (la pagina riconosce la sessione) */
-    const bp = document.getElementById("btn-mio-profilo");
-    if (bp) {
-      const sop = (data.soprannome || "").trim();
-      if (sop) {
-        bp.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
-        bp.classList.remove("nascosto");
-      } else {
-        bp.classList.add("nascosto");
-      }
-    }
-
     $("nome").value = data.nome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
+    accendiPulsanteProfilo(data.soprannome);
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
     $("mostra-vietate").checked = data.mostra_vietate !== false;
