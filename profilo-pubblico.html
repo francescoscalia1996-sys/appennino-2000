@@ -47,6 +47,16 @@
     letter-spacing:0; text-transform:none; }
   .elenco li { display:flex; justify-content:space-between; gap:.8rem;
                padding:.45rem .2rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
+  /* le cime con un vincolo si riconoscono dal colore del nome:
+     rosso = alpinistiche, marrone scuro = riserva integrale o vietate */
+  .elenco li.alp  > span:first-child { color:#b3261e; font-weight:600; }
+  .elenco li.viet > span:first-child { color:#5c3d22; font-weight:600; }
+  /* la catena e' comprimibile: si clicca sul titolo e l'elenco si chiude */
+  .elenco .catena h4 { cursor:pointer; user-select:none; }
+  .elenco .catena h4 .freccia { display:inline-block; transition:transform .15s ease;
+    margin-right:.35rem; color:#8a8578; font-weight:400; }
+  .elenco .catena.chiusa h4 .freccia { transform:rotate(-90deg); }
+  .elenco .catena.chiusa ul { display:none; }
   .elenco .q { color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .barra-testo { font-size:.85rem; color:#666; }
   .social { display:flex; gap:.55rem; flex-wrap:wrap; }
@@ -154,7 +164,7 @@
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
-  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
+  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte senza vincoli</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
   <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
@@ -743,10 +753,18 @@ function disegnaElenco(titolo, righe) {
   let html = "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
-    html += "<div class=\"catena\">" +
-              "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
+    /* l'intestazione della catena e' cliccabile: chiude e riapre il gruppo */
+    html += "<div class='catena'>" +
+              "<h4 role='button' tabindex='0'><span class='freccia'>&#9662;</span>" +
+              esc(cat) + " <span class='conta'>" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
-      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+      /* le cime con un vincolo si colorano: rosso le alpinistiche,
+         marrone scuro quelle in riserva integrale o vietate */
+      const cls = c.sezione === "alpinistiche" ? "alp"
+                : (c.sezione === "vietate" ? "viet" : "");
+      html += "<li" + (cls ? " class='" + cls + "'" : "") + ">" +
+              "<span>" + esc(c.nome) + "</span>" +
+              "<span class='q'>" + c.quota + " m</span></li>";
     });
     html += "</ul></div>";
   });
@@ -754,6 +772,16 @@ function disegnaElenco(titolo, righe) {
   box.innerHTML = html;
   box.classList.remove("nascosto");
   box.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  /* le catene si comprimono: clic (o Invio) sull'intestazione */
+  box.querySelectorAll(".catena h4").forEach(h => {
+    const chiudi = () => {
+      const g = h.parentElement;
+      if (g) g.classList.toggle("chiusa");
+    };
+    h.onclick = chiudi;
+    h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chiudi(); } };
+  });
 }
 
 document.querySelectorAll(".consulta").forEach(b => {
@@ -769,8 +797,11 @@ document.querySelectorAll(".consulta").forEach(b => {
       let righe = [], titolo = "";
 
       if (tipo === "fatte") {
-        titolo = "Cime fatte";
-        righe = fatte.slice();   /* la catena arriva da cime_di */
+        /*  TUTTE le cime fatte, comprese quelle con un vincolo:
+            cime_di non filtra per sezione, quindi l'elenco e' completo.
+            Le alpinistiche e le vietate si riconoscono dal colore.  */
+        titolo = "Cime fatte (comprese alpinistiche e riserve integrali)";
+        righe = fatte.slice();   /* la catena e la sezione arrivano da cime_di */
       } else if (tipo === "alp") {
         titolo = "Cime alpinistiche fatte";
         righe = fatte.filter(c => c.sezione === "alpinistiche");
