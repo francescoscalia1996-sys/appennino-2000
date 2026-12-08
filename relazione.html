@@ -646,24 +646,14 @@ function dividiVecchio(testo) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
-      if (!toccate.length && r.user_id && r.fatta_il) {
-        try {
-          const { data: gemelle } = await DB.from("spunte")
-            .select("cime_collegate, cima_id")
-            .eq("user_id", r.user_id)
-            .eq("fatta_il", r.fatta_il)
-            .not("cime_collegate", "is", null);
-          (gemelle || []).forEach(g => {
-            const e = Array.isArray(g.cime_collegate) ? g.cime_collegate : [];
-            if (e.length > toccate.length) toccate = e;
-          });
-          /*  e la cima di questa pagina fa parte del giro: se
-              l'elenco non la nomina, la si aggiunge  */
-          if (toccate.length && !toccate.map(Number).includes(Number(r.cima_id))) {
-            toccate = [Number(r.cima_id), ...toccate];
-          }
-        } catch (e) { /* resta quello che c'e' */ }
+      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate).
+          NON si leggono dalla tabella "spunte": quella si legge solo
+          dal proprietario, e da anonima la richiesta torna errore —
+          l'elenco restava vuoto e la dicitura non compariva.
+          Le cime vietate NON si escludono: restano come le altre.  */
+      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
+      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
+        toccate = [Number(r.cima_id), ...toccate];
       }
       /*  ============================================================
           LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
