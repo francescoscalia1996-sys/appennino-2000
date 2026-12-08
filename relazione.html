@@ -1202,9 +1202,18 @@ async function segnalaCommento(id) {
       mia = false;          /* non si sa: non si mostra */
     }
 
+    /*  LA MATITA SI MOSTRA SOLO SULLE PROPRIE RELAZIONI.
+        Se la lettura non risponde non si mostra: nel dubbio, no.  */
+    if (btnMod) {
+      if (mia) {
+        btnMod.classList.remove("nascosto");
+        btnMod.onclick = () => apriModifica();
+      } else {
+        btnMod.classList.add("nascosto");
+      }
+    }
+
     if (mia) {
-      btnMod.classList.remove("nascosto");
-      btnMod.onclick = () => apriModifica();
 
           }
 
