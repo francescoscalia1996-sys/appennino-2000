@@ -672,6 +672,83 @@ function dividiVecchio(testo) {
                 return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
+
+        /*  LE CIME E I LORO NOMI: si tengono qui, dove esistono  */
+        window.__cimeGiro = toccate.slice();
+        window.__nomiCime = nomiCime;
+        window.__preparaCime = function () {
+          const lista = document.getElementById("cime-vista");
+          if (!lista || lista.dataset.mod) return;
+          lista.dataset.mod = "1";
+          let cime = [...lista.querySelectorAll("li[data-id]")]
+            .map(li => Number(li.dataset.id)).filter(x => x);
+          const nomi = window.__nomiCime || {};
+          function disegna() {
+            lista.innerHTML = cime.map(id => {
+              const c = nomi[id] || null;
+              const nome = (c && c.nome) ? c.nome : ("Cima " + id);
+              const q = (c && c.quota != null) ? (c.quota + " m") : "";
+              return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
+                (q ? "<span class='cat'>" + esc(q) + "</span>" : "") +
+                "<button type='button' class='togli-cima' data-id='" + id + "'" +
+                " title='Togli questa cima'>&times;</button></li>";
+            }).join("");
+            lista.querySelectorAll(".togli-cima").forEach(b => {
+              b.onclick = (e) => {
+                e.preventDefault();
+                cime = cime.filter(x => x !== Number(b.dataset.id));
+                window.__cimeGiro = cime.slice();
+                disegna();
+              };
+            });
+            window.__cimeGiro = cime.slice();
+          }
+          disegna();
+          if (!document.getElementById("cime-cerca-box")) {
+            const box = document.createElement("div");
+            box.id = "cime-cerca-box";
+            box.innerHTML =
+              "<input type='text' id='cime-cerca' class='scrivibile una-riga'" +
+                " placeholder='Cerca una cima da aggiungere e toccala' autocomplete='off'>" +
+              "<div id='cime-proposte' class='nascosto'></div>";
+            lista.parentNode.insertBefore(box, lista.nextSibling);
+            const campo = box.querySelector("#cime-cerca");
+            const proposte = box.querySelector("#cime-proposte");
+            campo.oninput = async () => {
+              const t = campo.value.trim();
+              proposte.innerHTML = "";
+              if (t.length < 2) { proposte.classList.add("nascosto"); return; }
+              const { data } = await DB.from("cime")
+                .select("id, nome, gruppo, quota")
+                .ilike("nome", "%" + t + "%")
+                .order("quota", { ascending: false }).limit(12);
+              const trovate = (data || []).filter(c => !cime.includes(Number(c.id)));
+              if (!trovate.length) {
+                proposte.innerHTML = "<span class='vuoto'>Nessuna cima trovata.</span>";
+                proposte.classList.remove("nascosto");
+                return;
+              }
+              proposte.innerHTML = trovate.map(c =>
+                "<button type='button' class='voce-cima' data-id='" + c.id + "'>" +
+                "<span>" + esc(c.nome) + "</span><span class='cat'>" +
+                esc(c.gruppo || "") + " &middot; " + (c.quota || "") + " m</span></button>").join("");
+              proposte.classList.remove("nascosto");
+              proposte.querySelectorAll(".voce-cima").forEach(b => {
+                b.onclick = (e) => {
+                  e.preventDefault();
+                  const id = Number(b.dataset.id);
+                  const c = trovate.find(x => Number(x.id) === id);
+                  if (c) nomi[id] = c;
+                  if (!cime.includes(id)) cime.push(id);
+                  window.__nomiCime = nomi;
+                  campo.value = "";
+                  proposte.classList.add("nascosto");
+                  disegna();
+                };
+              });
+            };
+          }
+        };
       }
 
       h += "</section>";
@@ -1076,7 +1153,7 @@ async function segnalaCommento(id) {
 
     foglio.innerHTML = h;
     /*  le cime del giro e i loro nomi: servono alla matita  */
-    window.__cimeGiro = toccate.slice();
+    /* le cime si tengono dove nascono */
     window.__nomiCime = nomiCime;
     foglio.classList.remove("nascosto");
     nascondiAttesa();
@@ -1402,7 +1479,8 @@ async function segnalaCommento(id) {
           sotto c'e' la casella per cercarne una da aggiungere.
           Le cime si salvano insieme al resto della relazione.
           ============================================================ */
-      preparaCimeInModifica();
+      /*  le cime si preparano dentro la funzione che le disegna  */
+      if (typeof window.__preparaCime === "function") window.__preparaCime();
       }
 
       /*  IL RACCONTO: se c'e' ancora un paragrafo .racconto, si apre  */
@@ -1777,100 +1855,7 @@ async function segnalaCommento(id) {
 
 
 
-/*  ================================================================
-    LE CIME TOCCATE: TOGLIERE E AGGIUNGERE DALLA MATITA
-    La lista nella sezione "La via" diventa modificabile: ogni riga
-    ha la sua X per togliere la cima, e sotto c'e' la casella per
-    cercare una cima e aggiungerla.  Le cime si scrivono nella
-    relazione al salvataggio, insieme a tutto il resto.
-    ================================================================ */
-async function preparaCimeInModifica() {
-  const lista = document.getElementById("cime-vista");
-  if (!lista || lista.dataset.mod) return;
-  lista.dataset.mod = "1";
-
-  /*  le cime del giro e i loro nomi: li ha lasciati la pagina  */
-  let cime = Array.isArray(window.__cimeGiro) ? window.__cimeGiro.slice() : [];
-  let nomi = window.__nomiCime || {};
-  const principale = Number(CIMA);
-
-  function disegna() {
-    lista.innerHTML = cime.map(id => {
-      const c = nomi[id] || null;
-      const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-      const q = (c && c.quota != null) ? (c.quota + " m") : "";
-      return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
-        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") +
-        "<button type='button' class='togli-cima' data-id='" + id + "'" +
-        " title='Togli questa cima'>&times;</button></li>";
-    }).join("");
-    lista.querySelectorAll(".togli-cima").forEach(b => {
-      b.onclick = (e) => {
-        e.preventDefault();
-        cime = cime.filter(x => x !== Number(b.dataset.id));
-        window.__cimeGiro = cime.slice();
-        disegna();
-      };
-    });
-  }
-  disegna();
-
-  /*  la casella per cercare una cima da aggiungere  */
-  if (!document.getElementById("cime-cerca-box")) {
-    const box = document.createElement("div");
-    box.id = "cime-cerca-box";
-    box.className = "cime-cerca-box";
-    box.innerHTML =
-      "<input type='text' id='cime-cerca' class='scrivibile una-riga'" +
-        " placeholder='Cerca una cima da aggiungere e toccala' autocomplete='off'>" +
-      "<div id='cime-proposte' class='cime-proposte nascosto'></div>";
-    lista.parentNode.insertBefore(box, lista.nextSibling);
-
-    const campo = box.querySelector("#cime-cerca");
-    const proposte = box.querySelector("#cime-proposte");
-
-    campo.oninput = async () => {
-      const t = campo.value.trim();
-      proposte.innerHTML = "";
-      if (t.length < 2) { proposte.classList.add("nascosto"); return; }
-
-      /*  le cime si cercano nella tabella "cime", che e' pubblica  */
-      const { data } = await DB.from("cime")
-        .select("id, nome, gruppo, quota")
-        .ilike("nome", "%" + t + "%")
-        .order("quota", { ascending: false })
-        .limit(12);
-
-      const trovate = (data || []).filter(c => !cime.includes(Number(c.id)));
-      if (!trovate.length) {
-        proposte.innerHTML = "<span class='vuoto'>Nessuna cima trovata.</span>";
-        proposte.classList.remove("nascosto");
-        return;
-      }
-      proposte.innerHTML = trovate.map(c =>
-        "<button type='button' class='voce-cima' data-id='" + c.id + "'>" +
-        "<span>" + esc(c.nome) + "</span>" +
-        "<span class='cat'>" + esc(c.gruppo || "") + " &middot; " + (c.quota || "") + " m</span>" +
-        "</button>").join("");
-      proposte.classList.remove("nascosto");
-
-      proposte.querySelectorAll(".voce-cima").forEach(b => {
-        b.onclick = (e) => {
-          e.preventDefault();
-          const id = Number(b.dataset.id);
-          const c = trovate.find(x => Number(x.id) === id);
-          if (c) nomi[id] = c;
-          if (!cime.includes(id)) cime.push(id);
-          window.__cimeGiro = cime.slice();
-          window.__nomiCime = nomi;
-          campo.value = "";
-          proposte.classList.add("nascosto");
-          disegna();
-        };
-      });
-    };
-  }
-}
-
+</body>
+</html>
 </body>
 </html>
