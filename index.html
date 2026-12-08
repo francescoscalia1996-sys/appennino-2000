@@ -3837,18 +3837,32 @@ async function caricaCondizioni() {
       const via = (r.nome_via || "").trim();
       return testo || via;
     });
-    if (!conRelazione.length) {
+
+    /*  UNA RIGA PER OGNI GIRO TOCCATO.
+        Le cime toccate della stessa uscita portano il racconto copiato
+        e nell'elenco si presentano come righe uguali: senza questo
+        filtro occupano tutto lo spazio e nascondono le relazioni degli
+        altri.  Si tiene la prima riga di ogni coppia cima+data, e si
+        scartano le successive che ripetono la stessa uscita.  */
+    const giaViste = new Set();
+    const unaPerGiro = conRelazione.filter(r => {
+      const chiave = String(r.cima_id || "") + "|" + String(r.fatta_il || "");
+      if (giaViste.has(chiave)) return false;
+      giaViste.add(chiave);
+      return true;
+    });
+    if (!unaPerGiro.length) {
       elenco.innerHTML = "";
       if (nota) nota.textContent = "Nessuna relazione pubblicata per ora.";
       fascia.classList.remove("nascosto");
       return;
     }
-    righe = conRelazione;
+    righe = unaPerGiro;
 
     elenco.innerHTML = righe.slice(0, 4).map(r =>
       "<div class='c-riga'>" +
         "<div class='c-sopra'>" +
-          "<span class='c-cima'>" + esc(r.nome) + "</span>" +
+          "<span class='c-cima'>" + esc(r.nome || r.nome_cima || ("Cima " + (r.cima_id || ""))) + "</span>" +
           "<span class='c-catena'>" + esc(r.gruppo || "") + " &middot; " + (r.quota || "") + " m</span>" +
         "</div>" +
         "<div class='c-sotto'>" +
