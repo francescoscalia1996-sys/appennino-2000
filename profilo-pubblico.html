@@ -712,7 +712,9 @@ document.querySelectorAll(".consulta").forEach(b => {
     try {
       const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
-      const fatti = new Set(fatte.map(c => c.cima_id));
+      /*  le cime fatte: le chiavi si tengono in testo, cosi' il
+          confronto con i numeri delle cime funziona sempre  */
+      const fatti = new Set(fatte.map(c => String(c.cima_id)));
       const tipo = b.dataset.elenco;
       let righe = [], titolo = "";
 
@@ -734,8 +736,14 @@ document.querySelectorAll(".consulta").forEach(b => {
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime restanti senza vincoli";
-        righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+        /*  LE CIME GIA' FATTE SI TOLGONO DALLA LISTA.
+            Il confronto e' per testo: i numeri delle cime possono
+            arrivare come numeri o come stringhe, e un confronto
+            diretto non trovava mai la corrispondenza — per questo
+            la lista mostrava sempre tutte le cime senza vincoli.  */
+        righe = (tutte || [])
+          .filter(c => c.sezione === "normale" && !fatti.has(String(c.id)))
+          .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
       }
       disegnaElenco(titolo, righe);
     } catch (e) {

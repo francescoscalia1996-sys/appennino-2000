@@ -111,6 +111,18 @@
   .nome-via { font-size:1.14rem; font-weight:700; color:var(--verde);
     margin:.1rem 0 .35rem; line-height:1.3; }
 
+  /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
+  .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
+    border-top:1px solid #f0ebe2; }
+  .cime-toccate > b { display:block; font-size:.78rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--tenue); margin-bottom:.45rem; }
+  .cime-toccate ul { list-style:none; padding:0; margin:0; }
+  .cime-toccate li { display:flex; justify-content:space-between; gap:.6rem;
+    padding:.4rem .1rem; border-bottom:1px solid #f4f1ea; font-size:.95rem; }
+  .cime-toccate li:last-child { border-bottom:0; }
+  .cime-toccate li .cat { color:var(--tenue); font-size:.85rem;
+    white-space:nowrap; }
+
   /* ------------------------------------------------ le voci spuntate */
   ul.voci { list-style:none; padding:0; margin:.15rem 0 0; }
   ul.voci li { padding:.5rem .1rem .5rem 1.5rem; position:relative;
@@ -615,6 +627,24 @@ function dividiVecchio(testo) {
       if (r.statistiche && r.statistiche.tipo_percorso)
         h += "<p class='sotto-nome' data-campo='tipo_percorso'>Percorso: " +
              esc(r.statistiche.tipo_percorso) + "</p>";
+
+      /*  ============================================================
+          LE CIME TOCCATE IN QUESTA USCITA.
+          Si leggono dalla riga della relazione e si mostrano come
+          elenco: la relazione e' una sola, e vale per tutte.
+          ============================================================ */
+      const toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
+      if (toccate.length) {
+        h += "<div class='cime-toccate'><b>Cime toccate in questa uscita</b><ul>" +
+          toccate.map(id => {
+            const c = CIME[id] || null;
+            const nome = c ? c.n : ("Cima " + id);
+            const cat = c ? c.g : "";
+            return "<li><span>" + esc(nome) + "</span>" +
+                   (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
+          }).join("") + "</ul></div>";
+      }
+
       h += "</section>";
     }
 
@@ -1547,7 +1577,6 @@ async function segnalaCommento(id) {
   }
 }());
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -2553,18 +2553,29 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   if (error) throw error;
 
   /*  ============================================================
-      LE CIME TOCCATE: ognuna riceve la stessa relazione, con la
-      sua riga nel diario e il suo contatore.  La principale e'
-      gia' salvata sopra, quindi si salta.
+      LE CIME TOCCATE: ognuna ha la sua riga nel diario e il suo
+      contatore — ma la RELAZIONE resta una sola, sulla principale.
+      Cosi' nelle "condizioni attuali" compare una relazione sola,
+      e le altre cime la mostrano senza duplicarla.
+      La riga principale e' gia' salvata sopra: qui si salvano le
+      altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
   for (const altra of CIME_TOCCATE) {
     if (Number(altra) === Number(cimaId)) continue;
-    const copia = Object.assign({}, riga, {
+    const rigaAltra = {
+      user_id: riga.user_id,
       cima_id: altra,
-      cime_collegate: null      /* il legame resta sulla principale */
-    });
+      fatta: true,
+      fatta_il: riga.fatta_il,
+      invernale: !!riga.invernale,
+      trail: !!riga.trail,
+      cime_collegate: null,     /* il legame resta sulla principale */
+      /*  il legame con la cima che porta la relazione: si usa per
+          farla leggere anche da qui  */
+      relazione_di: Number(cimaId)
+    };
     const { error: e2 } = await DB.from("spunte")
-      .upsert(copia, { onConflict: "user_id,cima_id" });
+      .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
     if (e2) throw e2;
   }
   const prima = spunte.get(cimaId) || {};
