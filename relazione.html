@@ -112,7 +112,12 @@
     margin:.1rem 0 .35rem; line-height:1.3; }
 
   /*  LE CIME TOCCATE: l'elenco, con la catena accanto al nome  */
-  .cime-testa { display:flex; align-items:center; gap:.5rem; }
+  .cime-titolo { margin:.9rem 0 .35rem; }
+  .cime-elenco { list-style:none; padding:0; margin:0; }
+  .cime-elenco li { display:flex; justify-content:space-between; gap:.6rem;
+    padding:.4rem .1rem; border-bottom:1px solid #f4f1ea; font-size:.95rem; }
+  .cime-elenco li:last-child { border-bottom:0; }
+  .cime-elenco li .cat { color:var(--tenue); font-size:.85rem; white-space:nowrap; }
   .cime-toccate { margin:.8rem 0 0; padding-top:.7rem;
     border-top:1px solid #f0ebe2; }
   .cime-toccate > b { display:block; font-size:.78rem; letter-spacing:.1em;
@@ -641,43 +646,29 @@ function dividiVecchio(testo) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate : [];
-      if (!toccate.length && r.user_id && r.fatta_il) {
-        try {
-          const { data: gemelle } = await DB.from("spunte")
-            .select("cime_collegate, cima_id")
-            .eq("user_id", r.user_id)
-            .eq("fatta_il", r.fatta_il)
-            .not("cime_collegate", "is", null);
-          (gemelle || []).forEach(g => {
-            const e = Array.isArray(g.cime_collegate) ? g.cime_collegate : [];
-            if (e.length > toccate.length) toccate = e;
-          });
-          /*  e la cima di questa pagina fa parte del giro: se
-              l'elenco non la nomina, la si aggiunge  */
-          if (toccate.length && !toccate.map(Number).includes(Number(r.cima_id))) {
-            toccate = [Number(r.cima_id), ...toccate];
-          }
-        } catch (e) { /* resta quello che c'e' */ }
+      /*  LE CIME DEL GIRO arrivano con la relazione (r.cime_collegate):
+          la tabella "spunte" si legge solo dal proprietario, e da li'
+          la richiesta torna errore, lasciando la lista vuota.
+          Le cime vietate non si escludono.  */
+      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
+      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
+        toccate = [Number(r.cima_id), ...toccate];
       }
+
       /*  ============================================================
           LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
       if (toccate.length > 1) {
-        h += "<div class='cime-toccate'>" +
-               "<div class='cime-testa'>" +
-                 "<b>Cime toccate in questo giro:</b>" +
-               "</div>" +
-               "<ul>" + toccate.map(id => {
-                  const c = CIME[id] || null;
-                  const nome = c ? c.n : ("Cima " + id);
-                  const cat = c ? c.g : "";
-                  return "<li><span>" + esc(nome) + "</span>" +
-                         (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
-                }).join("") + "</ul>" +
-               "</div>";
+        h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
+             "<ul class='cime-elenco'>" + toccate.map(id => {
+                const c = CIME[id] || null;
+                const nome = c ? c.n : ("Cima " + id);
+                const cat = c ? c.g : "";
+                return "<li><span>" + esc(nome) + "</span>" +
+                       (cat ? "<span class='cat'>" + esc(cat) + "</span>" : "") + "</li>";
+              }).join("") + "</ul>";
       }
 
       h += "</section>";
@@ -1722,6 +1713,9 @@ async function segnalaCommento(id) {
 
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+LkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
 pale.  Questa
