@@ -1266,14 +1266,24 @@ async function caricaCommenti(r, sessione) {
         suo corpo e, sotto, i suoi commenti.  */
     let h = "";
     const lista = (Array.isArray(data) ? data : [data]).filter(Boolean);
-    for (const r of lista) {
-      h += "<div class='rel-singola' data-autore='" + esc(String(r.user_id || "")) + "'>";
+
+    /*  SI MOSTRANO SOLO LE RELAZIONI SCRITTE.
+        Una riga di spunta con i soli dati del diario non e' una
+        relazione: non si disegna, e non porta i suoi commenti.  */
+    const scritte = lista.filter(r =>
+      (r.relazione || "").trim() || (r.condizioni || "").trim() ||
+      (r.nome_via || r.via_ritorno || "").trim() ||
+      r.tecniche || r.tecnica || r.materiale || r.statistiche);
+
+    for (const r of scritte) {
+      const chi = esc(String(r.user_id || ""));
+      h += "<div class='rel-singola' data-autore='" + chi + "'>";
       h += await disegnaRelazione(r);
-      h += "<section class='blocco' id='blocco-commenti-" + esc(String(r.user_id || "")) + "'>" +
+      h += "<section class='blocco' id='blocco-commenti-" + chi + "'>" +
            "<h2>Commenti</h2>" +
-           "<div class='commenti-elenco' data-autore='" + esc(String(r.user_id || "")) + "'>" +
+           "<div class='commenti-elenco' data-autore='" + chi + "'>" +
            "<p class='caricando-commenti'>Carico i commenti&#8230;</p></div>" +
-           "<div class='commenti-scrivi' data-autore='" + esc(String(r.user_id || "")) + "'></div>" +
+           "<div class='commenti-scrivi' data-autore='" + chi + "'></div>" +
            "</section>";
       h += "</div>";
     }
