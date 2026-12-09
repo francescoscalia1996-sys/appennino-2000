@@ -188,8 +188,11 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome e cognome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome Cognome">
+  <label for="nome">Nome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
+
+  <label for="cognome">Cognome (obbligatorio)</label>
+  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
@@ -440,6 +443,7 @@ async function carica() {
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
     $("nome").value = data.nome || "";
+    $("cognome").value = data.cognome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
@@ -452,6 +456,7 @@ async function carica() {
     disegnaSocial();
   } else {
     $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
+    $("cognome").value = "";
     /* primo accesso: propongo un soprannome ricavato dal nome */
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
@@ -464,7 +469,8 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  const cognome = $("cognome").value.trim();
+  if (!nome || !cognome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
   $("salva").disabled = true;
 
   avviso("Salvo...");
@@ -479,6 +485,7 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
+    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
@@ -544,5 +551,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./privacy.html">Privacy</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
