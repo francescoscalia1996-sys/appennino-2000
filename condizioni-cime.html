@@ -170,7 +170,10 @@ async function carica() {
     /* si raggruppa per giorno: cosi' si vede subito cos'e' di oggi e cosa e' vecchio */
     const perGiorno = new Map();
     righe.forEach(r => {
-      const g = giornoTitolo(r.scritto_il);
+      /*  LA DATA DI RIFERIMENTO: la funzione manda "condizioni_il";
+          se manca si ripiega sulla data dell'uscita.  Prima si leggeva
+          "scritto_il", che non esiste, e ogni riga finiva in "SENZA DATA".  */
+      const g = giornoTitolo(r.condizioni_il || r.fatta_il);
       if (!perGiorno.has(g)) perGiorno.set(g, []);
       perGiorno.get(g).push(r);
     });
@@ -188,7 +191,7 @@ async function carica() {
             "<span class='nota-dove'>" + esc(r.gruppo || "") + " &middot; " + (r.quota || "") + " m</span>" +
           "</div>" +
           "<div class='nota-sotto'>" +
-            "<span class='nota-chi'>" + esc(chi) + " &middot; " + esc(quando(r.scritto_il)) + "</span>" +
+            "<span class='nota-chi'>" + esc(chi) + " &middot; " + esc(quando(r.condizioni_il || r.fatta_il)) + "</span>" +
             (r.fatta_il ? "<span class='nota-uscita'>uscita del " +
               new Date(r.fatta_il).toLocaleDateString("it-IT", { day:"numeric", month:"long", year:"numeric" }) +
               "</span>" : "") +
