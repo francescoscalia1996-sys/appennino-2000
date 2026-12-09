@@ -575,36 +575,7 @@ function dividiVecchio(testo) {
   return { racconto: unico(racconto), tecnica: unico(tecnica), numeri: unico(numeri), note: unico(note) };
 }
 
-(async function () {
-  if (!CIMA) {
-    nascondiAttesa();
-    foglio.innerHTML = "<p class='vuoto'>Nessuna cima indicata nell&#8217;indirizzo.</p>";
-    foglio.classList.remove("nascosto");
-    return;
-  }
-  try {
-    const { data: sess } = await DB.auth.getSession();
-    if (!sess || !sess.session) {
-      nascondiAttesa();
-      foglio.innerHTML = "<p class='vuoto'>Per leggere le relazioni devi essere collegato.</p>" +
-        "<p><a href='./index.html'>Torna alla Home ed entra</a></p>";
-      foglio.classList.remove("nascosto");
-      return;
-    }
-
-    const { data, error } = await DB.rpc("relazione_cima", { p_cima: CIMA });
-    if (error) throw error;
-    const r = Array.isArray(data) ? data[0] : data;
-    /*  la si tiene da parte: serve ai commenti per ricaricarsi  */
-    window.__RELAZIONE__ = r;
-    nascondiAttesa();
-    if (!r) {
-      foglio.innerHTML = "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione per questa cima: " +
-        "la prima la scrive chi la fa, dal diario.</p>";
-      foglio.classList.remove("nascosto");
-      return;
-    }
-
+function disegnaRelazione(r) {
     let h = "";
 
     /* ------------------------------------------------ testata  */
@@ -789,15 +760,9 @@ function dividiVecchio(testo) {
     if (te.protezione && te.protezione.perche) tec += "<p><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</p>";
     if (te.misto) tec += "<p><b>Tratti di misto:</b> " + esc(te.misto) + "</p>";
     if (te.avvicinamento && te.avvicinamento.pulito)
-      tec += "<p><b>Avvicinamento pulito:</b> " + esc(te.avvicinamento.pulito) +
-             (te.avvicinamento.pulito_quota
-               ? " <span class='quota-avv'>&#8226; fino a " + esc(te.avvicinamento.pulito_quota) + "</span>"
-               : "") + "</p>";
+      tec += "<p><b>Avvicinamento pulito:</b> " + esc(te.avvicinamento.pulito) + "</p>";
     if (te.avvicinamento && te.avvicinamento.neve)
-      tec += "<p><b>Avvicinamento con neve:</b> " + esc(te.avvicinamento.neve) +
-             (te.avvicinamento.neve_quota
-               ? " <span class='quota-avv'>&#8226; fino a " + esc(te.avvicinamento.neve_quota) + "</span>"
-               : "") + "</p>";
+      tec += "<p><b>Avvicinamento con neve:</b> " + esc(te.avvicinamento.neve) + "</p>";
     if (vecchioDiviso && vecchioDiviso.tecnica.length)
       tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
         "<li>" + esc(x) + "</li>").join("") + "</ul>";
@@ -1020,8 +985,13 @@ function schedaCommento(c, ctx) {
 let COMMENTI_RIGHE = [];
 
 async function caricaCommenti(r, sessione) {
-  const elenco = document.getElementById("commenti-elenco");
-  const scrivi = document.getElementById("commenti-scrivi");
+  /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
+      Ogni relazione ha il suo blocco, riconosciuto dall'autore:
+      cosi' la mia relazione sul Priora e quella di un altro hanno
+      elenchi separati, anche sulla stessa cima.  */
+  const chi = (r && r.user_id) ? String(r.user_id) : "";
+  const elenco = document.querySelector(".commenti-elenco[data-autore='" + chi + "']");
+  const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chi + "']");
   if (!elenco) return;
 
   try {
@@ -1057,10 +1027,17 @@ async function caricaCommenti(r, sessione) {
 
     const sonoAutore = !!(r && r.user_id && String(r.user_id) === String(io));
 
-    const { data, error } = await DB.from("commenti")
+    /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA CIMA.
+        Si cercano per cima E per autore della relazione: cosi' la mia
+        relazione sul Priora e quella di un altro, sulla stessa cima,
+        hanno elenchi separati.  */
+    const autoreRel = (r && r.user_id) ? String(r.user_id) : null;
+    let q = DB.from("commenti")
       .select("id, cima_id, user_id, testo, creato_il, modificato_il, risposta_a, segnalato")
       .eq("cima_id", CIMA)
       .order("creato_il", { ascending: true });
+    if (autoreRel) q = q.eq("relazione_autore", autoreRel);
+    const { data, error } = await q;
     if (error) throw error;
 
     const chi = {};
@@ -1147,7 +1124,8 @@ async function caricaCommenti(r, sessione) {
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
         const { error } = await DB.from("commenti").insert({
-          cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre
+          cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
+          relazione_autore: (r && r.user_id) ? String(r.user_id) : null
         });
         if (error) {
           esito.className = "esito errore";
@@ -1166,18 +1144,28 @@ async function caricaCommenti(r, sessione) {
 
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
 function ricaricaCommenti() {
-  var r = window.__RELAZIONE__ || null;
-  caricaCommenti(r, null);
+  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
+      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
+  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
+  tutte.forEach(r => caricaCommenti(r, null));
 }
 
 async function scriviCommento(io) {
-  const campo = document.getElementById("nuovo-commento");
-  const esito = document.getElementById("esito-commento");
+  /*  IL CAMPO DI QUESTA RELAZIONE.  Ogni relazione ha il suo blocco,
+      riconosciuto da data-autore: si cerca quello, senza dipendere da
+      una variabile esterna alla funzione.  */
+  const campo = document.querySelector(".commenti-scrivi textarea");
+  const esito = campo && campo.closest(".commenti-scrivi")
+    ? campo.closest(".commenti-scrivi").querySelector(".esito") : null;
+  /*  a quale relazione appartiene questo campo  */
+  const blocco = campo ? campo.closest(".commenti-scrivi") : null;
+  const autoreRel = blocco ? (blocco.dataset.autore || null) : null;
   const testo = (campo && campo.value || "").trim();
   if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
 
   const { error } = await DB.from("commenti")
-    .insert({ cima_id: CIMA, user_id: io, testo: testo });
+    .insert({ cima_id: CIMA, user_id: io, testo: testo,
+              relazione_autore: autoreRel });
   if (error) {
     esito.className = "esito errore";
     esito.textContent = "Non pubblicato: " + error.message;
@@ -1237,12 +1225,57 @@ async function segnalaCommento(id) {
 
 /*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
         a parte.  Qui si mette solo il loro posto.  */
-    h += "<section class='blocco' id='blocco-commenti'>" +
-         "<h2>Commenti</h2>" +
-         "<div id='commenti-elenco'><p class='caricando-commenti'>" +
-         "Carico i commenti&#8230;</p></div>" +
-         "<div id='commenti-scrivi'></div>" +
-         "</section>";
+      return h;
+}
+
+(async function () {
+  if (!CIMA) {
+    nascondiAttesa();
+    foglio.innerHTML = "<p class='vuoto'>Nessuna cima indicata nell&#8217;indirizzo.</p>";
+    foglio.classList.remove("nascosto");
+    return;
+  }
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    if (!sess || !sess.session) {
+      nascondiAttesa();
+      foglio.innerHTML = "<p class='vuoto'>Per leggere le relazioni devi essere collegato.</p>" +
+        "<p><a href='./index.html'>Torna alla Home ed entra</a></p>";
+      foglio.classList.remove("nascosto");
+      return;
+    }
+
+    const { data, error } = await DB.rpc("relazione_cima", { p_cima: CIMA });
+    if (error) throw error;
+    const r = Array.isArray(data) ? data[0] : data;
+    /*  LE RELAZIONI DELLA PAGINA: serve sapere, per ogni blocco di
+        commenti, a quale relazione appartiene.  Si tiene l'elenco.  */
+    window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean);
+    window.__RELAZIONE__ = r;   /* la prima, per compatibilita'  */
+    nascondiAttesa();
+    if (!r) {
+      foglio.innerHTML = "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione per questa cima: " +
+        "la prima la scrive chi la fa, dal diario.</p>";
+      foglio.classList.remove("nascosto");
+      return;
+    }
+
+    /*  TUTTE LE RELAZIONI DELLA CIMA, dalla piu' recente.
+        La funzione le restituisce gia' ordinate per data.  Ognuna ha il
+        suo corpo e, sotto, i suoi commenti.  */
+    let h = "";
+    const lista = (Array.isArray(data) ? data : [data]).filter(Boolean);
+    for (const r of lista) {
+      h += "<div class='rel-singola' data-autore='" + esc(String(r.user_id || "")) + "'>";
+      h += disegnaRelazione(r);
+      h += "<section class='blocco' id='blocco-commenti-" + esc(String(r.user_id || "")) + "'>" +
+           "<h2>Commenti</h2>" +
+           "<div class='commenti-elenco' data-autore='" + esc(String(r.user_id || "")) + "'>" +
+           "<p class='caricando-commenti'>Carico i commenti&#8230;</p></div>" +
+           "<div class='commenti-scrivi' data-autore='" + esc(String(r.user_id || "")) + "'></div>" +
+           "</section>";
+      h += "</div>";
+    }
 
     foglio.innerHTML = h;
     foglio.classList.remove("nascosto");
