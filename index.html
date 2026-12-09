@@ -3630,6 +3630,7 @@ $("lista").addEventListener("click", e => {
       sale sulla neve.  */
   if (d.classList.contains("apri-scialp")) {
     e.preventDefault();
+    e.stopPropagation();
     const id = Number(d.dataset.id);
     const adesso = spunte.get(id) || {};
     const acceso = !adesso.scialpinismo;
