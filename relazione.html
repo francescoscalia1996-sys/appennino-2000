@@ -1403,7 +1403,12 @@ async function caricaCommenti(r, sessione) {
         btnMod.classList.remove("nascosto");
         btnMod.onclick = () => apriModifica();
       } else {
+        /*  SULLE RELAZIONI DEGLI ALTRI la matita non c'e':
+            si nasconde e il clic viene tolto, cosi' non resta
+            attaccato a una funzione che non deve rispondere.  */
         btnMod.classList.add("nascosto");
+        btnMod.onclick = null;
+        btnMod.setAttribute("aria-hidden", "true");
       }
     }
 
