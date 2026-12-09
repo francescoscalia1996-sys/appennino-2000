@@ -108,6 +108,7 @@ I commenti sono dedicati SOLO a maggiori dettagli o chiarimenti: quelli non atti
   <button type="button" id="s-mie">Le mie relazioni</button>
 </div>
 
+<p class="stato" id="esito-feed"></p>
 <div id="elenco"><p class="caricando">Carico le relazioni&#8230;</p></div>
 
 <div class="piede-pagina">
@@ -367,6 +368,75 @@ async function soprannomeMio(io) {
 /*  ================================================================
     IL CARICAMENTO
     ================================================================ */
+
+/*  ================================================================
+    IMPORTARE UNA RELAZIONE DA UN FILE EXCEL.
+    Il foglio ha due colonne, "Campo" e "Valore", e contiene anche
+    "Id cima": da li' si sa su quale cima creare il racconto.
+    Si scrive nella tabella "relazioni", non nella spunta: cosi' il
+    racconto resta anche se la spunta viene tolta e rimessa.
+    ================================================================ */
+async function importaFeed(file) {
+  const esito = document.getElementById("esito-feed");
+  const dire = (t, errore) => {
+    if (!esito) { alert(t); return; }
+    esito.textContent = t;
+    esito.className = errore ? "stato errore" : "stato";
+  };
+  try {
+    if (typeof XLSX === "undefined") { dire("La libreria dei file Excel non e' caricata.", true); return; }
+    const buf = await file.arrayBuffer();
+    const libro = XLSX.read(buf, { type: "array" });
+    const foglio = libro.Sheets[libro.SheetNames[0]];
+    const righe = XLSX.utils.sheet_to_json(foglio, { header: 1, blankrows: false });
+
+    const d = {};
+    righe.forEach(r => {
+      if (!r || r.length < 2) return;
+      const campo = String(r[0] || "").trim().toLowerCase();
+      if (!campo || campo === "campo") return;
+      d[campo] = r[1] == null ? "" : String(r[1]).trim();
+    });
+
+    const cimaId = parseInt(d["id cima"] || d["cima_id"] || "", 10);
+    if (!cimaId) { dire("Nel file manca l'identificativo della cima: non so dove mettere la relazione.", true); return; }
+
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) { dire("Per importare devi essere collegato.", true); return; }
+
+    const riga = {
+      autore: io,
+      cima_id: cimaId,
+      fatta_il: d["data uscita"] || null,
+      relazione: d["racconto"] || null,
+      nome_via: d["via"] || null,
+      note_condizioni: d["note condizioni"] || null,
+      gpx: d["traccia gpx"] || null,
+      invernale: (d["invernale"] || "").toLowerCase().startsWith("s"),
+      trail: (d["trail"] || "").toLowerCase().startsWith("s"),
+      scritto_il: new Date().toISOString()
+    };
+    /*  la cima toccata: dal file, se c'e'  */
+    const figlia = parseInt(d["cime toccate"] || "", 10);
+
+    const { error } = await DB.from("relazioni").insert(riga);
+    if (error) { dire("Non salvato: " + error.message, true); return; }
+
+    /*  e la spunta: la cima risulta fra quelle fatte  */
+    try {
+      await DB.from("spunte").upsert(
+        { user_id: io, cima_id: cimaId, fatta: true, fatta_il: riga.fatta_il || null },
+        { onConflict: "user_id,cima_id" });
+    } catch (e) { /* la relazione c'e' comunque */ }
+
+    dire("Relazione importata. La trovi nell'elenco.");
+    setTimeout(() => carica(), 800);
+  } catch (e) {
+    dire("Non riesco a leggere il file: " + (e.message || e), true);
+  }
+}
+
 async function carica() {
   elenco.innerHTML = "<p class='caricando'>Carico le relazioni&#8230;</p>";
 
@@ -423,6 +493,19 @@ function scegli(q) {
 bTutti.onclick = () => scegli("tutti");
 bAmici.onclick = () => scegli("amici");
 bMie.onclick = () => scegli("mie");
+
+
+/*  IL PULSANTE Importa .xlsx e il campo file  */
+(function collegaImporta() {
+  const b = document.getElementById("btn-importa-feed");
+  const inp = document.getElementById("file-feed");
+  if (!b || !inp) return;
+  b.onclick = () => inp.click();
+  inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) importaFeed(inp.files[0]);
+    inp.value = "";
+  });
+})();
 
 carica();
 </script>
