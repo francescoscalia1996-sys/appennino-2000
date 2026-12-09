@@ -575,7 +575,7 @@ function dividiVecchio(testo) {
   return { racconto: unico(racconto), tecnica: unico(tecnica), numeri: unico(numeri), note: unico(note) };
 }
 
-function disegnaRelazione(r) {
+async function disegnaRelazione(r) {
     let h = "";
 
     /* ------------------------------------------------ testata  */
@@ -1267,7 +1267,7 @@ async function segnalaCommento(id) {
     const lista = (Array.isArray(data) ? data : [data]).filter(Boolean);
     for (const r of lista) {
       h += "<div class='rel-singola' data-autore='" + esc(String(r.user_id || "")) + "'>";
-      h += disegnaRelazione(r);
+      h += await disegnaRelazione(r);
       h += "<section class='blocco' id='blocco-commenti-" + esc(String(r.user_id || "")) + "'>" +
            "<h2>Commenti</h2>" +
            "<div class='commenti-elenco' data-autore='" + esc(String(r.user_id || "")) + "'>" +
