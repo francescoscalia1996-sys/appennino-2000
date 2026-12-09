@@ -47,6 +47,18 @@
     letter-spacing:0; text-transform:none; }
   .elenco li { display:flex; justify-content:space-between; gap:.8rem;
                padding:.45rem .2rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
+  /* le cime con un vincolo si riconoscono dal colore del nome:
+     rosso = alpinistiche, marrone scuro = riserva integrale o vietate */
+  .elenco li.alp  { background:#fbecea; border-bottom-color:#eccfcb; }
+  .elenco li.viet { background:#f6efe6; border-bottom-color:#e3d5c2; }
+  .elenco li.alp  > span { color:#b3261e; font-weight:600; }
+  .elenco li.viet > span { color:#5c3d22; font-weight:600; }
+  /* la catena e' comprimibile: si clicca sul titolo e l'elenco si chiude */
+  .elenco .catena h4 { cursor:pointer; user-select:none; }
+  .elenco .catena h4 .freccia { display:inline-block; transition:transform .15s ease;
+    margin-right:.35rem; color:#8a8578; font-weight:400; }
+  .elenco .catena.chiusa h4 .freccia { transform:rotate(-90deg); }
+  .elenco .catena.chiusa ul { display:none; }
   .elenco .q { color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .barra-testo { font-size:.85rem; color:#666; }
   .social { display:flex; gap:.55rem; flex-wrap:wrap; }
@@ -116,7 +128,7 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
+  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
 </div>
 
@@ -154,9 +166,9 @@
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
-  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
+  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte senza vincoli</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti senza vincoli</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
   <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
     <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
@@ -476,6 +488,11 @@ function mostraNonPubblico(motivo) {
     avviso.textContent = motivo || "Questo profilo non esiste oppure non e' stato reso pubblico.";
     avviso.className = "avviso errore";
   }
+  /* se il profilo non e' visibile, i contatori non hanno senso: la sezione
+     delle cime resta chiusa invece di mostrare numeri che non appartengono
+     a un profilo pubblico */
+  const sezione = document.getElementById("sezione-cime");
+  if (sezione) sezione.classList.add("nascosto");
 }
 
 /* toglie la schermata di attesa: la usa anche il caso "profilo non disponibile" */
@@ -506,17 +523,72 @@ function disegnaSocial(elenco) {
 }
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
+/* chi sta guardando questa pagina, e con quale account:
+   servono sia per decidere se il profilo si vede, sia per dire alla funzione
+   dei conteggi chi la sta chiamando */
+let MIO_ID = null;      /* l'identificativo dell'utente collegato */
+let SONO_IO = false;    /* true quando la pagina e' il mio profilo */
+
 async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: righe, error: eProf } = await DB.from("profili")
+
+    /* chi sta guardando? Se l'indirizzo porta il MIO soprannome, il mio profilo
+       lo vedo sempre, pubblico o no: la riga privata resta leggibile a me solo
+       perche' la policy "vedo e modifico il mio" me la concede */
+    try {
+      const { data: sess } = await DB.auth.getSession();
+      if (sess && sess.session) {
+        MIO_ID = sess.session.user.id;
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", MIO_ID).maybeSingle();
+        const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
+        SONO_IO = !!mioSop && mioSop === SOPRANNOME;
+      }
+    } catch (e) { SONO_IO = false; }
+    const sonoIo = SONO_IO;
+
+    /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
+    let lettura = DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
-      .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
+      .ilike("soprannome", SOPRANNOME);
+    if (!sonoIo) lettura = lettura.eq("pubblico", true);
+    const { data: righe, error: eProf } = await lettura.limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
     if (!data) {
+      /* prima di dire che non esiste, si chiede al database se il soprannome
+         e' registrato: cosi' "non esiste" e "non e' pubblico" non sono piu'
+         la stessa frase */
+      let esiste = false;
+      try {
+        const { data: si } = await DB.rpc("soprannome_esiste", { soprannome_utente: SOPRANNOME });
+        esiste = si === true;
+      } catch (e) { esiste = false; }
       $finitoCarica();
-      mostraNonPubblico("Stavo cercando il soprannome \"" + SOPRANNOME + "\" tra i profili pubblici e non l'ho trovato.");
+      if (sonoIo) {
+        /* il mio profilo, anche se privato: vedo il mio nome. Non passo da
+           mostraNonPubblico(), che chiuderebbe la sezione delle mie cime */
+        document.getElementById("nome").textContent = "Il tuo profilo";
+        document.getElementById("testata").classList.remove("nascosto");
+        /* il pulsante per andare a modificare il profilo: da qui Roberta puo'
+           rendere il profilo pubblico, o lasciarlo com'e' */
+        const bt = document.getElementById("btn-indietro");
+        if (bt) bt.classList.remove("nascosto");
+        const avv = document.getElementById("avviso-cime");
+        if (avv) {
+          avv.innerHTML = 'Il tuo profilo non e\' pubblico: gli altri non lo vedono. ' +
+                          'Puoi renderlo visibile da <a href="./modifica-profilo.html">' +
+                          'modifica profilo</a>.';
+          avv.className = "avviso";
+        }
+      } else if (esiste) {
+        document.getElementById("nome").textContent = "Profilo non pubblico";
+        mostraNonPubblico("Il profilo di @" + SOPRANNOME + " esiste, ma non e' pubblico. " +
+                          "Chi lo possiede puo' renderlo visibile dalla pagina di modifica profilo.");
+      } else {
+        mostraNonPubblico("Non esiste nessun profilo con il soprannome \"" + SOPRANNOME + "\".");
+      }
       return;
     }
 
@@ -535,6 +607,14 @@ async function caricaProfilo() {
       document.getElementById("presentazione").classList.remove("nascosto");
     }
     disegnaSocial(data.social);
+
+    /* il profilo si e' letto: se e' il MIO, il pulsante per modificarlo
+       compare qui, dove SONO_IO e' ormai certo — sia che il profilo sia
+       pubblico, sia che sia privato */
+    if (sonoIo) {
+      const bt = document.getElementById("btn-indietro");
+      if (bt) bt.classList.remove("nascosto");
+    }
 
     /* i dati sono pronti: adesso si mostra la testata */
     document.getElementById("attesa").classList.add("nascosto");
@@ -569,7 +649,11 @@ caricaProfilo();
     };
   }
 
-  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+  /* Qui si guarda SOLO il referrer: SONO_IO non e' ancora calcolato, perche'
+     la sessione arriva dal database piu' tardi. Se si arriva dalla mia pagina
+     di modifica il pulsante si mostra subito; negli altri casi lo decide
+     caricaProfilo(), che sa chi sta guardando. */
+  if (!dalMioProfilo) return;
 
   b.classList.remove("nascosto");
   b.onclick = function (e) {
@@ -587,20 +671,32 @@ async function caricaConteggi() {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
+    /* il secondo parametro dice alla funzione chi la sta chiamando:
+       cosi' il proprietario vede i propri conteggi anche con profilo privato,
+       mentre per gli altri resta in vigore il filtro sul profilo pubblico */
+    const { data, error } = await DB.rpc("conteggi_cime", {
+      soprannome_utente: SOPRANNOME,
+      chiamante: SONO_IO ? MIO_ID : null
+    });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("la funzione non ha restituito nessun dato");
 
-    /*  LE DUE CASELLE DELLE CIME SENZA VINCOLI.
-        Le cime senza vincoli sono quelle ne' alpinistiche ne' in
-        riserva integrale: sul sito sono 232 (264 totali meno 27 e 5).
-        Prima si partiva da "r.totali" e si sottraevano le MIE spunte
-        nelle categorie (1 e 6), per questo usciva 47 invece di 22.  */
-    const N_SENZA_VINCOLI = 232;
-    const fatteSenzaVincoli = (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0);
-    metti("n-fatte",    fatteSenzaVincoli);
+    /*  "Cime fatte senza vincoli": dalle fatte si tolgono quelle con un
+        vincolo, cioe' le alpinistiche e le riserve integrali.
+        217 - 1 - 6 = 210  */
+    metti("n-fatte",    (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0));
     metti("n-totali",   r.totali);
+    /*  "Restanti senza vincoli": dalle 232 (le cime senza vincoli) si
+        tolgono le fatte che stanno dentro le 232, cioe' le normali.
+        Le alpinistiche e le vietate sono fuori da questo insieme.  */
+    const fatteSenzaVincoli = (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0);
+    /*  LE CIME SENZA VINCOLI SONO 232: le 264 totali meno le 27 in
+        riserva integrale e le 5 alpinistiche.  Prima si partiva da
+        "r.totali" e si sottraevano le MIE spunte nelle categorie
+        (1 e 6), per questo usciva 47 invece di 22.
+        232 - 210 = 22  */
+    const N_SENZA_VINCOLI = 264 - 27 - 5;
     metti("n-mancanti", N_SENZA_VINCOLI - fatteSenzaVincoli);
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
@@ -672,10 +768,18 @@ function disegnaElenco(titolo, righe) {
   let html = "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
-    html += "<div class=\"catena\">" +
-              "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
+    /* l'intestazione della catena e' cliccabile: chiude e riapre il gruppo */
+    html += "<div class='catena'>" +
+              "<h4 role='button' tabindex='0'><span class='freccia'>&#9662;</span>" +
+              esc(cat) + " <span class='conta'>" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
-      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+      /* le cime con un vincolo si colorano: rosso le alpinistiche,
+         marrone scuro quelle in riserva integrale o vietate */
+      const cls = c.sezione === "alpinistiche" ? "alp"
+                : (c.sezione === "vietate" ? "viet" : "");
+      html += "<li" + (cls ? " class='" + cls + "'" : "") + ">" +
+              "<span>" + esc(c.nome) + "</span>" +
+              "<span class='q'>" + c.quota + " m</span></li>";
     });
     html += "</ul></div>";
   });
@@ -683,6 +787,16 @@ function disegnaElenco(titolo, righe) {
   box.innerHTML = html;
   box.classList.remove("nascosto");
   box.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  /* le catene si comprimono: clic (o Invio) sull'intestazione */
+  box.querySelectorAll(".catena h4").forEach(h => {
+    const chiudi = () => {
+      const g = h.parentElement;
+      if (g) g.classList.toggle("chiusa");
+    };
+    h.onclick = chiudi;
+    h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chiudi(); } };
+  });
 }
 
 document.querySelectorAll(".consulta").forEach(b => {
@@ -698,8 +812,11 @@ document.querySelectorAll(".consulta").forEach(b => {
       let righe = [], titolo = "";
 
       if (tipo === "fatte") {
-        titolo = "Cime fatte";
-        righe = fatte.slice();   /* la catena arriva da cime_di */
+        /*  TUTTE le cime fatte, comprese quelle con un vincolo:
+            cime_di non filtra per sezione, quindi l'elenco e' completo.
+            Le alpinistiche e le vietate si riconoscono dal colore.  */
+        titolo = "Cime fatte (comprese alpinistiche e riserve integrali)";
+        righe = fatte.slice();   /* la catena e la sezione arrivano da cime_di */
       } else if (tipo === "alp") {
         titolo = "Cime alpinistiche fatte";
         righe = fatte.filter(c => c.sezione === "alpinistiche");
@@ -710,13 +827,15 @@ document.querySelectorAll(".consulta").forEach(b => {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
-        /* le restanti: servono tutte le cime, non solo quelle fatte */
+        /*  LE RESTANTI: tutte le cime non ancora spuntate, 47 in tutto,
+            comprese le alpinistiche e le riserve integrali.  Si colorano
+            come nell'elenco delle fatte, cosi' le due liste si leggono
+            allo stesso modo.  */
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime che restano da fare";
-        righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+        righe = (tutte || []).filter(c => !fatti.has(c.id));
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
@@ -734,7 +853,6 @@ if (document.readyState !== "loading") caricaConteggi();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
-    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
