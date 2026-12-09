@@ -1229,6 +1229,20 @@ async function caricaCommenti(r, sessione) {
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
 
 (async function () {
+  /*  IL MIO SOPRANNOME: si legge per primo, perche' serve sia a
+      scegliere la mia relazione sia a decidere se mostrare la matita.
+      Prima stava piu' in basso e veniva usata prima di esistere.  */
+  let mioSop = "";
+  try {
+    const { data: s0 } = await DB.auth.getSession();
+    const io0 = s0 && s0.session ? s0.session.user.id : null;
+    if (io0) {
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", io0).maybeSingle();
+      mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
+    }
+  } catch (e) { mioSop = ""; }
+
   if (!CIMA) {
     nascondiAttesa();
     foglio.innerHTML = "<p class='vuoto'>Nessuna cima indicata nell&#8217;indirizzo.</p>";
@@ -1337,17 +1351,11 @@ async function caricaCommenti(r, sessione) {
     const btnMod = document.getElementById("btn-modifica");
     const io = sess.session.user.id;
 
+
+
     /*  IL COLLEGAMENTO ALLE SEGNALAZIONI: solo per chi cura l'app  */
     const btnSeg = document.getElementById("btn-segnalazioni");
     if (btnSeg && String(io) === AMMINISTRATORE) btnSeg.classList.remove("nascosto");
-
-    /*  IL MIO SOPRANNOME  */
-    let mioSop = null;
-    try {
-      const { data: mio } = await DB.from("profili")
-        .select("soprannome").eq("id", io).maybeSingle();
-      mioSop = ((mio && mio.soprannome) || "").trim().toLowerCase();
-    } catch (e) { mioSop = null; }
 
     /*  DI CHI E' QUESTA RELAZIONE.
         Si chiede al database chi ha scritto la relazione di questa
