@@ -1099,7 +1099,7 @@ setTimeout(function () {
       <div class="stat-card">
         <div class="stat-num" id="s-inv">0</div>
         <div class="stat-lab">In invernale</div>
-        <div class="stat-sub" id="s-inv-sub">su 264 totali</div>
+        <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-trail">0</div>
@@ -1276,10 +1276,12 @@ setTimeout(function () {
       <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
       <div id="d-avv-pulito-box" class="nascosto">
         <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
+        <input type="text" id="d-avv-pulito-quota" placeholder="Fino a che altezza?">
       </div>
       <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
       <div id="d-avv-neve-box" class="nascosto">
         <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
+        <input type="text" id="d-avv-neve-quota" placeholder="Fino a che altezza?">
       </div>
       <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
             non in fondo al gruppo  -->
@@ -1505,10 +1507,6 @@ setTimeout(function () {
     <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
     <div id="d-acqua-box" class="nascosto">
       <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
-    </div>
-    <label><input type="checkbox" value="rifugi o bivacchi" id="d-rifugi"> &#127978;&#65039; Rifugi o bivacchi</label>
-    <div id="d-rifugi-box" class="nascosto">
-      <input type="text" id="d-rifugi-testo" placeholder="Quale rifugio o bivacco? Era aperto?">
     </div>
   </div>
 
@@ -2494,8 +2492,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     chiuso_perche: testo_uno("d-chiuso-testo"),
     valanghe: testo_uno("d-valanghe-testo"),
     cornicioni: testo_uno("d-cornicioni-testo"),
-    acqua: testo_uno("d-acqua-testo"),
-    rifugi: testo_uno("d-rifugi-testo")
+    acqua: testo_uno("d-acqua-testo")
   };
 
   /* i tratti tecnici, con i loro dettagli */
@@ -2508,7 +2505,8 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     canale: testo_uno("d-canale"),
     protezione: { modo: testo_uno("d-proteg-testo"), perche: testo_uno("d-nonproteg-testo") },
     misto: testo_uno("d-misto-testo"),
-    avvicinamento: { pulito: testo_uno("d-avv-pulito-testo"), neve: testo_uno("d-avv-neve-testo") }
+    avvicinamento: { pulito: testo_uno("d-avv-pulito-testo"), neve: testo_uno("d-avv-neve-testo"),
+                     pulito_quota: testo_uno("d-avv-pulito-quota"), neve_quota: testo_uno("d-avv-neve-quota") }
   };
 
   /* il materiale: le quattro famiglie con le voci spuntate */
@@ -2948,7 +2946,6 @@ function apriDiario(cimaId) {
       ================================================================ */
   const boxDaCasella = [
     ["d-acqua",           "d-acqua-box"],
-    ["d-rifugi",          "d-rifugi-box"],
     ["d-valanghe",        "d-valanghe-box"],
     ["d-cornicioni",      "d-cornicioni-box"],
     ["d-chiuso",          "d-chiuso-box"],
@@ -3037,6 +3034,9 @@ function apriDiario(cimaId) {
   mettiTesto("d-valanghe-testo", cs.valanghe);
   mettiTesto("d-cornicioni-testo", cs.cornicioni);
   mettiTesto("d-acqua-testo", cs.acqua);
+  const avvSalv = (esistente && esistente.tecnica && esistente.tecnica.avvicinamento) || {};
+  mettiTesto("d-avv-pulito-quota", avvSalv.pulito_quota);
+  mettiTesto("d-avv-neve-quota",   avvSalv.neve_quota);
   mettiTesto("d-rifugi-testo", cs.rifugi);
 
 $("dialog-diario").showModal();
@@ -3051,7 +3051,6 @@ $("dialog-diario").showModal();
 (function boxDelleOpzioni() {
   const coppie = [
     ["d-acqua",          "d-acqua-box"],
-    ["d-rifugi",         "d-rifugi-box"],
     ["d-valanghe",       "d-valanghe-box"],
     ["d-cornicioni",     "d-cornicioni-box"],
     ["d-avv-pulito",     "d-avv-pulito-box"],
@@ -3332,7 +3331,9 @@ function condizioniDalDiario() {
     ["d-valanghe-testo",       "valanghe o frane"],
     ["d-cornicioni-testo",     "cornicioni"],
     ["d-avv-pulito-testo",     "avvicinamento pulito"],
+    ["d-avv-pulito-quota",     "avvicinamento pulito: fino a che altezza"],
     ["d-avv-neve-testo",       "avvicinamento con neve"],
+    ["d-avv-neve-quota",       "avvicinamento con neve: fino a che altezza"],
     ["d-neve-ottimale-testo",  "neve del canale"],
     ["d-misto-testo",          "tratti di misto"],
     ["d-proteg-testo",         "canale proteggibile"],
@@ -3340,8 +3341,7 @@ function condizioniDalDiario() {
     ["d-tiri-testo",           "tiri"],
     ["d-calate-testo",         "calate"],
     ["d-cenge-testo",          "cenge o traversi"],
-    ["d-chiuso-testo",         "sentiero chiuso"],
-    ["d-rifugi-testo",         "rifugi o bivacchi"]
+    ["d-chiuso-testo",         "sentiero chiuso"]
   ];
   dettagli.forEach(function (d) {
     const el = $(d[0]);
@@ -3461,7 +3461,7 @@ function haQualcosaNelDiario() {
   const campo = (id) => { const e = $(id); return e && e.value ? e.value.trim() : ""; };
   const testi = [
     "d-relazione", "d-nome-via", "d-chiuso-testo", "d-valanghe-testo",
-    "d-cornicioni-testo", "d-acqua-testo", "d-rifugi-testo", "d-canale", "d-tiri-testo",
+    "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
     "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
     "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
     "d-avv-neve-testo", "d-parcheggio", "d-km",
@@ -3499,7 +3499,7 @@ $("d-salva").onclick = () => {
   ].some(sel => document.querySelector(sel));
   const testi = [
     "d-relazione", "d-nome-via", "d-chiuso-testo", "d-valanghe-testo",
-    "d-cornicioni-testo", "d-acqua-testo", "d-rifugi-testo", "d-canale", "d-tiri-testo",
+    "d-cornicioni-testo", "d-acqua-testo", "d-canale", "d-tiri-testo",
     "d-calate-testo", "d-cenge-testo", "d-proteg-testo", "d-nonproteg-testo",
     "d-misto-testo", "d-neve-ottimale-testo", "d-avv-pulito-testo",
     "d-avv-neve-testo", "d-parcheggio", "d-km",
@@ -3641,16 +3641,10 @@ function render() {
 
   metti("s-fatte", fatte);
   metti("s-fatte-sub", "su " + TOT);
-  /*  "Restanti senza vincoli": dalle 232 si tolgono SOLO le fatte che
-      stanno dentro le 232, cioe' le normali. Le alpinistiche e le
-      riserve integrali sono fuori da questo insieme e restano contate
-      nelle loro pillole ("x / 5" e "x / 27").
-      232 - 210 = 22  */
-  metti("s-232", N_NORMALE - fatteNormale);
+  metti("s-232", fatteNormale);
   metti("s-232-sub", "su " + N_NORMALE);
   metti("s-mancanti", TOT - fatte);
   metti("s-mancanti-sub", "su " + TOT);
-  metti("s-inv-sub", "su " + TOT);
   metti("s-alp", fatteAlp + " / " + N_ALP);
   metti("s-viet", fatteViet + " / " + N_VIET);
   metti("s-inv", fatteInv);
