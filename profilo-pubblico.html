@@ -840,7 +840,7 @@ document.querySelectorAll(".consulta").forEach(b => {
         /*  TUTTE LE CIME CHE RESTANO, comprese quelle con un vincolo:
             le alpinistiche si leggono in rosso, le riserve integrali in
             marrone, come nell'elenco delle fatte.  */
-        titolo = "Cime che restano da fare";
+        titolo = "Cime che restano da fare (comprese alpinistiche e riserve integrali)";
         righe = (tutte || []).filter(c => !fatti.has(c.id));
       }
       disegnaElenco(titolo, righe);
