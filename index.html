@@ -3031,6 +3031,25 @@ function apriDiario(cimaId) {
   mettiTesto("d-valanghe-testo", cs.valanghe);
   mettiTesto("d-cornicioni-testo", cs.cornicioni);
   mettiTesto("d-acqua-testo", cs.acqua);
+  mettiTesto("d-rifugi-testo", cs.rifugi);
+
+  /*  LE CASELLE DELLE USCITE: invernale, trail e scialpinismo.
+      Prima non venivano rispuntate, e riaprendo il diario da una lista
+      (per esempio quella delle cime invernali) la casella risultava
+      vuota: il valore c'era nel database ma non si vedeva.  */
+  const sp0 = esistente || {};
+  const cInv = $("d-invernale");
+  if (cInv) cInv.checked = !!sp0.invernale;
+  const cTr = $("d-trail");
+  if (cTr) cTr.checked = !!sp0.trail;
+
+  /*  la casella dello scialpinismo: se la colonna non esiste ancora
+      sul database, resta vuota senza far danni  */
+  if (typeof window.mettiScialp === "function") window.mettiScialp(!!sp0.scialpinismo);
+
+  /*  e i blocchi della neve si accendono di conseguenza  */
+  if (typeof aggiornaInverno === "function") aggiornaInverno();
+  if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
 
 $("dialog-diario").showModal();
 }
@@ -3743,10 +3762,15 @@ function render() {
       const trailIcona = sp
         ? `<button type="button" class="nota-cima apri-trail${sp.trail ? " acceso" : ""}" data-id="${c.id}" title="${sp.trail ? "Togli il trail running (la cima resta fra le fatte)" : "Segna anche come fatta in trail running"}">🏃</button>`
         : "";
+      /*  L'ICONA DELLO SCIALPINISMO: come il fiocco e il trail, si mette
+          e si toglie senza toccare la spunta della cima.  */
+      const scialpIcona = sp
+        ? `<button type="button" class="nota-cima apri-scialp${sp.scialpinismo ? " acceso" : ""}" data-id="${c.id}" title="${sp.scialpinismo ? "Togli lo scialpinismo (la cima resta fra le fatte)" : "Segna anche come fatta con gli sci"}">🎿</button>`
+        : "";
       out += `<label class="${cls}">
         <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
         <span class="nome">${esc(c.n)}${dettaglio}</span>
-        <span class="icone-cima">${fiocco}${trailIcona}${data}${mappaCima}</span>
+        <span class="icone-cima">${fiocco}${trailIcona}${scialpIcona}${data}${mappaCima}</span>
         <span class="quota">${c.q} m</span>
       </label>`;
     });
