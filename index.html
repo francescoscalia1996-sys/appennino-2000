@@ -3700,14 +3700,11 @@ function render() {
       if (filtro === "da-fare") return !spunte.has(c.id);
       /*  SCIALPINISMO: le cime fatte con gli sci.
           Si guarda la spunta dell'attrezzatura da scialpinismo nel diario.  */
-      if (filtro === "scialp") {
-        if (!spunte.has(c.id)) return false;
-        const sp = spunte.get(c.id) || {};
-        const mat = sp.materiale || {};
-        const scelte = [].concat(mat.scelte || [], mat.invernale || []);
-        const testo = JSON.stringify(mat).toLowerCase();
-        return testo.indexOf("scialp") !== -1 || testo.indexOf("sci da alpinismo") !== -1;
-      }
+      /*  SCIALPINISMO: si legge la colonna apposita, come per invernale
+          e trail.  Prima si cercava la parola "scialp" nel materiale, e
+          cosi' comparivano tutte le cime che avevano l'attrezzatura
+          invernale.  */
+      if (filtro === "scialp") return spunte.has(c.id) && spunte.get(c.id).scialpinismo;
       if (filtro === "invernali") return spunte.has(c.id) && spunte.get(c.id).invernale;
       if (filtro === "trail") return spunte.has(c.id) && spunte.get(c.id).trail;
       return true;
