@@ -283,6 +283,9 @@
     background:linear-gradient(180deg,#5f9450 0%,#4c7a3f 54%,#3d6333 100%); }
   .barra-modifica .salva:hover { filter:brightness(1.05); }
   .barra-modifica .annulla { color:#4a3524; border:1px solid #c9b79b; background:#faf6f0; }
+  .barra-modifica .elimina { color:#fff; border:1px solid #8e1b1b;
+    background:linear-gradient(180deg,#c0392b 0%,#a32b20 54%,#85221a 100%); }
+  .barra-modifica .elimina:hover { filter:brightness(1.06); }
   .barra-modifica .esito { font-size:.9rem; font-weight:600; }
   .barra-modifica .esito.ok { color:#2f6b3c; }
   .barra-modifica .esito.errore { color:#a33; }
@@ -1311,6 +1314,42 @@ function esportaExcel(rel) {
     dell'esportazione.  I valori riempiono i campi della relazione
     mostrata, e si salvano con il pulsante della matita.
     ================================================================ */
+/*  ================================================================
+    ELIMINARE LA RELAZIONE.
+    Cancella la riga dalla tabella "relazioni": i dati spariscono
+    definitivamente, e togliere e rimettere la spunta non li fa
+    tornare.  La cima resta fra quelle fatte: la spunta non si tocca.
+    ================================================================ */
+async function eliminaRelazione(rel) {
+  const r0 = rel || (typeof R_MOSTRATA !== "undefined" ? R_MOSTRATA : null) || null;
+  if (!r0) { alert("Non riesco a capire quale relazione eliminare."); return; }
+
+  const nome = r0.nome || "questa cima";
+  if (!confirm("Eliminare la relazione di " + nome + "?\n\n" +
+      "Tutti i dati di questa relazione (racconto, via, materiale, numeri, " +
+      "condizioni) verranno eliminati DEFINITIVAMENTE.\n\n" +
+      "Non si potranno recuperare, nemmeno togliendo e rimettendo la spunta. " +
+      "La cima resta fra quelle che hai fatto.")) return;
+
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) { alert("Per eliminare devi essere collegato."); return; }
+
+    let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
+    /*  se si sta guardando un racconto preciso, si cancella quello  */
+    if (r0.__id) q = q.eq("id", r0.__id);
+
+    const { error } = await q;
+    if (error) { alert("Non riesco a eliminare: " + error.message); return; }
+
+    alert("Relazione eliminata. La cima resta fra quelle fatte.");
+    setTimeout(() => location.reload(), 700);
+  } catch (e) {
+    alert("Non riesco a eliminare: " + (e.message || e));
+  }
+}
+
 (async function () {
   /*  IL MIO SOPRANNOME: si legge per primo, perche' serve sia a
       scegliere la mia relazione sia a decidere se mostrare la matita.
@@ -1750,6 +1789,7 @@ function esportaExcel(rel) {
       barra.className = "barra-modifica";
       barra.innerHTML = "<button type='button' class='salva' id='btn-salva-mod'>Salva</button>" +
                         "<button type='button' class='annulla' id='btn-annulla-mod'>Annulla</button>" +
+                        "<button type='button' class='elimina' id='btn-elimina-mod'>Elimina relazione</button>" +
                         "<span class='esito' id='esito-mod'></span>";
       foglio.appendChild(barra);
 
@@ -1759,6 +1799,8 @@ function esportaExcel(rel) {
         foglio.querySelector(".barra-modifica").remove();
         location.reload();
       };
+      const btnEl = document.getElementById("btn-elimina-mod");
+      if (btnEl) btnEl.onclick = () => eliminaRelazione(R_MOSTRATA || r);
     }
 
     /*  ================================================================
