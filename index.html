@@ -933,11 +933,21 @@
     comparsa, si mostra l'accesso: meglio chiedere di entrare che
     restare fermi su "Caricamento…".
     ================================================================ */
+/*  ARRIVANDO CON ?accesso=1 LA SCHERMATA SI APRE SUBITO.
+    Serve a chi preme "Entra o crea l'account" in cimedaesterno.html:
+    con un clic solo arriva qui e trova il modulo aperto, invece di
+    dover cliccare una seconda volta.  */
 setTimeout(function () {
   const app = document.getElementById("app");
   const acc = document.getElementById("schermata-accesso");
   const car = document.getElementById("caricamento");
   if (!app || !acc) return;
+
+  if ((new URLSearchParams(location.search).get("accesso") || "") === "1") {
+    if (car) car.classList.add("nascosto");
+    acc.classList.remove("nascosto");
+    return;
+  }
 
   const appVisibile = app && !app.classList.contains("nascosto");
   const accVisibile = acc && !acc.classList.contains("nascosto");
