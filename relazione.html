@@ -984,6 +984,91 @@ function schedaCommento(c, ctx) {
 
 let COMMENTI_RIGHE = [];
 
+function ricaricaCommenti() {
+  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
+      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
+  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
+  tutte.forEach(r => caricaCommenti(r, null));
+}
+
+async function scriviCommento(io) {
+  /*  IL CAMPO DI QUESTA RELAZIONE.  Ogni relazione ha il suo blocco,
+      riconosciuto da data-autore: si cerca quello, senza dipendere da
+      una variabile esterna alla funzione.  */
+  const campo = document.querySelector(".commenti-scrivi textarea");
+  const esito = campo && campo.closest(".commenti-scrivi")
+    ? campo.closest(".commenti-scrivi").querySelector(".esito") : null;
+  /*  a quale relazione appartiene questo campo  */
+  const blocco = campo ? campo.closest(".commenti-scrivi") : null;
+  const autoreRel = blocco ? (blocco.dataset.autore || null) : null;
+  const testo = (campo && campo.value || "").trim();
+  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+
+  const { error } = await DB.from("commenti")
+    .insert({ cima_id: CIMA, user_id: io, testo: testo,
+              relazione_autore: autoreRel });
+  if (error) {
+    esito.className = "esito errore";
+    esito.textContent = "Non pubblicato: " + error.message;
+    return;
+  }
+  esito.className = "esito ok";
+  esito.textContent = "Pubblicato.";
+  campo.value = "";
+  ricaricaCommenti();
+}
+
+async function correggiCommento(id, vecchioTesto) {
+  const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
+    vecchioTesto || "");
+  if (nuovo === null) return;
+  const testo = nuovo.trim();
+  if (!testo) { alert("Il commento non puo' restare vuoto."); return; }
+
+  const { error } = await DB.from("commenti")
+    .update({ testo: testo, modificato_il: new Date().toISOString() })
+    .eq("id", id);
+  if (error) {
+    alert("Non riesco a correggere: sono passati piu' di 15 minuti, " +
+      "oppure il commento non e' tuo.\n\n" + error.message);
+    return;
+  }
+  ricaricaCommenti();
+}
+
+async function cancellaCommento(id) {
+  if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
+  const { error } = await DB.from("commenti").delete().eq("id", id);
+  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
+  ricaricaCommenti();
+}
+
+async function segnalaCommento(id) {
+  if (!confirm("Vuoi segnalare questo commento?\n\n" +
+      "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
+
+  /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
+      Quella tocca SOLO i campi della segnalazione: cosi' nessuno
+      puo' approfittarne per riscrivere il testo di un commento
+      che non e' suo.  */
+  const { error } = await DB.rpc("segnala_commento", { p_id: id });
+  if (error) {
+    alert("Non riesco a segnalare: " + error.message);
+    return;
+  }
+  alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
+  ricaricaCommenti();
+}
+
+/*  ================================================================
+    IL DISEGNO DI UNA RELAZIONE
+    ================================================================ */
+
+/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
+        a parte.  Qui si mette solo il loro posto.  */
+      return h;
+}
+
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
@@ -1143,90 +1228,6 @@ async function caricaCommenti(r, sessione) {
 }
 
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
-function ricaricaCommenti() {
-  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
-      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
-  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
-  tutte.forEach(r => caricaCommenti(r, null));
-}
-
-async function scriviCommento(io) {
-  /*  IL CAMPO DI QUESTA RELAZIONE.  Ogni relazione ha il suo blocco,
-      riconosciuto da data-autore: si cerca quello, senza dipendere da
-      una variabile esterna alla funzione.  */
-  const campo = document.querySelector(".commenti-scrivi textarea");
-  const esito = campo && campo.closest(".commenti-scrivi")
-    ? campo.closest(".commenti-scrivi").querySelector(".esito") : null;
-  /*  a quale relazione appartiene questo campo  */
-  const blocco = campo ? campo.closest(".commenti-scrivi") : null;
-  const autoreRel = blocco ? (blocco.dataset.autore || null) : null;
-  const testo = (campo && campo.value || "").trim();
-  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
-
-  const { error } = await DB.from("commenti")
-    .insert({ cima_id: CIMA, user_id: io, testo: testo,
-              relazione_autore: autoreRel });
-  if (error) {
-    esito.className = "esito errore";
-    esito.textContent = "Non pubblicato: " + error.message;
-    return;
-  }
-  esito.className = "esito ok";
-  esito.textContent = "Pubblicato.";
-  campo.value = "";
-  ricaricaCommenti();
-}
-
-async function correggiCommento(id, vecchioTesto) {
-  const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
-    vecchioTesto || "");
-  if (nuovo === null) return;
-  const testo = nuovo.trim();
-  if (!testo) { alert("Il commento non puo' restare vuoto."); return; }
-
-  const { error } = await DB.from("commenti")
-    .update({ testo: testo, modificato_il: new Date().toISOString() })
-    .eq("id", id);
-  if (error) {
-    alert("Non riesco a correggere: sono passati piu' di 15 minuti, " +
-      "oppure il commento non e' tuo.\n\n" + error.message);
-    return;
-  }
-  ricaricaCommenti();
-}
-
-async function cancellaCommento(id) {
-  if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
-  const { error } = await DB.from("commenti").delete().eq("id", id);
-  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
-  ricaricaCommenti();
-}
-
-async function segnalaCommento(id) {
-  if (!confirm("Vuoi segnalare questo commento?\n\n" +
-      "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
-
-  /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
-      Quella tocca SOLO i campi della segnalazione: cosi' nessuno
-      puo' approfittarne per riscrivere il testo di un commento
-      che non e' suo.  */
-  const { error } = await DB.rpc("segnala_commento", { p_id: id });
-  if (error) {
-    alert("Non riesco a segnalare: " + error.message);
-    return;
-  }
-  alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
-  ricaricaCommenti();
-}
-
-/*  ================================================================
-    IL DISEGNO DI UNA RELAZIONE
-    ================================================================ */
-
-/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
-        a parte.  Qui si mette solo il loro posto.  */
-      return h;
-}
 
 (async function () {
   if (!CIMA) {
