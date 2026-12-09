@@ -1163,10 +1163,9 @@ async function caricaCommenti(r, sessione) {
     }
 
     if (scrivi) {
-      if (sonoAutore) {
-        scrivi.innerHTML = "<p class='avviso-commenti'>Questa relazione e' tua: " +
-          "puoi rispondere ai commenti con il pulsante <b>Rispondi</b>.</p>";
-      } else {
+      /*  LA CASELLA C'E' SEMPRE, anche sulla propria relazione:
+          ogni relazione ha la sua sezione commenti.  */
+      {
         scrivi.innerHTML =
           "<div class='scrivi-commento'>" +
             "<textarea id='nuovo-commento' maxlength='2000' " +
@@ -1251,10 +1250,12 @@ async function caricaCommenti(r, sessione) {
     const r = Array.isArray(data) ? data[0] : data;
     /*  LE RELAZIONI DELLA PAGINA: serve sapere, per ogni blocco di
         commenti, a quale relazione appartiene.  Si tiene l'elenco.  */
-    window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean);
+    window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean)
+      .filter(r => (r.relazione || "").trim() || (r.condizioni || "").trim() ||
+                   (r.nome_via || r.via_ritorno || "").trim());
     window.__RELAZIONE__ = r;   /* la prima, per compatibilita'  */
     nascondiAttesa();
-    if (!r) {
+    if (!r || !window.__RELAZIONI__.length) {
       foglio.innerHTML = "<p class='vuoto'>Non c&#8217;e&#768; ancora nessuna relazione per questa cima: " +
         "la prima la scrive chi la fa, dal diario.</p>";
       foglio.classList.remove("nascosto");
@@ -1270,12 +1271,27 @@ async function caricaCommenti(r, sessione) {
     /*  SI MOSTRANO SOLO LE RELAZIONI SCRITTE.
         Una riga di spunta con i soli dati del diario non e' una
         relazione: non si disegna, e non porta i suoi commenti.  */
+    /*  E' UNA RELAZIONE SOLO SE C'E' QUALCOSA SCRITTO:
+        il racconto, la vecchia forma, oppure il nome della via.
+        I soli campi del diario (materiale, numeri, condizioni spuntate)
+        non bastano: sono una cima fatta, non una relazione.  */
     const scritte = lista.filter(r =>
-      (r.relazione || "").trim() || (r.condizioni || "").trim() ||
-      (r.nome_via || r.via_ritorno || "").trim() ||
-      r.tecniche || r.tecnica || r.materiale || r.statistiche);
+      (r.relazione || "").trim() ||
+      (r.condizioni || "").trim() ||
+      (r.nome_via || r.via_ritorno || "").trim());
 
-    for (const r of scritte) {
+    /*  UNA RELAZIONE PER PAGINA.
+        La funzione restituisce tutte le relazioni scritte su questa cima:
+        qui se ne mostra UNA, quella indicata con ?di=<autore>.
+        Senza indicazione si prende la piu' recente.  Le altre restano
+        nel feed, ognuna nella sua pagina.  */
+    const DI = (new URLSearchParams(location.search).get("di") || "").trim();
+    let scelta = null;
+    if (DI) scelta = scritte.find(r => String(r.soprannome || "") === DI
+                                    || String(r.user_id || "") === DI);
+    if (!scelta) scelta = scritte[0] || null;
+
+    for (const r of (scelta ? [scelta] : [])) {
       const chi = esc(String(r.user_id || ""));
       h += "<div class='rel-singola' data-autore='" + chi + "'>";
       h += await disegnaRelazione(r);
