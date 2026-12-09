@@ -1340,8 +1340,9 @@ async function eliminaRelazione(rel) {
     if (!io) { alert("Per eliminare devi essere collegato."); return; }
 
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
-    /*  se si sta guardando un racconto preciso, si cancella quello  */
-    if (r0.__id) q = q.eq("id", r0.__id);
+    /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
+    const idr = r0.__id || r0.id_relazione || null;
+    if (idr) q = q.eq("id", idr);
 
     const { error } = await q;
     if (error) { alert("Non riesco a eliminare: " + error.message); return; }
@@ -1447,6 +1448,9 @@ async function eliminaRelazione(rel) {
         PRIMA riga restituita dalla funzione — e cosi' la matita finiva
         per confrontarsi con la relazione di un altro.  */
     const R_MOSTRATA = scelta;
+    /*  L'IDENTIFICATIVO DELLA RIGA: serve a cancellare proprio questa
+        relazione, e non tutte quelle di quella cima.  */
+    if (R_MOSTRATA) R_MOSTRATA.__id = R_MOSTRATA.id_relazione || R_MOSTRATA.id || null;
 
     for (const r of (scelta ? [scelta] : [])) {
       const chi = esc(String(r.user_id || ""));
