@@ -384,6 +384,8 @@
   /*  il trail: grigio quando non c'e', giallo quando c'e'  */
   .nota-cima.apri-trail { color:#d8cfc0; }
   .nota-cima.apri-trail.acceso { color:#c9971a; }
+  .nota-cima.apri-scialp { color:#d8cfc0; }
+  .nota-cima.apri-scialp.acceso { color:#2f6b8f; }
   /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
       E' la parte che faceva sembrare la finestra piena di spazi.  */
   .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
@@ -2636,7 +2638,9 @@ async function mettiSoloFiocco(cimaId) {
     la cima resta fra le fatte, cambia solo il segno.
     =================================================================== */
 async function cambiaSoloSegno(cimaId, quale, valore) {
-  const colonna = (quale === "trail") ? "trail" : "invernale";
+  const colonna = (quale === "trail")        ? "trail"
+                : (quale === "scialpinismo") ? "scialpinismo"
+                : "invernale";
   const { error } = await DB.from("spunte")
     .update({ [colonna]: !!valore })
     .eq("cima_id", cimaId)
@@ -2647,8 +2651,9 @@ async function cambiaSoloSegno(cimaId, quale, valore) {
     fatta_il: sp.fatta_il || null,
     note: sp.note || null,
     condizioni: sp.condizioni || null,
-    invernale: (colonna === "invernale") ? !!valore : !!sp.invernale,
-    trail:      (colonna === "trail")     ? !!valore : !!sp.trail
+    invernale: (colonna === "invernale")    ? !!valore : !!sp.invernale,
+    trail:      (colonna === "trail")        ? !!valore : !!sp.trail,
+    scialpinismo: (colonna === "scialpinismo") ? !!valore : !!sp.scialpinismo
   });
 }
 
@@ -2666,10 +2671,16 @@ async function cambiaSoloTrail(cimaId, valore) {
 async function alternaSegno(cimaId, quale) {
   cimaId = Number(cimaId);
   const adesso = spunte.get(cimaId) || {};
-  const nuovo = !(quale === "trail" ? adesso.trail : adesso.invernale);
+  /*  IL NUOVO VALORE si legge dal segno che si sta cambiando:
+      invernale, trail oppure scialpinismo.  */
+  const nuovo = !(quale === "trail" ? adesso.trail
+                : quale === "scialpinismo" ? adesso.scialpinismo
+                : adesso.invernale);
   await cambiaSoloSegno(cimaId, quale, nuovo);
   if (quale === "trail") {
     avviso(nuovo ? "Segnata anche in trail running." : "Trail running tolto. La cima resta fra le fatte.", "ok");
+  } else if (quale === "scialpinismo") {
+    avviso(nuovo ? "Segnata anche come fatta con gli sci." : "Scialpinismo tolto. La cima resta fra le fatte.", "ok");
   } else {
     avviso(nuovo ? "Segnata anche come fatta in invernale." : "Fiocco invernale tolto. La cima resta fra le fatte.", "ok");
   }
@@ -3612,6 +3623,18 @@ $("lista").addEventListener("click", e => {
   if (d.classList.contains("apri-trail")) {
     e.preventDefault();
     alternaSegno(d.dataset.id, "trail");
+    return;
+  }
+  /*  LO SCIALPINISMO: stessa regola del fiocco e del trail.
+      Chi lo accende risulta anche invernale, perche' con gli sci si
+      sale sulla neve.  */
+  if (d.classList.contains("apri-scialp")) {
+    e.preventDefault();
+    const id = Number(d.dataset.id);
+    const adesso = spunte.get(id) || {};
+    const acceso = !adesso.scialpinismo;
+    alternaSegno(id, "scialpinismo");
+    if (acceso && !adesso.invernale) alternaSegno(id, "invernale");
     return;
   }
   /*  IL DIARIO: si riconosce dalla sua classe, e viene PRIMA degli
