@@ -300,6 +300,11 @@
     .numeri { grid-template-columns:repeat(2,1fr); }
     .racconto { font-size:1rem; }
   }
+  /*  LA MATITA NASCOSTA DEVE SPARIRE DAVVERO.
+      La regola ".nav-riga .nav-modifica" impone display:flex ed e' piu'
+      specifica di ".nascosto", quindi da sola la classe non bastava e il
+      pulsante restava a schermo sulle relazioni degli altri.  */
+  .nav-riga .nav-modifica.nascosto { display:none !important; }
 </style>
 </head>
 <body>
