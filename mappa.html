@@ -103,6 +103,8 @@
     <button data-f="alpinistiche">Alpinistiche</button>
     <button data-f="vietate">Riserva integrale</button>
     <button data-f="invernali">&#10052; Invernale</button>
+    <button data-f="trail">&#127939; Trail running</button>
+    <button data-f="scialp">&#127935;&#65039; Scialpinismo</button>
     <span class="contatore" id="contatore"></span>
   </div>
 </div>
@@ -135,6 +137,27 @@ const PIN_COLORE = {
   alpinistiche: "#ff1a1a",   /* rosso vivo */
   vietate:      "#8a5a2b"    /* marrone */
 };
+
+/*  LE DUE GOCCE DEI SEGNI: gialla per il trail, blu per lo scialpinismo.
+    Sono la stessa forma delle altre, cambia solo il colore.  */
+function gocciaTrail() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#f2c317" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+function gocciaScialp() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#1c6fb8" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
 
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
 function segnalino(colore) {
@@ -174,6 +197,9 @@ const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva
 
 let spunte = new Set();
 let spunteInv = new Set();
+/*  LE CIME SEGNATE: gialle per il trail, blu per lo scialpinismo  */
+let spunteTrail = new Set();
+let spunteScialp = new Set();
 let filtro = "tutte";
 let mappa = null;
 let segni = [];
@@ -187,12 +213,16 @@ async function caricaSpunte() {
 
     /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
        una mappa vuota senza spiegazione sembra un guasto della mappa. */
-    const { data, error } = await DB.from("spunte").select("cima_id, invernale");
+    const { data, error } = await DB.from("spunte")
+      .select("cima_id, invernale, trail, scialpinismo");
     if (error) throw error;
 
     spunte = new Set((data || []).map(r => r.cima_id));
     /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
     spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
+    /*  il trail e lo scialpinismo: due gocce colorate  */
+    spunteTrail = new Set((data || []).filter(r => r.trail).map(r => r.cima_id));
+    spunteScialp = new Set((data || []).filter(r => r.scialpinismo).map(r => r.cima_id));
   } catch (e) {
     /* la lettura e' fallita: lo si scrive nel contatore, in chiaro */
     const c = document.getElementById("contatore");
@@ -211,6 +241,9 @@ function disegna() {
     if (filtro === "vietate") return c.s === "vietate";
     /* il filtro "invernale": solo le cime che HAI FATTO d'inverno */
     if (filtro === "invernali") return spunteInv.has(c.id);
+    /*  il trail e lo scialpinismo: le cime dove hai messo il segno  */
+    if (filtro === "trail")  return spunteTrail.has(c.id);
+    if (filtro === "scialp") return spunteScialp.has(c.id);
     return true;
   });
 
@@ -220,10 +253,15 @@ function disegna() {
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
     const inv = spunteInv.has(c.id);
-    /* segnalino a goccia per tutte le cime, col colore della categoria;
-       quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
+    /*  I SEGNI COLORATI: giallo per il trail, blu per lo scialpinismo.
+        Chi ha fatto la cima con gli sci la vede blu, chi l'ha corsa
+        la vede gialla; le altre restano come prima.  */
+    const tr  = spunteTrail.has(c.id);
+    const sc  = spunteScialp.has(c.id);
     const icona = L.icon({
-      iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
+      iconUrl: sc ? gocciaScialp()
+             : tr ? gocciaTrail()
+             : (fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s])),
       iconSize:    [38, 52],
       iconAnchor:  [19, 51],
       popupAnchor: [0, -46]
