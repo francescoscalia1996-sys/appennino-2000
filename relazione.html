@@ -241,6 +241,18 @@
   .nascosto-file { display:none !important; visibility:hidden; position:absolute;
                    left:-9999px; width:1px; height:1px; }
 
+  /*  I PULSANTI DEI FILE EXCEL: come i collegamenti della barra  */
+  .nav-xls { display:flex; align-items:center; justify-content:center;
+    font:inherit; font-size:.82rem; font-weight:600; line-height:1;
+    cursor:pointer; color:#4a3524; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; border:1px solid #b9a48c; border-radius:20px;
+    padding:.5rem .8rem; box-sizing:border-box;
+    background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
+  .nav-xls:hover { filter:brightness(1.04); }
+  .nav-riga .nav-xls { flex:0 0 auto; }
+  .nav-riga .nav-xls.nascosto { display:none !important; }
+  @media (max-width:520px) { .nav-xls { font-size:.74rem; padding:.45rem .5rem; } }
+
   .nav-modifica { font:inherit; font-size:.9rem; line-height:1; cursor:pointer;
     color:#4a3524; padding:.55rem .95rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
@@ -319,10 +331,10 @@
     <button type="button" id="btn-modifica" class="nav-modifica nascosto"
             title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
     <!--  I FILE EXCEL: compaiono solo sulle proprie relazioni, come la matita  -->
-    <button type="button" id="btn-esporta" class="nav-modifica nascosto"
-            title="Esporta questa relazione in un file Excel" aria-label="Esporta in Excel">&#11015;</button>
-    <button type="button" id="btn-importa" class="nav-modifica nascosto"
-            title="Importa i dati da un file Excel" aria-label="Importa da Excel">&#11014;</button>
+    <button type="button" id="btn-esporta" class="nav-xls nascosto"
+            title="Scarica questa relazione in un file Excel">Esporta relazione .xlsx</button>
+    <button type="button" id="btn-importa" class="nav-xls nascosto"
+            title="Leggi i dati da un file Excel e riempi la relazione">Importa relazione .xlsx</button>
     <input type="file" id="file-excel" accept=".xlsx,.xls,.csv" class="nascosto-file">
   </div>
 </div>
@@ -1284,6 +1296,83 @@ function esportaExcel(rel) {
     alert("Non riesco a preparare il file: " + (e.message || e));
   }
 }
+
+/*  ================================================================
+    IMPORTARE UN FILE EXCEL NELLA RELAZIONE APERTA.
+    Il foglio ha due colonne, "Campo" e "Valore": gli stessi nomi
+    dell'esportazione.  I valori riempiono i campi della relazione
+    mostrata, e si salvano con il pulsante della matita.
+    ================================================================ */
+async function importaExcel(file) {
+  try {
+    if (typeof XLSX === "undefined") { alert("La libreria dei file Excel non e' caricata."); return; }
+    const buf = await file.arrayBuffer();
+    const libro = XLSX.read(buf, { type: "array" });
+    const foglio = libro.Sheets[libro.SheetNames[0]];
+    const righe = XLSX.utils.sheet_to_json(foglio, { header: 1, blankrows: false });
+
+    /*  si legge "Campo | Valore", saltando l'intestazione  */
+    const dati = {};
+    righe.forEach((r, n) => {
+      if (!r || r.length < 2) return;
+      const campo = String(r[0] || "").trim().toLowerCase();
+      const valore = r[1] == null ? "" : String(r[1]).trim();
+      if (!campo || campo === "campo") return;   /* l'intestazione */
+      dati[campo] = valore;
+    });
+    if (!Object.keys(dati).length) { alert("Nel file non ci sono dati da leggere."); return; }
+
+    /*  la relazione aperta  */
+    const r0 = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA) ? R_MOSTRATA : null;
+    if (!r0) { alert("Non riesco a capire quale relazione riempire."); return; }
+    const tec = Object.assign({}, r0.tecnica || {});
+    const avv = Object.assign({}, tec.avvicinamento || {});
+
+    const trova = (nome) => dati[nome] || "";
+
+    /*  i campi di testo: si scrivono nella riga e nel diario  */
+    const aggiorna = {};
+    if (trova("via"))           aggiorna.nome_via = trova("via");
+    if (trova("racconto"))      aggiorna.relazione = trova("racconto");
+    if (trova("note condizioni")) aggiorna.note_condizioni = trova("note condizioni");
+    if (trova("traccia gpx"))   aggiorna.gpx = trova("traccia gpx");
+    if (trova("data uscita"))   aggiorna.fatta_il = trova("data uscita");
+
+    /*  i tratti tecnici, con i due avvicinamenti  */
+    if (trova("tiri"))    tec.tiri = trova("tiri");
+    if (trova("calate"))  tec.calate = trova("calate");
+    if (trova("cenge"))   tec.cenge = trova("cenge");
+    if (trova("canale"))  tec.canale = trova("canale");
+    if (trova("avvicinamento pulito")) avv.pulito = trova("avvicinamento pulito");
+    if (trova("avvicinamento pulito fino a")) avv.pulito_quota = trova("avvicinamento pulito fino a");
+    if (trova("avvicinamento con neve")) avv.neve = trova("avvicinamento con neve");
+    if (trova("avvicinamento con neve fino a")) avv.neve_quota = trova("avvicinamento con neve fino a");
+    tec.avvicinamento = avv;
+    aggiorna.tecnica = tec;
+
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) { alert("Per importare devi essere collegato."); return; }
+
+    const { error } = await DB.from("spunte").update(aggiorna)
+      .eq("cima_id", r0.cima_id).eq("user_id", io);
+    if (error) { alert("Non salvato: " + error.message); return; }
+
+    alert("Dati importati e salvati. La pagina si aggiorna.");
+    setTimeout(() => location.reload(), 700);
+  } catch (e) {
+    alert("Non riesco a leggere il file: " + (e.message || e));
+  }
+}
+
+/*  LA SCELTA DEL FILE: si legge e si riempie la relazione  */
+document.addEventListener("DOMContentLoaded", () => {
+  const f = document.getElementById("file-excel");
+  if (f) f.addEventListener("change", () => {
+    if (f.files && f.files[0]) importaExcel(f.files[0]);
+    f.value = "";
+  });
+});
 
 (async function () {
   /*  IL MIO SOPRANNOME: si legge per primo, perche' serve sia a
