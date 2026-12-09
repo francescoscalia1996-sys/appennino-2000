@@ -160,7 +160,12 @@ function scheda(r) {
         "<br>" + chi + "</p>" +
       (r.anteprima ? "<p class='anteprima'>" + esc(r.anteprima) + "</p>" : "") +
       (targhette ? "<div class='targhette'>" + targhette + "</div>" : "") +
-      "<a class='apri' href='./relazione.html?cima=" + r.cima_id + "'>Leggi la relazione &#8594;</a>" +
+      /*  IL COLLEGAMENTO PORTA ALLA RELAZIONE ESATTA.
+          Si passa anche l'autore: cosi' aprendo una voce del feed si
+          legge quella relazione, non la piu' recente della stessa cima.  */
+      "<a class='apri' href='./relazione.html?cima=" + r.cima_id +
+        "&di=" + encodeURIComponent(r.soprannome || r.user_id || "") +
+        "'>Leggi la relazione &#8594;</a>" +
     "</div>";
 }
 
@@ -196,10 +201,8 @@ async function leggiRelazioni(io, quale) {
     r.__racconto = (r.relazione || "").trim() || (r.condizioni || "").trim();
   });
 
-  /*  SI PRENDONO TUTTE LE RELAZIONI PUBBLICATE, anche quelle senza
-      racconto: chi compila solo i campi del diario ha comunque
-      pubblicato un'uscita, e va vista nell'elenco.  */
-  let righe = (data || []).slice();
+  let righe = (data || []).filter(r =>
+    r.__racconto || (r.nome_via || "").trim());
 
   /*  ============================================================
       UNA RELAZIONE SOLA PER OGNI USCITA.
