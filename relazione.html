@@ -1285,10 +1285,22 @@ async function caricaCommenti(r, sessione) {
         qui se ne mostra UNA, quella indicata con ?di=<autore>.
         Senza indicazione si prende la piu' recente.  Le altre restano
         nel feed, ognuna nella sua pagina.  */
-    const DI = (new URLSearchParams(location.search).get("di") || "").trim();
+    const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
     let scelta = null;
-    if (DI) scelta = scritte.find(r => String(r.soprannome || "") === DI
-                                    || String(r.user_id || "") === DI);
+    if (DI) {
+      /*  IL CONFRONTO NON GUARDA MAIUSCOLE NE' SPAZI:
+          nell'indirizzo il soprannome puo' arrivare scritto in altro modo.
+          Si accetta anche l'identificativo utente, se e' quello che c'e'.  */
+      scelta = scritte.find(r =>
+        String(r.soprannome || "").trim().toLowerCase() === DI ||
+        String(r.user_id || "").trim().toLowerCase() === DI);
+    }
+    /*  SE NON E' QUELLA INDICATA, SI PRENDE LA MIA:
+        riconosciuta dal soprannome dell'utente collegato.  */
+    if (!scelta && mioSop) {
+      scelta = scritte.find(r =>
+        String(r.soprannome || "").trim().toLowerCase() === String(mioSop).trim().toLowerCase());
+    }
     if (!scelta) scelta = scritte[0] || null;
 
     for (const r of (scelta ? [scelta] : [])) {
