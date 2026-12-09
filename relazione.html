@@ -1287,7 +1287,10 @@ async function segnalaCommento(id) {
     let mia = false;
     try {
       const io = (sess && sess.session) ? sess.session.user.id : null;
-      const autore = r && r.user_id ? String(r.user_id) : null;
+      /*  L'AUTORE DELLA RELAZIONE e' "relazione_di": e' la colonna
+          che la funzione relazione_cima restituisce per dire di chi
+          e' il testo. "user_id" non esiste in quella funzione.  */
+      const autore = r && r.relazione_di ? String(r.relazione_di) : null;
       mia = !!(io && autore && autore === String(io));
     } catch (e) {
       mia = false;          /* non si sa: non si mostra */
@@ -1722,11 +1725,7 @@ async function segnalaCommento(id) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-[])
-              .filter(x => !(x.relazione || "").trim() && !(x.nome_via || "").trim())
-              .map(x => Number(x.cima_id));
-            if (soloCopie.length) {
-              const { error: eT } = await DB.from("spunte")
+from("spunte")
                 .update({ fatta: false, relazione_di: null })
                 .eq("user_id", sess.session.user.id)
                 .in("cima_id", soloCopie);
