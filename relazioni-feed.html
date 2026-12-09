@@ -196,8 +196,10 @@ async function leggiRelazioni(io, quale) {
     r.__racconto = (r.relazione || "").trim() || (r.condizioni || "").trim();
   });
 
-  let righe = (data || []).filter(r =>
-    r.__racconto || (r.nome_via || "").trim());
+  /*  SI PRENDONO TUTTE LE RELAZIONI PUBBLICATE, anche quelle senza
+      racconto: chi compila solo i campi del diario ha comunque
+      pubblicato un'uscita, e va vista nell'elenco.  */
+  let righe = (data || []).slice();
 
   /*  ============================================================
       UNA RELAZIONE SOLA PER OGNI USCITA.
