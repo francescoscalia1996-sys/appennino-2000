@@ -330,13 +330,17 @@
     <!--  la matita: compare solo sulle proprie relazioni  -->
     <button type="button" id="btn-modifica" class="nav-modifica nascosto"
             title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
-    <!--  I FILE EXCEL: compaiono solo sulle proprie relazioni, come la matita  -->
+  </div>
+
+  <!--  I FILE EXCEL: riga sotto, come la matita compaiono solo sulle
+        proprie relazioni  -->
+  <div class="nav-riga">
     <button type="button" id="btn-esporta" class="nav-xls nascosto"
             title="Scarica questa relazione in un file Excel">Esporta relazione .xlsx</button>
     <button type="button" id="btn-importa" class="nav-xls nascosto"
             title="Leggi i dati da un file Excel e riempi la relazione">Importa relazione .xlsx</button>
-    <input type="file" id="file-excel" accept=".xlsx,.xls,.csv" class="nascosto-file">
   </div>
+  <input type="file" id="file-excel" accept=".xlsx,.xls,.csv" class="nascosto-file">
 </div>
 
 <div id="attesa" class="attesa">
