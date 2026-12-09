@@ -318,6 +318,12 @@
     <!--  la matita: compare solo sulle proprie relazioni  -->
     <button type="button" id="btn-modifica" class="nav-modifica nascosto"
             title="Modifica questa relazione" aria-label="Modifica questa relazione">&#9998;</button>
+    <!--  I FILE EXCEL: compaiono solo sulle proprie relazioni, come la matita  -->
+    <button type="button" id="btn-esporta" class="nav-modifica nascosto"
+            title="Esporta questa relazione in un file Excel" aria-label="Esporta in Excel">&#11015;</button>
+    <button type="button" id="btn-importa" class="nav-modifica nascosto"
+            title="Importa i dati da un file Excel" aria-label="Importa da Excel">&#11014;</button>
+    <input type="file" id="file-excel" accept=".xlsx,.xls,.csv" class="nascosto-file">
   </div>
 </div>
 
@@ -1233,6 +1239,52 @@ async function caricaCommenti(r, sessione) {
 
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
 
+
+/*  ================================================================
+    I FILE EXCEL
+    Si esporta la relazione aperta in un foglio .xlsx, e si puo'
+    leggerne uno per riempire i campi.  Le due funzioni si attivano
+    solo sulle proprie relazioni: i pulsanti compaiono con la matita.
+    ================================================================ */
+function esportaExcel(rel) {
+  try {
+    if (typeof XLSX === "undefined") { alert("La libreria dei file Excel non e' caricata."); return; }
+    const r0 = rel || R_MOSTRATA || r || null;
+    if (!r0) { alert("Non c'e' nessuna relazione da esportare."); return; }
+
+    const tec = r0.tecnica || {};
+    const avv = tec.avvicinamento || {};
+    const righe = [
+      ["Cima",        r0.nome || ""],
+      ["Catena",      r0.gruppo || ""],
+      ["Quota",       r0.quota || ""],
+      ["Autore",      r0.nome_utente || r0.soprannome || ""],
+      ["Data uscita", r0.fatta_il || ""],
+      ["Via",         r0.nome_via || r0.via_ritorno || ""],
+      ["Racconto",    r0.relazione || r0.condizioni || ""],
+      ["Invernale",   r0.invernale ? "si" : "no"],
+      ["Trail",       r0.trail ? "si" : "no"],
+      ["Tiri",        tec.tiri || ""],
+      ["Calate",      tec.calate || ""],
+      ["Cenge",       tec.cenge || ""],
+      ["Canale",      tec.canale || ""],
+      ["Avvicinamento pulito", avv.pulito || ""],
+      ["Avvicinamento pulito fino a", avv.pulito_quota || ""],
+      ["Avvicinamento con neve", avv.neve || ""],
+      ["Avvicinamento con neve fino a", avv.neve_quota || ""],
+      ["Note condizioni", r0.note_condizioni || ""],
+      ["Traccia GPX", r0.gpx || ""]
+    ];
+    const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, foglio, "Relazione");
+    const nomeCima = (r0.nome || "relazione").replace(/[^\w]+/g, "_").toLowerCase();
+    XLSX.writeFile(libro, "relazione_" + nomeCima + ".xlsx");
+  } catch (e) {
+    alert("Non riesco a preparare il file: " + (e.message || e));
+  }
+}
+
 (async function () {
   /*  IL MIO SOPRANNOME: si legge per primo, perche' serve sia a
       scegliere la mia relazione sia a decidere se mostrare la matita.
@@ -1407,6 +1459,21 @@ async function caricaCommenti(r, sessione) {
       if (mia) {
         btnMod.classList.remove("nascosto");
         btnMod.onclick = () => apriModifica();
+        /*  I FILE EXCEL: le stesse regole della matita,
+            solo sulle proprie relazioni  */
+        const bXls = document.getElementById("btn-esporta");
+        const bImp = document.getElementById("btn-importa");
+        if (bXls) {
+          bXls.classList.remove("nascosto");
+          bXls.onclick = () => esportaExcel(R_MOSTRATA || r);
+        }
+        if (bImp) {
+          bImp.classList.remove("nascosto");
+          bImp.onclick = () => {
+            const f = document.getElementById("file-excel");
+            if (f) f.click();
+          };
+        }
       } else {
         /*  SULLE RELAZIONI DEGLI ALTRI la matita non c'e':
             si nasconde e il clic viene tolto, cosi' non resta
@@ -1414,6 +1481,13 @@ async function caricaCommenti(r, sessione) {
         btnMod.classList.add("nascosto");
         btnMod.onclick = null;
         btnMod.setAttribute("aria-hidden", "true");
+        /*  e con lei i pulsanti dei file Excel  */
+        ["btn-esporta", "btn-importa"].forEach(id => {
+          const b = document.getElementById(id);
+          if (!b) return;
+          b.classList.add("nascosto");
+          b.onclick = null;
+        });
       }
     }
 
