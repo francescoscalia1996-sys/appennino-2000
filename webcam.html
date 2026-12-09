@@ -18,17 +18,7 @@
   .nav { display:inline-block; text-decoration:none; font-size:.88rem; color:#4a3524; font-weight:600;
          border:1px solid #b9a48c; border-radius:20px; padding:.45rem .9rem; margin-bottom:1rem;
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
-  /*  LA CATENA SI APRE E SI CHIUDE TOCCANDO IL TITOLO.
-      La freccia ruota, il corpo sparisce quando e' chiusa.  */
-  .catena { margin:0 0 .3rem; }
-  .catena > h2 { cursor:pointer; user-select:none; display:flex;
-                 align-items:center; gap:.4rem; }
-  .catena > h2 .freccia { display:inline-block; font-size:.85rem; color:#7a5230;
-                          transition:transform .15s ease; }
-  .catena.chiusa > h2 .freccia { transform:rotate(-90deg); }
-  .catena.chiusa > .griglia { display:none; }
-  .catena > h2 .quante { margin-left:auto; font-size:.78rem; font-weight:400;
-                         color:#8a8578; }
+  .catena { margin:0 0 1.6rem; }
   h2 { font-size:1.15rem; margin:1.6rem 0 .8rem; border-bottom:2px solid var(--verde); padding-bottom:.3rem; }
   .meteo { background:#fff; border:1px solid var(--bordo); border-radius:12px;
            padding:.7rem .85rem; margin-bottom:.8rem; }
@@ -128,51 +118,8 @@
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script>
-/*  ================================================================
-    LE CATENE SI APRONO E SI CHIUDONO.
-    Si tocca il titolo e la catena si chiude; di nuovo e si riapre.
-    La prima resta aperta, le altre partono chiuse.
-    ================================================================ */
-(function cateneWebcam() {
-  const catene = [...document.querySelectorAll("section.catena")];
-  if (!catene.length) return;
-
-  catene.forEach((catena, i) => {
-    const titolo = catena.querySelector("h2");
-    if (!titolo) return;
-
-    const quante = catena.querySelectorAll(".wcam").length;
-
-    if (!titolo.querySelector(".freccia")) {
-      const f = document.createElement("span");
-      f.className = "freccia";
-      f.textContent = "\u25BE";
-      titolo.insertBefore(f, titolo.firstChild);
-    }
-    if (quante && !titolo.querySelector(".quante")) {
-      const q = document.createElement("span");
-      q.className = "quante";
-      q.textContent = quante + " webcam";
-      titolo.appendChild(q);
-    }
-
-    catena.classList.toggle("chiusa", i !== 0);
-
-    titolo.onclick = () => catena.classList.toggle("chiusa");
-    titolo.setAttribute("role", "button");
-    titolo.setAttribute("tabindex", "0");
-    titolo.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        catena.classList.toggle("chiusa");
-      }
-    };
-  });
-})();
-</script>
-
 </body>
 </html>

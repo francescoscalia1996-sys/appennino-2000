@@ -82,7 +82,7 @@
 </div>
 
 <h1>I miei amici<span id="pallino-amici" class="pallino-amici nascosto"></span></h1>
-<p class="sotto">I montanari con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
+<p class="sotto">Gli escursionisti con cui ti sei collegato: tocca Confronta per mettere a paragone le vostre cime.</p>
 
 <div id="richieste" class=""></div>
 <p id="stato" class="stato">Carico i tuoi amici...</p>
@@ -113,10 +113,8 @@ let CIME_TIPO = {};
 
 /* i miei numeri: servono per la colonna "tu" del confronto */
 async function leggiMiei() {
-  /*  NON SI LEGGE PIU' IL PROFILO QUI.
-      Il campo "mostra_vietate" lo manda gia' la funzione del confronto,
-      coi valori di tutti e due: leggerlo anche dal proprio profilo era
-      una lettura in piu' del necessario.  */
+  const { data: prof } = await DB.from("profili")
+    .select("mostra_vietate").eq("id", mioId).maybeSingle();
   const { data: sp } = await DB.from("spunte").select("cima_id, invernale").eq("user_id", mioId);
   const righe = sp || [];
   const tipo = id => CIME_TIPO[id] || "normale";
@@ -124,7 +122,8 @@ async function leggiMiei() {
     fatte: righe.length,
     alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
     vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
-    invernali: righe.filter(r => r.invernale).length
+    invernali: righe.filter(r => r.invernale).length,
+    mostra_vietate: (prof && prof.mostra_vietate) !== false
   };
 }
 
@@ -253,7 +252,7 @@ async function mostraRichieste() {
 
   boxRic.innerHTML = "<h3 style='font-size:1rem;margin:.2rem 0 .5rem'>Richieste di amicizia</h3>";
   righe.forEach(r => {
-    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un montanaro";
+    const chi = (r.profili && (r.profili.nome || r.profili.soprannome)) || "un escursionista";
     const una = document.createElement("div");
     una.className = "scheda";
     const s = document.createElement("span");
@@ -293,9 +292,9 @@ async function apriConfronto(soprannome) {
     const suo = (Array.isArray(data) ? data[0] : data) || {};
     if (!mieiDati) mieiDati = await leggiMiei();
 
-    /*  bastano i due valori che arrivano dal database: il mio e il suo  */
     const mostraViet = (suo.io_mostro_vietate === true)
-                    && (suo.mostra_vietate !== false);
+                    && (suo.mostra_vietate !== false)
+                    && (mieiDati.mostra_vietate !== false);
 
     const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
       "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
@@ -352,6 +351,7 @@ async function aggiorna() {
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
