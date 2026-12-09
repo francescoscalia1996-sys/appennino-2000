@@ -1278,6 +1278,9 @@ function esportaExcel(rel) {
     const tec = r0.tecnica || {};
     const avv = tec.avvicinamento || {};
     const righe = [
+      /*  L'IDENTIFICATIVO DELLA CIMA: serve all'importazione per
+          sapere su quale cima creare la relazione.  */
+      ["Id cima",     r0.cima_id || ""],
       ["Cima",        r0.nome || ""],
       ["Catena",      r0.gruppo || ""],
       ["Quota",       r0.quota || ""],
