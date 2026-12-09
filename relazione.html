@@ -1259,15 +1259,6 @@ async function segnalaCommento(id) {
     const btnMod = document.getElementById("btn-modifica");
     const io = sess.session.user.id;
 
-    /*  IL MIO SOPRANNOME: serve a riconoscere le mie relazioni.
-        Si legge una volta sola, qui, dove la sessione e' certa.  */
-    let mioSop = "";
-    try {
-      const { data: mioProf } = await DB.from("profili")
-        .select("soprannome").eq("id", io).maybeSingle();
-      mioSop = ((mioProf && mioProf.soprannome) || "").trim().toLowerCase();
-    } catch (e) { mioSop = ""; }
-
     /*  IL COLLEGAMENTO ALLE SEGNALAZIONI: solo per chi cura l'app  */
     const btnSeg = document.getElementById("btn-segnalazioni");
     if (btnSeg && String(io) === AMMINISTRATORE) btnSeg.classList.remove("nascosto");
@@ -1301,9 +1292,11 @@ async function segnalaCommento(id) {
           e' il testo. "user_id" non esiste in quella funzione.  */
       /*  L'AUTORE SI RICONOSCE DAL SOPRANNOME: e' l'unico dato della riga
           che appartiene a chi l'ha scritta. "relazione_di" contiene invece
-          l'identificativo della cima principale del giro, non l'autore.  */
+          l'identificativo della cima principale del giro, non l'autore.
+          "mioSop" e' gia' stato letto piu' sopra: si riusa.  */
       const autore = (r && r.soprannome) ? String(r.soprannome).trim().toLowerCase() : "";
-      mia = !!mioSop && autore === mioSop;
+      const mio = (mioSop || "").trim().toLowerCase();
+      mia = !!mio && autore === mio;
     } catch (e) {
       mia = false;          /* non si sa: non si mostra */
     }
