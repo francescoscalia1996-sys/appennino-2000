@@ -1317,6 +1317,12 @@ async function caricaCommenti(r, sessione) {
     }
     if (!scelta) scelta = scritte[0] || null;
 
+    /*  LA RELAZIONE MOSTRATA: e' quella scelta qui sopra.
+        Serve anche alla matita e ai commenti, che prima guardavano la
+        PRIMA riga restituita dalla funzione — e cosi' la matita finiva
+        per confrontarsi con la relazione di un altro.  */
+    const R_MOSTRATA = scelta;
+
     for (const r of (scelta ? [scelta] : [])) {
       const chi = esc(String(r.user_id || ""));
       h += "<div class='rel-singola' data-autore='" + chi + "'>";
@@ -1340,7 +1346,7 @@ async function caricaCommenti(r, sessione) {
         l'autore della relazione: l'autore risponde.  Si corregge entro
         15 minuti (lo decide il database).  Si segnala con un tasto.
         ================================================================ */
-    await caricaCommenti(r, null);
+    await caricaCommenti(R_MOSTRATA || r, null);
 
     /*  ================================================================
         LA MATITA: SOLO SULLE PROPRIE RELAZIONI
@@ -1380,7 +1386,10 @@ async function caricaCommenti(r, sessione) {
           che appartiene a chi l'ha scritta. "relazione_di" contiene invece
           l'identificativo della cima principale del giro, non l'autore.
           "mioSop" e' gia' stato letto piu' sopra: si riusa.  */
-      const autore = (r && r.soprannome) ? String(r.soprannome).trim().toLowerCase() : "";
+      /*  SI GUARDA LA RELAZIONE MOSTRATA, non la prima riga arrivata:
+          sulla stessa cima ce ne possono essere piu' d'una.  */
+      const rr = R_MOSTRATA || r || null;
+      const autore = (rr && rr.soprannome) ? String(rr.soprannome).trim().toLowerCase() : "";
       const mio = (mioSop || "").trim().toLowerCase();
       mia = !!mio && autore === mio;
     } catch (e) {
