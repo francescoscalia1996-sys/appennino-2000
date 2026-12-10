@@ -1113,10 +1113,15 @@ setTimeout(function () {
         <div class="stat-lab">In invernale</div>
         <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="card-trail">
         <div class="stat-num" id="s-trail">0</div>
         <div class="stat-lab">In trail running</div>
         <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
+      </div>
+      <div class="stat-card" id="card-scialp">
+        <div class="stat-num" id="s-scialp">0</div>
+        <div class="stat-lab">In scialpinismo</div>
+        <div class="stat-sub" id="s-scialp-sub">cime fatte con gli sci</div>
       </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
@@ -3692,8 +3697,18 @@ function render() {
   metti("s-alp", fatteAlp + " / " + N_ALP);
   metti("s-viet", fatteViet + " / " + N_VIET);
   metti("s-inv", fatteInv);
+  /*  TRAIL E SCIALPINISMO: nella Home le due caselle si vedono
+      SEMPRE, anche a zero.  Nel profilo pubblico invece restano
+      nascoste finche' non c'e' almeno una cima segnata.  */
   const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
   metti("s-trail", fatteTrail);
+  const cardTrail = document.getElementById("card-trail");
+  if (cardTrail) cardTrail.classList.remove("nascosto");
+
+  const fatteScialp = [...spunte.values()].filter(s => s.scialpinismo).length;
+  metti("s-scialp", fatteScialp);
+  const cardScialp = document.getElementById("card-scialp");
+  if (cardScialp) cardScialp.classList.remove("nascosto");
 
   /* tabella per catena montuosa */
   let html = '<table>' +
@@ -4507,6 +4522,7 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
