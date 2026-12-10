@@ -208,7 +208,15 @@ async function leggiRelazioni(io, quale) {
       un racconto, di tutti gli utenti.  Cosi' la tabella "spunte"
       resta leggibile SOLO dal proprietario: la home non puo' piu'
       vedere le cime degli altri, per come e' fatta.                 */
-  const { data, error } = await DB.rpc("relazioni_pubbliche", { p_quante: 500 });
+  /*  LE RELAZIONI SI LEGGONO DALLA TABELLA "relazioni".
+      Prima arrivavano dalla funzione "relazioni_pubbliche", che pesca
+      nella riga della spunta: per questo una relazione cancellata
+      continuava a comparire.  Qui si legge la tabella nuova, dove
+      cancellare significa cancellare davvero.  */
+  const { data, error } = await DB.from("relazioni")
+    .select("id, autore, cima_id, fatta_il, relazione, nome_via, note_condizioni, " +
+            "condizioni, invernale, trail, scialpinismo, scritto_il")
+    .order("scritto_il", { ascending: false });
   if (error) throw error;
 
   /*  il racconto: si prende "relazione"; se e' vuoto, si ripiega su
@@ -219,6 +227,24 @@ async function leggiRelazioni(io, quale) {
 
   let righe = (data || []).filter(r =>
     r.__racconto || (r.nome_via || "").trim());
+
+  /*  IL NOME DELLA CIMA, LA CATENA E LA QUOTA arrivano dalla tabella
+      "cime": la tabella "relazioni" tiene solo l'identificativo.  */
+  try {
+    const idCime = [...new Set(righe.map(r => Number(r.cima_id)).filter(Boolean))];
+    if (idCime.length) {
+      const { data: cime } = await DB.from("cime")
+        .select("id, nome, gruppo, quota").in("id", idCime);
+      const perId = {};
+      (cime || []).forEach(c => { perId[c.id] = c; });
+      righe.forEach(r => {
+        const c = perId[Number(r.cima_id)] || {};
+        r.nome_cima = c.nome || ("Cima " + r.cima_id);
+        r.gruppo    = c.gruppo || "";
+        r.quota     = c.quota || "";
+      });
+    }
+  } catch (e) { /* senza nomi: restano i numeri */ }
 
   /*  ============================================================
       UNA RELAZIONE SOLA PER OGNI USCITA.
@@ -511,6 +537,7 @@ bMie.onclick = () => scegli("mie");
 
 carica();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
