@@ -3690,7 +3690,11 @@ function render() {
 
   metti("s-fatte", fatte);
   metti("s-fatte-sub", "su " + TOT);
-  metti("s-232", fatteNormale);
+  /*  "RESTANTI SENZA VINCOLI": dalle 232 cime senza vincoli si tolgono
+      le fatte che stanno dentro le 232, cioe' le normali.
+      Prima si scriveva "fatteNormale" (le FATTE), e la casella diceva
+      210 invece di 22.  */
+  metti("s-232", N_NORMALE - fatteNormale);
   metti("s-232-sub", "su " + N_NORMALE);
   metti("s-mancanti", TOT - fatte);
   metti("s-mancanti-sub", "su " + TOT);
