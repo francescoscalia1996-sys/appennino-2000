@@ -1747,6 +1747,10 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
+  /*  LA CASELLA DEL COGNOME: c'era nel modulo ma nessuno la mostrava,
+      quindi la pagina chiedeva il cognome senza dare dove scriverlo.  */
+  const cg = document.getElementById("cognome-reg");
+  if (cg) cg.classList.toggle("nascosto", m !== "registra");
   $("blocco-sop").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
   /* le due prese d'atto: si vedono solo quando si crea l'account */
