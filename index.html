@@ -1118,10 +1118,15 @@ setTimeout(function () {
         <div class="stat-lab">In invernale</div>
         <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" id="card-trail">
         <div class="stat-num" id="s-trail">0</div>
         <div class="stat-lab">In trail running</div>
         <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
+      </div>
+      <div class="stat-card" id="card-scialp">
+        <div class="stat-num" id="s-scialp">0</div>
+        <div class="stat-lab">In scialpinismo</div>
+        <div class="stat-sub" id="s-scialp-sub">cime fatte con gli sci</div>
       </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
@@ -1747,6 +1752,8 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
+  const cg = document.getElementById("cognome-reg");
+  if (cg) cg.classList.toggle("nascosto", m !== "registra");
   $("blocco-sop").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
   /* le due prese d'atto: si vedono solo quando si crea l'account */
@@ -2011,10 +2018,9 @@ $("reset-invia").onclick = async () => {
   bottone.disabled = true;
   bottone.textContent = "Mando l'email…";
 
-  /*  IL COLLEGAMENTO DELL'EMAIL PORTA ALLA PAGINA GIUSTA.
-      Prima si passava la pagina corrente (la Home), quindi il pulsante
-      dell'email apriva una pagina dove la password non si cambia.  Ora
-      si manda a "nuova-password.html", che e' fatta per questo.  */
+  /*  IL COLLEGAMENTO DELL'EMAIL PORTA ALLA PAGINA DELLA PASSWORD.
+      Prima si passava la pagina corrente, quindi il pulsante apriva
+      una pagina dove la password non si cambia.  */
   const { error } = await DB.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + "/nuova-password.html"
   });
@@ -3694,15 +3700,21 @@ function render() {
 
   metti("s-fatte", fatte);
   metti("s-fatte-sub", "su " + TOT);
-  metti("s-232", fatteNormale);
+  /*  "Restanti senza vincoli": dalle 232 si tolgono le fatte dentro le 232  */
+  metti("s-232", N_NORMALE - fatteNormale);
   metti("s-232-sub", "su " + N_NORMALE);
   metti("s-mancanti", TOT - fatte);
   metti("s-mancanti-sub", "su " + TOT);
   metti("s-alp", fatteAlp + " / " + N_ALP);
   metti("s-viet", fatteViet + " / " + N_VIET);
   metti("s-inv", fatteInv);
+  /*  TRAIL E SCIALPINISMO: nella Home le due caselle si vedono sempre  */
   const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
   metti("s-trail", fatteTrail);
+  const ct = document.getElementById("card-trail"); if (ct) ct.classList.remove("nascosto");
+  const fatteScialp = [...spunte.values()].filter(s => s.scialpinismo).length;
+  metti("s-scialp", fatteScialp);
+  const cs = document.getElementById("card-scialp"); if (cs) cs.classList.remove("nascosto");
 
   /* tabella per catena montuosa */
   let html = '<table>' +
