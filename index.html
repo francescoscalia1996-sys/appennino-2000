@@ -2011,8 +2011,12 @@ $("reset-invia").onclick = async () => {
   bottone.disabled = true;
   bottone.textContent = "Mando l'email…";
 
+  /*  IL COLLEGAMENTO DELL'EMAIL PORTA ALLA PAGINA GIUSTA.
+      Prima si passava la pagina corrente (la Home), quindi il pulsante
+      dell'email apriva una pagina dove la password non si cambia.  Ora
+      si manda a "nuova-password.html", che e' fatta per questo.  */
   const { error } = await DB.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
+    redirectTo: window.location.origin + "/nuova-password.html"
   });
 
   bottone.disabled = false;
