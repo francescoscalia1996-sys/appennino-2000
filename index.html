@@ -206,15 +206,10 @@
       capo. Adesso sono sei, strette quanto serve.  */
   /*  LE CASELLE: cinque colonne UGUALI, cosi' nessuna si allarga
       piu' delle altre e la riga resta piena da un bordo all'altro.  */
-  /*  LE CASELLE DELLE STATISTICHE: stessa larghezza, stessa altezza,
-      sei colonne che vanno a capo da sole sui telefoni.  Le etichette
-      lunghe non allargano piu' una casella rispetto alle altre, perche'
-      tutte hanno la stessa struttura e la stessa altezza minima.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(6, minmax(0,1fr));
+  .stat-griglia { display:grid; grid-template-columns:repeat(5, 1fr);
                   gap:.5rem; align-items:stretch; }
   .stat-card { display:flex; flex-direction:column; align-items:center;
-               justify-content:flex-start; min-width:0; min-height:7.4rem;
-               height:100%; }
+               justify-content:flex-start; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
@@ -884,22 +879,6 @@
 
   if (collegato) return;                     /* ha l'account: si apre l'app */
   if (location.search.indexOf("resta=1") !== -1) return;  /* richiesta esplicita di restare */
-
-  /*  NON SI VA ALLA VETRINA SE SI ARRIVA DAL CAMBIO PASSWORD.
-      Dopo aver scelto la password nuova, la pagina esce dalla sessione
-      e riporta qui: qui deve comparire il modulo di accesso, non la
-      pagina pubblica delle cime.  Il contrassegno lo lascia
-      nuova-password.html prima di rimandare.  */
-  let daReset = false;
-  try { daReset = sessionStorage.getItem("daReset") === "si"; } catch (e) {}
-  if (daReset) { try { sessionStorage.removeItem("daReset"); } catch (e) {} return; }
-
-  /*  LA VETRINA: si mostra una volta sola, e non a chi sta tornando
-      da un'operazione fatta sul sito.  */
-  let gia = false;
-  try { gia = sessionStorage.getItem("vetrina-fatta") === "1"; } catch (e) {}
-  if (gia) return;
-
   sessionStorage.setItem("vetrina-fatta", "1");
   location.replace("./cimedaesterno.html");   /* la vetrina */
 }());
@@ -1139,6 +1118,16 @@ setTimeout(function () {
         <div class="stat-lab">In trail running</div>
         <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-scialp">0</div>
+        <div class="stat-lab">In scialpinismo</div>
+        <div class="stat-sub" id="s-scialp-sub">cime fatte con gli sci</div>
+      </div>
+    </div>
+
+    <!--  LE DUE PILLOLE STANNO SOTTO LA GRIGLIA, SU UNA RIGA LORO.
+          Prima erano dentro il blocco delle caselle e finivano di lato,
+          strette fra la griglia e il bordo.  -->
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
@@ -1763,6 +1752,8 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
+  const cg = document.getElementById("cognome-reg");
+  if (cg) cg.classList.toggle("nascosto", m !== "registra");
   $("blocco-sop").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
   /* le due prese d'atto: si vedono solo quando si crea l'account */
@@ -3706,7 +3697,9 @@ function render() {
 
   metti("s-fatte", fatte);
   metti("s-fatte-sub", "su " + TOT);
-  metti("s-232", fatteNormale);
+  /*  "RESTANTI SENZA VINCOLI": dalle 232 si tolgono le fatte dentro le 232.
+      Prima si scriveva "fatteNormale" (le FATTE), e la casella diceva 210.  */
+  metti("s-232", N_NORMALE - fatteNormale);
   metti("s-232-sub", "su " + N_NORMALE);
   metti("s-mancanti", TOT - fatte);
   metti("s-mancanti-sub", "su " + TOT);
@@ -3715,6 +3708,8 @@ function render() {
   metti("s-inv", fatteInv);
   const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
   metti("s-trail", fatteTrail);
+  const fatteScialp = [...spunte.values()].filter(s => s.scialpinismo).length;
+  metti("s-scialp", fatteScialp);
 
   /* tabella per catena montuosa */
   let html = '<table>' +
