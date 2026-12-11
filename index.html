@@ -206,10 +206,15 @@
       capo. Adesso sono sei, strette quanto serve.  */
   /*  LE CASELLE: cinque colonne UGUALI, cosi' nessuna si allarga
       piu' delle altre e la riga resta piena da un bordo all'altro.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(5, 1fr);
+  /*  LE CASELLE DELLE STATISTICHE: stessa larghezza, stessa altezza,
+      sei colonne che vanno a capo da sole sui telefoni.  Le etichette
+      lunghe non allargano piu' una casella rispetto alle altre, perche'
+      tutte hanno la stessa struttura e la stessa altezza minima.  */
+  .stat-griglia { display:grid; grid-template-columns:repeat(6, minmax(0,1fr));
                   gap:.5rem; align-items:stretch; }
   .stat-card { display:flex; flex-direction:column; align-items:center;
-               justify-content:flex-start; }
+               justify-content:flex-start; min-width:0; min-height:7.4rem;
+               height:100%; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
@@ -1113,15 +1118,10 @@ setTimeout(function () {
         <div class="stat-lab">In invernale</div>
         <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
       </div>
-      <div class="stat-card" id="card-trail">
+      <div class="stat-card">
         <div class="stat-num" id="s-trail">0</div>
         <div class="stat-lab">In trail running</div>
         <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
-      </div>
-      <div class="stat-card" id="card-scialp">
-        <div class="stat-num" id="s-scialp">0</div>
-        <div class="stat-lab">In scialpinismo</div>
-        <div class="stat-sub" id="s-scialp-sub">cime fatte con gli sci</div>
       </div>
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
@@ -1747,10 +1747,6 @@ function impostaModo(m) {
   $("tab-entra").classList.toggle("attivo", m === "entra");
   $("tab-registra").classList.toggle("attivo", m === "registra");
   $("nome").classList.toggle("nascosto", m !== "registra");
-  /*  LA CASELLA DEL COGNOME: c'era nel modulo ma nessuno la mostrava,
-      quindi la pagina chiedeva il cognome senza dare dove scriverlo.  */
-  const cg = document.getElementById("cognome-reg");
-  if (cg) cg.classList.toggle("nascosto", m !== "registra");
   $("blocco-sop").classList.toggle("nascosto", m !== "registra");
   $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
   /* le due prese d'atto: si vedono solo quando si crea l'account */
@@ -3694,29 +3690,15 @@ function render() {
 
   metti("s-fatte", fatte);
   metti("s-fatte-sub", "su " + TOT);
-  /*  "RESTANTI SENZA VINCOLI": dalle 232 cime senza vincoli si tolgono
-      le fatte che stanno dentro le 232, cioe' le normali.
-      Prima si scriveva "fatteNormale" (le FATTE), e la casella diceva
-      210 invece di 22.  */
-  metti("s-232", N_NORMALE - fatteNormale);
+  metti("s-232", fatteNormale);
   metti("s-232-sub", "su " + N_NORMALE);
   metti("s-mancanti", TOT - fatte);
   metti("s-mancanti-sub", "su " + TOT);
   metti("s-alp", fatteAlp + " / " + N_ALP);
   metti("s-viet", fatteViet + " / " + N_VIET);
   metti("s-inv", fatteInv);
-  /*  TRAIL E SCIALPINISMO: nella Home le due caselle si vedono
-      SEMPRE, anche a zero.  Nel profilo pubblico invece restano
-      nascoste finche' non c'e' almeno una cima segnata.  */
   const fatteTrail = [...spunte.values()].filter(s => s.trail).length;
   metti("s-trail", fatteTrail);
-  const cardTrail = document.getElementById("card-trail");
-  if (cardTrail) cardTrail.classList.remove("nascosto");
-
-  const fatteScialp = [...spunte.values()].filter(s => s.scialpinismo).length;
-  metti("s-scialp", fatteScialp);
-  const cardScialp = document.getElementById("card-scialp");
-  if (cardScialp) cardScialp.classList.remove("nascosto");
 
   /* tabella per catena montuosa */
   let html = '<table>' +
@@ -4530,7 +4512,6 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
