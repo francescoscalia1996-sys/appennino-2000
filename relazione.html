@@ -611,6 +611,8 @@ function dividiVecchio(testo) {
 
 async function disegnaRelazione(r) {
     let h = "";
+    /*  i sette punti del diario, in ordine, presi dalla riga */
+    const dalDiario = await sezioniDelDiario(r);
 
     /* ------------------------------------------------ testata  */
     h += "<header class='testata'>";
@@ -625,6 +627,7 @@ async function disegnaRelazione(r) {
     if (r.invernale) h += "<span class='segno'>&#10052;&#65039; Fatta in invernale</span>";
     if (r.trail)    h += "<span class='segno'>&#127939; Fatta in Trail running</span>";
     h += "</div></header>";
+    h += dalDiario;      /* 1 -> 7, nell'ordine del diario */
 
     /* ------------------------------------------------ da dove vengono i dati  */
     const vecchio = (r.condizioni || "").trim();
@@ -1385,9 +1388,43 @@ async function eliminaRelazione(rel) {
       return;
     }
 
-    const { data, error } = await DB.rpc("relazione_cima", { p_cima: CIMA });
-    if (error) throw error;
+    /*  LA PAGINA LEGGE DALLA TABELLA "relazioni".
+        Prima leggeva dalla funzione del database, che restituisce le
+        righe della SPUNTA: li' ci sono la data, la via, il parcheggio
+        e la traccia, ma non il racconto, i numeri, il materiale e i
+        tratti tecnici — che il diario scrive in "relazioni".  Per
+        questo la pagina mostrava due sezioni su sette.
+        Qui si legge "relazioni", la piu' recente di questa cima, e i
+        dati della cima si aggiungono per nome, gruppo e quota.  */
+    let data = null, error = null;
+    try {
+      /*  la relazione indicata nell'indirizzo, se c'e'  */
+      const IDREL = parseInt((new URLSearchParams(location.search).get("relazione") || ""), 10);
+      let q = DB.from("relazioni").select("*").eq("cima_id", CIMA);
+      if (IDREL) q = q.eq("id", IDREL);
+      else q = q.order("scritto_il", { ascending: false }).limit(1);
+      const ris = await q;
+      if (ris.error) throw ris.error;
+      data = ris.data || [];
+    } catch (e) { error = e; }
+    /*  se la tabella non risponde, si torna alla vecchia funzione  */
+    if (error || !data || !data.length) {
+      const vecchio = await DB.rpc("relazione_cima", { p_cima: CIMA });
+      if (vecchio.error) throw vecchio.error;
+      data = vecchio.data;
+    }
     const r = Array.isArray(data) ? data[0] : data;
+
+    /*  LA CIMA, PER NOME, GRUPPO E QUOTA: la tabella "relazioni"
+        tiene solo il numero della cima  */
+    try {
+      const { data: cime } = await DB.from("cime").select("id, nome, gruppo, quota").eq("id", CIMA);
+      const c = (cime || [])[0];
+      if (c) (Array.isArray(data) ? data : [data]).forEach(x => {
+        if (!x) return;
+        x.nome = x.nome || c.nome; x.gruppo = x.gruppo || c.gruppo; x.quota = x.quota || c.quota;
+      });
+    } catch (e) { /* senza nome, la testata resta con il numero */ }
     /*  LE RELAZIONI DELLA PAGINA: serve sapere, per ogni blocco di
         commenti, a quale relazione appartiene.  Si tiene l'elenco.  */
     window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean)
@@ -1442,6 +1479,9 @@ async function eliminaRelazione(rel) {
         String(r.soprannome || "").trim().toLowerCase() === String(mioSop).trim().toLowerCase());
     }
     if (!scelta) scelta = scritte[0] || null;
+    /*  CON UNA RIGA SOLA non c'e' niente da scegliere: si mostra quella  */
+    if (scritte.length === 1) scelta = scritte[0];
+    if (!scelta) scelta = (Array.isArray(data) ? data : [data]).filter(Boolean)[0] || null;
 
     /*  LA RELAZIONE MOSTRATA: e' quella scelta qui sopra.
         Serve anche alla matita e ai commenti, che prima guardavano la
@@ -1969,6 +2009,110 @@ async function eliminaRelazione(rel) {
     foglio.classList.remove("nascosto");
   }
 }());
+/*  ==================================================================
+    LE SEZIONI DELLA RELAZIONE, NELL'ORDINE DEL DIARIO.
+    Il diario ha otto punti; qui se ne mostrano sette, dall'1 al 7
+    (l'8, import/export, serve a esportare e non si legge).
+    I dati si prendono dalla riga di "relazioni": prima la pagina
+    leggeva solo dalla spunta e mostrava due sezioni su sette.
+    ================================================================== */
+async function sezioniDelDiario(r) {
+  let h = "";
+  const si = (v) => (v === null || v === undefined) ? "" : String(v).trim();
+
+  const blocco = (titolo, dentro) =>
+    dentro ? "<section class='blocco'><h2>" + esc(titolo) + "</h2>" + dentro + "</section>" : "";
+
+  const voce = (etichetta, valore) =>
+    si(valore) ? "<p><b>" + esc(etichetta) + ":</b> " + esc(si(valore)) + "</p>" : "";
+
+  const elenco = (arr) => (Array.isArray(arr) && arr.length)
+    ? "<ul class='voci'>" + arr.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
+
+  /* ---------- 1. L'USCITA ---------- */
+  let uno = "";
+  uno += voce("Data dell'uscita", r.fatta_il ? dataIT(r.fatta_il) : "");
+  if (r.invernale) uno += "<p><b>Fatta in invernale</b> &#10052;&#65039;</p>";
+  if (r.trail)     uno += "<p><b>Fatta in Trail running</b> &#127939;</p>";
+  if (r.scialpinismo) uno += "<p><b>Fatta con gli sci</b> &#127935;&#65039;</p>";
+  h += blocco("1. L'uscita", uno);
+
+  /* ---------- 2. NEL DETTAGLIO ---------- */
+  let due = "";
+  due += voce("Via seguita", r.nome_via || r.via_ritorno);
+  if (si(r.relazione)) due += "<p class='racconto'>" + esc(si(r.relazione)).replace(/\n/g, "<br>") + "</p>";
+  const sc = r.condizioni_scelte || {};
+  const scelte = []
+    .concat(Array.isArray(sc.note) ? sc.note : [])
+    .concat(Array.isArray(sc.sempre) ? sc.sempre : []);
+  due += elenco(scelte);
+  due += voce("Sentiero chiuso: perche'", sc.chiuso_perche);
+  due += voce("Valanghe o frane", sc.valanghe);
+  due += voce("Cornicioni di neve", sc.cornicioni);
+  due += voce("Fonti che erogano acqua", sc.acqua);
+  due += voce("Rifugi o bivacchi", sc.rifugi);
+  due += voce("Canale", sc.canale);
+  h += blocco("2. Nel dettaglio", due);
+
+  /* ---------- 3. LA PARTE TECNICA ---------- */
+  let tre = "";
+  const te = r.tecnica || {};
+  tre += voce("Tiri o multitiro", te.tiri);
+  tre += voce("Calate", te.calate);
+  tre += voce("Cenge o traversi", te.cenge);
+  if (te.avvicinamento) {
+    tre += voce("Avvicinamento su sentiero pulito", te.avvicinamento.pulito);
+    tre += voce("Avvicinamento con neve", te.avvicinamento.neve);
+  }
+  h += blocco("3. La parte tecnica", tre);
+
+  /* ---------- 4. IL MATERIALE ---------- */
+  let quattro = "";
+  const ma = r.materiale || {};
+  const gruppi = [
+    ["Arrampicata", ma.arrampicata], ["Multitiro", ma.multitiro],
+    ["Invernale", ma.invernale], ["Scialpinismo", ma.scialpinismo]
+  ];
+  gruppi.forEach(([nome, g]) => {
+    if (!g) return;
+    const voci = Array.isArray(g) ? g.slice() : Object.keys(g).filter(k => g[k]).map(k => k);
+    const testo = Object.keys(g).filter(k => g[k] && typeof g[k] === "string")
+      .map(k => k + ": " + g[k]);
+    const tutte = voci.concat(testo);
+    if (tutte.length) quattro += "<p><b>" + esc(nome) + "</b></p>" + elenco(tutte);
+  });
+  quattro += voce("Materiale (nota)", r.materiale_nota);
+  h += blocco("4. Il materiale", quattro);
+
+  /* ---------- 5. INFO SU VIABILITA' ---------- */
+  let cinque = "";
+  cinque += voce("Dove si arriva in auto", r.note_condizioni);
+  h += blocco("5. Info su viabilita'", cinque);
+
+  /* ---------- 6. I NUMERI ---------- */
+  let sei = "";
+  const st = r.statistiche || {};
+  sei += voce("Chilometri totali", st.km ? st.km + " km" : "");
+  sei += voce("Dislivello positivo (D+)", st.dislivello_piu ? st.dislivello_piu + " m" : "");
+  sei += voce("Dislivello negativo (D-)", st.dislivello_meno ? st.dislivello_meno + " m" : "");
+  sei += voce("Tipo di percorso", st.tipo_percorso);
+  sei += voce("Esposizione della via", st.esposizione);
+  sei += voce("Tempo di percorrenza", st.tempo ? (st.tempo + " " + (st.tempo_unita || "ore")) : "");
+  sei += voce("Difficolta'", st.difficolta);
+  sei += voce("Quota di partenza", st.quota_partenza ? st.quota_partenza + " m" : "");
+  h += blocco("6. I numeri", sei);
+
+  /* ---------- 7. LINK TRACCIA GPX ---------- */
+  let sette = "";
+  if (si(r.gpx)) {
+    sette += "<p><a href='" + esc(si(r.gpx)) + "' target='_blank' rel='noopener'>" +
+             esc(si(r.gpx_nome) || "Apri la traccia") + " &#8594;</a></p>";
+  }
+  h += blocco("7. Link traccia GPX", sette);
+
+  return h;
+}
+
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
