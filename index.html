@@ -4030,11 +4030,29 @@ async function caricaCondizioni() {
     /*  PRIMA LE RECENTI (ultimi 7 giorni). Se non ce ne sono, si
         allargano i giorni finche' qualcosa c'e': cosi' la fascia non
         resta mai vuota, e compare la relazione piu' fresca che esiste.  */
+    /*  SI LEGGE DALLA TABELLA "relazioni", non piu' dalla colonna
+        della spunta.  Il diario scrive la spunta e poi la relazione:
+        leggendo la spunta, ogni salvataggio faceva sparire la cima da
+        questa lista.  Dalla tabella "relazioni" invece ogni uscita
+        resta al suo posto, e se ne possono avere piu' di una.  */
     let righe = [];
     for (const giorni of [7, 30, 365, 3650, 36500]) {
-      const { data, error } = await DB.rpc("condizioni_cime", { p_giorni: giorni, p_catena: null });
+      const { data, error } = await DB.from("relazioni")
+        .select("id, autore, cima_id, fatta_il, relazione, nome_via, invernale, trail, scritto_il, cime_collegate")
+        .order("fatta_il", { ascending: false, nullsFirst: false })
+        .limit(200);
       if (error) throw error;
-      righe = data || [];
+      const tutti = data || [];
+      /*  si tengono solo le uscite dentro il periodo scelto  */
+      const lim = Date.now() - giorni * 86400000;
+      righe = tutti.filter(r => !r.fatta_il || new Date(r.fatta_il).getTime() >= lim);
+      /*  i nomi della cima e della catena: la tabella "relazioni"
+          tiene solo il numero della cima, quindi si completano qui  */
+      righe.forEach(r => {
+        const c = (typeof CIME !== "undefined" && CIME.find(x => Number(x.id) === Number(r.cima_id))) || null;
+        if (c) { r.nome = c.n; r.gruppo = c.g || ""; r.quota = c.q || ""; }
+        r.user_id = r.autore;            /* il nome che usa il filtro sotto  */
+      });
       /*  si allarga finche' non ci sono almeno quattro uscite da
           mostrare: con una sola recente, le altre resterebbero
           fuori per sempre  */
@@ -4075,8 +4093,7 @@ async function caricaCondizioni() {
       const ora = gruppi.get(chiave);
       /*  SI TIENE LA RIGA CHE PUNTA A SE' STESSA: e' la principale
           del giro, la cima che si e' aperta scrivendo la relazione.  */
-      const sonoPrincipale = (x) => x.relazione_di != null
-        && Number(x.relazione_di) === Number(x.cima_id);
+      const sonoPrincipale = (x) => !!(x.relazione || "").trim();
       if (!ora) { gruppi.set(chiave, r); return; }
       if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
     });
@@ -4104,7 +4121,8 @@ async function caricaCondizioni() {
             (vecchie ? " &middot; relazione di un giro passato" : "") +
           "</span>" +
           "<span class='c-segnalata'>pubblicata " + daQuanto(r.scritto_il) + "</span>" +
-          "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") + "'>Vedi la relazione &#8594;</a>" +
+          "<a class='c-dettaglio' href='./relazione.html?cima=" + (r.cima_id || "") +
+            (r.id ? "&relazione=" + r.id : "") + "'>Vedi la relazione &#8594;</a>" +
         "</div>" +
       "</div>").join("");
     if (nota) {
