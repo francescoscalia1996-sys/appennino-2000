@@ -3607,6 +3607,16 @@ function preparaFisarmonica() {
   const dlg = document.getElementById("dialog-diario");
   if (!dlg) return;
 
+  /*  E OGNI VOLTA CHE IL DIARIO SI APRE, SI TORNA ALL'USCITA.
+      Se l'avevi lasciato su un'altra sezione, riaprendolo si riparte
+      da "1. L'uscita": e' la prima cosa da compilare.  */
+  if (!dlg.__ascoltaApertura) {
+    dlg.__ascoltaApertura = true;
+    dlg.addEventListener("close", () => {
+      dlg.querySelectorAll("section.sezione").forEach(el => el.classList.remove("nascosto"));
+    });
+  }
+
   const mostraTutto = () => {
     dlg.querySelectorAll("section.sezione").forEach(s => s.classList.remove("nascosto"));
     dlg.querySelectorAll("h4.sezione-diario").forEach(h => h.classList.remove("chiuso"));
@@ -3652,8 +3662,15 @@ function preparaFisarmonica() {
       };
     });
 
-    /*  si apre la prima all'apertura del diario  */
-    apri(0);
+    /*  ALL'APERTURA SI APRE SOLO "1. L'USCITA", E BASTA.
+        Si riconosce dalla parola "USCITA" nel titolo: cosi' non
+        dipende dall'ordine in cui le sezioni stanno nel documento,
+        che era il motivo per cui si apriva la parte tecnica.  */
+    const troviUscita = () => {
+      const k = titoli.findIndex(h => /USCITA/i.test(h.textContent || ""));
+      return k >= 0 ? k : 0;
+    };
+    apri(troviUscita());
     if (sezioni.every(s => s.classList.contains("nascosto"))) mostraTutto();
   } catch (e) {
     mostraTutto();
