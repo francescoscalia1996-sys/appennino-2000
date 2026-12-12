@@ -772,7 +772,23 @@
   .scelte-condizioni input[type="checkbox"] { -webkit-appearance:checkbox; appearance:checkbox; }
   @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
   /* la X di chiusura: in alto a destra, tonda e discreta */
-  dialog#dialog-diario { position:relative; }
+  /*  LA FINESTRA DEL DIARIO SCORRE DENTRO DI SE'.
+    Prima non aveva un'altezza propria: il contenuto cresceva oltre lo
+    schermo e le ultime sezioni (4, 5, 6, 7, 8) restavano fuori, con
+    la barra che si fermava prima.  Adesso la finestra si ferma dentro
+    lo schermo e il diario scorre dentro di lei.  */
+dialog#dialog-diario {
+    position:relative;
+    max-height:88vh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+/*  la barra interna del diario, sottile e visibile  */
+dialog#dialog-diario::-webkit-scrollbar { width:10px; }
+dialog#dialog-diario::-webkit-scrollbar-thumb { background:#cbb493; border-radius:6px; }
+@media (max-width:430px) {
+  dialog#dialog-diario { max-height:92vh; }
+}
   .chiudi-x { position:absolute; top:.5rem; right:.55rem; z-index:5;
     width:2.1rem; height:2.1rem; padding:0; border-radius:50%;
     border:1px solid #e0d9cc; background:#f7f2ea; color:#5c4a36;
