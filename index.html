@@ -2957,10 +2957,101 @@ function apriDiario(cimaId) {
   /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
       "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
       aggiornando.  A null, salvando nasce un racconto nuovo.  */
+  /*  A NULL: se non si trova una relazione da correggere, salvando
+      nasce una relazione nuova.  Se la si trova, DIARIO_RELAZIONE_ID
+      diventa il suo identificativo e salvando si AGGIORNA quella.  */
   DIARIO_RELAZIONE_ID = null;
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
+
+  /*  LA RELAZIONE PIU' RECENTE DI QUESTA CIMA.
+      Si legge qui e si tiene da parte: salvando si aggiorna quella,
+      invece di aggiungerne una nuova a ogni salvataggio.
+      Il pulsante "Aggiungi un'altra relazione" riporta a null.  */
+  (async () => {
+    try {
+      if (!utente) return;
+      const { data, error } = await DB.from("relazioni")
+        .select("*")
+        .eq("cima_id", Number(cimaId))
+        .eq("autore", utente.id)
+        .order("scritto_il", { ascending: false })
+        .limit(1);
+      if (error || !data || !data.length) return;
+      if (Number(cimaInModifica) !== Number(cimaId)) return;
+      const rel = data[0];
+      DIARIO_RELAZIONE_ID = Number(rel.id);
+
+      /*  e i campi si rimettono dentro, tutti quelli che il diario scrive  */
+      const metti = (id, v) => {
+        const e = document.getElementById(id);
+        if (e && !String(e.value || "").trim()) {
+          e.value = (v === null || v === undefined) ? "" : v;
+        }
+      };
+      metti("d-nome-via", rel.nome_via);
+      metti("d-parcheggio", rel.note_condizioni);
+      metti("d-gpx", rel.gpx);
+      metti("d-gpx-nome", rel.gpx_nome);
+      const cI = document.getElementById("d-invernale"); if (cI) cI.checked = !!rel.invernale;
+      const cT = document.getElementById("d-trail");     if (cT) cT.checked = !!rel.trail;
+      if (typeof window.mettiScialp === "function") window.mettiScialp(!!rel.scialpinismo);
+
+      /*  le condizioni scelte  */
+      const sc = rel.condizioni_scelte || {};
+      const note = Array.isArray(sc.note) ? sc.note : [];
+      const sempre = Array.isArray(sc.sempre) ? sc.sempre : [];
+      document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = note.indexOf(c.value) !== -1; });
+      document.querySelectorAll("#d-scelte-sempre input").forEach(c => { c.checked = sempre.indexOf(c.value) !== -1; });
+      metti("d-chiuso-testo", sc.chiuso_perche);
+      metti("d-valanghe-testo", sc.valanghe);
+      metti("d-cornicioni-testo", sc.cornicioni);
+      metti("d-acqua-testo", sc.acqua);
+      metti("d-rifugi-testo", sc.rifugi);
+
+      /*  i tratti tecnici  */
+      const te = rel.tecnica || {};
+      metti("d-tiri-testo", te.tiri);
+      metti("d-calate-testo", te.calate);
+      metti("d-cenge-testo", te.cenge);
+      metti("d-canale", te.canale);
+      if (te.avvicinamento) {
+        metti("d-avv-pulito-testo", te.avvicinamento.pulito);
+        metti("d-avv-neve-testo", te.avvicinamento.neve);
+      }
+
+      /*  i numeri dell'uscita  */
+      const st = rel.statistiche || {};
+      const disl = String(st.dislivello || "").split(",");
+      metti("d-km", st.km);
+      metti("d-dislivello-piu", (disl[0] || "").trim());
+      metti("d-dislivello-meno", (disl[1] || "").trim());
+      metti("d-quota-partenza", st.quota_partenza);
+      metti("d-difficolta", st.difficolta);
+      metti("d-esposizione", st.esposizione);
+      metti("d-tipo-percorso", st.tipo_percorso);
+      metti("d-versante", st.versante);
+      metti("d-tempo", st.tempo);
+      metti("d-tempo-unita", st.tempo_unita || "ore");
+
+      /*  e le cime del giro, cosi' correggendo non si perdono  */
+      const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
+      const tutte = [Number(rel.cima_id), ...legate.map(Number)]
+        .filter((v, i, a) => v && a.indexOf(v) === i);
+      if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+        CIME_TOCCATE.length = 0;
+        tutte.forEach(id => CIME_TOCCATE.push(id));
+        if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+      }
+
+      if (typeof aggiornaInverno === "function") aggiornaInverno();
+      const av2 = document.getElementById("d-esito-xlsx");
+      if (av2) av2.textContent = "Stai correggendo la relazione del " +
+        (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
+        ": salvando si aggiorna quella, non ne nasce una nuova.";
+    } catch (e) { /* senza relazione da correggere, il diario resta "nuovo" */ }
+  })();
 
   /*  l'elenco delle altre relazioni: si chiude e si svuota,
       cosi' non mostra quelle della cima di prima  */
@@ -3657,8 +3748,11 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
             "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
       av.classList.remove("nascosto");
+      /*  I PULSANTI RESTANO: la barra con Annulla / Salva / Localizza
+          non si nasconde piu', e "Chiudi" si aggiunge accanto.  Prima
+          salvando restava solo "Chiudi" e non si poteva salvare di nuovo.  */
       const barra = $("d-azioni-salva");
-      if (barra) barra.classList.add("nascosto");
+      if (barra) barra.classList.remove("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
       if (chiudi) chiudi.classList.remove("nascosto");
     } else {
