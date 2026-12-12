@@ -3609,9 +3609,15 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
           : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
             "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
+      /*  I PULSANTI RESTANO DOVE SONO.
+          Prima, salvando, la barra con Annulla / Salva / Localizza
+          veniva nascosta: restava solo "Chiudi" e non si poteva
+          salvare di nuovo.  Adesso la barra resta, e "Chiudi" si
+          aggiunge accanto: chi ha finito chiude, chi vuole correggere
+          trova Salva dov'e'.  */
       av.classList.remove("nascosto");
       const barra = $("d-azioni-salva");
-      if (barra) barra.classList.add("nascosto");
+      if (barra) barra.classList.remove("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
       if (chiudi) chiudi.classList.remove("nascosto");
     } else {
