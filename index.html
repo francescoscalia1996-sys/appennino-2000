@@ -4736,31 +4736,29 @@ function collegaNuovaRelazione() {
   btn.onclick = () => {
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
 
-    /*  i campi del racconto: si svuotano  */
-    ["d-data", "d-nome-via", "d-relazione", "d-parcheggio",
-     "d-chiuso-testo", "d-valanghe-testo", "d-cornicioni-testo",
-     "d-acqua-testo", "d-rifuggi-testo", "d-rifugi-testo",
-     "d-avv-pulito-testo", "d-avv-pulito-quota", "d-avv-neve-testo",
-     "d-avv-neve-quota", "d-tiri-testo", "d-calate-testo",
-     "d-cenge-testo", "d-canale", "d-km", "d-dislivello-piu",
-     "d-dislivello-meno", "d-quota-partenza", "d-gpx", "d-gpx-nome",
-     "d-misto-testo", "d-neve-ottimale-testo", "d-proteg-testo",
-     "d-nonproteg-testo", "d-altro-arp", "d-altro-multi",
-     "d-altro-inv", "d-altro-scialp"].forEach(id => {
-      const e = document.getElementById(id);
-      if (e) e.value = "";
-    });
+    /*  SI SVUOTA TUTTO IL DIARIO, senza elencare i campi a mano.
+        Un elenco scritto a mano e' sempre incompleto: prima alcuni
+        campi restavano pieni proprio perche' non erano in lista.  */
+    const dlg = document.getElementById("dialog-diario");
+    if (dlg) {
+      dlg.querySelectorAll("input, textarea, select").forEach(c => {
+        if (c.id === "d-esito-xlsx") return;          /* la riga del messaggio */
+        if (c.type === "checkbox" || c.type === "radio") { c.checked = false; return; }
+        if (c.type === "file") { c.value = ""; return; }
+        c.value = "";
+      });
+    }
 
-    /*  le caselle: si spengono tutte, comprese le uscite  */
+    /*  LE CASELLE DELLE USCITE E DELLE CIME: spente anche loro  */
     document.querySelectorAll("#dialog-diario input[type=checkbox]").forEach(c => {
       c.checked = false;
     });
 
-    /*  e i campi di testo breve del materiale  */
-    document.querySelectorAll("#dialog-diario input[type=text]").forEach(c => {
-      if (c.id.indexOf("d-esito") === 0) return;
-      c.value = "";
-    });
+    /*  e le cime toccate: si svuota l'elenco  */
+    if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+      CIME_TOCCATE.length = 0;
+      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+    }
 
     /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
