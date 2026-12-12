@@ -1689,6 +1689,9 @@ setTimeout(function () {
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
     <button id="d-salva" title="Salva la cima con la data, le note e il fiocco se l'hai fatta d'inverno" class="principale">Salva</button>
+    <!--  UN ALTRO RACCONTO SULLA STESSA CIMA: svuota i campi, e salvando
+          nasce una relazione nuova invece di correggere quella che c'e'  -->
+    <button type="button" id="d-nuova-relazione" title="Scrivi un altro racconto su questa cima: la cima resta fra quelle fatte">Aggiungi un&#8217;altra relazione</button>
   </div>
 
   <!--  LA CONFERMA DEL SALVATAGGIO: compare al posto dei pulsanti
@@ -1729,6 +1732,10 @@ let spunte = new Map();
 let utente = null;
 let filtro = "tutte";
 let cimaInModifica = null;
+/*  QUALE RACCONTO SI STA CORREGGENDO.
+      null = racconto nuovo; un numero = la riga di "relazioni" da aggiornare.
+      Il pulsante "Aggiungi un'altra relazione" lo riporta a null.  */
+let DIARIO_RELAZIONE_ID = null;
 let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
 /*  IL PROFILO E' PUBBLICO O PRIVATO: serve per l'avviso sulla relazione.
     Parte da true: finche' non si sa, non si mostra nessun avviso.  */
@@ -2612,6 +2619,47 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   if (error) throw error;
 
   /*  ============================================================
+      IL RACCONTO VA NELLA TABELLA "relazioni".
+      Una riga per ogni uscita: cosi' la stessa cima puo' avere piu'
+      racconti (rifatta in inverno, in estate, con gli sci), e la
+      spunta resta una sola.  Se si sta correggendo un racconto,
+      si aggiorna quello; altrimenti se ne crea uno nuovo.
+      ============================================================ */
+  try {
+    const racconto = (riga.relazione || "").trim();
+    const haRacconto = !!(racconto || (riga.nome_via || "").trim());
+    if (haRacconto) {
+      const rigaRel = {
+        autore: utente.id,
+        cima_id: Number(cimaId),
+        fatta_il: riga.fatta_il || null,
+        relazione: racconto || null,
+        nome_via: riga.nome_via || null,
+        note_condizioni: riga.note_condizioni || null,
+        condizioni: riga.condizioni || null,
+        gpx: riga.gpx || null,
+        gpx_nome: riga.gpx_nome || null,
+        invernale: !!riga.invernale,
+        trail: !!riga.trail,
+        scialpinismo: !!riga.scialpinismo,
+        condizioni_scelte: riga.condizioni_scelte || null,
+        tecnica: riga.tecnica || null,
+        materiale: riga.materiale || null,
+        statistiche: riga.statistiche || null,
+        cime_collegate: riga.cime_collegate || null,
+        scritto_il: new Date().toISOString()
+      };
+      if (DIARIO_RELAZIONE_ID) {
+        /*  si sta correggendo: si aggiorna quella riga  */
+        await DB.from("relazioni").update(rigaRel).eq("id", DIARIO_RELAZIONE_ID);
+      } else {
+        /*  racconto nuovo: se ne crea uno  */
+        await DB.from("relazioni").insert(rigaRel);
+      }
+    }
+  } catch (e) { /* la spunta c'e' comunque: il racconto si puo' riscrivere */ }
+
+  /*  ============================================================
       LE CIME TOCCATE: ognuna ha la sua riga nel diario e il suo
       contatore — ma la RELAZIONE resta una sola, sulla principale.
       Cosi' nelle "condizioni attuali" compare una relazione sola,
@@ -2863,6 +2911,10 @@ function collegaCercaCime() {
 
 function apriDiario(cimaId) {
   cimaInModifica = cimaId;
+  /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
+      "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
+      aggiornando.  A null, salvando nasce un racconto nuovo.  */
+  DIARIO_RELAZIONE_ID = null;
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
@@ -3109,6 +3161,38 @@ function apriDiario(cimaId) {
   /*  e i blocchi della neve si accendono di conseguenza  */
   if (typeof aggiornaInverno === "function") aggiornaInverno();
   if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
+
+  /*  ============================================================
+      "AGGIUNGI UN'ALTRA RELAZIONE": si scrive un secondo racconto
+      sulla stessa cima.  Il pulsante svuota i campi della relazione
+      (data, via, racconto, dettagli) e lascia la cima spuntata:
+      salvando nasce una riga nuova in "relazioni".
+      ============================================================ */
+  const btnNuova = $("d-nuova-relazione");
+  if (btnNuova) btnNuova.onclick = () => {
+    DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
+    /*  i campi del racconto: si svuotano  */
+    ["d-data", "d-nome-via", "d-relazione", "d-parcheggio",
+     "d-chiuso-testo", "d-valanghe-testo", "d-cornicioni-testo",
+     "d-acqua-testo", "d-rifugi-testo", "d-avv-pulito-testo",
+     "d-avv-pulito-quota", "d-avv-neve-testo", "d-avv-neve-quota",
+     "d-tiri-testo", "d-calate-testo", "d-cenge-testo", "d-canale",
+     "d-km", "d-dislivello-piu", "d-dislivello-meno",
+     "d-quota-partenza", "d-gpx", "d-gpx-nome"].forEach(id => {
+      const e = $(id); if (e) e.value = "";
+    });
+    /*  le caselle delle uscite: si spengono, si rimettono se serve  */
+    ["d-invernale", "d-trail"].forEach(id => {
+      const e = $(id); if (e) e.checked = false;
+    });
+    /*  le caselle delle note e del materiale: spente  */
+    document.querySelectorAll("#dialog-diario input[type=checkbox]").forEach(c => {
+      if (c.id !== "d-invernale" && c.id !== "d-trail") c.checked = false;
+    });
+    document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
+    const av = $("d-esito-xlsx");
+    if (av) av.textContent = "Racconto nuovo: la cima resta fra quelle fatte.";
+  };
 
 $("dialog-diario").showModal();
 }
