@@ -4124,25 +4124,33 @@ async function caricaCondizioni() {
         la scheda della cima copiata ("via: PNALM . 2245 m"): la firma
         di quel travaso, che altrimenti riempie la fascia di righe
         tutte uguali.  */
-    const èDescrizioneDellaCima = (t, r) => {
+    /*  IL RACCONTO DI OGNI UTENTE, E SOLO QUELLO.
+        Si guarda SOLO il testo: un racconto scritto da qualcuno, di
+        qualunque utente, pubblico o privato che sia.  Restano fuori
+        le spunte senza racconto (testo vuoto) e le righe del travaso,
+        dove la scheda della cima e' stata copiata e ripetuta piu'
+        volte: la stessa frase "via: ..." che torna di seguito.
+
+        Prima qui si scartava ogni testo che COMINCIAVA con "via:",
+        ma anche un racconto vero puo' cominciare cosi': cosi' si
+        buttavano via relazioni buone, non solo i residui.  */
+    const èRigaDelTravaso = (t) => {
       const x = (t || "").trim();
       if (!x) return false;
-      /*  comincia con "via:" seguito dal nome della catena  */
-      if (!/^via:\s*/i.test(x)) return false;
-      const catena = (r.gruppo || "").trim();
-      const quota = String(r.quota || "").trim();
-      if (catena && x.slice(0, 120).toLowerCase().includes(catena.toLowerCase())) return true;
-      if (quota && x.slice(0, 120).includes(quota)) return true;
+      /*  quante volte torna la firma "via:" nel testo  */
+      const quante = (x.match(/via:\s*/gi) || []).length;
+      if (quante >= 2) return true;
+      /*  oppure: testo lunghissimo tutto uguale, senza righe nuove  */
+      const righe = x.split(/\n+/).filter(p => p.trim());
+      if (x.length > 800 && righe.length <= 2) return true;
       return false;
     };
 
     const conRelazione = righe.filter(r => {
       const testo = (r.relazione || r.anteprima || "").trim();
-      const via = (r.nome_via || "").trim();
-      if (èDescrizioneDellaCima(testo, r)) return false;
-      /*  basta un racconto, anche senza nome di via: la via da sola
-          non fa una relazione  */
-      return testo.length > 0;
+      if (!testo) return false;                 /* spunta senza racconto  */
+      if (èRigaDelTravaso(testo)) return false; /* il travaso del 8 dic.  */
+      return true;
     });
 
     /*  UNA RIGA PER OGNI GIRO TOCCATO.
