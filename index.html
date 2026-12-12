@@ -3168,37 +3168,6 @@ function apriDiario(cimaId) {
   if (typeof aggiornaInverno === "function") aggiornaInverno();
   if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
 
-  /*  ============================================================
-      "AGGIUNGI UN'ALTRA RELAZIONE": si scrive un secondo racconto
-      sulla stessa cima.  Il pulsante svuota i campi della relazione
-      (data, via, racconto, dettagli) e lascia la cima spuntata:
-      salvando nasce una riga nuova in "relazioni".
-      ============================================================ */
-  const btnNuova = $("d-nuova-relazione");
-  if (btnNuova) btnNuova.onclick = () => {
-    DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
-    /*  i campi del racconto: si svuotano  */
-    ["d-data", "d-nome-via", "d-relazione", "d-parcheggio",
-     "d-chiuso-testo", "d-valanghe-testo", "d-cornicioni-testo",
-     "d-acqua-testo", "d-rifugi-testo", "d-avv-pulito-testo",
-     "d-avv-pulito-quota", "d-avv-neve-testo", "d-avv-neve-quota",
-     "d-tiri-testo", "d-calate-testo", "d-cenge-testo", "d-canale",
-     "d-km", "d-dislivello-piu", "d-dislivello-meno",
-     "d-quota-partenza", "d-gpx", "d-gpx-nome"].forEach(id => {
-      const e = $(id); if (e) e.value = "";
-    });
-    /*  le caselle delle uscite: si spengono, si rimettono se serve  */
-    ["d-invernale", "d-trail"].forEach(id => {
-      const e = $(id); if (e) e.checked = false;
-    });
-    /*  le caselle delle note e del materiale: spente  */
-    document.querySelectorAll("#dialog-diario input[type=checkbox]").forEach(c => {
-      if (c.id !== "d-invernale" && c.id !== "d-trail") c.checked = false;
-    });
-    document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
-    const av = $("d-esito-xlsx");
-    if (av) av.textContent = "Racconto nuovo: la cima resta fra quelle fatte.";
-  };
 
 $("dialog-diario").showModal();
 }
@@ -4753,6 +4722,56 @@ document.addEventListener("DOMContentLoaded", () => {
     f.value = "";
   });
 });
+
+/*  ================================================================
+    "AGGIUNGI UN'ALTRA RELAZIONE".
+    Il pulsante sta in cima al diario, sotto il nome della cima.
+    Premendolo il diario si svuota subito, e salvando nasce una
+    relazione nuova invece di correggere quella che c'e'.
+    La cima resta fra quelle fatte.
+    ================================================================ */
+function collegaNuovaRelazione() {
+  const btn = document.getElementById("d-nuova-relazione");
+  if (!btn) return;
+  btn.onclick = () => {
+    DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
+
+    /*  i campi del racconto: si svuotano  */
+    ["d-data", "d-nome-via", "d-relazione", "d-parcheggio",
+     "d-chiuso-testo", "d-valanghe-testo", "d-cornicioni-testo",
+     "d-acqua-testo", "d-rifuggi-testo", "d-rifugi-testo",
+     "d-avv-pulito-testo", "d-avv-pulito-quota", "d-avv-neve-testo",
+     "d-avv-neve-quota", "d-tiri-testo", "d-calate-testo",
+     "d-cenge-testo", "d-canale", "d-km", "d-dislivello-piu",
+     "d-dislivello-meno", "d-quota-partenza", "d-gpx", "d-gpx-nome",
+     "d-misto-testo", "d-neve-ottimale-testo", "d-proteg-testo",
+     "d-nonproteg-testo", "d-altro-arp", "d-altro-multi",
+     "d-altro-inv", "d-altro-scialp"].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) e.value = "";
+    });
+
+    /*  le caselle: si spengono tutte, comprese le uscite  */
+    document.querySelectorAll("#dialog-diario input[type=checkbox]").forEach(c => {
+      c.checked = false;
+    });
+
+    /*  e i campi di testo breve del materiale  */
+    document.querySelectorAll("#dialog-diario input[type=text]").forEach(c => {
+      if (c.id.indexOf("d-esito") === 0) return;
+      c.value = "";
+    });
+
+    /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
+    document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
+
+    const av = document.getElementById("d-esito-xlsx");
+    if (av) av.textContent = "Racconto nuovo: la cima resta fra quelle fatte.";
+  };
+}
+
+/*  la finestra apre il diario: ogni volta si ricollega il pulsante  */
+document.addEventListener("DOMContentLoaded", collegaNuovaRelazione);
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
