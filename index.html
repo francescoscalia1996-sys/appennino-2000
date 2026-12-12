@@ -2994,6 +2994,16 @@ function apriDiario(cimaId) {
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
 
+  /*  LA CONFERMA DEL SALVATAGGIO SI AZZERA A OGNI APERTURA.
+      Prima restava appiccicata: aprendo un'altra cima si ritrovava
+      lo stesso "Relazione aggiornata" della cima di prima.  */
+  const confPrec = $("esito-salvataggio");
+  if (confPrec) { confPrec.classList.add("nascosto"); confPrec.innerHTML = ""; }
+  const barraPrec = $("d-azioni-salva");
+  if (barraPrec) barraPrec.classList.remove("nascosto");
+  const chiudiPrec = $("d-chiudi-dopo-salva");
+  if (chiudiPrec) chiudiPrec.classList.add("nascosto");
+
   /*  l'elenco delle altre relazioni: si chiude e si svuota,
       cosi' non mostra quelle della cima di prima  */
   const boxEl = document.getElementById("d-elenco-relazioni-box");
@@ -3641,11 +3651,15 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
           : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
             "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
+      /*  IL MESSAGGIO VERDE SI AGGIUNGE, NON SOSTITUISCE.
+          Prima compariva al posto della barra con Annulla e Salva:
+          da li' non si poteva piu' salvare senza chiudere il diario.
+          Adesso la barra resta al suo posto, e la conferma sta sopra.  */
       av.classList.remove("nascosto");
       const barra = $("d-azioni-salva");
-      if (barra) barra.classList.add("nascosto");
+      if (barra) barra.classList.remove("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
-      if (chiudi) chiudi.classList.remove("nascosto");
+      if (chiudi) chiudi.classList.add("nascosto");
     } else {
       /*  se per qualche motivo il messaggio non c'e', si chiude come prima  */
       $("dialog-diario").close();
