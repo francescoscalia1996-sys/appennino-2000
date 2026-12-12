@@ -3617,31 +3617,34 @@ function preparaFisarmonica() {
     const sezioni = [...dlg.querySelectorAll("section.sezione")];
     if (!titoli.length || titoli.length !== sezioni.length) { mostraTutto(); return; }
 
-    /*  NIENTE FISARMONICA: SI VEDONO TUTTE LE SEZIONI.
-        Prima se ne apriva una sola e le altre restavano chiuse sotto
-        di lei.  Con la sezione 3 che porta anche il blocco della neve,
-        quella aperta diventava altissima e le sezioni 4-8 finivano
-        fuori dal riquadro: il diario sembrava finito li'.
-        Adesso le otto sezioni si vedono tutte, una sotto l'altra, e
-        il diario scorre: ognuna si puo' chiudere toccando il titolo,
-        per accorciare quello che non serve.  */
-    const toggle = (indice) => {
-      const h = titoli[indice], sec = sezioni[indice];
-      if (!h || !sec) return;
-      const chiusa = !sec.classList.contains("nascosto");
-      sec.classList.toggle("nascosto", chiusa);
-      h.classList.toggle("chiuso", chiusa);
-      h.setAttribute("aria-expanded", chiusa ? "false" : "true");
+    /*  LA FISARMONICA: UNA SEZIONE APERTA ALLA VOLTA.
+        Aprendo il diario si apre SOLO la prima; toccando il titolo di
+        un'altra, quella aperta si chiude e si apre la nuova.  Cosi' le
+        otto sezioni restano tutte raggiungibili in cima, corte, e non
+        si perde il fondo del diario.  */
+    const apri = (indice) => {
+      titoli.forEach((h, k) => {
+        const aperta = (k === indice);
+        h.classList.toggle("chiuso", !aperta);
+        h.setAttribute("aria-expanded", aperta ? "true" : "false");
+        sezioni[k].classList.toggle("nascosto", !aperta);
+      });
+      const r = dlg.getBoundingClientRect();
+      if (r.top < 0 || sezioni[indice].getBoundingClientRect().top < 0) {
+        dlg.scrollTop = Math.max(0, sezioni[indice].offsetTop - 8);
+      }
     };
 
     titoli.forEach((h, k) => {
-      h.onclick = () => toggle(k);
+      h.onclick = () => apri(k);
       h.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(k); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(k); }
       };
     });
 
-    mostraTutto();
+    /*  si apre la prima all'apertura del diario  */
+    apri(0);
+    if (sezioni.every(s => s.classList.contains("nascosto"))) mostraTutto();
   } catch (e) {
     mostraTutto();
   }
