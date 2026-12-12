@@ -3629,10 +3629,20 @@ function preparaFisarmonica() {
         h.setAttribute("aria-expanded", aperta ? "true" : "false");
         sezioni[k].classList.toggle("nascosto", !aperta);
       });
-      const r = dlg.getBoundingClientRect();
-      if (r.top < 0 || sezioni[indice].getBoundingClientRect().top < 0) {
-        dlg.scrollTop = Math.max(0, sezioni[indice].offsetTop - 8);
-      }
+      /*  LA FINESTRA VA IN CIMA ALLA SEZIONE APPENA APERTA.
+          Serve perche' aprendone una le altre restano chiuse sotto di
+          lei: senza questo, la sezione lunga spinge le linguette delle
+          altre fuori dal riquadro e sembra che il diario finisca li'.
+          Con questo, la sezione aperta e' sempre la prima cosa che si
+          vede, e le linguette delle altre sono subito sotto.  */
+      const vai = () => {
+        const sec = sezioni[indice];
+        if (!sec) return;
+        dlg.scrollTop = Math.max(0, sec.offsetTop - 10);
+      };
+      vai();
+      requestAnimationFrame(vai);
+      setTimeout(vai, 60);
     };
 
     titoli.forEach((h, k) => {
