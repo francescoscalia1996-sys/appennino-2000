@@ -1416,15 +1416,19 @@ async function eliminaRelazione(rel) {
     const r = Array.isArray(data) ? data[0] : data;
 
     /*  LA CIMA, PER NOME, GRUPPO E QUOTA: la tabella "relazioni"
-        tiene solo il numero della cima  */
+        tiene solo il numero della cima.  Si legge TUTTO l'elenco, cosi'
+        la sezione 1 puo' scrivere i nomi delle cime toccate invece dei
+        numeri.  */
     try {
-      const { data: cime } = await DB.from("cime").select("id, nome, gruppo, quota").eq("id", CIMA);
-      const c = (cime || [])[0];
+      const { data: cime } = await DB.from("cime").select("id, nome, gruppo, quota");
+      const elenco = cime || [];
+      window.__nomiCime = elenco;
+      const c = elenco.find(x => Number(x.id) === Number(CIMA));
       if (c) (Array.isArray(data) ? data : [data]).forEach(x => {
         if (!x) return;
         x.nome = x.nome || c.nome; x.gruppo = x.gruppo || c.gruppo; x.quota = x.quota || c.quota;
       });
-    } catch (e) { /* senza nome, la testata resta con il numero */ }
+    } catch (e) { /* senza nomi, la sezione 1 mostra i numeri */ }
     /*  LE RELAZIONI DELLA PAGINA: serve sapere, per ogni blocco di
         commenti, a quale relazione appartiene.  Si tiene l'elenco.  */
     window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean)
@@ -2029,9 +2033,38 @@ async function sezioniDelDiario(r) {
   const elenco = (arr) => (Array.isArray(arr) && arr.length)
     ? "<ul class='voci'>" + arr.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
 
-  /* ---------- 1. L'USCITA ---------- */
+  /* ---------- 1. L'USCITA ----------
+      La data NON si ripete qui: sta gia' nella testata, sotto il nome
+      della cima ("uscita del 21 novembre 2026").  Qui va la via, le
+      cime toccate in questo giro e il tipo di percorso.  */
   let uno = "";
-  uno += voce("Data dell'uscita", r.fatta_il ? dataIT(r.fatta_il) : "");
+  uno += voce("Via seguita", r.nome_via || r.via_ritorno);
+
+  /*  LE CIME TOCCATE IN QUESTO GIRO: si compone l'elenco con i nomi
+      veri, cercandoli nell'elenco delle cime della pagina.  */
+  const giro = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number).filter(Boolean) : [];
+  const principale = Number(r.cima_id);
+  const tutte = [principale, ...giro].filter((v, i, a) => v && a.indexOf(v) === i);
+  if (tutte.length) {
+    const nomi = (n) => {
+      try {
+        const elenco = (typeof nomiCime !== "undefined" && Array.isArray(nomiCime) && nomiCime.length)
+          ? nomiCime
+          : (window.__nomiCime || []);
+        const c = elenco.find(x => Number(x.id) === Number(n));
+        if (c) return (c.nome || c.n) + (c.quota ? " (" + c.quota + " m)" : "");
+      } catch (e) {}
+      return "Cima " + n;
+    };
+    uno += "<p><b>Cime toccate in questo giro:</b></p>" +
+      "<ul class='voci cime-giro'>" + tutte.map(n =>
+        "<li>" + esc(nomi(n)) + (Number(n) === principale ? " <span class='spiega'>questa e' la cima della relazione</span>" : "") + "</li>"
+      ).join("") + "</ul>";
+  }
+
+  /*  IL TIPO DI PERCORSO: e' il numero che dice "Traversata",
+      "Anello", "Andata e ritorno"  */
+  uno += voce("Tipo di percorso", (r.statistiche || {}).tipo_percorso);
   if (r.invernale) uno += "<p><b>Fatta in invernale</b> &#10052;&#65039;</p>";
   if (r.trail)     uno += "<p><b>Fatta in Trail running</b> &#127939;</p>";
   if (r.scialpinismo) uno += "<p><b>Fatta con gli sci</b> &#127935;&#65039;</p>";
@@ -2040,18 +2073,34 @@ async function sezioniDelDiario(r) {
   /* ---------- 2. NEL DETTAGLIO ---------- */
   let due = "";
   due += voce("Via seguita", r.nome_via || r.via_ritorno);
-  if (si(r.relazione)) due += "<p class='racconto'>" + esc(si(r.relazione)).replace(/\n/g, "<br>") + "</p>";
-  const sc = r.condizioni_scelte || {};
-  const scelte = []
-    .concat(Array.isArray(sc.note) ? sc.note : [])
-    .concat(Array.isArray(sc.sempre) ? sc.sempre : []);
-  due += elenco(scelte);
-  due += voce("Sentiero chiuso: perche'", sc.chiuso_perche);
-  due += voce("Valanghe o frane", sc.valanghe);
-  due += voce("Cornicioni di neve", sc.cornicioni);
-  due += voce("Fonti che erogano acqua", sc.acqua);
-  due += voce("Rifugi o bivacchi", sc.rifugi);
-  due += voce("Canale", sc.canale);
+  /*  IL RACCONTO, RIPULITO DALLE NOTE ACCODATE.
+      Nel campo "relazione" di quelle righe e' finita anche la firma
+      della cima ("via: PNALM . 2245 m") e la stessa nota ripetuta:
+      si tolgono qui, cosi' resta il racconto e basta.  Le note hanno
+      la loro voce, piu' sotto.  */
+  const pulisci = (t) => {
+    let x = si(t);
+    x = x.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "");       /* la firma in testa  */
+    x = x.replace(/\s*via:\s*[^,]*?\d{3,4}\s*m\s*/gi, " ");      /* e le ripetizioni  */
+    x = x.replace(/\s*acqua:\s*[^,]*?(?=(?:,\s*|$))/gi, " ");      /* le note accodate  */
+    x = x.replace(/\s*canale[^,]*?ottimale[^,]*?(?=(?:,\s*|$))/gi, " ");
+    x = x.replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
+    return x.replace(/^[,\s]+|[,\s]+$/g, "");
+  };
+  const raccontoPulito = pulisci(r.relazione);
+  if (raccontoPulito) due += "<p class='racconto'>" + esc(raccontoPulito).replace(/\n/g, "<br>") + "</p>";
+  /*  QUI VA IL RACCONTO E QUELLO CHE RIGUARDA LA VIA: se si e' fatti
+      un canale, com'era la neve, i tratti di misto.  Le note di
+      viabilita' (sentiero chiuso, acqua, rifugi) NON stanno qui:
+      hanno la loro sezione, la 5.  Prima comparivano in tutte e due
+      i posti ed e' quello che faceva sembrare tutto doppio.  */
+  const te2 = r.tecnica || {};
+  const scelteTec = Array.isArray(te2.scelte) ? te2.scelte : [];
+  due += elenco(scelteTec);
+  due += voce("Canale", te2.canale);
+  const neveCanale = Array.isArray(te2.neve_canale) ? te2.neve_canale : [];
+  due += elenco(neveCanale);
+  if (te2.neve_canale_testo) due += voce("Neve nel canale", te2.neve_canale_testo);
   h += blocco("2. Nel dettaglio", due);
 
   /* ---------- 3. LA PARTE TECNICA ---------- */
@@ -2084,18 +2133,36 @@ async function sezioniDelDiario(r) {
   quattro += voce("Materiale (nota)", r.materiale_nota);
   h += blocco("4. Il materiale", quattro);
 
-  /* ---------- 5. INFO SU VIABILITA' ---------- */
+  /* ---------- 5. INFO SU VIABILITA' ----------
+      Qui stanno TUTTE le note che si incontrano sul percorso: il
+      sentiero chiuso, le valanghe, i greggi, l'acqua con le fonti,
+      i cornicioni, i rifugi.  E' la loro sezione, e compaiono solo
+      qui: prima erano scritte anche nel dettaglio.  */
   let cinque = "";
+  const sc = r.condizioni_scelte || {};
+  const scelte = []
+    .concat(Array.isArray(sc.note) ? sc.note : [])
+    .concat(Array.isArray(sc.sempre) ? sc.sempre : []);
+  cinque += elenco(scelte);
+  cinque += voce("Sentiero chiuso: perche'", sc.chiuso_perche);
+  cinque += voce("Valanghe o frane", sc.valanghe);
+  cinque += voce("Cornicioni di neve", sc.cornicioni);
+  cinque += voce("Fonti che erogano acqua", sc.acqua);
+  cinque += voce("Rifugi o bivacchi", sc.rifugi);
   cinque += voce("Dove si arriva in auto", r.note_condizioni);
   h += blocco("5. Info su viabilita'", cinque);
 
   /* ---------- 6. I NUMERI ---------- */
   let sei = "";
   const st = r.statistiche || {};
+  /*  IL DISLIVELLO sta in un campo solo, con i due valori separati
+      da virgola: "1419, 1301".  Prima si cercavano due campi che non
+      esistono, e la voce non compariva mai.  */
+  const disl = String(st.dislivello || "").split(",");
   sei += voce("Chilometri totali", st.km ? st.km + " km" : "");
-  sei += voce("Dislivello positivo (D+)", st.dislivello_piu ? st.dislivello_piu + " m" : "");
-  sei += voce("Dislivello negativo (D-)", st.dislivello_meno ? st.dislivello_meno + " m" : "");
-  sei += voce("Tipo di percorso", st.tipo_percorso);
+  sei += voce("Dislivello positivo (D+)", (disl[0] || "").trim() ? disl[0].trim() + " m" : "");
+  sei += voce("Dislivello negativo (D-)", (disl[1] || "").trim() ? disl[1].trim() + " m" : "");
+  sei += voce("Versante di salita", st.versante);
   sei += voce("Esposizione della via", st.esposizione);
   sei += voce("Tempo di percorrenza", st.tempo ? (st.tempo + " " + (st.tempo_unita || "ore")) : "");
   sei += voce("Difficolta'", st.difficolta);

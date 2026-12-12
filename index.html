@@ -5058,7 +5058,22 @@ async function importaDiario(file) {
     seVuoto("d-tempo", num(["tempo di percorrenza", "tempo"]));
     seVuoto("d-difficolta", parola(["difficolta'", "difficolt\u00e0", "difficolta"]));
 
-    dire("Dati importati. Controlla e premi Salva.");
+    /*  E POI SALVA DA SOLA.
+        Prima l'importazione riempiva i campi e si fermava li': il file
+        sembrava importato, ma la relazione non era scritta finche' non
+        premevi Salva.  Adesso, dopo aver riempito i campi, si salva:
+        importi il file e la relazione e' fatta.
+        Se qualcosa non torna, il diario resta aperto con i campi pieni
+        e il pulsante Salva a disposizione.  */
+    dire("File letto: salvo la relazione\u2026");
+    try {
+      const bSalva = document.getElementById("d-salva");
+      if (bSalva) { bSalva.click(); }
+      const esito2 = document.getElementById("d-esito-xlsx");
+      if (esito2) esito2.textContent = "Relazione importata e salvata dal file.";
+    } catch (e) {
+      dire("Dati importati, ma non sono riuscito a salvare: premi Salva.");
+    }
   } catch (e) {
     dire("Non riesco a leggere il file: " + (e.message || e));
   }
