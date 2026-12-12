@@ -611,8 +611,6 @@ function dividiVecchio(testo) {
 
 async function disegnaRelazione(r) {
     let h = "";
-    /*  i sette punti del diario, in ordine, presi dalla riga */
-    const dalDiario = await sezioniDelDiario(r);
 
     /* ------------------------------------------------ testata  */
     h += "<header class='testata'>";
@@ -627,339 +625,20 @@ async function disegnaRelazione(r) {
     if (r.invernale) h += "<span class='segno'>&#10052;&#65039; Fatta in invernale</span>";
     if (r.trail)    h += "<span class='segno'>&#127939; Fatta in Trail running</span>";
     h += "</div></header>";
-    h += dalDiario;      /* 1 -> 7, nell'ordine del diario */
+    /*  LE SEZIONI DEL DIARIO, in ordine: sostituiscono quelle vecchie
+        (La via, I tratti tecnici, Viabilita', I numeri, La traccia),
+        che facevano comparire le stesse cose due volte.  */
+    h += await sezioniDelDiario(r);
 
     /* ------------------------------------------------ da dove vengono i dati  */
     const vecchio = (r.condizioni || "").trim();
     const nuovo  = !!(r.relazione || r.statistiche || r.materiale || r.tecnica);
     const vecchioDiviso = (!nuovo && vecchio) ? dividiVecchio(vecchio) : null;
 
-    /* ------------------------------------------------ la via  */
-    /*  la funzione manda "via_ritorno", non "nome_via": si leggono
-        tutti e due, cosi' non si perde nessuno dei due nomi  */
-    const nomeVia = r.nome_via || r.via_ritorno || "";
-    if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
-      h += "<section class='blocco'><h2>La via</h2>";
-      if (nomeVia) h += "<p class='nome-via'>" + esc(nomeVia) + "</p>";
-      /*  IL TIPO DI PERCORSO: una voce con il suo segno, come le altre,
-          cosi' la matita la trasforma in tendina.  */
-      if (r.statistiche && r.statistiche.tipo_percorso)
-        h += "<p class='sotto-nome' data-campo='tipo_percorso'>Percorso: " +
-             esc(r.statistiche.tipo_percorso) + "</p>";
+    /*  LE SEZIONI VECCHIE SONO STATE TOLTE: al loro posto ci sono le
+    sette sezioni del diario (sezioniDelDiario), in ordine.  */
 
-      /*  ============================================================
-          LE CIME TOCCATE IN QUESTA USCITA.
-          Si leggono dalla riga della relazione e si mostrano come
-          elenco: la relazione e' una sola, e vale per tutte.
-          ============================================================ */
-      /*  L'ELENCO PUO' STARE SU UN'ALTRA RIGA DEL GIRO.
-          cime_collegate si scrive sulla cima principale: aprendo una
-          cima toccata il campo e' vuoto, e la lista sembrava vuota.
-          Se qui non c'e', si prende dalla riga dello stesso giro che
-          lo porta (stesso autore e stessa data).  */
-      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
-      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
-        toccate = [Number(r.cima_id), ...toccate];
-      }
 
-      /*  I NOMI E LE QUOTE: dalla tabella "cime", che e' pubblica  */
-      const nomiCime = {};
-      if (toccate.length) {
-        try {
-          const { data: cimeLette } = await DB.from("cime")
-            .select("id, nome, gruppo, quota").in("id", toccate);
-          (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
-        } catch (e) { /* senza nomi: numero */ }
-      }
-
-      /*  ============================================================
-          LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
-          Se la relazione parla di una cima sola, la voce "cime toccate"
-          non serve: si toglie del tutto, e la sezione resta pulita.
-          ============================================================ */
-      if (toccate.length > 1) {
-        /*  le cime del giro, con nome e quota  */
-        h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
-             "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
-                const c = nomiCime[id] || null;
-                const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-                const q = (c && c.quota != null) ? (c.quota + " m") : "";
-                return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
-                       (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
-              }).join("") + "</ul>";
-
-        /*  ============================================================
-            I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
-            del giro e i loro nomi esistono.  Fuori da questa funzione
-            "toccate" non c'e', ed era quello a rompere la pagina.
-            ============================================================ */
-        window.__cimeGiro = toccate.slice();
-        window.__nomiCime = nomiCime;
-        window.__preparaCime = function () {
-          const lista = document.getElementById("cime-vista");
-          if (!lista || lista.dataset.mod) return;
-          lista.dataset.mod = "1";
-
-          let cime = [...lista.querySelectorAll("li[data-id]")]
-            .map(li => Number(li.dataset.id)).filter(x => x);
-          const nomi = window.__nomiCime || {};
-
-          function disegna() {
-            lista.innerHTML = cime.map(id => {
-              const c = nomi[id] || null;
-              const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-              const q = (c && c.quota != null) ? (c.quota + " m") : "";
-              return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
-                (q ? "<span class='cat'>" + esc(q) + "</span>" : "") +
-                "<button type='button' class='togli-cima' data-id='" + id + "'" +
-                " title='Togli questa cima'>&times;</button></li>";
-            }).join("");
-            lista.querySelectorAll(".togli-cima").forEach(b => {
-              b.onclick = (e) => {
-                e.preventDefault();
-                cime = cime.filter(x => x !== Number(b.dataset.id));
-                window.__cimeGiro = cime.slice();
-                disegna();
-              };
-            });
-            window.__cimeGiro = cime.slice();
-          }
-          disegna();
-
-          if (!document.getElementById("cime-cerca-box")) {
-            const box = document.createElement("div");
-            box.id = "cime-cerca-box";
-            box.innerHTML =
-              "<input type='text' id='cime-cerca' class='scrivibile una-riga'" +
-                " placeholder='Cerca una cima da aggiungere e toccala' autocomplete='off'>" +
-              "<div id='cime-proposte' class='nascosto'></div>";
-            lista.parentNode.insertBefore(box, lista.nextSibling);
-
-            const campo = box.querySelector("#cime-cerca");
-            const proposte = box.querySelector("#cime-proposte");
-
-            campo.oninput = async () => {
-              const t = campo.value.trim();
-              proposte.innerHTML = "";
-              if (t.length < 2) { proposte.classList.add("nascosto"); return; }
-              const { data } = await DB.from("cime")
-                .select("id, nome, gruppo, quota")
-                .ilike("nome", "%" + t + "%")
-                .order("quota", { ascending: false }).limit(12);
-              const trovate = (data || []).filter(c => !cime.includes(Number(c.id)));
-              if (!trovate.length) {
-                proposte.innerHTML = "<span class='vuoto'>Nessuna cima trovata.</span>";
-                proposte.classList.remove("nascosto");
-                return;
-              }
-              proposte.innerHTML = trovate.map(c =>
-                "<button type='button' class='voce-cima' data-id='" + c.id + "'>" +
-                "<span>" + esc(c.nome) + "</span><span class='cat'>" +
-                esc(c.gruppo || "") + " &middot; " + (c.quota || "") + " m</span></button>").join("");
-              proposte.classList.remove("nascosto");
-              proposte.querySelectorAll(".voce-cima").forEach(b => {
-                b.onclick = (e) => {
-                  e.preventDefault();
-                  const id = Number(b.dataset.id);
-                  const c = trovate.find(x => Number(x.id) === id);
-                  if (c) nomi[id] = c;
-                  if (!cime.includes(id)) cime.push(id);
-                  window.__nomiCime = nomi;
-                  campo.value = "";
-                  proposte.classList.add("nascosto");
-                  disegna();
-                };
-              });
-            };
-          }
-        };
-      }
-
-      h += "</section>";
-    }
-
-    /* ------------------------------------------------ il racconto  */
-    /*  LA SEZIONE E' STATA TOLTA.
-        Mostrava il campo "relazione" e, quando era vuoto, ripiegava
-        su "condizioni": ma quello contiene tutte le voci del diario
-        messe insieme (via, acqua, chilometri, dislivello, tempo),
-        e ne usciva un blocco illeggibile.  Il racconto si legge
-        nella sezione "La via", che ha i campi al loro posto.  */
-
-    /* ------------------------------------------------ i tratti tecnici  */
-    const te = r.tecnica || {};
-    let tec = listaVoci(te.scelte);
-    if (te.tiri)   tec += "<p><b>Tiri:</b> " + esc(te.tiri) + "</p>";
-    if (te.calate) tec += "<p><b>Calate:</b> " + esc(te.calate) + "</p>";
-    if (te.cenge)  tec += "<p><b>Cenge o traversi:</b> " + esc(te.cenge) + "</p>";
-    if (te.canale) tec += "<p><b>Canale:</b> " + esc(te.canale) + "</p>";
-    if (te.protezione && te.protezione.modo)   tec += "<p><b>Canale proteggibile:</b> " + esc(te.protezione.modo) + "</p>";
-    if (te.protezione && te.protezione.perche) tec += "<p><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</p>";
-    if (te.misto) tec += "<p><b>Tratti di misto:</b> " + esc(te.misto) + "</p>";
-    if (te.avvicinamento && te.avvicinamento.pulito)
-      tec += "<p><b>Avvicinamento pulito:</b> " + esc(te.avvicinamento.pulito) + "</p>";
-    if (te.avvicinamento && te.avvicinamento.neve)
-      tec += "<p><b>Avvicinamento con neve:</b> " + esc(te.avvicinamento.neve) + "</p>";
-    if (vecchioDiviso && vecchioDiviso.tecnica.length)
-      tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
-        "<li>" + esc(x) + "</li>").join("") + "</ul>";
-    if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
-
-    /* ------------------------------------------------ il materiale  */
-    h += materiale(r.materiale);
-
-    /* ------------------------------------------------ le condizioni  */
-    /*  LE CONDIZIONI POSSONO STARE SU UN'ALTRA RIGA DEL GIRO.
-        Sono salvate sulla cima principale: aprendo una cima toccata
-        (Monte Forcone, il Marsicano est) la riga di questa cima non le
-        ha, e il testo dei rifugi sembrava sparito.  Se qui non ci sono,
-        si cercano sulle altre cime dello stesso giro — le stesse che
-        la lista "Cime toccate in questo giro" ha gia' calcolato.  */
-    let sc = r.condizioni_scelte || {};
-    if (!Object.keys(sc).length && typeof window !== "undefined"
-        && Array.isArray(window.__cimeGiro) && window.__cimeGiro.length) {
-      try {
-        const altre = window.__cimeGiro.filter(x => Number(x) !== Number(r.cima_id));
-        if (altre.length) {
-          const { data: righeGiro } = await DB.from("spunte")
-            .select("cima_id, condizioni_scelte, note_condizioni")
-            .in("cima_id", altre)
-            .eq("user_id", r.user_id);
-          const conDati = (righeGiro || []).find(x =>
-            (x.condizioni_scelte && Object.keys(x.condizioni_scelte).length)
-            || x.note_condizioni);
-          if (conDati) {
-            sc = conDati.condizioni_scelte || {};
-            /*  se le condizioni stanno solo nel testo unico, si usa
-                quello: la sezione le sa leggere riga per riga  */
-            if (!Object.keys(sc).length && conDati.note_condizioni)
-              r.note_condizioni = r.note_condizioni || conDati.note_condizioni;
-          }
-        }
-      } catch (e) { /* senza condizioni: la sezione resta come prima */ }
-    }
-
-    /*  OGNI CONDIZIONE E' UN PEZZO SUO: il tic con il nome, e sotto
-        la spiegazione di chi l'ha trovata.  Cosi' si legge "Sentiero
-        chiuso" e subito dopo il perche', senza saltare piu' in basso.  */
-    const SPIGA = {
-      "chiuso_perche": "Sentiero chiuso",
-      "valanghe":      "Valanghe o frane sul percorso",
-      "cornicioni":    "Cornicioni di neve",
-      "acqua":         "Fonti che erogano acqua",
-      "rifugi":        "Rifugi o bivacchi"
-    };
-
-    const vociCond = [];
-    const viste = new Set();
-
-    /*  quello che si e' spuntato nel diario, con il testo accanto  */
-    (sc.note || []).concat(sc.sempre || []).forEach(v => {
-      const k = String(v).toLowerCase();
-      if (viste.has(k)) return;
-      viste.add(k);
-
-      /*  il tic e' una voce spuntata: si cerca la spiegazione che le
-          corrisponde, se c'e'  */
-      let spiega = null;
-      Object.keys(SPIGA).forEach(chiave => {
-        if (spiega || !sc[chiave]) return;
-        if (etichetta(v).toLowerCase() === SPIGA[chiave].toLowerCase()) spiega = sc[chiave];
-      });
-
-      vociCond.push({ tic: etichetta(v), spiega: spiega });
-    });
-
-    /*  le spiegazioni senza il loro tic (capita con le relazioni
-        vecchie): si mostrano lo stesso, con il loro nome  */
-    Object.keys(SPIGA).forEach(chiave => {
-      if (!sc[chiave]) return;
-      const k = SPIGA[chiave].toLowerCase();
-      if ([...viste].some(x => x === k)) return;
-      if (vociCond.some(v => v.spiega === sc[chiave])) return;
-      viste.add(k);
-      vociCond.push({ tic: SPIGA[chiave], spiega: sc[chiave] });
-    });
-
-    let cond = "";
-    if (vociCond.length) {
-      cond = "<ul class='voci condizioni'>" + vociCond.map(v =>
-        "<li><b class='tic-nome'>" + esc(v.tic) + "</b>" +
-        (v.spiega ? "<span class='spiega'>" + esc(v.spiega) + "</span>" : "") +
-        "</li>").join("") + "</ul>";
-    }
-
-    /*  LE NOTE DEL PARCHEGGIO E DELLE CONDIZIONI.
-        Dopo una modifica dalla matita, in "note_condizioni" finisce il
-        testo di TUTTE le voci, una per riga, con il titolo davanti
-        ("Sentiero chiuso: ...", "Rifugi o bivacchi: ...").  Prima si
-        mostrava tutto sotto un unico titolo "Parcheggio": cosi' le voci
-        si ripetevano e il loro nome si perdeva.  Qui ogni riga riprende
-        il titolo che porta davanti, e le voci gia' mostrate sopra non si
-        ripetono.  */
-    if (r.note_condizioni) {
-      const righeNota = String(r.note_condizioni).split("\n")
-        .map(x => x.trim()).filter(Boolean);
-
-      const vociNota = [];
-      righeNota.forEach(riga => {
-        /*  la riga e' "Titolo: testo": si separa al primo due punti  */
-        const i = riga.indexOf(":");
-        let titolo = "Parcheggio", testo = riga;
-        if (i > 0 && i < 60) {
-          titolo = riga.slice(0, i).trim();
-          testo  = riga.slice(i + 1).trim();
-        }
-        if (!testo) return;
-
-        /*  QUESTE RIGHE SONO LE PIU' RECENTI: sono quello che si e'
-            scritto con la matita.  Percio' se la stessa voce compare
-            anche col suo tic (dal campo singolo), quella di qui vince
-            e prende il posto di la'.  Prima veniva scartata, e la
-            modifica sembrava non salvata.  */
-        const k = titolo.toLowerCase();
-        const gia = vociCond.findIndex(v => String(v.tic).toLowerCase() === k);
-        if (gia >= 0) {
-          vociCond[gia] = { tic: titolo, spiega: testo };
-          viste.add(k);
-          return;
-        }
-        if (viste.has(k)) return;
-
-        viste.add(k);
-        vociNota.push({ tic: titolo, spiega: testo });
-      });
-
-      if (vociNota.length) {
-        cond += "<ul class='voci condizioni'>" + vociNota.map(v =>
-          "<li><b class='tic-nome'>" + esc(v.tic) + "</b>" +
-          "<span class='spiega'>" + esc(v.spiega) + "</span></li>").join("") + "</ul>";
-      }
-    }
-
-    /*  le note delle relazioni vecchie  */
-    if (vecchioDiviso && vecchioDiviso.note.length)
-      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
-
-    if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
-
-    /* ------------------------------------------------ i numeri  */
-    if (vecchioDiviso && vecchioDiviso.numeri.length) {
-      h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
-        vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
-    }
-
-    /*  in fondo, la traccia del percorso se c'e'  */
-    h += traccia(r);
-
-    /*  ================================================================
-    I COMMENTI ALLA RELAZIONE
-    Si leggono dalla tabella "commenti", solo da utenti collegati.
-    Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
-    risponde.  Si corregge entro 15 minuti, e lo decide il database.
-    ================================================================ */
 const MINUTI_CORREZIONE = 15;
 
 function escLungo(s) {
@@ -1388,17 +1067,12 @@ async function eliminaRelazione(rel) {
       return;
     }
 
-    /*  LA PAGINA LEGGE DALLA TABELLA "relazioni".
-        Prima leggeva dalla funzione del database, che restituisce le
-        righe della SPUNTA: li' ci sono la data, la via, il parcheggio
-        e la traccia, ma non il racconto, i numeri, il materiale e i
-        tratti tecnici — che il diario scrive in "relazioni".  Per
-        questo la pagina mostrava due sezioni su sette.
-        Qui si legge "relazioni", la piu' recente di questa cima, e i
-        dati della cima si aggiungono per nome, gruppo e quota.  */
+    /*  SI LEGGE DALLA TABELLA "relazioni": e' li' che il diario scrive
+        il racconto, i numeri, il materiale e i tratti tecnici.  La
+        vecchia funzione restituiva la riga della spunta, dove ci sono
+        solo la data, la via e la traccia.  */
     let data = null, error = null;
     try {
-      /*  la relazione indicata nell'indirizzo, se c'e'  */
       const IDREL = parseInt((new URLSearchParams(location.search).get("relazione") || ""), 10);
       let q = DB.from("relazioni").select("*").eq("cima_id", CIMA);
       if (IDREL) q = q.eq("id", IDREL);
@@ -1407,7 +1081,6 @@ async function eliminaRelazione(rel) {
       if (ris.error) throw ris.error;
       data = ris.data || [];
     } catch (e) { error = e; }
-    /*  se la tabella non risponde, si torna alla vecchia funzione  */
     if (error || !data || !data.length) {
       const vecchio = await DB.rpc("relazione_cima", { p_cima: CIMA });
       if (vecchio.error) throw vecchio.error;
@@ -1415,10 +1088,9 @@ async function eliminaRelazione(rel) {
     }
     const r = Array.isArray(data) ? data[0] : data;
 
-    /*  LA CIMA, PER NOME, GRUPPO E QUOTA: la tabella "relazioni"
-        tiene solo il numero della cima.  Si legge TUTTO l'elenco, cosi'
-        la sezione 1 puo' scrivere i nomi delle cime toccate invece dei
-        numeri.  */
+    /*  LA CIMA E L'ELENCO COMPLETO DELLE CIME: la tabella "relazioni"
+        tiene solo il numero, e la sezione 1 deve scrivere i nomi
+        delle cime toccate in questo giro.  */
     try {
       const { data: cime } = await DB.from("cime").select("id, nome, gruppo, quota");
       const elenco = cime || [];
@@ -1428,7 +1100,7 @@ async function eliminaRelazione(rel) {
         if (!x) return;
         x.nome = x.nome || c.nome; x.gruppo = x.gruppo || c.gruppo; x.quota = x.quota || c.quota;
       });
-    } catch (e) { /* senza nomi, la sezione 1 mostra i numeri */ }
+    } catch (e) { }
     /*  LE RELAZIONI DELLA PAGINA: serve sapere, per ogni blocco di
         commenti, a quale relazione appartiene.  Si tiene l'elenco.  */
     window.__RELAZIONI__ = (Array.isArray(data) ? data : [data]).filter(Boolean)
@@ -1483,9 +1155,6 @@ async function eliminaRelazione(rel) {
         String(r.soprannome || "").trim().toLowerCase() === String(mioSop).trim().toLowerCase());
     }
     if (!scelta) scelta = scritte[0] || null;
-    /*  CON UNA RIGA SOLA non c'e' niente da scegliere: si mostra quella  */
-    if (scritte.length === 1) scelta = scritte[0];
-    if (!scelta) scelta = (Array.isArray(data) ? data : [data]).filter(Boolean)[0] || null;
 
     /*  LA RELAZIONE MOSTRATA: e' quella scelta qui sopra.
         Serve anche alla matita e ai commenti, che prima guardavano la
@@ -2015,55 +1684,42 @@ async function eliminaRelazione(rel) {
 }());
 /*  ==================================================================
     LE SEZIONI DELLA RELAZIONE, NELL'ORDINE DEL DIARIO.
-    Il diario ha otto punti; qui se ne mostrano sette, dall'1 al 7
-    (l'8, import/export, serve a esportare e non si legge).
-    I dati si prendono dalla riga di "relazioni": prima la pagina
-    leggeva solo dalla spunta e mostrava due sezioni su sette.
+    1. L'uscita (via, cime toccate, tipo di percorso — la data sta
+       gia' nella testata, quindi non si ripete)
+    2. Nel dettaglio (il racconto e cio' che riguarda la via)
+    3. La parte tecnica      4. Il materiale     (solo se compilati)
+    5. Info su viabilita' (tutte le note sul percorso, una volta sola)
+    6. I numeri              7. Link traccia GPX
+    Il punto 8 del diario (import/export) non si legge.
     ================================================================== */
 async function sezioniDelDiario(r) {
   let h = "";
   const si = (v) => (v === null || v === undefined) ? "" : String(v).trim();
-
   const blocco = (titolo, dentro) =>
     dentro ? "<section class='blocco'><h2>" + esc(titolo) + "</h2>" + dentro + "</section>" : "";
-
   const voce = (etichetta, valore) =>
     si(valore) ? "<p><b>" + esc(etichetta) + ":</b> " + esc(si(valore)) + "</p>" : "";
-
   const elenco = (arr) => (Array.isArray(arr) && arr.length)
-    ? "<ul class='voci'>" + arr.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
+    ? "<ul class='voci'>" + arr.filter(x => si(x)).map(x => "<li>" + esc(si(x)) + "</li>").join("") + "</ul>" : "";
 
-  /* ---------- 1. L'USCITA ----------
-      La data NON si ripete qui: sta gia' nella testata, sotto il nome
-      della cima ("uscita del 21 novembre 2026").  Qui va la via, le
-      cime toccate in questo giro e il tipo di percorso.  */
+  /* ---------- 1. L'USCITA ---------- */
   let uno = "";
   uno += voce("Via seguita", r.nome_via || r.via_ritorno);
-
-  /*  LE CIME TOCCATE IN QUESTO GIRO: si compone l'elenco con i nomi
-      veri, cercandoli nell'elenco delle cime della pagina.  */
   const giro = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number).filter(Boolean) : [];
   const principale = Number(r.cima_id);
   const tutte = [principale, ...giro].filter((v, i, a) => v && a.indexOf(v) === i);
-  if (tutte.length) {
-    const nomi = (n) => {
+  if (tutte.length > 1) {
+    const nomeCima = (n) => {
       try {
-        const elenco = (typeof nomiCime !== "undefined" && Array.isArray(nomiCime) && nomiCime.length)
-          ? nomiCime
-          : (window.__nomiCime || []);
-        const c = elenco.find(x => Number(x.id) === Number(n));
+        const elencoC = (window.__nomiCime || []);
+        const c = elencoC.find(x => Number(x.id) === Number(n));
         if (c) return (c.nome || c.n) + (c.quota ? " (" + c.quota + " m)" : "");
       } catch (e) {}
       return "Cima " + n;
     };
-    uno += "<p><b>Cime toccate in questo giro:</b></p>" +
-      "<ul class='voci cime-giro'>" + tutte.map(n =>
-        "<li>" + esc(nomi(n)) + (Number(n) === principale ? " <span class='spiega'>questa e' la cima della relazione</span>" : "") + "</li>"
-      ).join("") + "</ul>";
+    uno += "<p><b>Cime toccate in questo giro:</b></p><ul class='voci'>" +
+      tutte.map(n => "<li>" + esc(nomeCima(n)) + "</li>").join("") + "</ul>";
   }
-
-  /*  IL TIPO DI PERCORSO: e' il numero che dice "Traversata",
-      "Anello", "Andata e ritorno"  */
   uno += voce("Tipo di percorso", (r.statistiche || {}).tipo_percorso);
   if (r.invernale) uno += "<p><b>Fatta in invernale</b> &#10052;&#65039;</p>";
   if (r.trail)     uno += "<p><b>Fatta in Trail running</b> &#127939;</p>";
@@ -2072,43 +1728,28 @@ async function sezioniDelDiario(r) {
 
   /* ---------- 2. NEL DETTAGLIO ---------- */
   let due = "";
-  due += voce("Via seguita", r.nome_via || r.via_ritorno);
-  /*  IL RACCONTO, RIPULITO DALLE NOTE ACCODATE.
-      Nel campo "relazione" di quelle righe e' finita anche la firma
-      della cima ("via: PNALM . 2245 m") e la stessa nota ripetuta:
-      si tolgono qui, cosi' resta il racconto e basta.  Le note hanno
-      la loro voce, piu' sotto.  */
   const pulisci = (t) => {
     let x = si(t);
-    x = x.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "");       /* la firma in testa  */
-    x = x.replace(/\s*via:\s*[^,]*?\d{3,4}\s*m\s*/gi, " ");      /* e le ripetizioni  */
-    x = x.replace(/\s*acqua:\s*[^,]*?(?=(?:,\s*|$))/gi, " ");      /* le note accodate  */
-    x = x.replace(/\s*canale[^,]*?ottimale[^,]*?(?=(?:,\s*|$))/gi, " ");
+    x = x.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "");
+    x = x.replace(/\s*via:\s*[^,]*?\d{3,4}\s*m\s*/gi, " ");
+    x = x.replace(/\s*acqua:\s*[^,]*?(?=(?:,\s*|$))/gi, " ");
     x = x.replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     return x.replace(/^[,\s]+|[,\s]+$/g, "");
   };
   const raccontoPulito = pulisci(r.relazione);
   if (raccontoPulito) due += "<p class='racconto'>" + esc(raccontoPulito).replace(/\n/g, "<br>") + "</p>";
-  /*  QUI VA IL RACCONTO E QUELLO CHE RIGUARDA LA VIA: se si e' fatti
-      un canale, com'era la neve, i tratti di misto.  Le note di
-      viabilita' (sentiero chiuso, acqua, rifugi) NON stanno qui:
-      hanno la loro sezione, la 5.  Prima comparivano in tutte e due
-      i posti ed e' quello che faceva sembrare tutto doppio.  */
-  const te2 = r.tecnica || {};
-  const scelteTec = Array.isArray(te2.scelte) ? te2.scelte : [];
-  due += elenco(scelteTec);
-  due += voce("Canale", te2.canale);
-  const neveCanale = Array.isArray(te2.neve_canale) ? te2.neve_canale : [];
-  due += elenco(neveCanale);
-  if (te2.neve_canale_testo) due += voce("Neve nel canale", te2.neve_canale_testo);
+  const te = r.tecnica || {};
+  due += elenco(te.scelte);
+  due += voce("Canale", te.canale);
+  due += elenco(te.neve_canale);
   h += blocco("2. Nel dettaglio", due);
 
   /* ---------- 3. LA PARTE TECNICA ---------- */
   let tre = "";
-  const te = r.tecnica || {};
   tre += voce("Tiri o multitiro", te.tiri);
   tre += voce("Calate", te.calate);
   tre += voce("Cenge o traversi", te.cenge);
+  tre += voce("Tratti di misto", te.misto);
   if (te.avvicinamento) {
     tre += voce("Avvicinamento su sentiero pulito", te.avvicinamento.pulito);
     tre += voce("Avvicinamento con neve", te.avvicinamento.neve);
@@ -2118,31 +1759,22 @@ async function sezioniDelDiario(r) {
   /* ---------- 4. IL MATERIALE ---------- */
   let quattro = "";
   const ma = r.materiale || {};
-  const gruppi = [
-    ["Arrampicata", ma.arrampicata], ["Multitiro", ma.multitiro],
-    ["Invernale", ma.invernale], ["Scialpinismo", ma.scialpinismo]
-  ];
-  gruppi.forEach(([nome, g]) => {
+  [["Arrampicata", ma.arrampicata], ["Multitiro", ma.multitiro],
+   ["Invernale", ma.invernale], ["Scialpinismo", ma.scialpinismo]].forEach(([nome, g]) => {
     if (!g) return;
     const voci = Array.isArray(g) ? g.slice() : Object.keys(g).filter(k => g[k]).map(k => k);
-    const testo = Object.keys(g).filter(k => g[k] && typeof g[k] === "string")
-      .map(k => k + ": " + g[k]);
-    const tutte = voci.concat(testo);
-    if (tutte.length) quattro += "<p><b>" + esc(nome) + "</b></p>" + elenco(tutte);
+    if (voci.length) quattro += "<p><b>" + esc(nome) + "</b></p>" + elenco(voci);
   });
-  quattro += voce("Materiale (nota)", r.materiale_nota);
+  const dett = ma.dettagli || {};
+  const dettTesto = Object.keys(dett).filter(k => si(dett[k])).map(k => k + ": " + dett[k]);
+  quattro += elenco(dettTesto);
   h += blocco("4. Il materiale", quattro);
 
-  /* ---------- 5. INFO SU VIABILITA' ----------
-      Qui stanno TUTTE le note che si incontrano sul percorso: il
-      sentiero chiuso, le valanghe, i greggi, l'acqua con le fonti,
-      i cornicioni, i rifugi.  E' la loro sezione, e compaiono solo
-      qui: prima erano scritte anche nel dettaglio.  */
+  /* ---------- 5. INFO SU VIABILITA' ---------- */
   let cinque = "";
   const sc = r.condizioni_scelte || {};
-  const scelte = []
-    .concat(Array.isArray(sc.note) ? sc.note : [])
-    .concat(Array.isArray(sc.sempre) ? sc.sempre : []);
+  const scelte = [].concat(Array.isArray(sc.note) ? sc.note : [])
+                  .concat(Array.isArray(sc.sempre) ? sc.sempre : []);
   cinque += elenco(scelte);
   cinque += voce("Sentiero chiuso: perche'", sc.chiuso_perche);
   cinque += voce("Valanghe o frane", sc.valanghe);
@@ -2155,16 +1787,13 @@ async function sezioniDelDiario(r) {
   /* ---------- 6. I NUMERI ---------- */
   let sei = "";
   const st = r.statistiche || {};
-  /*  IL DISLIVELLO sta in un campo solo, con i due valori separati
-      da virgola: "1419, 1301".  Prima si cercavano due campi che non
-      esistono, e la voce non compariva mai.  */
   const disl = String(st.dislivello || "").split(",");
   sei += voce("Chilometri totali", st.km ? st.km + " km" : "");
-  sei += voce("Dislivello positivo (D+)", (disl[0] || "").trim() ? disl[0].trim() + " m" : "");
-  sei += voce("Dislivello negativo (D-)", (disl[1] || "").trim() ? disl[1].trim() + " m" : "");
+  sei += voce("Dislivello positivo (D+)", si(disl[0]) ? si(disl[0]) + " m" : "");
+  sei += voce("Dislivello negativo (D-)", si(disl[1]) ? si(disl[1]) + " m" : "");
   sei += voce("Versante di salita", st.versante);
   sei += voce("Esposizione della via", st.esposizione);
-  sei += voce("Tempo di percorrenza", st.tempo ? (st.tempo + " " + (st.tempo_unita || "ore")) : "");
+  sei += voce("Tempo di percorrenza", st.tempo ? (st.tempo + " " + (st.tempo_unit || st.tempo_unita || "ore")) : "");
   sei += voce("Difficolta'", st.difficolta);
   sei += voce("Quota di partenza", st.quota_partenza ? st.quota_partenza + " m" : "");
   h += blocco("6. I numeri", sei);
