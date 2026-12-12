@@ -779,7 +779,13 @@
     lo schermo e il diario scorre dentro di lei.  */
 dialog#dialog-diario {
     position:relative;
-    max-height:88vh;
+    /*  LA FINESTRA DEL DIARIO PRENDE TUTTO LO SCHERMO CHE PUO'.
+        Prima si fermava a 88vh: con la sezione 1 che adesso porta
+        anche il racconto, il diario era cresciuto e le ultime
+        linguette restavano fuori dal riquadro, con la barra che si
+        bloccava a meta'.  Adesso arriva quasi al bordo e scorre.  */
+    max-height:94vh;
+    height:auto;
     overflow-y:auto;
     overscroll-behavior:contain;
 }
@@ -787,7 +793,7 @@ dialog#dialog-diario {
 dialog#dialog-diario::-webkit-scrollbar { width:10px; }
 dialog#dialog-diario::-webkit-scrollbar-thumb { background:#cbb493; border-radius:6px; }
 @media (max-width:430px) {
-  dialog#dialog-diario { max-height:92vh; }
+  dialog#dialog-diario { max-height:96vh; }
 }
   .chiudi-x { position:absolute; top:.5rem; right:.55rem; z-index:5;
     width:2.1rem; height:2.1rem; padding:0; border-radius:50%;
@@ -1337,10 +1343,9 @@ setTimeout(function () {
         E' la prima cosa che si scrive: cos'hai fatto, in breve.
         Prima stava nel campo 2 in mezzo alle condizioni del canale,
         e li' non c'entrava.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:1rem 0 0;padding:0">Breve racconto dell'uscita</label>
-  <p class="aiuto-data">Le cose principali: com'e' andata, cosa hai trovato, cosa serve sapere a chi viene dopo.
-  Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
-  <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Breve racconto dell'uscita</label>
+  <p class="aiuto-data">Com'e' andata, in breve.</p>
+  <textarea id="d-relazione" rows="3" placeholder="Per esempio: partiti dal bivio alle 6, neve dagli 1800, in vetta alle 10..."></textarea>
   </section>
 
   <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
@@ -3681,16 +3686,18 @@ window.preparaFisarmonica = preparaFisarmonica;
 /*  la casella "invernale" accende e spegne i blocchi della neve;
     "sentiero chiuso" apre il campo del perche'.  */
 $("d-invernale").addEventListener("change", () => {
-  /*  LA CASELLA "INVERNALE" ACCENDE TUTTI I BLOCCHI DELLA NEVE.
-      Prima c'era un secondo ascoltatore che accendeva solo i cornicioni,
-      e la neve del canale restava nascosta pur essendo invernale.
-      Qui si accendono direttamente: cosi' non dipende da dove sta
-      la funzione che li elenca, che e' definita altrove.  */
+  /*  LA CASELLA "INVERNALE" ACCENDE SOLO I BLOCCHI DELLA NEVE.
+      Prima il comando agiva su una zona piu' larga e, spuntando la
+      casella, riapriva TUTTE le sezioni del diario: adesso tocca
+      soltanto i due blocchi della neve, e le sezioni restano come
+      le ha messe la fisarmonica (una aperta alla volta).  */
   const inv = $("d-invernale").checked;
   ["d-blocco-inverno", "d-blocco-neve-canale"].forEach(id => {
     const b = document.getElementById(id);
     if (b) b.classList.toggle("nascosto", !inv);
   });
+  /*  e le sezioni NON si toccano: si riportano al loro stato  */
+  if (typeof window.preparaFisarmonica === "function") window.preparaFisarmonica();
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
   if (c.value !== "sentiero chiuso") return;
