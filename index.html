@@ -772,29 +772,7 @@
   .scelte-condizioni input[type="checkbox"] { -webkit-appearance:checkbox; appearance:checkbox; }
   @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
   /* la X di chiusura: in alto a destra, tonda e discreta */
-  /*  LA FINESTRA DEL DIARIO SCORRE DENTRO DI SE'.
-    Prima non aveva un'altezza propria: il contenuto cresceva oltre lo
-    schermo e le ultime sezioni (4, 5, 6, 7, 8) restavano fuori, con
-    la barra che si fermava prima.  Adesso la finestra si ferma dentro
-    lo schermo e il diario scorre dentro di lei.  */
-dialog#dialog-diario {
-    position:relative;
-    /*  LA FINESTRA DEL DIARIO PRENDE TUTTO LO SCHERMO CHE PUO'.
-        Prima si fermava a 88vh: con la sezione 1 che adesso porta
-        anche il racconto, il diario era cresciuto e le ultime
-        linguette restavano fuori dal riquadro, con la barra che si
-        bloccava a meta'.  Adesso arriva quasi al bordo e scorre.  */
-    max-height:94vh;
-    height:auto;
-    overflow-y:auto;
-    overscroll-behavior:contain;
-}
-/*  la barra interna del diario, sottile e visibile  */
-dialog#dialog-diario::-webkit-scrollbar { width:10px; }
-dialog#dialog-diario::-webkit-scrollbar-thumb { background:#cbb493; border-radius:6px; }
-@media (max-width:430px) {
-  dialog#dialog-diario { max-height:96vh; }
-}
+  dialog#dialog-diario { position:relative; }
   .chiudi-x { position:absolute; top:.5rem; right:.55rem; z-index:5;
     width:2.1rem; height:2.1rem; padding:0; border-radius:50%;
     border:1px solid #e0d9cc; background:#f7f2ea; color:#5c4a36;
@@ -1285,21 +1263,35 @@ setTimeout(function () {
         senza dover scorrere fino al pulsante "Annulla".  -->
   <button type="button" id="d-chiudi-x" class="chiudi-x"
           aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
+  <h3 id="d-titolo">Cima fatta</h3>
 
-  <!--  LE OTTO SEZIONI: PRIMA L'INDICE, POI I CONTENUTI.
-        Le linguette stanno tutte in cima, corte e visibili: si sceglie
-        quella che serve e il contenuto si apre sotto.  -->
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>1. L'uscita</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>2. Nel dettaglio</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>3. La parte tecnica</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>4. Il materiale</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>5. Info su viabilità</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>6. I numeri</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>7. Link traccia GPX</h4>
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>8. Importa/Esporta dati relazione .xlsx</h4>
+  <!--  L'AVVISO: compare solo se la relazione non e' entrata nel
+        database.  La cima resta spuntata, ma il fatto si sa.  -->
+  <p id="d-avviso-relazione" role="alert"
+     style="display:none;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #b4432a;border-radius:.5rem;background:#fdf0ec;color:#8c2f1c;font-size:.95rem;line-height:1.35"></p>
 
+  <!--  L'ELENCO DELLE RELAZIONI DI QUESTA CIMA.
+        Una cima si puo' raccontare piu' volte: qui si vedono tutte,
+        e ognuna si puo' riaprire per correggerla.  riaperta -->
+  <div id="d-elenco-relazioni-box" style="display:none;margin:.5rem 0 .3rem;padding:.6rem .7rem;border:1px solid #cbb493;border-radius:.6rem;background:#fbf7f0">
+    <p style="margin:0 0 .4rem;font-weight:600;color:#3a3a35">Le tue relazioni su questa cima</p>
+    <div id="d-elenco-relazioni-lista"></div>
+  </div>
+
+  <!--  UN ALTRO RACCONTO SULLA STESSA CIMA.
+        Sta qui, sotto il nome: premendolo il diario si svuota subito,
+        e salvando nasce una relazione nuova invece di correggere
+        quella che c'e'.  La cima resta fra quelle fatte.  -->
+  <p style="margin:.5rem 0 .2rem;display:flex;gap:.5rem;flex-wrap:wrap">
+    <button type="button" id="d-elenco-relazioni"
+            title="Vedi tutte le relazioni che hai scritto su questa cima">&#128214; Tutte le relazioni</button>
+    <button type="button" id="d-nuova-relazione"
+            title="Scrivi un altro racconto su questa cima: il diario si svuota e la cima resta fra quelle fatte">&#10133; Aggiungi un&#8217;altra relazione</button>
+  </p>
+
+  
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>1. L'uscita</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
   <input type="date" id="d-data" required>
   <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
@@ -1325,24 +1317,51 @@ setTimeout(function () {
   </div>
   <div class="cime-scelte" id="d-cime-scelte"></div>
 
-  <!--  IL RACCONTO STA NEL CAMPO 1, L'USCITA.
-        E' la prima cosa che si scrive: cos'hai fatto, in breve.
-        Prima stava nel campo 2 in mezzo alle condizioni del canale,
-        e li' non c'entrava.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Breve racconto dell'uscita</label>
-  <p class="aiuto-data">Com'e' andata, in breve.</p>
-  <textarea id="d-relazione" rows="3" placeholder="Per esempio: partiti dal bivio alle 6, neve dagli 1800, in vetta alle 10..."></textarea>
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della <b>via</b> seguita</label>
-  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest">
-  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.
-  Se la cima l&#8217;hai fatta d&#8217;invernale e hai salito un canale, scrivi qui il nome del canale.</p>
+  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
+  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
+
+<div id="d-blocco-neve-canale" class="nascosto">
+<!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
+    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
+    <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
+    <div class="scelte-condizioni" id="d-neve">
+      <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
+      <div id="d-avv-pulito-box" class="nascosto">
+        <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
+      </div>
+      <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
+      <div id="d-avv-neve-box" class="nascosto">
+        <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
+      </div>
+      <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
+            non in fondo al gruppo  -->
+      <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
+      <div id="d-neve-ottimale-box" class="nascosto">
+        <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
+      </div>
+      <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
+      <div id="d-misto-box" class="nascosto">
+        <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
+      </div>
+      <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
+      <div id="d-proteg-box" class="nascosto">
+        <input type="text" id="d-proteg-testo" placeholder="In che modo?">
+      </div>
+      <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
+      <div id="d-nonproteg-box" class="nascosto">
+        <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
+      </div>
+      <!--  QUALE CANALE: dentro il blocco, cosi' compare solo d'inverno  -->
+    <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
+  </div>
 
 
-
+  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il racconto dell'uscita</label>
 
   <!--  L'AVVISO SULLA PUBBLICITA DELLA RELAZIONE.
         Compare SOLO a chi ha il profilo privato: la relazione, con il suo
@@ -1353,6 +1372,9 @@ setTimeout(function () {
     &laquo;Tutte le relazioni&raquo;: Aiuterai altri montanari con le tue informazioni.
   </p>
 
+  <p class="aiuto-data">I dettagli principali: avvertimenti, dettagli tecnici, prime informazioni utili.
+  Lo leggono gli altri utenti, quindi sii preciso e sincero &#8212; &#232; fondamentale!</p>
+  <textarea id="d-relazione" rows="4" placeholder="Per esempio: partiti dal bivio alle 6, neve continua dagli 1800, in vetta alle 10..."></textarea>
 
   <!--  LA RELAZIONE: i dettagli principali, scritti a mano libera,
         subito sotto il calendario e prima delle opzioni. Va nelle
@@ -1361,9 +1383,9 @@ setTimeout(function () {
   
 
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. La parte tecnica</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
   <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
   <div class="scelte-condizioni" id="d-tecnici">
@@ -1392,9 +1414,9 @@ setTimeout(function () {
   
 
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>4. Il materiale</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
   <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
 
@@ -1513,9 +1535,9 @@ setTimeout(function () {
   <!--  i box dei dettagli: compaiono con la loro casella  -->
 
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. Info su viabilità</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
   <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
   <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
@@ -1558,9 +1580,9 @@ setTimeout(function () {
 
   <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>6. I numeri</h4>
   <section class="sezione">
-<section class="sezione">
   <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Statistiche del percorso</label>
   <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire tempistiche e difficolt&#224; complessive.
   Sii sincero e coerente, &#232; fondamentale.</p>
@@ -1660,9 +1682,9 @@ setTimeout(function () {
   </div>
 
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>7. Link traccia GPX</h4>
   <section class="sezione">
-<section class="sezione">
     <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Indirizzo della traccia</label>
     <p class="aiuto-data">Se hai registrato il percorso con un&#8217;app (Komoot, Wikiloc, Garmin, Strava&#8230;),
     incolla qui il link pubblico della traccia: chi legge potr&#224; aprirla o scaricarla sul suo telefono.
@@ -1673,9 +1695,9 @@ setTimeout(function () {
     <p class="aiuto-data">Facoltativo: serve a riconoscerla nell&#8217;elenco. Per esempio <i>&#171;Salita dal campo sportivo&#187;</i>.</p>
     <input type="text" id="d-gpx-nome" maxlength="80" placeholder="Nome della traccia (facoltativo)">
   </section>
-  </section>
+
+  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>8. Importa/Esporta dati relazione .xlsx</h4>
   <section class="sezione">
-<section class="sezione">
     <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">I dati di questa uscita in un file</label>
     <p class="aiuto-data">Scarica quello che hai scritto qui in un file Excel, oppure riempi il diario leggendone uno:
       sono gli stessi campi, cosi' il file si puo' preparare con calma anche fuori dal sito.</p>
@@ -1686,86 +1708,6 @@ setTimeout(function () {
     <input type="file" id="d-file-excel" accept=".xlsx,.xls,.csv" class="nascosto-file">
     <p class="aiuto-data" id="d-esito-xlsx"></p>
   </section>
-  </section>
-
-
-  <h3 id="d-titolo">Cima fatta</h3>
-
-  <!--  L'AVVISO: compare solo se la relazione non e' entrata nel
-        database.  La cima resta spuntata, ma il fatto si sa.  -->
-  <p id="d-avviso-relazione" role="alert"
-     style="display:none;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #b4432a;border-radius:.5rem;background:#fdf0ec;color:#8c2f1c;font-size:.95rem;line-height:1.35"></p>
-
-  <!--  L'ELENCO DELLE RELAZIONI DI QUESTA CIMA.
-        Una cima si puo' raccontare piu' volte: qui si vedono tutte,
-        e ognuna si puo' riaprire per correggerla.  riaperta -->
-  <div id="d-elenco-relazioni-box" style="display:none;margin:.5rem 0 .3rem;padding:.6rem .7rem;border:1px solid #cbb493;border-radius:.6rem;background:#fbf7f0">
-    <p style="margin:0 0 .4rem;font-weight:600;color:#3a3a35">Le tue relazioni su questa cima</p>
-    <div id="d-elenco-relazioni-lista"></div>
-  </div>
-
-  <!--  UN ALTRO RACCONTO SULLA STESSA CIMA.
-        Sta qui, sotto il nome: premendolo il diario si svuota subito,
-        e salvando nasce una relazione nuova invece di correggere
-        quella che c'e'.  La cima resta fra quelle fatte.  -->
-  <p style="margin:.5rem 0 .2rem;display:flex;gap:.5rem;flex-wrap:wrap">
-    <button type="button" id="d-elenco-relazioni"
-            title="Vedi tutte le relazioni che hai scritto su questa cima">&#128214; Tutte le relazioni</button>
-    <button type="button" id="d-nuova-relazione"
-            title="Scrivi un altro racconto su questa cima: il diario si svuota e la cima resta fra quelle fatte">&#10133; Aggiungi un&#8217;altra relazione</button>
-  </p>
-
-  
-  
-
-  
-
-  
-
-  <div id="d-blocco-neve-canale" class="nascosto">
-<!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
-    <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
-    <div class="scelte-condizioni" id="d-neve">
-      <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-      <div id="d-avv-pulito-box" class="nascosto">
-        <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
-      </div>
-      <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
-      <div id="d-avv-neve-box" class="nascosto">
-        <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
-      </div>
-      <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
-            non in fondo al gruppo  -->
-      <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
-      <div id="d-neve-ottimale-box" class="nascosto">
-        <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
-      </div>
-      <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
-      <div id="d-misto-box" class="nascosto">
-        <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
-      </div>
-      <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
-      <div id="d-proteg-box" class="nascosto">
-        <input type="text" id="d-proteg-testo" placeholder="In che modo?">
-      </div>
-      <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
-      <div id="d-nonproteg-box" class="nascosto">
-        <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
-      </div>
-      <!--  QUALE CANALE: dentro il blocco, cosi' compare solo d'inverno  -->
-    <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
-  </div>
-
-  
-
-  
-
-  
-
-  
-
-  
 
 <div class="azioni-dialog" id="d-azioni-salva">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
@@ -2668,56 +2610,19 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     }
   };
 
-  /*  I NUMERI DELL'USCITA.
-      Prima si leggevano SOLO i campi del modulo.  Se i numeri erano
-      stati scritti dentro il racconto ("chilometri: 18,84 dislivello
-      positivo (D+): 1419 ... difficolta': E quota di partenza: 1064")
-      la colonna restava vuota, e la sezione dei numeri non compariva.
-      Adesso, se un campo e' vuoto, si cerca il valore nel racconto:
-      cosi' i numeri si ricaricano da soli, senza riscriverli a mano.  */
-  const raccontoTesto = testo_uno("d-relazione") || "";
-  const dalRacconto = (etichette) => {
-    for (const e of etichette) {
-      const m = raccontoTesto.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
-      if (m) return m[1].replace(/\\.$/, "");
-    }
-    return null;
-  };
-  const dalRaccontoParola = (etichette) => {
-    for (const e of etichette) {
-      const m = raccontoTesto.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
-      if (m) return m[1];
-    }
-    return null;
-  };
-
-  const kmMod = testo_uno("d-km");
-  const dpMod = testo_uno("d-dislivello-piu");
-  const dmMod = testo_uno("d-dislivello-meno");
-  const tempoMod = testo_uno("d-tempo");
-  const diffMod = testo_uno("d-difficolta");
-  const quotaMod = testo_uno("d-quota-partenza");
-
+  /* i numeri dell'uscita */
   riga.statistiche = {
-    km: kmMod || dalRacconto(["chilometri", "km"]),
-    /*  la colonna si chiama "dislivello" e tiene i due valori
-        separati da virgola: positivo prima, negativo dopo  */
-    dislivello: (dpMod || dmMod || dalRacconto(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]))
-      ? [
-          dpMod || dalRacconto(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]) || "0",
-          dmMod || dalRacconto(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]) || "0"
-        ].join(", ")
+    km: testo_uno("d-km"),
+    dislivello: (testo_uno("d-dislivello-piu") || testo_uno("d-dislivello-meno"))
+      ? [testo_uno("d-dislivello-piu") || "0", testo_uno("d-dislivello-meno") || "0"].join(", ")
       : null,
-    tipo_percorso: testo_uno("d-tipo-percorso") ||
-      (raccontoTesto.match(/tipo di percorso\s*[:=]\s*([^,]+)/i) || [])[1]?.trim() || null,
-    esposizione: testo_uno("d-esposizione") ||
-      (raccontoTesto.match(/esposizione\s*[:=]\s*([^,]+)/i) || [])[1]?.trim() || null,
-    versante: testo_uno("d-versante") ||
-      (raccontoTesto.match(/versante\s*[:=]\s*([^,]+)/i) || [])[1]?.trim() || null,
-    tempo: tempoMod || dalRacconto(["tempo di percorrenza", "tempo"]),
-    tempo_unita: (($("d-tempo-unita") || {}).value) || "ore",
-    difficolta: diffMod || dalRaccontoParola(["difficolta'", "difficolt\u00e0", "difficolta"]),
-    quota_partenza: quotaMod || dalRacconto(["quota di partenza", "quota partenza"])
+    tipo_percorso: testo_uno("d-tipo-percorso"),
+    esposizione: testo_uno("d-esposizione"),
+    versante: testo_uno("d-versante"),
+    tempo: testo_uno("d-tempo"),
+    tempo_unita: (($("d-tempo-unita") || {}).value) || null,
+    difficolta: testo_uno("d-difficolta"),
+    quota_partenza: testo_uno("d-quota-partenza")
   };
   /*  ============================================================
       LA CIMA CHE APRI E' LA PRINCIPALE DEL GIRO.
@@ -2773,11 +2678,6 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
         cime_collegate: riga.cime_collegate || null,
         scritto_il: new Date().toISOString()
       };
-      /*  AGGIORNARE LA STESSA RIGA, NON CREARNE UNA NUOVA.
-          "DIARIO_RELAZIONE_ID" e' l'identificativo della relazione
-          piu' recente di questa cima, letto all'apertura del diario:
-          salvando si aggiorna quella.  Diventa null solo quando si
-          preme "Aggiungi un'altra relazione".  */
       if (DIARIO_RELAZIONE_ID) {
         /*  si sta correggendo: si aggiorna quella riga  */
         const { error: eUpd } = await DB.from("relazioni")
@@ -2814,15 +2714,6 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       La riga principale e' gia' salvata sopra: qui si salvano le
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
-  /*  LA DATA DEL GIRO VALE PER TUTTE LE CIME COLLEGATE.
-      La relazione e' una sola, ma l'uscita tocca piu' cime: la data
-      (con invernale e trail) si riporta su ognuna, cosi' correggendo
-      la data nella relazione tutte le cime del giro la prendono.
-      Se il giro e' cambiato — cime tolte o aggiunte — si allinea
-      anche l'elenco delle cime collegate sulla riga principale.  */
-  const cimeDelGiro = [Number(cimaId), ...altreCime.map(Number)];
-  window.cimeDelGiroSalvate = cimeDelGiro;
-
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
@@ -2839,25 +2730,6 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     const { error: e2 } = await DB.from("spunte")
       .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
     if (e2) throw e2;
-  }
-
-  /*  e la riga principale porta l'elenco di tutto il giro  */
-  try {
-    await DB.from("spunte")
-      .update({ cime_collegate: cimeDelGiro })
-      .eq("user_id", riga.user_id).eq("cima_id", Number(cimaId));
-  } catch (e) { /* se la colonna non c'e', il giro resta sulla relazione */ }
-
-  /*  E LA DATA SI RIPORTA ANCHE SULLE CIME DEL GIRO CHE AVEVANO
-      UN'ALTRA DATA: se la relazione e' stata corretta, o se la data
-      e' cambiata, tutte le cime collegate si allineano.  */
-  if (altreCime.length) {
-    try {
-      await DB.from("spunte")
-        .update({ fatta_il: riga.fatta_il, invernale: !!riga.invernale, trail: !!riga.trail })
-        .eq("user_id", riga.user_id)
-        .in("cima_id", altreCime.map(Number));
-    } catch (e) { /* la cima principale e' gia' salvata: qui si allineano le altre */ }
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
@@ -3086,140 +2958,13 @@ function collegaCercaCime() {
 
 function apriDiario(cimaId) {
   cimaInModifica = cimaId;
-  /*  SALVANDO SI AGGIORNA LA RELAZIONE PIU' RECENTE, non se ne crea
-      una nuova.  Prima qui si metteva sempre "null", quindi ogni
-      Salva aggiungeva una riga: sul Marsicano ne sono nate tre.
-      Si legge l'identificativo della relazione piu' recente di questa
-      cima, e da quel momento Salva corregge QUELLA riga.
-      Il pulsante "Aggiungi un'altra relazione" lo riporta a null.  */
+  /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
+      "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
+      aggiornando.  A null, salvando nasce un racconto nuovo.  */
   DIARIO_RELAZIONE_ID = null;
-  window.REL_DA_CORREGGERE = null;
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
-
-  /*  LA RELAZIONE PIU' RECENTE DI QUESTA CIMA: si legge qui e si
-      tiene da parte.  Serve sia a correggere quella riga salvando,
-      sia a rimettere nel diario tutto quello che ci avevi scritto.  */
-  (async () => {
-    try {
-      if (!utente) return;
-      const { data, error } = await DB.from("relazioni")
-        .select("*")
-        .eq("cima_id", Number(cimaId))
-        .eq("autore", utente.id)
-        .order("scritto_il", { ascending: false })
-        .limit(1);
-      if (error || !data || !data.length) return;
-      if (Number(cimaInModifica) !== Number(cimaId)) return;   /* cima cambiata nel frattempo */
-      const rel = data[0];
-      window.REL_DA_CORREGGERE = rel;
-      DIARIO_RELAZIONE_ID = Number(rel.id);
-
-      /*  E I CAMPI SI RIMETTONO DENTRO, tutti quelli che il diario sa scrivere  */
-      const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = (v === null || v === undefined) ? "" : v; };
-      metti("d-data", rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "");
-      metti("d-nome-via", rel.nome_via);
-      metti("d-relazione", rel.relazione);
-      metti("d-parcheggio", rel.note_condizioni);
-      metti("d-gpx", rel.gpx);
-      metti("d-gpx-nome", rel.gpx_nome);
-      const cI = document.getElementById("d-invernale"); if (cI) cI.checked = !!rel.invernale;
-      const cT = document.getElementById("d-trail");     if (cT) cT.checked = !!rel.trail;
-      if (typeof window.mettiScialp === "function") window.mettiScialp(!!rel.scialpinismo);
-
-      /*  le condizioni scelte: le caselle e i testi liberi  */
-      const sc = rel.condizioni_scelte || {};
-      const note = Array.isArray(sc.note) ? sc.note : [];
-      const sempre = Array.isArray(sc.sempre) ? sc.sempre : [];
-      document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = note.indexOf(c.value) !== -1; });
-      document.querySelectorAll("#d-scelte-sempre input").forEach(c => { c.checked = sempre.indexOf(c.value) !== -1; });
-      metti("d-chiuso-testo", sc.chiuso_perche);
-      metti("d-valanghe-testo", sc.valanghe);
-      metti("d-cornicioni-testo", sc.cornicioni);
-      metti("d-acqua-testo", sc.acqua);
-      metti("d-rifugi-testo", sc.rifugi);
-
-      /*  i tratti tecnici  */
-      const te = rel.tecnica || {};
-      metti("d-tiri-testo", te.tiri);
-      metti("d-calate-testo", te.calate);
-      metti("d-cenge-testo", te.cenge);
-      if (te.avvicinamento) {
-        metti("d-avv-pulito-testo", te.avvicinamento.pulito);
-        metti("d-avv-neve-testo", te.avvicinamento.neve);
-      }
-
-      /*  I NUMERI DELL'USCITA.
-          Si leggono dalla colonna "statistiche"; se la colonna e'
-          vuota (come nella riga 87, dove i numeri erano stati scritti
-          dentro il racconto) si cercano nel racconto e si rimettono
-          nei campi: cosi' apri il diario e li trovi gia' dentro,
-          senza riscriverli a mano.  */
-      const st = rel.statistiche || {};
-      const racc = (rel.relazione || "");
-      const numRacc = (etichette) => {
-        for (const e of etichette) {
-          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
-          if (m) return m[1].replace(/\\.$/, "");
-        }
-        return null;
-      };
-      const parRacc = (etichette) => {
-        for (const e of etichette) {
-          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
-          if (m) return m[1];
-        }
-        return null;
-      };
-      const parolaRacc = (etichette) => {
-        for (const e of etichette) {
-          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([^,]+)", "i"));
-          if (m) return m[1].trim();
-        }
-        return null;
-      };
-      /*  la colonna "dislivello" tiene i due valori separati da virgola  */
-      const disl = String(st.dislivello || "").split(",");
-      metti("d-km", st.km || numRacc(["chilometri", "km"]));
-      metti("d-dislivello-piu", (disl[0] || "").trim() || numRacc(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]));
-      metti("d-dislivello-meno", (disl[1] || "").trim() || numRacc(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]));
-      metti("d-quota-partenza", st.quota_partenza || numRacc(["quota di partenza", "quota partenza"]));
-      metti("d-difficolta", st.difficolta || parRacc(["difficolta'", "difficolt\u00e0", "difficolta"]));
-      metti("d-esposizione", st.esposizione);
-      metti("d-tipo-percorso", st.tipo_percorso || parolaRacc(["tipo di percorso"]));
-      metti("d-tempo", st.tempo || numRacc(["tempo di percorrenza", "tempo"]));
-      metti("d-tempo-unita", st.tempo_unita || "ore");
-
-      /*  e le cime del giro, cosi' correggendo non si perdono  */
-      const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
-      const tutte = [Number(rel.cima_id), ...legate.map(Number)]
-        .filter((v, i, a) => v && a.indexOf(v) === i);
-      if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
-        CIME_TOCCATE.length = 0;
-        tutte.forEach(id => CIME_TOCCATE.push(id));
-        if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
-      }
-
-      if (typeof aggiornaInverno === "function") aggiornaInverno();
-      if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
-
-      const av = document.getElementById("d-esito-xlsx");
-      if (av) av.textContent = "Stai correggendo la relazione del " +
-        (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
-        ": salvando si aggiorna quella, non ne nasce una nuova.";
-    } catch (e) { /* senza relazione da correggere, il diario resta "nuovo" */ }
-  })();
-
-  /*  LA CONFERMA DEL SALVATAGGIO SI AZZERA A OGNI APERTURA.
-      Prima restava appiccicata: aprendo un'altra cima si ritrovava
-      lo stesso "Relazione aggiornata" della cima di prima.  */
-  const confPrec = $("esito-salvataggio");
-  if (confPrec) { confPrec.classList.add("nascosto"); confPrec.innerHTML = ""; }
-  const barraPrec = $("d-azioni-salva");
-  if (barraPrec) barraPrec.classList.remove("nascosto");
-  const chiudiPrec = $("d-chiudi-dopo-salva");
-  if (chiudiPrec) chiudiPrec.classList.add("nascosto");   /* il Chiudi torna solo dopo un salvataggio  */
 
   /*  l'elenco delle altre relazioni: si chiude e si svuota,
       cosi' non mostra quelle della cima di prima  */
@@ -3643,16 +3388,6 @@ function preparaFisarmonica() {
   const dlg = document.getElementById("dialog-diario");
   if (!dlg) return;
 
-  /*  E OGNI VOLTA CHE IL DIARIO SI APRE, SI TORNA ALL'USCITA.
-      Se l'avevi lasciato su un'altra sezione, riaprendolo si riparte
-      da "1. L'uscita": e' la prima cosa da compilare.  */
-  if (!dlg.__ascoltaApertura) {
-    dlg.__ascoltaApertura = true;
-    dlg.addEventListener("close", () => {
-      dlg.querySelectorAll("section.sezione").forEach(el => el.classList.remove("nascosto"));
-    });
-  }
-
   const mostraTutto = () => {
     dlg.querySelectorAll("section.sezione").forEach(s => s.classList.remove("nascosto"));
     dlg.querySelectorAll("h4.sezione-diario").forEach(h => h.classList.remove("chiuso"));
@@ -3663,11 +3398,6 @@ function preparaFisarmonica() {
     const sezioni = [...dlg.querySelectorAll("section.sezione")];
     if (!titoli.length || titoli.length !== sezioni.length) { mostraTutto(); return; }
 
-    /*  LA FISARMONICA: UNA SEZIONE APERTA ALLA VOLTA.
-        Aprendo il diario si apre SOLO la prima; toccando il titolo di
-        un'altra, quella aperta si chiude e si apre la nuova.  Cosi' le
-        otto sezioni restano tutte raggiungibili in cima, corte, e non
-        si perde il fondo del diario.  */
     const apri = (indice) => {
       titoli.forEach((h, k) => {
         const aperta = (k === indice);
@@ -3675,20 +3405,6 @@ function preparaFisarmonica() {
         h.setAttribute("aria-expanded", aperta ? "true" : "false");
         sezioni[k].classList.toggle("nascosto", !aperta);
       });
-      /*  LA FINESTRA VA IN CIMA ALLA SEZIONE APPENA APERTA.
-          Serve perche' aprendone una le altre restano chiuse sotto di
-          lei: senza questo, la sezione lunga spinge le linguette delle
-          altre fuori dal riquadro e sembra che il diario finisca li'.
-          Con questo, la sezione aperta e' sempre la prima cosa che si
-          vede, e le linguette delle altre sono subito sotto.  */
-      const vai = () => {
-        const sec = sezioni[indice];
-        if (!sec) return;
-        dlg.scrollTop = Math.max(0, sec.offsetTop - 10);
-      };
-      vai();
-      requestAnimationFrame(vai);
-      setTimeout(vai, 60);
     };
 
     titoli.forEach((h, k) => {
@@ -3698,15 +3414,7 @@ function preparaFisarmonica() {
       };
     });
 
-    /*  ALL'APERTURA SI APRE SOLO "1. L'USCITA", E BASTA.
-        Si riconosce dalla parola "USCITA" nel titolo: cosi' non
-        dipende dall'ordine in cui le sezioni stanno nel documento,
-        che era il motivo per cui si apriva la parte tecnica.  */
-    const troviUscita = () => {
-      const k = titoli.findIndex(h => /USCITA/i.test(h.textContent || ""));
-      return k >= 0 ? k : 0;
-    };
-    apri(troviUscita());
+    apri(0);
     if (sezioni.every(s => s.classList.contains("nascosto"))) mostraTutto();
   } catch (e) {
     mostraTutto();
@@ -3717,18 +3425,16 @@ window.preparaFisarmonica = preparaFisarmonica;
 /*  la casella "invernale" accende e spegne i blocchi della neve;
     "sentiero chiuso" apre il campo del perche'.  */
 $("d-invernale").addEventListener("change", () => {
-  /*  LA CASELLA "INVERNALE" ACCENDE SOLO I BLOCCHI DELLA NEVE.
-      Prima il comando agiva su una zona piu' larga e, spuntando la
-      casella, riapriva TUTTE le sezioni del diario: adesso tocca
-      soltanto i due blocchi della neve, e le sezioni restano come
-      le ha messe la fisarmonica (una aperta alla volta).  */
+  /*  LA CASELLA "INVERNALE" ACCENDE TUTTI I BLOCCHI DELLA NEVE.
+      Prima c'era un secondo ascoltatore che accendeva solo i cornicioni,
+      e la neve del canale restava nascosta pur essendo invernale.
+      Qui si accendono direttamente: cosi' non dipende da dove sta
+      la funzione che li elenca, che e' definita altrove.  */
   const inv = $("d-invernale").checked;
   ["d-blocco-inverno", "d-blocco-neve-canale"].forEach(id => {
     const b = document.getElementById(id);
     if (b) b.classList.toggle("nascosto", !inv);
   });
-  /*  e le sezioni NON si toccano: si riportano al loro stato  */
-  if (typeof window.preparaFisarmonica === "function") window.preparaFisarmonica();
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
   if (c.value !== "sentiero chiuso") return;
@@ -3907,17 +3613,9 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
           : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
             "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
-      /*  IL MESSAGGIO VERDE SI AGGIUNGE, NON SOSTITUISCE.
-          Prima compariva al posto della barra con Annulla e Salva:
-          da li' non si poteva piu' salvare senza chiudere il diario.
-          Adesso la barra resta al suo posto, e la conferma sta sopra.  */
-      /*  LA CONFERMA VERDE SI AGGIUNGE, NON SOSTITUISCE.
-          Restano i pulsanti del diario (Annulla, Salva, Localizza) e
-          si aggiunge il pulsante "Chiudi": chi ha finito chiude da li',
-          chi vuole correggere ancora trova Salva dov'e'.  */
       av.classList.remove("nascosto");
       const barra = $("d-azioni-salva");
-      if (barra) barra.classList.remove("nascosto");
+      if (barra) barra.classList.add("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
       if (chiudi) chiudi.classList.remove("nascosto");
     } else {
@@ -4377,40 +4075,10 @@ async function caricaCondizioni() {
         Le cime toccate hanno una riga (fatta, con la data) ma senza
         racconto: non devono comparire qui, o l'elenco si riempie di
         righe uguali per la stessa uscita.  */
-    /*  UN RACCONTO VERO, NON UNA SPUNTA VUOTA.
-        Qui si mostra la relazione di CHIUNQUE (pubblica o privata),
-        ma solo se dentro c'e' un racconto scritto.  Restano fuori
-        le righe senza testo, e quelle dove al posto del racconto c'e'
-        la scheda della cima copiata ("via: PNALM . 2245 m"): la firma
-        di quel travaso, che altrimenti riempie la fascia di righe
-        tutte uguali.  */
-    /*  IL RACCONTO DI OGNI UTENTE, E SOLO QUELLO.
-        Si guarda SOLO il testo: un racconto scritto da qualcuno, di
-        qualunque utente, pubblico o privato che sia.  Restano fuori
-        le spunte senza racconto (testo vuoto) e le righe del travaso,
-        dove la scheda della cima e' stata copiata e ripetuta piu'
-        volte: la stessa frase "via: ..." che torna di seguito.
-
-        Prima qui si scartava ogni testo che COMINCIAVA con "via:",
-        ma anche un racconto vero puo' cominciare cosi': cosi' si
-        buttavano via relazioni buone, non solo i residui.  */
-    const èRigaDelTravaso = (t) => {
-      const x = (t || "").trim();
-      if (!x) return false;
-      /*  quante volte torna la firma "via:" nel testo  */
-      const quante = (x.match(/via:\s*/gi) || []).length;
-      if (quante >= 2) return true;
-      /*  oppure: testo lunghissimo tutto uguale, senza righe nuove  */
-      const righe = x.split(/\n+/).filter(p => p.trim());
-      if (x.length > 800 && righe.length <= 2) return true;
-      return false;
-    };
-
     const conRelazione = righe.filter(r => {
       const testo = (r.relazione || r.anteprima || "").trim();
-      if (!testo) return false;                 /* spunta senza racconto  */
-      if (èRigaDelTravaso(testo)) return false; /* il travaso del 8 dic.  */
-      return true;
+      const via = (r.nome_via || "").trim();
+      return testo || via;
     });
 
     /*  UNA RIGA PER OGNI GIRO TOCCATO.
@@ -5017,19 +4685,11 @@ function esportaDiario() {
     const v = (id) => { const e = document.getElementById(id); return e && e.value ? e.value.trim() : ""; };
     const ck = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
 
-    /*  IL FILE DEVE CONTENERE UNA RIGA PER OGNI CAMPO.
-        Prima i numeri (chilometri, dislivelli, tempo, difficolta',
-        quota) non avevano una riga propria: finivano appiccicati
-        dentro il valore del Racconto, e reimportando il file i campi
-        restavano vuoti.  Adesso ognuno ha la sua riga, con il nome
-        che l'importazione riconosce: quel che esporti e' quel che
-        reimporti.  */
     const righe = [
       ["Id cima",      (window.__CIMA_DIARIO__ || "")],
       ["Data uscita",  v("d-data")],
       ["Invernale",    ck("d-invernale") ? "si" : "no"],
       ["Trail",        ck("d-trail") ? "si" : "no"],
-      ["Scialpinismo", ck("d-scialp") ? "si" : "no"],
       ["Via",          v("d-nome-via")],
       ["Racconto",     v("d-relazione")],
       ["Parcheggio",   v("d-parcheggio")],
@@ -5046,35 +4706,19 @@ function esportaDiario() {
       ["Calate",       v("d-calate-testo")],
       ["Cenge",        v("d-cenge-testo")],
       ["Canale",       v("d-canale")],
-      ["Canale neve",  v("d-canale-neve")],
       ["Chilometri",   v("d-km")],
       ["Dislivello +", v("d-dislivello-piu")],
       ["Dislivello -", v("d-dislivello-meno")],
       ["Quota partenza", v("d-quota-partenza")],
-      ["Tipo percorso", v("d-tipo-percorso")],
-      ["Esposizione",  v("d-esposizione")],
-      ["Versante",     v("d-versante")],
-      ["Tempo",        v("d-tempo")],
-      ["Tempo unita",  v("d-tempo-unita")],
-      ["Difficolta",   v("d-difficolta")],
       ["Traccia GPX",  v("d-gpx")],
       ["Nome traccia", v("d-gpx-nome")]
     ];
-    /*  IL FILE DI TESTO: una riga per campo, "Campo = Valore".
-        Si apre con il Blocco note, si legge e si corregge a mano
-        senza sorprese.  E' lo stesso contenuto del foglio Excel.  */
-    const testo = righe.map(r => r[0] + " = " + (r[1] === null || r[1] === undefined ? "" : String(r[1])))
-      .join("\n") + "\n";
-    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "relazione_" + (window.__CIMA_DIARIO__ ? window.__CIMA_DIARIO__ : "cima") + ".txt";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-
+    const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
+    const libro  = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, foglio, "Diario");
+    XLSX.writeFile(libro, "diario_cima.xlsx");
     const esito = document.getElementById("d-esito-xlsx");
-    if (esito) esito.textContent = "File scaricato: il .txt (leggibile) e, se lo vuoi, il foglio .xlsx.";
+    if (esito) esito.textContent = "File scaricato.";
   } catch (e) {
     alert("Non riesco a preparare il file: " + (e.message || e));
   }
@@ -5117,69 +4761,16 @@ async function importaDiario(file) {
     metti("d-calate-testo", d["calate"]);
     metti("d-cenge-testo", d["cenge"]);
     metti("d-canale", d["canale"]);
-    metti("d-canale-neve", d["canale neve"]);
     metti("d-km", d["chilometri"]);
     metti("d-dislivello-piu", d["dislivello +"]);
     metti("d-dislivello-meno", d["dislivello -"]);
     metti("d-quota-partenza", d["quota partenza"]);
-    metti("d-tipo-percorso", d["tipo percorso"]);
-    metti("d-esposizione", d["esposizione"]);
-    metti("d-versante", d["versante"]);
-    metti("d-tempo", d["tempo"]);
-    metti("d-tempo-unita", d["tempo unita"]);
-    metti("d-difficolta", d["difficolta"]);
     metti("d-gpx", d["traccia gpx"]);
     metti("d-gpx-nome", d["nome traccia"]);
     spunta("d-invernale", d["invernale"]);
     spunta("d-trail", d["trail"]);
-    spunta("d-scialp", d["scialpinismo"]);
 
-    /*  E SE IL VECCHIO FILE AVEVA I NUMERI DENTRO IL RACCONTO,
-        si recuperano da li': le etichette sono quelle che il diario
-        scriveva, "chilometri: 18,84", "dislivello positivo (D+): 1419".
-        Cosi' anche il file di prima si reimporta senza perdere niente.  */
-    const racc = (document.getElementById("d-relazione") || {}).value || "";
-    const num = (etichette) => {
-      for (const e of etichette) {
-        const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
-        if (m) return m[1].replace(/\\.$/, "");
-      }
-      return null;
-    };
-    const parola = (etichette) => {
-      for (const e of etichette) {
-        const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
-        if (m) return m[1];
-      }
-      return null;
-    };
-    const seVuoto = (id, val) => {
-      const e = document.getElementById(id);
-      if (e && !String(e.value || "").trim() && val) e.value = val;
-    };
-    seVuoto("d-km", num(["chilometri", "km"]));
-    seVuoto("d-dislivello-piu", num(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]));
-    seVuoto("d-dislivello-meno", num(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]));
-    seVuoto("d-quota-partenza", num(["quota di partenza", "quota partenza"]));
-    seVuoto("d-tempo", num(["tempo di percorrenza", "tempo"]));
-    seVuoto("d-difficolta", parola(["difficolta'", "difficolt\u00e0", "difficolta"]));
-
-    /*  E POI SALVA DA SOLA.
-        Prima l'importazione riempiva i campi e si fermava li': il file
-        sembrava importato, ma la relazione non era scritta finche' non
-        premevi Salva.  Adesso, dopo aver riempito i campi, si salva:
-        importi il file e la relazione e' fatta.
-        Se qualcosa non torna, il diario resta aperto con i campi pieni
-        e il pulsante Salva a disposizione.  */
-    dire("File letto: salvo la relazione\u2026");
-    try {
-      const bSalva = document.getElementById("d-salva");
-      if (bSalva) { bSalva.click(); }
-      const esito2 = document.getElementById("d-esito-xlsx");
-      if (esito2) esito2.textContent = "Relazione importata e salvata dal file.";
-    } catch (e) {
-      dire("Dati importati, ma non sono riuscito a salvare: premi Salva.");
-    }
+    dire("Dati importati. Controlla e premi Salva.");
   } catch (e) {
     dire("Non riesco a leggere il file: " + (e.message || e));
   }
@@ -5225,7 +4816,6 @@ function collegaNuovaRelazione() {
       if (!confirm(domanda)) return;
     }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
-    window.REL_DA_CORREGGERE = null;
     nascondiAvvisoRelazione();
     const boxE = document.getElementById("d-elenco-relazioni-box");
     if (boxE) boxE.style.display = "none";
@@ -5383,21 +4973,6 @@ async function caricaRelazioneNelDiario(idRelazione) {
   const cTr = document.getElementById("d-trail");
   if (cTr) cTr.checked = !!data.trail;
   if (typeof aggiornaInverno === "function") aggiornaInverno();
-
-  /*  LE CIME DEL GIRO: si rimettono dentro, o correggendo la
-      relazione il legame con le altre cime si perderebbe — e con
-      lui la propagazione della data su tutte.  */
-  try {
-    const legate = Array.isArray(data.cime_collegate) ? data.cime_collegate
-                 : (data.cime_collegate ? JSON.parse(data.cime_collegate) : []);
-    const tutte = [Number(data.cima_id), ...legate.map(Number)]
-      .filter((v, i, a) => v && a.indexOf(v) === i);
-    if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
-      CIME_TOCCATE.length = 0;
-      tutte.forEach(id => CIME_TOCCATE.push(id));
-      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
-    }
-  } catch (e) { /* se l'elenco non si legge, il diario resta usabile */ }
 
   const box = document.getElementById("d-elenco-relazioni-box");
   if (box) box.style.display = "none";
