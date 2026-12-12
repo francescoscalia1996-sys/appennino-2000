@@ -4920,11 +4920,19 @@ function esportaDiario() {
     const v = (id) => { const e = document.getElementById(id); return e && e.value ? e.value.trim() : ""; };
     const ck = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
 
+    /*  IL FILE DEVE CONTENERE UNA RIGA PER OGNI CAMPO.
+        Prima i numeri (chilometri, dislivelli, tempo, difficolta',
+        quota) non avevano una riga propria: finivano appiccicati
+        dentro il valore del Racconto, e reimportando il file i campi
+        restavano vuoti.  Adesso ognuno ha la sua riga, con il nome
+        che l'importazione riconosce: quel che esporti e' quel che
+        reimporti.  */
     const righe = [
       ["Id cima",      (window.__CIMA_DIARIO__ || "")],
       ["Data uscita",  v("d-data")],
       ["Invernale",    ck("d-invernale") ? "si" : "no"],
       ["Trail",        ck("d-trail") ? "si" : "no"],
+      ["Scialpinismo", ck("d-scialp") ? "si" : "no"],
       ["Via",          v("d-nome-via")],
       ["Racconto",     v("d-relazione")],
       ["Parcheggio",   v("d-parcheggio")],
@@ -4941,10 +4949,17 @@ function esportaDiario() {
       ["Calate",       v("d-calate-testo")],
       ["Cenge",        v("d-cenge-testo")],
       ["Canale",       v("d-canale")],
+      ["Canale neve",  v("d-canale-neve")],
       ["Chilometri",   v("d-km")],
       ["Dislivello +", v("d-dislivello-piu")],
       ["Dislivello -", v("d-dislivello-meno")],
       ["Quota partenza", v("d-quota-partenza")],
+      ["Tipo percorso", v("d-tipo-percorso")],
+      ["Esposizione",  v("d-esposizione")],
+      ["Versante",     v("d-versante")],
+      ["Tempo",        v("d-tempo")],
+      ["Tempo unita",  v("d-tempo-unita")],
+      ["Difficolta",   v("d-difficolta")],
       ["Traccia GPX",  v("d-gpx")],
       ["Nome traccia", v("d-gpx-nome")]
     ];
@@ -4996,14 +5011,52 @@ async function importaDiario(file) {
     metti("d-calate-testo", d["calate"]);
     metti("d-cenge-testo", d["cenge"]);
     metti("d-canale", d["canale"]);
+    metti("d-canale-neve", d["canale neve"]);
     metti("d-km", d["chilometri"]);
     metti("d-dislivello-piu", d["dislivello +"]);
     metti("d-dislivello-meno", d["dislivello -"]);
     metti("d-quota-partenza", d["quota partenza"]);
+    metti("d-tipo-percorso", d["tipo percorso"]);
+    metti("d-esposizione", d["esposizione"]);
+    metti("d-versante", d["versante"]);
+    metti("d-tempo", d["tempo"]);
+    metti("d-tempo-unita", d["tempo unita"]);
+    metti("d-difficolta", d["difficolta"]);
     metti("d-gpx", d["traccia gpx"]);
     metti("d-gpx-nome", d["nome traccia"]);
     spunta("d-invernale", d["invernale"]);
     spunta("d-trail", d["trail"]);
+    spunta("d-scialp", d["scialpinismo"]);
+
+    /*  E SE IL VECCHIO FILE AVEVA I NUMERI DENTRO IL RACCONTO,
+        si recuperano da li': le etichette sono quelle che il diario
+        scriveva, "chilometri: 18,84", "dislivello positivo (D+): 1419".
+        Cosi' anche il file di prima si reimporta senza perdere niente.  */
+    const racc = (document.getElementById("d-relazione") || {}).value || "";
+    const num = (etichette) => {
+      for (const e of etichette) {
+        const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
+        if (m) return m[1].replace(/\\.$/, "");
+      }
+      return null;
+    };
+    const parola = (etichette) => {
+      for (const e of etichette) {
+        const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
+        if (m) return m[1];
+      }
+      return null;
+    };
+    const seVuoto = (id, val) => {
+      const e = document.getElementById(id);
+      if (e && !String(e.value || "").trim() && val) e.value = val;
+    };
+    seVuoto("d-km", num(["chilometri", "km"]));
+    seVuoto("d-dislivello-piu", num(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]));
+    seVuoto("d-dislivello-meno", num(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]));
+    seVuoto("d-quota-partenza", num(["quota di partenza", "quota partenza"]));
+    seVuoto("d-tempo", num(["tempo di percorrenza", "tempo"]));
+    seVuoto("d-difficolta", parola(["difficolta'", "difficolt\u00e0", "difficolta"]));
 
     dire("Dati importati. Controlla e premi Salva.");
   } catch (e) {
