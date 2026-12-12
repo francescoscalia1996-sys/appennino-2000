@@ -1014,6 +1014,7 @@ async function eliminaRelazione(rel) {
       "Tutti i dati di questa relazione (racconto, via, materiale, numeri, " +
       "condizioni) verranno eliminati DEFINITIVAMENTE.\n\n" +
       "Non si potranno recuperare, nemmeno togliendo e rimettendo la spunta. " +
+      "La data verra' tolta dalle cime di questo giro. " +
       "La cima resta fra quelle che hai fatto.")) return;
 
   try {
@@ -1029,7 +1030,40 @@ async function eliminaRelazione(rel) {
     const { error } = await q;
     if (error) { alert("Non riesco a eliminare: " + error.message); return; }
 
-    alert("Relazione eliminata. La cima resta fra quelle fatte.");
+    /*  E LA DATA SI TOGLIE DA TUTTE LE CIME DEL GIRO.
+        Prima si cancellava solo la riga di "relazioni": la data
+        dell'uscita resta nella tabella "spunte", e le cime del giro
+        continuavano a mostrarla.  Adesso eliminando la relazione si
+        svuota anche la data su quelle cime, cosi' un gesto solo fa
+        pulizia completa.  */
+    let quante = 0;
+    try {
+      const giro = Array.isArray(r0.cime_collegate) ? r0.cime_collegate.map(Number).filter(Boolean) : [];
+      const cime = [Number(r0.cima_id), ...giro].filter((v, i, a) => v && a.indexOf(v) === i);
+
+      /*  la data si azzera su tutte le cime del giro  */
+      const { error: e1 } = await DB.from("spunte")
+        .update({ fatta_il: null })
+        .eq("user_id", io)
+        .in("cima_id", cime);
+      if (e1) throw e1;
+
+      /*  e le spunte delle cime diverse da questa si tolgono: erano
+          comparse scrivendo questa relazione, e senza di lei non hanno
+          piu' ragione di restare.  La cima della relazione resta fra
+          le fatte, senza data.  */
+      const altre = cime.filter(n => Number(n) !== Number(r0.cima_id));
+      if (altre.length) {
+        const { error: e2 } = await DB.from("spunte")
+          .delete().eq("user_id", io).in("cima_id", altre);
+        if (e2) throw e2;
+      }
+      quante = cime.length;
+    } catch (e) { quante = -1; }
+
+    alert(quante > 0
+      ? "Relazione eliminata, e la data tolta da " + quante + " cime del giro."
+      : "Relazione eliminata. La cima resta fra quelle fatte.");
     setTimeout(() => location.reload(), 700);
   } catch (e) {
     alert("Non riesco a eliminare: " + (e.message || e));
