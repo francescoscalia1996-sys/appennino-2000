@@ -2678,6 +2678,11 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
         cime_collegate: riga.cime_collegate || null,
         scritto_il: new Date().toISOString()
       };
+      /*  AGGIORNARE LA STESSA RIGA, NON CREARNE UNA NUOVA.
+          "DIARIO_RELAZIONE_ID" e' l'identificativo della relazione
+          piu' recente di questa cima, letto all'apertura del diario:
+          salvando si aggiorna quella.  Diventa null solo quando si
+          preme "Aggiungi un'altra relazione".  */
       if (DIARIO_RELAZIONE_ID) {
         /*  si sta correggendo: si aggiorna quella riga  */
         const { error: eUpd } = await DB.from("relazioni")
@@ -2986,13 +2991,101 @@ function collegaCercaCime() {
 
 function apriDiario(cimaId) {
   cimaInModifica = cimaId;
-  /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
-      "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
-      aggiornando.  A null, salvando nasce un racconto nuovo.  */
+  /*  SALVANDO SI AGGIORNA LA RELAZIONE PIU' RECENTE, non se ne crea
+      una nuova.  Prima qui si metteva sempre "null", quindi ogni
+      Salva aggiungeva una riga: sul Marsicano ne sono nate tre.
+      Si legge l'identificativo della relazione piu' recente di questa
+      cima, e da quel momento Salva corregge QUELLA riga.
+      Il pulsante "Aggiungi un'altra relazione" lo riporta a null.  */
   DIARIO_RELAZIONE_ID = null;
+  window.REL_DA_CORREGGERE = null;
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
+
+  /*  LA RELAZIONE PIU' RECENTE DI QUESTA CIMA: si legge qui e si
+      tiene da parte.  Serve sia a correggere quella riga salvando,
+      sia a rimettere nel diario tutto quello che ci avevi scritto.  */
+  (async () => {
+    try {
+      if (!utente) return;
+      const { data, error } = await DB.from("relazioni")
+        .select("*")
+        .eq("cima_id", Number(cimaId))
+        .eq("autore", utente.id)
+        .order("scritto_il", { ascending: false })
+        .limit(1);
+      if (error || !data || !data.length) return;
+      if (Number(cimaInModifica) !== Number(cimaId)) return;   /* cima cambiata nel frattempo */
+      const rel = data[0];
+      window.REL_DA_CORREGGERE = rel;
+      DIARIO_RELAZIONE_ID = Number(rel.id);
+
+      /*  E I CAMPI SI RIMETTONO DENTRO, tutti quelli che il diario sa scrivere  */
+      const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = (v === null || v === undefined) ? "" : v; };
+      metti("d-data", rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "");
+      metti("d-nome-via", rel.nome_via);
+      metti("d-relazione", rel.relazione);
+      metti("d-parcheggio", rel.note_condizioni);
+      metti("d-gpx", rel.gpx);
+      metti("d-gpx-nome", rel.gpx_nome);
+      const cI = document.getElementById("d-invernale"); if (cI) cI.checked = !!rel.invernale;
+      const cT = document.getElementById("d-trail");     if (cT) cT.checked = !!rel.trail;
+      if (typeof window.mettiScialp === "function") window.mettiScialp(!!rel.scialpinismo);
+
+      /*  le condizioni scelte: le caselle e i testi liberi  */
+      const sc = rel.condizioni_scelte || {};
+      const note = Array.isArray(sc.note) ? sc.note : [];
+      const sempre = Array.isArray(sc.sempre) ? sc.sempre : [];
+      document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = note.indexOf(c.value) !== -1; });
+      document.querySelectorAll("#d-scelte-sempre input").forEach(c => { c.checked = sempre.indexOf(c.value) !== -1; });
+      metti("d-chiuso-testo", sc.chiuso_perche);
+      metti("d-valanghe-testo", sc.valanghe);
+      metti("d-cornicioni-testo", sc.cornicioni);
+      metti("d-acqua-testo", sc.acqua);
+      metti("d-rifugi-testo", sc.rifugi);
+
+      /*  i tratti tecnici  */
+      const te = rel.tecnica || {};
+      metti("d-tiri-testo", te.tiri);
+      metti("d-calate-testo", te.calate);
+      metti("d-cenge-testo", te.cenge);
+      if (te.avvicinamento) {
+        metti("d-avv-pulito-testo", te.avvicinamento.pulito);
+        metti("d-avv-neve-testo", te.avvicinamento.neve);
+      }
+
+      /*  i numeri dell'uscita  */
+      const st = rel.statistiche || {};
+      metti("d-km", st.km);
+      metti("d-dislivello-piu", st.dislivello_piu);
+      metti("d-dislivello-meno", st.dislivello_meno);
+      metti("d-quota-partenza", st.quota_partenza);
+      metti("d-difficolta", st.difficolta);
+      metti("d-esposizione", st.esposizione);
+      metti("d-tipo-percorso", st.tipo_percorso);
+      metti("d-tempo", st.tempo);
+      metti("d-tempo-unita", st.tempo_unita || "ore");
+
+      /*  e le cime del giro, cosi' correggendo non si perdono  */
+      const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
+      const tutte = [Number(rel.cima_id), ...legate.map(Number)]
+        .filter((v, i, a) => v && a.indexOf(v) === i);
+      if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+        CIME_TOCCATE.length = 0;
+        tutte.forEach(id => CIME_TOCCATE.push(id));
+        if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+      }
+
+      if (typeof aggiornaInverno === "function") aggiornaInverno();
+      if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
+
+      const av = document.getElementById("d-esito-xlsx");
+      if (av) av.textContent = "Stai correggendo la relazione del " +
+        (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
+        ": salvando si aggiorna quella, non ne nasce una nuova.";
+    } catch (e) { /* senza relazione da correggere, il diario resta "nuovo" */ }
+  })();
 
   /*  LA CONFERMA DEL SALVATAGGIO SI AZZERA A OGNI APERTURA.
       Prima restava appiccicata: aprendo un'altra cima si ritrovava
@@ -4888,6 +4981,7 @@ function collegaNuovaRelazione() {
       if (!confirm(domanda)) return;
     }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
+    window.REL_DA_CORREGGERE = null;
     nascondiAvvisoRelazione();
     const boxE = document.getElementById("d-elenco-relazioni-box");
     if (boxE) boxE.style.display = "none";
