@@ -3092,16 +3092,45 @@ function apriDiario(cimaId) {
         metti("d-avv-neve-testo", te.avvicinamento.neve);
       }
 
-      /*  i numeri dell'uscita  */
+      /*  I NUMERI DELL'USCITA.
+          Si leggono dalla colonna "statistiche"; se la colonna e'
+          vuota (come nella riga 87, dove i numeri erano stati scritti
+          dentro il racconto) si cercano nel racconto e si rimettono
+          nei campi: cosi' apri il diario e li trovi gia' dentro,
+          senza riscriverli a mano.  */
       const st = rel.statistiche || {};
-      metti("d-km", st.km);
-      metti("d-dislivello-piu", st.dislivello_piu);
-      metti("d-dislivello-meno", st.dislivello_meno);
-      metti("d-quota-partenza", st.quota_partenza);
-      metti("d-difficolta", st.difficolta);
+      const racc = (rel.relazione || "");
+      const numRacc = (etichette) => {
+        for (const e of etichette) {
+          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
+          if (m) return m[1].replace(/\\.$/, "");
+        }
+        return null;
+      };
+      const parRacc = (etichette) => {
+        for (const e of etichette) {
+          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
+          if (m) return m[1];
+        }
+        return null;
+      };
+      const parolaRacc = (etichette) => {
+        for (const e of etichette) {
+          const m = racc.match(new RegExp(e + "\\s*[:=]\\s*([^,]+)", "i"));
+          if (m) return m[1].trim();
+        }
+        return null;
+      };
+      /*  la colonna "dislivello" tiene i due valori separati da virgola  */
+      const disl = String(st.dislivello || "").split(",");
+      metti("d-km", st.km || numRacc(["chilometri", "km"]));
+      metti("d-dislivello-piu", (disl[0] || "").trim() || numRacc(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]));
+      metti("d-dislivello-meno", (disl[1] || "").trim() || numRacc(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]));
+      metti("d-quota-partenza", st.quota_partenza || numRacc(["quota di partenza", "quota partenza"]));
+      metti("d-difficolta", st.difficolta || parRacc(["difficolta'", "difficolt\u00e0", "difficolta"]));
       metti("d-esposizione", st.esposizione);
-      metti("d-tipo-percorso", st.tipo_percorso);
-      metti("d-tempo", st.tempo);
+      metti("d-tipo-percorso", st.tipo_percorso || parolaRacc(["tipo di percorso"]));
+      metti("d-tempo", st.tempo || numRacc(["tempo di percorrenza", "tempo"]));
       metti("d-tempo-unita", st.tempo_unita || "ore");
 
       /*  e le cime del giro, cosi' correggendo non si perdono  */
