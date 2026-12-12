@@ -206,10 +206,21 @@
       capo. Adesso sono sei, strette quanto serve.  */
   /*  LE CASELLE: cinque colonne UGUALI, cosi' nessuna si allarga
       piu' delle altre e la riga resta piena da un bordo all'altro.  */
-  .stat-griglia { display:grid; grid-template-columns:repeat(5, 1fr);
-                  gap:.5rem; align-items:stretch; }
+  /*  SEI CASELLE IN UNA RIGA SOLA.
+      Larghezze identiche e nessun minimo: cosi' restano affiancate
+      anche sullo schermo stretto, invece di mandare a capo la sesta.  */
+  .stat-griglia { display:grid;
+                  grid-template-columns:repeat(6, minmax(0,1fr));
+                  gap:.4rem; align-items:stretch; }
+  @media (max-width:700px) {
+    .stat-griglia { gap:.3rem; }
+    .stat-card { padding:.7rem .3rem .6rem; }
+    .stat-num { font-size:1.5rem; }
+    .stat-lab { font-size:.72rem; }
+    .stat-sub { font-size:.66rem; }
+  }
   .stat-card { display:flex; flex-direction:column; align-items:center;
-               justify-content:flex-start; }
+               justify-content:flex-start; min-width:0; height:100%; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
