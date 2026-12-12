@@ -4103,10 +4103,32 @@ async function caricaCondizioni() {
         Le cime toccate hanno una riga (fatta, con la data) ma senza
         racconto: non devono comparire qui, o l'elenco si riempie di
         righe uguali per la stessa uscita.  */
+    /*  UN RACCONTO VERO, NON UNA SPUNTA VUOTA.
+        Qui si mostra la relazione di CHIUNQUE (pubblica o privata),
+        ma solo se dentro c'e' un racconto scritto.  Restano fuori
+        le righe senza testo, e quelle dove al posto del racconto c'e'
+        la scheda della cima copiata ("via: PNALM . 2245 m"): la firma
+        di quel travaso, che altrimenti riempie la fascia di righe
+        tutte uguali.  */
+    const èDescrizioneDellaCima = (t, r) => {
+      const x = (t || "").trim();
+      if (!x) return false;
+      /*  comincia con "via:" seguito dal nome della catena  */
+      if (!/^via:\s*/i.test(x)) return false;
+      const catena = (r.gruppo || "").trim();
+      const quota = String(r.quota || "").trim();
+      if (catena && x.slice(0, 120).toLowerCase().includes(catena.toLowerCase())) return true;
+      if (quota && x.slice(0, 120).includes(quota)) return true;
+      return false;
+    };
+
     const conRelazione = righe.filter(r => {
       const testo = (r.relazione || r.anteprima || "").trim();
       const via = (r.nome_via || "").trim();
-      return testo || via;
+      if (èDescrizioneDellaCima(testo, r)) return false;
+      /*  basta un racconto, anche senza nome di via: la via da sola
+          non fa una relazione  */
+      return testo.length > 0;
     });
 
     /*  UNA RIGA PER OGNI GIRO TOCCATO.
