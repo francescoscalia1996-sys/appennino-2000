@@ -2714,6 +2714,15 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       La riga principale e' gia' salvata sopra: qui si salvano le
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
+  /*  LA DATA DEL GIRO VALE PER TUTTE LE CIME COLLEGATE.
+      La relazione e' una sola, ma l'uscita tocca piu' cime: la data
+      (con invernale e trail) si riporta su ognuna, cosi' correggendo
+      la data nella relazione tutte le cime del giro la prendono.
+      Se il giro e' cambiato — cime tolte o aggiunte — si allinea
+      anche l'elenco delle cime collegate sulla riga principale.  */
+  const cimeDelGiro = [Number(cimaId), ...altreCime.map(Number)];
+  window.cimeDelGiroSalvate = cimeDelGiro;
+
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
@@ -2730,6 +2739,25 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     const { error: e2 } = await DB.from("spunte")
       .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
     if (e2) throw e2;
+  }
+
+  /*  e la riga principale porta l'elenco di tutto il giro  */
+  try {
+    await DB.from("spunte")
+      .update({ cime_collegate: cimeDelGiro })
+      .eq("user_id", riga.user_id).eq("cima_id", Number(cimaId));
+  } catch (e) { /* se la colonna non c'e', il giro resta sulla relazione */ }
+
+  /*  E LA DATA SI RIPORTA ANCHE SULLE CIME DEL GIRO CHE AVEVANO
+      UN'ALTRA DATA: se la relazione e' stata corretta, o se la data
+      e' cambiata, tutte le cime collegate si allineano.  */
+  if (altreCime.length) {
+    try {
+      await DB.from("spunte")
+        .update({ fatta_il: riga.fatta_il, invernale: !!riga.invernale, trail: !!riga.trail })
+        .eq("user_id", riga.user_id)
+        .in("cima_id", altreCime.map(Number));
+    } catch (e) { /* la cima principale e' gia' salvata: qui si allineano le altre */ }
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
@@ -4973,6 +5001,21 @@ async function caricaRelazioneNelDiario(idRelazione) {
   const cTr = document.getElementById("d-trail");
   if (cTr) cTr.checked = !!data.trail;
   if (typeof aggiornaInverno === "function") aggiornaInverno();
+
+  /*  LE CIME DEL GIRO: si rimettono dentro, o correggendo la
+      relazione il legame con le altre cime si perderebbe — e con
+      lui la propagazione della data su tutte.  */
+  try {
+    const legate = Array.isArray(data.cime_collegate) ? data.cime_collegate
+                 : (data.cime_collegate ? JSON.parse(data.cime_collegate) : []);
+    const tutte = [Number(data.cima_id), ...legate.map(Number)]
+      .filter((v, i, a) => v && a.indexOf(v) === i);
+    if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+      CIME_TOCCATE.length = 0;
+      tutte.forEach(id => CIME_TOCCATE.push(id));
+      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+    }
+  } catch (e) { /* se l'elenco non si legge, il diario resta usabile */ }
 
   const box = document.getElementById("d-elenco-relazioni-box");
   if (box) box.style.display = "none";
