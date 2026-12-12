@@ -1270,11 +1270,21 @@ setTimeout(function () {
   <p id="d-avviso-relazione" role="alert"
      style="display:none;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #b4432a;border-radius:.5rem;background:#fdf0ec;color:#8c2f1c;font-size:.95rem;line-height:1.35"></p>
 
+  <!--  L'ELENCO DELLE RELAZIONI DI QUESTA CIMA.
+        Una cima si puo' raccontare piu' volte: qui si vedono tutte,
+        e ognuna si puo' riaprire per correggerla.  riaperta -->
+  <div id="d-elenco-relazioni-box" style="display:none;margin:.5rem 0 .3rem;padding:.6rem .7rem;border:1px solid #cbb493;border-radius:.6rem;background:#fbf7f0">
+    <p style="margin:0 0 .4rem;font-weight:600;color:#3a3a35">Le tue relazioni su questa cima</p>
+    <div id="d-elenco-relazioni-lista"></div>
+  </div>
+
   <!--  UN ALTRO RACCONTO SULLA STESSA CIMA.
         Sta qui, sotto il nome: premendolo il diario si svuota subito,
         e salvando nasce una relazione nuova invece di correggere
         quella che c'e'.  La cima resta fra quelle fatte.  -->
-  <p style="margin:.5rem 0 .2rem">
+  <p style="margin:.5rem 0 .2rem;display:flex;gap:.5rem;flex-wrap:wrap">
+    <button type="button" id="d-elenco-relazioni"
+            title="Vedi tutte le relazioni che hai scritto su questa cima">&#128214; Tutte le relazioni</button>
     <button type="button" id="d-nuova-relazione"
             title="Scrivi un altro racconto su questa cima: il diario si svuota e la cima resta fra quelle fatte">&#10133; Aggiungi un&#8217;altra relazione</button>
   </p>
@@ -2955,6 +2965,13 @@ function apriDiario(cimaId) {
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
+
+  /*  l'elenco delle altre relazioni: si chiude e si svuota,
+      cosi' non mostra quelle della cima di prima  */
+  const boxEl = document.getElementById("d-elenco-relazioni-box");
+  if (boxEl) { boxEl.style.display = "none"; }
+  const listaEl = document.getElementById("d-elenco-relazioni-lista");
+  if (listaEl) listaEl.innerHTML = "";
 
   /*  L'AVVISO: si vede solo se il tuo profilo e' privato.  La relazione
       che scrivi qui va comunque in "Tutte le relazioni", quindi e' bene
@@ -4782,6 +4799,8 @@ function collegaNuovaRelazione() {
     }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
     nascondiAvvisoRelazione();
+    const boxE = document.getElementById("d-elenco-relazioni-box");
+    if (boxE) boxE.style.display = "none";
 
     /*  SI SVUOTA TUTTO IL DIARIO, senza elencare i campi a mano.
         Un elenco scritto a mano e' sempre incompleto: prima alcuni
@@ -4836,6 +4855,119 @@ function nascondiAvvisoRelazione() {
   const box = document.getElementById("d-avviso-relazione");
   if (box) { box.style.display = "none"; box.textContent = ""; }
 }
+
+/*  ================================================================
+    "TUTTE LE RELAZIONI": l'elenco delle relazioni che hai scritto
+    su questa cima, dentro il diario stesso.  Una cima si racconta
+    piu' volte, e qui si vedono tutte — con la data, la via e le
+    prime righe del racconto — e ognuna si riapre per correggerla.
+    ================================================================ */
+async function mostraElencoRelazioni() {
+  const box = document.getElementById("d-elenco-relazioni-box");
+  const lista = document.getElementById("d-elenco-relazioni-lista");
+  if (!box || !lista) return;
+
+  /*  se era gia' aperto, il pulsante lo richiude  */
+  if (box.style.display === "block") {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  lista.innerHTML = '<p class="aiuto-data" style="margin:0">Carico le relazioni\u2026</p>';
+
+  if (!utente || !cimaInModifica) {
+    lista.innerHTML = '<p class="aiuto-data" style="margin:0">Accedi per vedere le tue relazioni.</p>';
+    return;
+  }
+
+  const { data, error } = await DB.from("relazioni")
+    .select("id, fatta_il, nome_via, relazione, invernale, trail, scritto_il")
+    .eq("cima_id", Number(cimaInModifica))
+    .eq("autore", utente.id)
+    .order("fatta_il", { ascending: false });
+
+  if (error) {
+    lista.innerHTML = '<p class="aiuto-data" style="margin:0">Non riesco a leggere le relazioni: ' +
+      (error.message || "errore") + '</p>';
+    return;
+  }
+  if (!data || !data.length) {
+    lista.innerHTML = '<p class="aiuto-data" style="margin:0">Su questa cima non hai ancora scritto nessuna relazione.</p>';
+    return;
+  }
+
+  const quando = (v) => {
+    if (!v) return "senza data";
+    const d = new Date(v);
+    if (isNaN(d)) return String(v);
+    return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
+  };
+
+  lista.innerHTML = "";
+  data.forEach((r, pos) => {
+    const riga = document.createElement("div");
+    riga.style.cssText = "border-top:1px solid #e6dccb;padding:.5rem 0";
+
+    const titolo = document.createElement("div");
+    titolo.style.cssText = "font-weight:600;color:#3a3a35;margin:0 0 .15rem";
+    titolo.textContent = (pos === 0 ? "La piu' recente \u2014 " : "") + quando(r.fatta_il) +
+      (r.nome_via ? " \u00b7 " + r.nome_via : "") +
+      (r.invernale ? " \u2744\ufe0f" : "") + (r.trail ? " \ud83c\udfc3" : "");
+    riga.appendChild(titolo);
+
+    const testo = document.createElement("div");
+    testo.style.cssText = "color:#57544e;font-size:.92rem;line-height:1.35;white-space:pre-wrap";
+    const racconto = (r.relazione || "").trim();
+    testo.textContent = racconto.length > 220 ? racconto.slice(0, 220) + "\u2026" : (racconto || "(nessun racconto scritto)");
+    riga.appendChild(testo);
+
+    const bot = document.createElement("button");
+    bot.type = "button";
+    bot.textContent = "\u270e Correggi questa";
+    bot.style.cssText = "margin-top:.35rem";
+    bot.onclick = () => caricaRelazioneNelDiario(r.id);
+    riga.appendChild(bot);
+
+    lista.appendChild(riga);
+  });
+}
+
+/*  RIAPRIRE UNA RELAZIONE VECCHIA NEL DIARIO, per correggerla.
+    Si carica la riga scelta in "relazioni" e si dice al salvataggio
+    che quella e' la relazione da aggiornare, non una nuova.  */
+async function caricaRelazioneNelDiario(idRelazione) {
+  const { data, error } = await DB.from("relazioni")
+    .select("*").eq("id", Number(idRelazione)).maybeSingle();
+  if (error || !data) {
+    alert("Non riesco a leggere questa relazione: " + ((error && error.message) || "non trovata"));
+    return;
+  }
+  DIARIO_RELAZIONE_ID = Number(idRelazione);
+  const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
+  metti("d-data", data.fatta_il ? String(data.fatta_il).slice(0, 10) : "");
+  metti("d-nome-via", data.nome_via);
+  metti("d-relazione", data.relazione);
+  metti("d-parcheggio", data.note_condizioni);
+  metti("d-gpx", data.gpx);
+  metti("d-gpx-nome", data.gpx_nome);
+  const cInv = document.getElementById("d-invernale");
+  if (cInv) cInv.checked = !!data.invernale;
+  const cTr = document.getElementById("d-trail");
+  if (cTr) cTr.checked = !!data.trail;
+  if (typeof aggiornaInverno === "function") aggiornaInverno();
+
+  const box = document.getElementById("d-elenco-relazioni-box");
+  if (box) box.style.display = "none";
+  const av = document.getElementById("d-esito-xlsx");
+  if (av) av.textContent = "Stai correggendo la relazione del " +
+    (data.fatta_il ? String(data.fatta_il).slice(0, 10) : "(senza data)") + ": salvando si aggiorna quella.";
+}
+
+/*  il pulsante "Tutte le relazioni" si collega all'apertura  */
+document.addEventListener("DOMContentLoaded", () => {
+  const btnEl = document.getElementById("d-elenco-relazioni");
+  if (btnEl) btnEl.onclick = () => { mostraElencoRelazioni(); };
+});
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
