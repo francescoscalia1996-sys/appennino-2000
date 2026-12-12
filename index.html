@@ -2996,7 +2996,54 @@ function apriDiario(cimaId) {
       .replace(/tratti tecnici:\s*[^—]+/gi, "")
       .replace(/materiale:\s*[^—]+/gi, "")
       .replace(/\s*—\s*/g, " ").trim();
+
+    /*  E SI TOGLIE LA ZAVORRA ACCODATA: la firma "via: ... m" e le
+        note finite dentro al testo ("acqua: ...", "chilometri: ...").
+        Prima restavano nel campo, e nel Breve racconto si leggeva
+        quella poltiglia invece del racconto.  */
+    r = r.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "")
+         .replace(/\s*via:\s*[^,]*?\d{3,4}\s*m\s*/gi, " ")
+         .replace(/\s*acqua:\s*[^,]*?(?=(?:,\s*|$))/gi, " ")
+         .replace(/\s*chilometri:\s*[0-9][0-9.,]*/gi, " ")
+         .replace(/\s*dislivello[^,]*?:?\s*[0-9][0-9.,]*/gi, " ")
+         .replace(/\s*tipo di percorso:\s*[^,]+/gi, " ")
+         .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
+         .replace(/\s*difficolta':\s*[^,]+/gi, " ")
+         .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
+         .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
+    r = r.replace(/^[,\s]+|[,\s]+$/g, "");
     $("d-relazione").value = r;
+
+    /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti.
+        Servono a non doverli riscrivere ogni volta: si cercano le
+        etichette come le scrive il diario.  */
+    const testoNum = ($("d-relazione").value || curRel || "");
+    const numR = (etichette) => {
+      for (const e of etichette) {
+        const m = testoNum.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
+        if (m) return m[1].replace(/\\.$/, "");
+      }
+      return null;
+    };
+    const parR = (etichette) => {
+      for (const e of etichette) {
+        const m = testoNum.match(new RegExp(e + "\\s*[:=]\\s*([A-Za-z]{1,4})(?![a-z])"));
+        if (m) return m[1];
+      }
+      return null;
+    };
+    const seVuoto = (id, val) => {
+      const e = document.getElementById(id);
+      if (e && !String(e.value || "").trim() && val) e.value = val;
+    };
+    seVuoto("d-km", numR(["chilometri", "km"]));
+    seVuoto("d-dislivello-piu", numR(["dislivello positivo \\(D\\+\\)", "dislivello positivo", "D\\+"]));
+    seVuoto("d-dislivello-meno", numR(["dislivello negativo \\(D-\\)", "dislivello negativo", "D-"]));
+    seVuoto("d-quota-partenza", numR(["quota di partenza", "quota partenza"]));
+    seVuoto("d-tempo", numR(["tempo di percorrenza", "tempo"]));
+    seVuoto("d-difficolta", parR(["difficolta'", "difficolt\u00e0", "difficolta"]));
+    const tp = testoNum.match(/tipo di percorso\s*[:=]\s*([^,]+)/i);
+    if (tp) seVuoto("d-tipo-percorso", tp[1].trim());
   }
 
   /* il perche' del sentiero chiuso */
@@ -3609,15 +3656,9 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
           : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
             "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
-      /*  I PULSANTI RESTANO DOVE SONO.
-          Prima, salvando, la barra con Annulla / Salva / Localizza
-          veniva nascosta: restava solo "Chiudi" e non si poteva
-          salvare di nuovo.  Adesso la barra resta, e "Chiudi" si
-          aggiunge accanto: chi ha finito chiude, chi vuole correggere
-          trova Salva dov'e'.  */
       av.classList.remove("nascosto");
       const barra = $("d-azioni-salva");
-      if (barra) barra.classList.remove("nascosto");
+      if (barra) barra.classList.add("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
       if (chiudi) chiudi.classList.remove("nascosto");
     } else {
