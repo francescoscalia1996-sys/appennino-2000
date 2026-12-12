@@ -1265,6 +1265,11 @@ setTimeout(function () {
           aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
   <h3 id="d-titolo">Cima fatta</h3>
 
+  <!--  L'AVVISO: compare solo se la relazione non e' entrata nel
+        database.  La cima resta spuntata, ma il fatto si sa.  -->
+  <p id="d-avviso-relazione" role="alert"
+     style="display:none;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #b4432a;border-radius:.5rem;background:#fdf0ec;color:#8c2f1c;font-size:.95rem;line-height:1.35"></p>
+
   <!--  UN ALTRO RACCONTO SULLA STESSA CIMA.
         Sta qui, sotto il nome: premendolo il diario si svuota subito,
         e salvando nasce una relazione nuova invece di correggere
@@ -2631,9 +2636,17 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       spunta resta una sola.  Se si sta correggendo un racconto,
       si aggiorna quello; altrimenti se ne crea uno nuovo.
       ============================================================ */
+  /*  LA RELAZIONE SI SALVA SEMPRE, quando c'e' qualcosa da salvare.
+      Prima si salvava solo se il campo del racconto non era vuoto:
+      bastava lasciarlo vuoto e la relazione spariva dalla spunta
+      senza entrare qui.  */
+  let esitoRelazione = "salvata";
   try {
     const racconto = (riga.relazione || "").trim();
-    const haRacconto = !!(racconto || (riga.nome_via || "").trim());
+    const nomeViaT = (riga.nome_via || "").trim();
+    /*  si salva se c'e' un racconto, un nome di via, o comunque una data:
+        la riga della relazione esiste anche per un'uscita senza parole  */
+    const haRacconto = !!(racconto || nomeViaT || riga.fatta_il);
     if (haRacconto) {
       const rigaRel = {
         autore: utente.id,
@@ -2657,13 +2670,31 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       };
       if (DIARIO_RELAZIONE_ID) {
         /*  si sta correggendo: si aggiorna quella riga  */
-        await DB.from("relazioni").update(rigaRel).eq("id", DIARIO_RELAZIONE_ID);
+        const { error: eUpd } = await DB.from("relazioni")
+          .update(rigaRel).eq("id", DIARIO_RELAZIONE_ID);
+        if (eUpd) throw eUpd;
       } else {
-        /*  racconto nuovo: se ne crea uno  */
-        await DB.from("relazioni").insert(rigaRel);
+        /*  relazione nuova: se ne crea una, e si LEGGE la risposta.
+            Prima non si leggeva: se il database rifiutava la riga,
+            il diario andava avanti come se fosse andata bene e la
+            relazione spariva senza dire niente a nessuno.  */
+        const { error: eIns } = await DB.from("relazioni").insert(rigaRel);
+        if (eIns) throw eIns;
       }
+    } else {
+      esitoRelazione = "vuota";
     }
-  } catch (e) { /* la spunta c'e' comunque: il racconto si puo' riscrivere */ }
+  } catch (e) {
+    /*  LA SPUNTA C'E' COMUNQUE: la cima resta fra quelle fatte,
+        e la relazione si puo' riscrivere.  Ma l'errore si dice.  */
+    esitoRelazione = "errore";
+    window.esitoRelazione = "errore";
+    console.error("Relazione NON salvata in relazioni:", e);
+    if (typeof avvisaRelazioneNonSalvata === "function") {
+      avvisaRelazioneNonSalvata(e && (e.message || e.details || e.hint) || String(e));
+    }
+  }
+  if (esitoRelazione === "salvata") window.esitoRelazione = "salvata";
 
   /*  ============================================================
       LE CIME TOCCATE: ognuna ha la sua riga nel diario e il suo
@@ -4734,7 +4765,23 @@ function collegaNuovaRelazione() {
   const btn = document.getElementById("d-nuova-relazione");
   if (!btn) return;
   btn.onclick = () => {
+    /*  PRIMA DI SVUOTARE SI CHIEDE CONFERMA, ma solo se nel diario
+        c'e' gia' qualcosa di scritto: cosi' un clic involontario non
+        cancella un racconto, e su un diario vuoto non da' fastidio.  */
+    const dlgOra = document.getElementById("dialog-diario");
+    const gia = dlgOra && Array.from(dlgOra.querySelectorAll("input, textarea, select"))
+      .some(c => (c.type === "checkbox" || c.type === "radio")
+        ? c.checked
+        : (c.value && String(c.value).trim() !== ""));
+    if (gia) {
+      const testoGia = ((document.getElementById("d-relazione") || {}).value || "").trim();
+      const domanda = testoGia
+        ? "Il diario si svuota e il racconto che hai scritto adesso non viene salvato. Continuare?"
+        : "Il diario si svuota: i dati di questa uscita non vengono salvati. Continuare?";
+      if (!confirm(domanda)) return;
+    }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
+    nascondiAvvisoRelazione();
 
     /*  SI SVUOTA TUTTO IL DIARIO, senza elencare i campi a mano.
         Un elenco scritto a mano e' sempre incompleto: prima alcuni
@@ -4764,12 +4811,31 @@ function collegaNuovaRelazione() {
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
 
     const av = document.getElementById("d-esito-xlsx");
-    if (av) av.textContent = "Racconto nuovo: la cima resta fra quelle fatte.";
+    if (av) av.textContent = "Relazione nuova: la cima resta fra quelle fatte, e l\u2019uscita si aggiunge come seconda relazione sulla stessa cima.";
   };
 }
 
 /*  la finestra apre il diario: ogni volta si ricollega il pulsante  */
 document.addEventListener("DOMContentLoaded", collegaNuovaRelazione);
+
+/*  ================================================================
+    "RELAZIONE NON SALVATA": la cima resta fra quelle fatte, ma la
+    relazione non e' entrata nel database.  Prima quel caso passava
+    in silenzio, dentro un catch vuoto.
+    ================================================================ */
+function avvisaRelazioneNonSalvata(motivo) {
+  const box = document.getElementById("d-avviso-relazione");
+  if (!box) return;
+  box.textContent = "Relazione non salvata: la cima resta fra quelle fatte, " +
+                    "ma il racconto non e' stato scritto. Riprova fra poco." +
+                    (motivo ? " (" + motivo + ")" : "");
+  box.style.display = "block";
+}
+
+function nascondiAvvisoRelazione() {
+  const box = document.getElementById("d-avviso-relazione");
+  if (box) { box.style.display = "none"; box.textContent = ""; }
+}
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
