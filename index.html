@@ -1757,6 +1757,13 @@ let cimaInModifica = null;
       null = racconto nuovo; un numero = la riga di "relazioni" da aggiornare.
       Il pulsante "Aggiungi un'altra relazione" lo riporta a null.  */
 let DIARIO_RELAZIONE_ID = null;
+/*  UNA RELAZIONE NUOVA, NON LA CORREZIONE DI UNA VECCHIA.
+    Serve un segno tutto suo, perche' aprire il diario riaccende
+    DIARIO_RELAZIONE_ID da solo, appena la cima ha gia' un racconto:
+    cosi' "Aggiungi un'altra relazione" finiva per AGGIORNARE la
+    relazione vecchia invece di affiancarne una nuova, e il racconto
+    di prima spariva.  Con questo acceso il salvataggio crea sempre.  */
+let DIARIO_NUOVA_RELAZIONE = false;
 let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
 /*  IL PROFILO E' PUBBLICO O PRIVATO: serve per l'avviso sulla relazione.
     Parte da true: finche' non si sa, non si mostra nessun avviso.  */
@@ -2679,7 +2686,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
         cime_collegate: riga.cime_collegate || null,
         scritto_il: new Date().toISOString()
       };
-      if (DIARIO_RELAZIONE_ID) {
+      if (DIARIO_RELAZIONE_ID && !DIARIO_NUOVA_RELAZIONE) {
         /*  si sta correggendo: si aggiorna quella riga  */
         const { error: eUpd } = await DB.from("relazioni")
           .update(rigaRel).eq("id", DIARIO_RELAZIONE_ID);
@@ -2959,6 +2966,7 @@ function collegaCercaCime() {
 
 function apriDiario(cimaId) {
   cimaInModifica = cimaId;
+  DIARIO_NUOVA_RELAZIONE = false;      /* di norma si apre in correzione */
   /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
       "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
       aggiornando.  A null, salvando nasce un racconto nuovo.  */
@@ -5151,6 +5159,7 @@ function collegaNuovaRelazione() {
       if (!confirm(domanda)) return;
     }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
+    DIARIO_NUOVA_RELAZIONE = true;       /* e nessuno lo riaccende da solo */
     nascondiAvvisoRelazione();
     const boxE = document.getElementById("d-elenco-relazioni-box");
     if (boxE) boxE.style.display = "none";
@@ -5183,7 +5192,7 @@ function collegaNuovaRelazione() {
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
 
     const av = document.getElementById("d-esito-xlsx");
-    if (av) av.textContent = "Relazione nuova: la cima resta fra quelle fatte, e l\u2019uscita si aggiunge come seconda relazione sulla stessa cima.";
+    if (av) av.textContent = "Relazione nuova: la cima resta fra quelle fatte, e l\u2019uscita si AGGIUNGE in coda a quelle di questa cima. Salvando non si tocca nessuna relazione di prima.";
   };
 }
 
@@ -5296,6 +5305,7 @@ async function caricaRelazioneNelDiario(idRelazione) {
     return;
   }
   DIARIO_RELAZIONE_ID = Number(idRelazione);
+  DIARIO_NUOVA_RELAZIONE = false;      /* si corregge quella, non se ne crea una */
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
   metti("d-data", data.fatta_il ? String(data.fatta_il).slice(0, 10) : "");
   metti("d-nome-via", data.nome_via);
