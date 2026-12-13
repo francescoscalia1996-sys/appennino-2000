@@ -1559,6 +1559,11 @@ setTimeout(function () {
     <div id="d-acqua-box" class="nascosto">
       <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
     </div>
+    <!--  RIFUGI E BIVACCHI: la spunta e il suo riquadro.  -->
+    <label><input type="checkbox" value="rifugi" id="d-rifugi"> &#127968; Rifugi e bivacchi</label>
+    <div id="d-rifugi-box" class="nascosto">
+      <input type="text" id="d-rifugi-testo" placeholder="Quali rifugi o bivacchi: nome e dove li hai trovati">
+    </div>
   </div>
 
   <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
@@ -2564,7 +2569,8 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     chiuso_perche: testo_uno("d-chiuso-testo"),
     valanghe: testo_uno("d-valanghe-testo"),
     cornicioni: testo_uno("d-cornicioni-testo"),
-    acqua: testo_uno("d-acqua-testo")
+    acqua: testo_uno("d-acqua-testo"),
+    rifugi: testo_uno("d-rifugi-testo")
   };
 
   /* i tratti tecnici, con i loro dettagli */
@@ -3303,6 +3309,13 @@ function apriDiario(cimaId) {
   mettiTesto("d-cornicioni-testo", cs.cornicioni);
   mettiTesto("d-acqua-testo", cs.acqua);
   mettiTesto("d-rifugi-testo", cs.rifugi);
+  const cR3 = document.getElementById("d-rifugi");
+  if (cR3) {
+    cR3.checked = !!(cs.rifugi || (Array.isArray(cs.note) && cs.note.indexOf("rifugi") !== -1));
+    const bR3 = document.getElementById("d-rifugi-box");
+    if (bR3) bR3.classList.toggle("nascosto", !cR3.checked);
+  }
+  mettiTesto("d-rifugi-testo", cs.rifugi);
 
   /*  LE CASELLE DELLE USCITE: invernale, trail e scialpinismo.
       Prima non venivano rispuntate, e riaprendo il diario da una lista
@@ -3543,12 +3556,22 @@ $("d-invernale").addEventListener("change", () => {
   });
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
-  if (c.value !== "sentiero chiuso") return;
-  c.addEventListener("change", () => {
-    const box = $("d-chiuso-box");
-    if (box) box.classList.toggle("nascosto", !c.checked);
-    if (!c.checked && $("d-chiuso-testo")) $("d-chiuso-testo").value = "";
-  });
+  if (c.value === "sentiero chiuso") {
+    c.addEventListener("change", () => {
+      const box = $("d-chiuso-box");
+      if (box) box.classList.toggle("nascosto", !c.checked);
+      if (!c.checked && $("d-chiuso-testo")) $("d-chiuso-testo").value = "";
+    });
+    return;
+  }
+  /*  RIFUGI E BIVACCHI: apre il suo riquadro  */
+  if (c.value === "rifugi") {
+    c.addEventListener("change", () => {
+      const box = $("d-rifugi-box");
+      if (box) box.classList.toggle("nascosto", !c.checked);
+      if (!c.checked && $("d-rifugi-testo")) $("d-rifugi-testo").value = "";
+    });
+  }
 });
 
 /*  ANNULLARE: si avvisa che si perde tutto quello che c'e' scritto.
@@ -4821,12 +4844,18 @@ function esportaDiario() {
       ["Traccia GPX",  v("d-gpx")],
       ["Nome traccia", v("d-gpx-nome")]
     ];
-    const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
-    const libro  = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro, foglio, "Diario");
-    XLSX.writeFile(libro, "diario_cima.xlsx");
+    /*  IL FILE E' DI TESTO: una riga per campo, "Campo = Valore".  */
+    const testo = righe.map(r => r[0] + " = " +
+      (r[1] === null || r[1] === undefined ? "" : String(r[1]))).join("\n") + "\n";
+    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "relazione_" + (window.__CIMA_DIARIO__ || "cima") + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     const esito = document.getElementById("d-esito-xlsx");
-    if (esito) esito.textContent = "File scaricato.";
+    if (esito) esito.textContent = "File scaricato: il .txt, una riga per campo.";
   } catch (e) {
     alert("Non riesco a preparare il file: " + (e.message || e));
   }
@@ -4836,9 +4865,7 @@ async function importaDiario(file) {
   const esito = document.getElementById("d-esito-xlsx");
   const dire = (t) => { if (esito) esito.textContent = t; else alert(t); };
   try {
-    /*  IL FILE E' DI TESTO: una riga per campo, "Campo = Valore".
-        Si legge cosi', senza librerie esterne: il file si apre col
-        Blocco note, si corregge a mano, e il diario lo rilegge.  */
+    /*  IL FILE E' DI TESTO: una riga per campo, "Campo = Valore".  */
     const testo = await file.text();
     const d = {};
     String(testo || "").split(/\r?\n/).forEach(riga => {
@@ -4878,7 +4905,7 @@ async function importaDiario(file) {
     spunta("d-invernale", d["invernale"]);
     spunta("d-trail", d["trail"]);
 
-    dire("File letto: salvo la relazione\u2026");
+    dire("Dati importati. Controlla e premi Salva.");
   } catch (e) {
     dire("Non riesco a leggere il file: " + (e.message || e));
   }
