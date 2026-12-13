@@ -3079,6 +3079,13 @@ function apriDiario(cimaId) {
          .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
          .replace(/\s*difficolta':\s*[^,]+/gi, " ")
          .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
+         /*  E LE VOCI DEL MATERIALE: il racconto si portava dietro la lista
+             di quello che era stato spuntato ("rifugi attrezzatura
+             invernale: scarponi alpinismo, ramponi, piccozza, occhiali").
+             Nel Breve racconto non serve: il materiale ha la sua sezione.  */
+         .replace(/\s*rifugi[^:]*attrezzatura[^:]*:[^,]*/gi, " ")
+         .replace(/\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)[^:]*:[^,]*/gi, " ")
+         .replace(/\s*(scarpette|scarponi|ramponi|piccozza\/?e?|occhiali|casco|imbrago|corde?|rinvii|friend|nut|chiodi|viti|fittoni|pelli|bastoncini|artva|pala|sonda|zaino)[^,]*/gi, " ")
          .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
     $("d-relazione").value = r;
@@ -3329,6 +3336,22 @@ function apriDiario(cimaId) {
   /*  la casella dello scialpinismo: se la colonna non esiste ancora
       sul database, resta vuota senza far danni  */
   if (typeof window.mettiScialp === "function") window.mettiScialp(!!sp0.scialpinismo);
+
+  /*  IL MATERIALE: LE CASELLE TORNANO SPUNTATE.
+      Prima si rileggevano solo i testi liberi, non i segni: riaprendo la
+      cima, attrezzatura invernale, scarponi, ramponi, piccozza e occhiali
+      risultavano vuoti e si dovevano rispuntare ogni volta.  */
+  const matSalv = (esistente && esistente.materiale) || {};
+  [["d-lista-arp", matSalv.arrampicata], ["d-lista-multi", matSalv.multitiro],
+   ["d-lista-inv", matSalv.invernale], ["d-lista-scialp", matSalv.scialpinismo]]
+    .forEach(function (coppia) {
+      const lista = coppia[0], fam = coppia[1];
+      if (!fam) return;
+      const voci = Array.isArray(fam.voci) ? fam.voci : [];
+      document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
+        c.checked = voci.indexOf(c.value) !== -1;
+      });
+    });
 
   /*  e i blocchi della neve si accendono di conseguenza  */
   if (typeof aggiornaInverno === "function") aggiornaInverno();
