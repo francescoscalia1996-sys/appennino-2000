@@ -4212,10 +4212,17 @@ async function caricaCondizioni() {
         Le cime toccate hanno una riga (fatta, con la data) ma senza
         racconto: non devono comparire qui, o l'elenco si riempie di
         righe uguali per la stessa uscita.  */
+        /*  UNA RELAZIONE, UNA VOCE.
+        La relazione sta su una riga sola: la cima dove e' stata
+        scritta.  Le altre cime del giro hanno la loro spunta, senza
+        racconto, e non devono aprire una voce propria nell'elenco:
+        la relazione si legge uguale nel diario di ognuna, ma qui
+        compare una volta sola.  */
     const conRelazione = righe.filter(r => {
       const testo = (r.relazione || r.anteprima || "").trim();
-      const via = (r.nome_via || "").trim();
-      return testo || via;
+      if (!testo) return false;                 /* spunte senza racconto: fuori */
+      if (èRigaDelTravaso(testo)) return false; /* i residui del travaso */
+      return true;
     });
 
     /*  UNA RIGA PER OGNI GIRO TOCCATO.
