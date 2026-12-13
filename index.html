@@ -2994,13 +2994,6 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
-      /*  SE QUI NON C'E', SI CERCA QUELLA DEL GIRO.
-          La relazione sta su una cima sola: aprendo una cima collegata
-          (il Marsicano est, il Forcone, Colle Angelo) non ce n'e' una
-          propria, e il diario si apriva vuoto.  Si guarda la spunta di
-          questa cima: se punta a un'altra cima con "relazione_di",
-          quella e' la principale del giro, e la relazione e' la sua.
-          Cosi' la stessa relazione si legge nel diario di ogni cima.  */
       /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
           Prima, se qui non c'era niente, si andava a prendere la relazione
           di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
