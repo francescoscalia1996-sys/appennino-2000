@@ -3019,6 +3019,98 @@ function apriDiario(cimaId) {
         (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
         ": salvando si aggiorna quella, non ne nasce una nuova.";
 
+      /*  E LA RELAZIONE SI RIVERS NEI CAMPI.
+          Aprendo una cima collegata si trovava la relazione del giro, ma
+          si prendeva solo il suo identificativo: i campi restavano vuoti,
+          e il diario sembrava vuoto mentre nella cima principale era
+          pieno.  Qui i dati si rimettono dentro, gli stessi che la cima
+          principale legge dalla sua spunta.  */
+      const mettiV = (id, v) => {
+        const e = document.getElementById(id);
+        if (e && !String(e.value || "").trim()) e.value = (v === null || v === undefined) ? "" : v;
+      };
+      mettiV("d-data", rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "");
+      mettiV("d-nome-via", rel.nome_via);
+      mettiV("d-relazione", rel.relazione);
+      mettiV("d-parcheggio", rel.note_condizioni);
+      mettiV("d-gpx", rel.gpx);
+      mettiV("d-gpx-nome", rel.gpx_nome);
+      const cI2 = document.getElementById("d-invernale"); if (cI2 && rel.invernale) cI2.checked = true;
+      const cT2 = document.getElementById("d-trail");     if (cT2 && rel.trail) cT2.checked = true;
+      if (typeof window.mettiScialp === "function" && rel.scialpinismo) window.mettiScialp(true);
+
+      const sc2 = rel.condizioni_scelte || {};
+      const note2 = Array.isArray(sc2.note) ? sc2.note : [];
+      document.querySelectorAll("#d-scelte input").forEach(c => {
+        if (note2.indexOf(c.value) !== -1) c.checked = true;
+      });
+      mettiV("d-chiuso-testo", sc2.chiuso_perche);
+      mettiV("d-valanghe-testo", sc2.valanghe);
+      mettiV("d-cornicioni-testo", sc2.cornicioni);
+      mettiV("d-acqua-testo", sc2.acqua);
+      mettiV("d-rifugi-testo", sc2.rifugi);
+      const cRif3 = document.getElementById("d-rifugi");
+      if (cRif3) {
+        cRif3.checked = !!(sc2.rifugi || note2.indexOf("rifugi") !== -1);
+        const bRif3 = document.getElementById("d-rifugi-box");
+        if (bRif3) bRif3.classList.toggle("nascosto", !cRif3.checked);
+      }
+
+      const te3 = rel.tecnica || {};
+      mettiV("d-tiri-testo", te3.tiri);
+      mettiV("d-calate-testo", te3.calate);
+      mettiV("d-cenge-testo", te3.cenge);
+      mettiV("d-canale", te3.canale);
+      if (te3.avvicinamento) {
+        mettiV("d-avv-pulito-testo", te3.avvicinamento.pulito);
+        mettiV("d-avv-neve-testo", te3.avvicinamento.neve);
+      }
+
+      const st3 = rel.statistiche || {};
+      const dis3 = String(st3.dislivello || "").split(",");
+      mettiV("d-km", st3.km);
+      mettiV("d-dislivello-piu", (dis3[0] || "").trim());
+      mettiV("d-dislivello-meno", (dis3[1] || "").trim());
+      mettiV("d-quota-partenza", st3.quota_partenza);
+      mettiV("d-difficolta", st3.difficolta);
+      mettiV("d-esposizione", st3.esposizione);
+      mettiV("d-tipo-percorso", st3.tipo_percorso);
+      mettiV("d-versante", st3.versante);
+      mettiV("d-tempo", st3.tempo);
+      mettiV("d-tempo-unita", st3.tempo_unita || "ore");
+
+      /*  e il materiale: voci spuntate, spunta madre, testo della piccozza  */
+      const ma3 = rel.materiale || {};
+      [["d-lista-arp", ma3.arrampicata], ["d-lista-multi", ma3.multitiro],
+       ["d-lista-inv", ma3.invernale], ["d-lista-scialp", ma3.scialpinismo]]
+        .forEach(function (coppia) {
+          const lista = coppia[0], fam = coppia[1];
+          if (!fam) return;
+          const voci = Array.isArray(fam.voci) ? fam.voci : [];
+          document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
+            if (voci.indexOf(c.value) !== -1) c.checked = true;
+          });
+          const gr = document.getElementById(lista.replace("d-lista", "d-gruppo"));
+          if (gr) {
+            gr.checked = true;
+            const cont = document.getElementById(lista);
+            if (cont) cont.classList.remove("nascosto");
+            const rigaG = document.getElementById(lista.replace("d-lista", "d-gruppo") + "-riga");
+            if (rigaG) rigaG.classList.remove("nascosto");
+          }
+        });
+      const det3 = ma3.dettagli || {};
+      mettiV("d-corda-testo", det3.corda);
+      mettiV("d-rinvii-testo", det3.rinvii);
+      mettiV("d-piccozza-testo", det3.piccozza);
+      if (det3.piccozza) {
+        const cP3 = document.getElementById("d-piccozza");
+        if (cP3) cP3.checked = true;
+        const bP3 = document.getElementById("d-piccozza-box");
+        if (bP3) bP3.classList.remove("nascosto");
+      }
+      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+
       /*  le cime del giro, cosi' correggendo non si perdono  */
       const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
       const tutte = [Number(rel.cima_id), ...legate.map(Number)]
