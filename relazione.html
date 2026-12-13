@@ -519,8 +519,8 @@ function numeri(stat) {
     ...dislivello(stat.dislivello),
     ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null, "quota_partenza"],
     ["Tipo di percorso", stat.tipo_percorso, "tipo_percorso"],
-    ["Esposizione della via", stat.esposizione, "esposizione"],
-    ["Versante di salita", stat.versante, "versante"],
+    ["Esposizione della via", stat.esposizione, null],
+    ["Versante di salita", stat.versante, null],
     ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, "tempo"],
     ["Difficolta'", stat.difficolta, "difficolta"]
   ].filter(c => c[1]);
@@ -1331,7 +1331,17 @@ function esportaTxtRelazione(rel) {
     const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "relazione_" + (r0.cima_id || "cima") + ".txt";
+    /*  IL NOME DEL FILE PORTA IL NOME DELLA CIMA:
+        "relazione_la_meta.txt".  Prima usava il numero ("relazione_89.txt"),
+        e per ritrovarla bisognava sapere a quale cima corrispondeva.
+        Il nome si legge dal titolo della pagina, che la cima ce l'ha.  */
+    const titoloPagina = (document.querySelector("h1") || {}).textContent || "";
+    const nomeFile = String(titoloPagina || r0.nome || r0.nome_cima || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/gi, "")
+      .replace(/\s+/g, "_")
+      .replace(/^_+|_+$/g, "") || (r0.cima_id || "cima");
+    a.download = "relazione_" + nomeFile + ".txt";
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   } catch (e) { alert("Non riesco a preparare il file: " + (e.message || e)); }
@@ -1786,8 +1796,7 @@ async function eliminaRelazione(rel) {
                        dislivello_piu: "dislivello_piu",
                        dislivello_meno: "dislivello_meno",
                        quota_partenza: "quota_partenza",
-                       tipo_percorso: "tipo_percorso", difficolta: "difficolta",
-                       esposizione: "esposizione", versante: "versante" };
+                       tipo_percorso: "tipo_percorso", difficolta: "difficolta" };
 
       /*  LE TENDINE.  Le stesse voci del diario, cosi' quello che si
           sceglie qui e' identico a quello che si sceglie la'.  */
@@ -1796,34 +1805,6 @@ async function eliminaRelazione(rel) {
           ["Anello", "Anello"],
           ["Andata e ritorno", "Andata e ritorno"],
           ["Traversata", "Traversata"]
-        ],
-        esposizione: [
-          ["Versante Nord (N)", "Versante Nord (N) \u2014 Settentrionale"],
-          ["Versante Sud (S)", "Versante Sud (S) \u2014 Meridionale"],
-          ["Versante Est (E)", "Versante Est (E) \u2014 Orientale (di Levante)"],
-          ["Versante Ovest (O/W)", "Versante Ovest (O/W) \u2014 Occidentale (di Ponente)"],
-          ["Versante Nord-Est (NE)", "Versante Nord-Est (NE) \u2014 Grecale"],
-          ["Versante Sud-Est (SE)", "Versante Sud-Est (SE) \u2014 Scirocco"],
-          ["Versante Sud-Ovest (SO/SW)", "Versante Sud-Ovest (SO/SW) \u2014 Libeccio"],
-          ["Versante Nord-Ovest (NO/NW)", "Versante Nord-Ovest (NO/NW) \u2014 Maestrale"],
-          ["Versante Nord-Nord-Est (NNE)", "Versante Nord-Nord-Est (NNE)"],
-          ["Versante Est-Nord-Est (ENE)", "Versante Est-Nord-Est (ENE)"],
-          ["Versante Est-Sud-Est (ESE)", "Versante Est-Sud-Est (ESE)"],
-          ["Versante Sud-Sud-Est (SSE)", "Versante Sud-Sud-Est (SSE)"],
-          ["Versante Sud-Sud-Ovest (SSO/SSW)", "Versante Sud-Sud-Ovest (SSO/SSW)"],
-          ["Versante Ovest-Sud-Ovest (OSO/WSW)", "Versante Ovest-Sud-Ovest (OSO/WSW)"],
-          ["Versante Ovest-Nord-Ovest (ONO/WNW)", "Versante Ovest-Nord-Ovest (ONO/WNW)"],
-          ["Versante Nord-Nord-Ovest (NNO/NNW)", "Versante Nord-Nord-Ovest (NNO/NNW)"]
-        ],
-        versante: [
-          ["Teramano", "Teramano"],
-          ["Campo Imperatore", "Campo Imperatore"],
-          ["Val Fondillo", "Val Fondillo"],
-          ["Pescasseroli", "Pescasseroli"],
-          ["Val di Sangro", "Val di Sangro"],
-          ["Sirente", "Sirente"],
-          ["Velino", "Velino"],
-          ["Sibillini", "Sibillini"]
         ],
         difficolta: [
           ["T", "T \u2014 Turistico"],
