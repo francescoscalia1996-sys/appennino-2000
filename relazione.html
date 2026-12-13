@@ -375,6 +375,8 @@ const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const foglio = document.getElementById("foglio");
 const attesa = document.getElementById("attesa");
 const CIMA = parseInt((new URLSearchParams(location.search).get("cima") || ""), 10);
+const RELAZIONE_ID = parseInt((new URLSearchParams(location.search).get("relazione") || ""), 10) || null;
+
 
 /*  CHI CURA L'APP: solo questo account vede il collegamento alle
     segnalazioni.  La protezione vera e' sulla pagina stessa.  */
@@ -1406,6 +1408,15 @@ async function eliminaRelazione(rel) {
     const { data: sess } = await DB.auth.getSession();
     const io = sess && sess.session ? sess.session.user.id : null;
     if (!io) { alert("Per eliminare devi essere collegato."); return; }
+    
+/*  QUALE RELAZIONE MOSTRARE.  Se l'indirizzo porta "relazione=N",
+    si mostra QUELLA riga: e' il caso di due uscite sulla stessa cima,
+    che senza questo si vedono sempre uguali — la piu' recente.  */
+let anticipo = null;
+if (RELAZIONE_ID) {
+  const { data: scelta } = await DB.from("relazioni").select("*").eq("id", RELAZIONE_ID).maybeSingle();
+  if (scelta) anticipo = scelta;
+}
 
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
     /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
