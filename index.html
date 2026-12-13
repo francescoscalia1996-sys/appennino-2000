@@ -1559,6 +1559,11 @@ setTimeout(function () {
     <div id="d-acqua-box" class="nascosto">
       <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
     </div>
+    <!--  RIFUGI E BIVACCHI: la spunta e il suo riquadro.  -->
+    <label><input type="checkbox" value="rifugi" id="d-rifugi"> &#127968; Rifugi e bivacchi</label>
+    <div id="d-rifugi-box" class="nascosto">
+      <input type="text" id="d-rifugi-testo" placeholder="Quali rifugi o bivacchi: nome e dove li hai trovati">
+    </div>
   </div>
 
   <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
@@ -2564,7 +2569,8 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     chiuso_perche: testo_uno("d-chiuso-testo"),
     valanghe: testo_uno("d-valanghe-testo"),
     cornicioni: testo_uno("d-cornicioni-testo"),
-    acqua: testo_uno("d-acqua-testo")
+    acqua: testo_uno("d-acqua-testo"),
+    rifugi: testo_uno("d-rifugi-testo")
   };
 
   /* i tratti tecnici, con i loro dettagli */
@@ -3303,6 +3309,13 @@ function apriDiario(cimaId) {
   mettiTesto("d-cornicioni-testo", cs.cornicioni);
   mettiTesto("d-acqua-testo", cs.acqua);
   mettiTesto("d-rifugi-testo", cs.rifugi);
+  const cRif = document.getElementById("d-rifugi");
+  if (cRif) {
+    cRif.checked = !!(cs.rifugi || (Array.isArray(cs.note) && cs.note.indexOf("rifugi") !== -1));
+    const boxRif = document.getElementById("d-rifugi-box");
+    if (boxRif) boxRif.classList.toggle("nascosto", !cRif.checked);
+  }
+  mettiTesto("d-rifugi-testo", cs.rifugi);
 
   /*  LE CASELLE DELLE USCITE: invernale, trail e scialpinismo.
       Prima non venivano rispuntate, e riaprendo il diario da una lista
@@ -3543,12 +3556,23 @@ $("d-invernale").addEventListener("change", () => {
   });
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
-  if (c.value !== "sentiero chiuso") return;
-  c.addEventListener("change", () => {
-    const box = $("d-chiuso-box");
-    if (box) box.classList.toggle("nascosto", !c.checked);
-    if (!c.checked && $("d-chiuso-testo")) $("d-chiuso-testo").value = "";
-  });
+  /*  SENTIERO CHIUSO  */
+  if (c.value === "sentiero chiuso") {
+    c.addEventListener("change", () => {
+      const box = $("d-chiuso-box");
+      if (box) box.classList.toggle("nascosto", !c.checked);
+      if (!c.checked && $("d-chiuso-testo")) $("d-chiuso-testo").value = "";
+    });
+    return;
+  }
+  /*  RIFUGI E BIVACCHI: la spunta apre il suo riquadro  */
+  if (c.value === "rifugi") {
+    c.addEventListener("change", () => {
+      const box = $("d-rifugi-box");
+      if (box) box.classList.toggle("nascosto", !c.checked);
+      if (!c.checked && $("d-rifugi-testo")) $("d-rifugi-testo").value = "";
+    });
+  }
 });
 
 /*  ANNULLARE: si avvisa che si perde tutto quello che c'e' scritto.
