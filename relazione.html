@@ -1409,15 +1409,6 @@ async function eliminaRelazione(rel) {
     const io = sess && sess.session ? sess.session.user.id : null;
     if (!io) { alert("Per eliminare devi essere collegato."); return; }
     
-/*  QUALE RELAZIONE MOSTRARE.  Se l'indirizzo porta "relazione=N",
-    si mostra QUELLA riga: e' il caso di due uscite sulla stessa cima,
-    che senza questo si vedono sempre uguali — la piu' recente.  */
-let anticipo = null;
-if (RELAZIONE_ID) {
-  const { data: scelta } = await DB.from("relazioni").select("*").eq("id", RELAZIONE_ID).maybeSingle();
-  if (scelta) anticipo = scelta;
-}
-
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
     /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
     const idr = r0.__id || r0.id_relazione || null;
@@ -1504,9 +1495,19 @@ if (RELAZIONE_ID) {
         qui se ne mostra UNA, quella indicata con ?di=<autore>.
         Senza indicazione si prende la piu' recente.  Le altre restano
         nel feed, ognuna nella sua pagina.  */
-    const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
+    /*  QUALE RELAZIONE MOSTRARE, in ordine di precedenza:
+        1. il numero nell'indirizzo ("relazione=N") — serve quando su una
+           cima ci sono piu' uscite, altrimenti si vede sempre la piu'
+           recente e le altre sembrano perse;
+        2. l'autore indicato con "di=";
+        3. la mia;
+        4. la piu' recente.  */
     let scelta = null;
-    if (DI) {
+    if (RELAZIONE_ID) {
+      scelta = scritte.find(r => Number(r.id_relazione || r.id || r.__id) === Number(RELAZIONE_ID)) || null;
+    }
+    const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
+    if (!scelta && DI) {
       /*  IL CONFRONTO NON GUARDA MAIUSCOLE NE' SPAZI:
           nell'indirizzo il soprannome puo' arrivare scritto in altro modo.
           Si accetta anche l'identificativo utente, se e' quello che c'e'.  */
