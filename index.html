@@ -5307,12 +5307,67 @@ async function caricaRelazioneNelDiario(idRelazione) {
   DIARIO_RELAZIONE_ID = Number(idRelazione);
   DIARIO_NUOVA_RELAZIONE = false;      /* si corregge quella, non se ne crea una */
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
+  const scegli = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
+  const segna = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+
   metti("d-data", data.fatta_il ? String(data.fatta_il).slice(0, 10) : "");
   metti("d-nome-via", data.nome_via);
   metti("d-relazione", data.relazione);
   metti("d-parcheggio", data.note_condizioni);
   metti("d-gpx", data.gpx);
   metti("d-gpx-nome", data.gpx_nome);
+
+  /*  I NUMERI DELL'USCITA.  Prima si rimettevano solo data, racconto
+      e poche altre caselle: riaprendo una relazione vecchia i numeri,
+      le condizioni trovate e il materiale restavano quelli del diario
+      di prima — o vuoti — e sembrava che la relazione non fosse mai
+      stata salvata.  Qui si rimette TUTTO quello che si e' salvato.  */
+  const st = data.statistiche || {};
+  metti("d-km", st.km);
+  metti("d-quota-partenza", st.quota_partenza);
+  metti("d-tempo", st.tempo);
+  if (st.tempo_unita) scegli("d-tempo-unita", st.tempo_unita);
+  scegli("d-tipo-percorso", st.tipo_percorso);
+  scegli("d-esposizione", st.esposizione);
+  scegli("d-versante", st.versante);
+  scegli("d-difficolta", st.difficolta);
+  if (st.dislivello != null) {
+    const d = String(st.dislivello).split(/[,\-\u2013]/);
+    metti("d-dislivello-piu", (d[0] || "").trim());
+    metti("d-dislivello-meno", (d[1] || "").trim());
+  }
+
+  /*  LE CONDIZIONI TROVATE (neve, sentiero, acqua, vento…)  */
+  const cs = data.condizioni_scelte || {};
+  ["neve", "sentiero", "acqua", "vento", "rifugi", "valanghe", "cornicioni",
+   "greggi", "fonti"].forEach(chiave => {
+    if (!(chiave in cs)) return;
+    const v = cs[chiave];
+    segna("d-" + chiave, (v === true || v === "true" || v === "s\u00ec" || v === "si" || v === 1));
+    const nota = document.getElementById("d-" + chiave + "-nota");
+    if (nota && typeof v === "string" && v.trim() && v !== "true" && v !== "s\u00ec") nota.value = v;
+  });
+  metti("d-neve-quota", cs.neve_quota);
+  metti("d-acqua-nota", cs.acqua_nota);
+
+  /*  IL MATERIALE e i tratti tecnici  */
+  const mat = data.materiale || {};
+  Object.keys(mat).forEach(k => segna("d-mat-" + k, mat[k]));
+  if (typeof ripristinaMateriale === "function") ripristinaMateriale();
+
+  segna("d-invernale", data.invernale);
+  segna("d-trail", data.trail);
+  segna("d-scialp", data.scialpinismo);
+  if (typeof aggiornaInverno === "function") aggiornaInverno();
+
+  /*  e lo si dice a chi sta guardando, cosi' si vede che i dati ci sono  */
+  const quanti = [st.km, st.dislivello, st.quota_partenza, st.tipo_percorso,
+                  st.esposizione, st.versante, st.difficolta, st.tempo]
+                 .filter(x => x !== null && x !== undefined && x !== "").length;
+  const av0 = document.getElementById("d-esito-xlsx");
+  if (av0) av0.textContent = "Relazione del " +
+    (data.fatta_il ? String(data.fatta_il).slice(0, 10) : "(senza data)") +
+    " ricaricata nel diario (" + quanti + " voci dei numeri): salvando si aggiorna quella.";
   const cInv = document.getElementById("d-invernale");
   if (cInv) cInv.checked = !!data.invernale;
   const cTr = document.getElementById("d-trail");
@@ -5321,9 +5376,7 @@ async function caricaRelazioneNelDiario(idRelazione) {
 
   const box = document.getElementById("d-elenco-relazioni-box");
   if (box) box.style.display = "none";
-  const av = document.getElementById("d-esito-xlsx");
-  if (av) av.textContent = "Stai correggendo la relazione del " +
-    (data.fatta_il ? String(data.fatta_il).slice(0, 10) : "(senza data)") + ": salvando si aggiorna quella.";
+
 }
 
 /*  il pulsante "Tutte le relazioni" si collega all'apertura  */
