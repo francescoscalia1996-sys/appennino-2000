@@ -828,8 +828,13 @@ document.querySelectorAll(".consulta").forEach(b => {
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
-        titolo = "Cime che restano da fare";
+        /*  IL CONTEGGIO NEL TITOLO: sono i restanti su TUTTE le cime,
+            comprese le alpinistiche e le riserve integrali.  Cosi' il
+            numero si legge accanto all'elenco e non si confonde con i
+            "restanti senza vincoli" delle caselle in alto.  */
         righe = (tutte || []).filter(c => !fatti.has(c.id));
+        titolo = "Cime restanti (comprese alpinistiche e riserve integrali) (" +
+                 righe.length + ")";
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
