@@ -615,8 +615,11 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ testata  */
     h += "<header class='testata'>";
     h += "<h1>" + esc(r.nome) + "</h1>";
-    h += "<p class='sotto-nome'>" + esc(r.gruppo || "") +
-         (r.quota ? " &middot; " + r.quota + " m" : "") + "</p>";
+    /*  CATENA E QUOTA NON SI RIPETONO.
+        Questa riga le scriveva nella testata, ma il nome della cima e
+        la quota sono gia' nel titolo: cosi' comparivano due volte, e
+        la seconda sembrava appartenere alla sezione "La via".  Qui
+        resta solo la riga con l'autore e le date.  */
     h += "<p class='sotto-nome'>" +
          (r.nome_utente ? esc(r.nome_utente) : ("@" + esc(r.soprannome || ""))) +
          (r.fatta_il ? " &middot; uscita del " + dataIT(r.fatta_il) : "") +
@@ -1979,10 +1982,12 @@ async function eliminaRelazione(rel) {
           const g = Array.isArray(window.__cimeGiro) ? window.__cimeGiro.map(Number).filter(Boolean) : [];
           cimeRimaste = g.length ? g : null;
         }
-        /*  la cima della relazione c'e' sempre  */
-        if (cimeRimaste && Number(CIMA) && cimeRimaste.indexOf(Number(CIMA)) === -1) {
-          cimeRimaste.push(Number(CIMA));
-        }
+        /*  LA CIMA DELLA RELAZIONE NON SI RIMETTE DENTRO.
+            Prima si aggiungeva sempre la cima principale all'elenco,
+            e cosi' la X su quella non teneva mai: la toglievi, salvavi,
+            e riaprendo la ritrovavi.  E' il caso del Monte Marsicano,
+            che e' la cima del titolo.  Adesso l'elenco resta quello che
+            vedi: le cime che togli restano tolte.  */
         if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
 
         /*  quale riga aggiornare  */
