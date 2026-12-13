@@ -45,11 +45,20 @@
     border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
-  .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
-  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
-    font-size:.8rem; white-space:nowrap; }
+  /*  I PULSANTI DELLA CIMA: due per riga, corti, dentro il riquadro.
+      Con quattro in fila uscivano dal popup e si leggevano male.  */
+  .scheda-cima .pulsanti-cima { display:grid; grid-template-columns:1fr 1fr;
+    gap:.35rem; margin-top:.55rem; }
+  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; width:100%;
+    padding:.4rem .35rem; font-size:.78rem; line-height:1.2;
+    white-space:normal; text-align:center; }
   .scheda-cima .spunta-inv { border-color:#7fb3d5; background:#eaf4fb; color:#1c5b85; }
   .scheda-cima .spunta-inv:hover { background:#dcecf8; }
+  /*  e i due segni: giallo il trail, blu lo scialpinismo  */
+  .scheda-cima .spunta-trail { border-color:#e8c65a; background:#fdf7e3; color:#8a6a12; }
+  .scheda-cima .spunta-trail:hover { background:#fbefcd; }
+  .scheda-cima .spunta-scialp { border-color:#8ab6dc; background:#eef5fc; color:#1c5b85; }
+  .scheda-cima .spunta-scialp:hover { background:#e0eefa; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -259,8 +268,10 @@ function disegna() {
     const tr  = spunteTrail.has(c.id);
     const sc  = spunteScialp.has(c.id);
     const icona = L.icon({
-      iconUrl: sc ? gocciaScialp()
-             : tr ? gocciaTrail()
+      /*  IL TRAIL HA LA PRECEDENZA: giallo.  Se una cima e' segnata
+          sia trail sia sci, la goccia gialla vince — cosi' si vede.  */
+      iconUrl: tr ? gocciaTrail()
+             : sc ? gocciaScialp()
              : (fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s])),
       iconSize:    [38, 52],
       iconAnchor:  [19, 51],
