@@ -5431,6 +5431,22 @@ async function caricaRelazioneNelDiario(idRelazione) {
     if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
   }
 
+  /*  LE CIME DEL GIRO.  Nel diario l'elenco e' la variabile CIME_TOCCATE,
+      e salvando si scrive in "cime_collegate".  Riaprendo una relazione
+      vecchia quel campo non si rimetteva: l'elenco restava vuoto e
+      diceva "Nessuna cima aggiunta", come se il giro non ne avesse.  */
+  try {
+    const altre = data.cime_collegate;
+    if (altre && typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+      CIME_TOCCATE.length = 0;
+      (Array.isArray(altre) ? altre : Object.values(altre || {})).forEach(x => {
+        const n = Number(x);
+        if (!isNaN(n)) CIME_TOCCATE.push(n);
+      });
+      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+    }
+  } catch (e) { }
+
   const box0 = el("d-elenco-relazioni-box");
   if (box0) box0.style.display = "none";
   const av = el("d-esito-xlsx");
