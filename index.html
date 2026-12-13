@@ -3078,30 +3078,22 @@ function apriDiario(cimaId) {
          .replace(/\s*tipo di percorso:\s*[^,]+/gi, " ")
          .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
          .replace(/\s*difficolta':\s*[^,]+/gi, " ")
-         .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ");
-
-    /*  LA CODA DEL DIARIO, E SOLO QUELLA.
-        Il racconto si portava dietro, attaccata in fondo, la lista di
-        quello che era stato spuntato: "rifugi attrezzatura invernale:
-        scarponi alpinismo, ramponi, piccozza, occhiali cat 3 4",
-        "avvicinamento avvicinamento con: Da poco dopo il...".
-        Si taglia DALLA PRIMA DI QUELLE VOCI IN POI, non le parole del
-        racconto: prima la regola cercava le singole paroline
-        ("scarponi", "ramponi"...) e tagliava anche le frasi vere —
-        "Partiti da poco meno di 1 km dal" si fermava a meta'.  */
-    const tagli = [
-      /\s*rifugi\s+attrezzatura[^]*$/i,
-      /\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)[^]*$/i,
-      /\s*avvicinamento\s+(con|su)[^:]*:[^]*$/i,
-      /\s*neve nel canale[^]*$/i,
-      /\s*tratti di misto[^]*$/i,
-      /\s*canale\s+(proteggibile|non proteggibile)[^]*$/i,
-      /\s*cornicioni di neve[^]*$/i,
-      /\s*fonti che erogano acqua[^]*$/i,
-      /\s*rifiuti[^]*$/i
-    ];
-    tagli.forEach(function (regola) { r = r.replace(regola, ""); });
-    r = r.replace(/\s*,\s*$/, "").replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
+         .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
+         /*  LA CODA ATTACCATA DAL DIARIO, E SOLO QUELLA.
+             Il racconto si portava dietro la lista di quello che era
+             stato spuntato: ", rifugi avvicinamento avvicinamento con:
+             Da poco dopo il..."  Si taglia DALLA PRIMA VOCE DI QUELLA
+             LISTA in poi, non le parole del racconto vero.  */
+         .replace(/,\s*rifugi\b[\s\S]*$/i, "")
+         .replace(/,\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)\b[\s\S]*$/i, "")
+         .replace(/,\s*avvicinamento\s+(con|su|pulito|neve|fino)\b[\s\S]*$/i, "")
+         .replace(/,\s*neve\s+(nel canale|ottimale|farinosa|mista)\b[\s\S]*$/i, "")
+         .replace(/,\s*tratti di misto\b[\s\S]*$/i, "")
+         .replace(/,\s*canale\s+(proteggibile|non proteggibile)\b[\s\S]*$/i, "")
+         .replace(/,\s*cornicioni\b[\s\S]*$/i, "")
+         .replace(/,\s*fonti che erogano acqua\b[\s\S]*$/i, "")
+         .replace(/\s*,+\s*$/, "")
+         .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
     $("d-relazione").value = r;
 
