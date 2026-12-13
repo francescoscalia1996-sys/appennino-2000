@@ -3353,6 +3353,21 @@ function apriDiario(cimaId) {
       if (campoAltro && fam.altro && !String(campoAltro.value || "").trim()) {
         campoAltro.value = fam.altro;
       }
+
+      /*  LA SPUNTA MADRE SI RIACCENDE, E IL SUO BLOCCO SI APRE.
+          Prima si rimettevano i segni sulle voci (scarponi, ramponi,
+          piccozza) ma la casella che le contiene — "Attrezzatura
+          invernale" — restava vuota: senza di lei le voci non si
+          vedevano, e sembrava che niente fosse salvato.  */
+      const gruppo = document.getElementById(lista.replace("d-lista", "d-gruppo"));
+      if (gruppo) {
+        const qualcosa = voci.length > 0 || (fam.altro && String(fam.altro).trim());
+        if (qualcosa) gruppo.checked = true;
+        const contenitore = document.getElementById(lista);
+        if (contenitore) contenitore.classList.toggle("nascosto", !gruppo.checked);
+        const rigaGruppo = document.getElementById(lista.replace("d-lista", "d-gruppo") + "-riga");
+        if (rigaGruppo) rigaGruppo.classList.remove("nascosto");
+      }
     });
 
   /*  LA PICCOZZA: se c'e' il testo "Una", la casella va spuntata e il
