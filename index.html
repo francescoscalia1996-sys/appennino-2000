@@ -3079,20 +3079,6 @@ function apriDiario(cimaId) {
          .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
          .replace(/\s*difficolta':\s*[^,]+/gi, " ")
          .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
-         /*  LA CODA ATTACCATA DAL DIARIO, E SOLO QUELLA.
-             Il racconto si portava dietro la lista di quello che era
-             stato spuntato: ", rifugi avvicinamento avvicinamento con:
-             Da poco dopo il..."  Si taglia DALLA PRIMA VOCE DI QUELLA
-             LISTA in poi, non le parole del racconto vero.  */
-         .replace(/,\s*rifugi\b[\s\S]*$/i, "")
-         .replace(/,\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)\b[\s\S]*$/i, "")
-         .replace(/,\s*avvicinamento\s+(con|su|pulito|neve|fino)\b[\s\S]*$/i, "")
-         .replace(/,\s*neve\s+(nel canale|ottimale|farinosa|mista)\b[\s\S]*$/i, "")
-         .replace(/,\s*tratti di misto\b[\s\S]*$/i, "")
-         .replace(/,\s*canale\s+(proteggibile|non proteggibile)\b[\s\S]*$/i, "")
-         .replace(/,\s*cornicioni\b[\s\S]*$/i, "")
-         .replace(/,\s*fonti che erogano acqua\b[\s\S]*$/i, "")
-         .replace(/\s*,+\s*$/, "")
          .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
     $("d-relazione").value = r;
@@ -3135,6 +3121,27 @@ function apriDiario(cimaId) {
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
     c.checked = new RegExp("neve[^—]*" + c.value, "i").test(cond);
+  });
+
+  /*  LE CASELLE DELLA NEVE RIMETTONO ANCHE IL LORO TESTO, E IL RIQUADRO.
+      Prima si rispuntava il segno ma il campo sotto restava vuoto:
+      "Avvicinamento con neve" tornava spuntato e dentro "Fino a che km?"
+      non c'era piu' "Da poco dopo il rifugio, a tratti fino ad entrambe
+      le cime".  Il testo sta in "tecnica.avvicinamento", e il riquadro
+      si riapre solo se la casella e' spuntata.  */
+  const tecNev = (esistente && esistente.tecnica) || {};
+  const avvNev = tecNev.avvicinamento || {};
+  const neveBox = [
+    ["d-avv-pulito", "d-avv-pulito-box", "d-avv-pulito-quota", avvNev.pulito],
+    ["d-avv-neve",   "d-avv-neve-box",   "d-avv-neve-quota",   avvNev.neve]
+  ];
+  neveBox.forEach(function (v) {
+    const casella = document.getElementById(v[0]);
+    const box = document.getElementById(v[1]);
+    const campo = document.getElementById(v[2]);
+    if (campo && !String(campo.value || "").trim()) campo.value = v[3] || "";
+    if (casella && !casella.checked && (v[3] || "")) casella.checked = true;
+    if (box && casella) box.classList.toggle("nascosto", !casella.checked);
   });
   const trovatoCanale = cond.match(/canale:\s*([^—]+)/i);
   const trovatoParcheggio = cond.match(/parcheggio:\s*([^—]+)/i);
