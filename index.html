@@ -4251,13 +4251,13 @@ const ALTITUDO = {
     const totGruppo = CIME.filter(c => c.g === g.nome).length;
     /* ogni catena si puo' richiudere: toccando il titolo, le cime spariscono */
     out += `<div class="catena" data-catena="${esc(g.nome)}">`;
-    out += `<div class="riga-catena" role="button" tabindex="0" aria-expanded="true">` +
-                 /*  LA CATENA SU ALTITUDOMAP: la voce compare accanto al nome,
-        e solo dove c'e' un indirizzo.  Si apre in un'altra scheda.  */
+    /*  LA CATENA SU ALTITUDOMAP: la voce compare accanto al nome, e solo
+        dove c'e' un indirizzo.  Si apre in un'altra scheda.  */
     const link3D = ALTITUDO[g.nome]
       ? ` <a class="altitudo" href="${ALTITUDO[g.nome]}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Vedi questo rilievo in 3D su AltitudoMap">&#9968; Realt&#224; virtuale AltitudoMap</a>`
       : "";
-    out += `<h3><span class="freccia">&#9662;</span> ${esc(g.nome)}${link3D}</h3>` +
+    out += `<div class="riga-catena" role="button" tabindex="0" aria-expanded="true">` +
+             `<h3><span class="freccia">&#9662;</span> ${esc(g.nome)}${link3D}</h3>` +
              `<span>${fatteGruppo} / ${totGruppo} fatte</span></div>`;
     out += `<div class="corpo-catena">`;
 
