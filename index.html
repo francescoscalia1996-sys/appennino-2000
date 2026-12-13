@@ -2957,18 +2957,15 @@ function apriDiario(cimaId) {
   /*  UN RACCONTO NUOVO, non la correzione di uno esistente:
       "DIARIO_RELAZIONE_ID" dice QUALE riga di "relazioni" si sta
       aggiornando.  A null, salvando nasce un racconto nuovo.  */
-  /*  A NULL: se non si trova una relazione da correggere, salvando
-      nasce una relazione nuova.  Se la si trova, DIARIO_RELAZIONE_ID
-      diventa il suo identificativo e salvando si AGGIORNA quella.  */
   DIARIO_RELAZIONE_ID = null;
   const cima = CIME.find(c => c.id === cimaId);
   const esistente = spunte.get(cimaId);
   $("d-titolo").textContent = cima.n;
 
-  /*  LA RELAZIONE PIU' RECENTE DI QUESTA CIMA.
-      Si legge qui e si tiene da parte: salvando si aggiorna quella,
-      invece di aggiungerne una nuova a ogni salvataggio.
-      Il pulsante "Aggiungi un'altra relazione" riporta a null.  */
+  /*  LA RELAZIONE PIU' RECENTE DI QUESTA CIMA: si legge qui e si tiene
+      da parte.  Salvando si AGGIORNA quella, invece di aggiungerne una
+      nuova a ogni salvataggio.  Il pulsante "Aggiungi un'altra
+      relazione" riporta a null, e allora se ne crea una nuova.  */
   (async () => {
     try {
       if (!utente) return;
@@ -2982,60 +2979,12 @@ function apriDiario(cimaId) {
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       const rel = data[0];
       DIARIO_RELAZIONE_ID = Number(rel.id);
+      const av2 = document.getElementById("d-esito-xlsx");
+      if (av2) av2.textContent = "Stai correggendo la relazione del " +
+        (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
+        ": salvando si aggiorna quella, non ne nasce una nuova.";
 
-      /*  e i campi si rimettono dentro, tutti quelli che il diario scrive  */
-      const metti = (id, v) => {
-        const e = document.getElementById(id);
-        if (e && !String(e.value || "").trim()) {
-          e.value = (v === null || v === undefined) ? "" : v;
-        }
-      };
-      metti("d-nome-via", rel.nome_via);
-      metti("d-parcheggio", rel.note_condizioni);
-      metti("d-gpx", rel.gpx);
-      metti("d-gpx-nome", rel.gpx_nome);
-      const cI = document.getElementById("d-invernale"); if (cI) cI.checked = !!rel.invernale;
-      const cT = document.getElementById("d-trail");     if (cT) cT.checked = !!rel.trail;
-      if (typeof window.mettiScialp === "function") window.mettiScialp(!!rel.scialpinismo);
-
-      /*  le condizioni scelte  */
-      const sc = rel.condizioni_scelte || {};
-      const note = Array.isArray(sc.note) ? sc.note : [];
-      const sempre = Array.isArray(sc.sempre) ? sc.sempre : [];
-      document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = note.indexOf(c.value) !== -1; });
-      document.querySelectorAll("#d-scelte-sempre input").forEach(c => { c.checked = sempre.indexOf(c.value) !== -1; });
-      metti("d-chiuso-testo", sc.chiuso_perche);
-      metti("d-valanghe-testo", sc.valanghe);
-      metti("d-cornicioni-testo", sc.cornicioni);
-      metti("d-acqua-testo", sc.acqua);
-      metti("d-rifugi-testo", sc.rifugi);
-
-      /*  i tratti tecnici  */
-      const te = rel.tecnica || {};
-      metti("d-tiri-testo", te.tiri);
-      metti("d-calate-testo", te.calate);
-      metti("d-cenge-testo", te.cenge);
-      metti("d-canale", te.canale);
-      if (te.avvicinamento) {
-        metti("d-avv-pulito-testo", te.avvicinamento.pulito);
-        metti("d-avv-neve-testo", te.avvicinamento.neve);
-      }
-
-      /*  i numeri dell'uscita  */
-      const st = rel.statistiche || {};
-      const disl = String(st.dislivello || "").split(",");
-      metti("d-km", st.km);
-      metti("d-dislivello-piu", (disl[0] || "").trim());
-      metti("d-dislivello-meno", (disl[1] || "").trim());
-      metti("d-quota-partenza", st.quota_partenza);
-      metti("d-difficolta", st.difficolta);
-      metti("d-esposizione", st.esposizione);
-      metti("d-tipo-percorso", st.tipo_percorso);
-      metti("d-versante", st.versante);
-      metti("d-tempo", st.tempo);
-      metti("d-tempo-unita", st.tempo_unita || "ore");
-
-      /*  e le cime del giro, cosi' correggendo non si perdono  */
+      /*  le cime del giro, cosi' correggendo non si perdono  */
       const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
       const tutte = [Number(rel.cima_id), ...legate.map(Number)]
         .filter((v, i, a) => v && a.indexOf(v) === i);
@@ -3044,12 +2993,6 @@ function apriDiario(cimaId) {
         tutte.forEach(id => CIME_TOCCATE.push(id));
         if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
       }
-
-      if (typeof aggiornaInverno === "function") aggiornaInverno();
-      const av2 = document.getElementById("d-esito-xlsx");
-      if (av2) av2.textContent = "Stai correggendo la relazione del " +
-        (rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "(senza data)") +
-        ": salvando si aggiorna quella, non ne nasce una nuova.";
     } catch (e) { /* senza relazione da correggere, il diario resta "nuovo" */ }
   })();
 
@@ -3088,8 +3031,8 @@ function apriDiario(cimaId) {
       .replace(/materiale:\s*[^—]+/gi, "")
       .replace(/\s*—\s*/g, " ").trim();
 
-    /*  E SI TOGLIE LA ZAVORRA ACCODATA: la firma "via: ... m" e le
-        note finite dentro al testo ("acqua: ...", "chilometri: ...").
+    /*  SI TOGLIE LA ZAVORRA ACCODATA: la firma "via: ... m" e le note
+        finite dentro al testo ("acqua: ...", "chilometri: ...").
         Prima restavano nel campo, e nel Breve racconto si leggeva
         quella poltiglia invece del racconto.  */
     r = r.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "")
@@ -3105,10 +3048,9 @@ function apriDiario(cimaId) {
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
     $("d-relazione").value = r;
 
-    /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti.
-        Servono a non doverli riscrivere ogni volta: si cercano le
-        etichette come le scrive il diario.  */
-    const testoNum = ($("d-relazione").value || curRel || "");
+    /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
+        cosi' non si riscrivono a mano a ogni apertura.  */
+    const testoNum = ($("d-relazione").value || "");
     const numR = (etichette) => {
       for (const e of etichette) {
         const m = testoNum.match(new RegExp(e + "\\s*[:=]\\s*([0-9][0-9.,]*)", "i"));
@@ -3749,8 +3691,7 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
       av.classList.remove("nascosto");
       /*  I PULSANTI RESTANO: la barra con Annulla / Salva / Localizza
-          non si nasconde piu', e "Chiudi" si aggiunge accanto.  Prima
-          salvando restava solo "Chiudi" e non si poteva salvare di nuovo.  */
+          non si nasconde piu', e "Chiudi" si aggiunge accanto.  */
       const barra = $("d-azioni-salva");
       if (barra) barra.classList.remove("nascosto");
       const chiudi = $("d-chiudi-dopo-salva");
