@@ -5153,9 +5153,18 @@ function collegaNuovaRelazione() {
         : (c.value && String(c.value).trim() !== ""));
     if (gia) {
       const testoGia = ((document.getElementById("d-relazione") || {}).value || "").trim();
+      /*  IL MESSAGGIO DICE QUELLO CHE SUCCEDE DAVVERO: non si cancella
+          niente.  La relazione di prima resta al suo posto fra quelle
+          della cima; qui si apre un foglio bianco per l'uscita nuova.  */
       const domanda = testoGia
-        ? "Il diario si svuota e il racconto che hai scritto adesso non viene salvato. Continuare?"
-        : "Il diario si svuota: i dati di questa uscita non vengono salvati. Continuare?";
+        ? "Il racconto che hai sul foglio adesso non e' ancora salvato: " +
+          "salvalo prima con \u201cSalva\u201d se ci tieni.\n\n" +
+          "Vuoi scrivere un'altra relazione su questa cima?\n\n" +
+          "La vecchia relazione resta salvata e la trovi in \u201cTutte le relazioni\u201d. " +
+          "Azzero il diario."
+        : "Vuoi scrivere un'altra relazione su questa cima?\n\n" +
+          "La vecchia relazione resta salvata e la trovi in \u201cTutte le relazioni\u201d. " +
+          "Azzero il diario.";
       if (!confirm(domanda)) return;
     }
     DIARIO_RELAZIONE_ID = null;          /* salvando si crea, non si aggiorna */
@@ -5174,7 +5183,7 @@ function collegaNuovaRelazione() {
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
 
     const av = document.getElementById("d-esito-xlsx");
-    if (av) av.textContent = "Relazione nuova: la cima resta fra quelle fatte, e l\u2019uscita si AGGIUNGE in coda a quelle di questa cima. Salvando non si tocca nessuna relazione di prima.";
+    if (av) av.textContent = "Foglio nuovo per un'altra uscita su questa cima. Le relazioni di prima restano salvate e le trovi in \u201cTutte le relazioni\u201d: salvando, questa si aggiunge in coda.";
   };
 }
 
