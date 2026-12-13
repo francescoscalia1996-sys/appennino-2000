@@ -1962,10 +1962,27 @@ async function eliminaRelazione(rel) {
             Si aggiorna PROPRIO LA RIGA che si sta mostrando: quella
             indicata nell'indirizzo, o la piu' recente di questa cima.
             ============================================================ */
-        /*  LE CIME DEL GIRO: quelle rimaste dopo le X  */
-        const cimeRimaste = (Array.isArray(window.__cimeGiro) && window.__cimeGiro.length)
-          ? window.__cimeGiro.map(Number).filter(Boolean)
-          : null;
+        /*  LE CIME DEL GIRO: SI LEGGONO DALL'ELENCO A SCHERMO.
+            Prima si prendeva "window.__cimeGiro": ma quel valore lo
+            riscrive il disegno dell'elenco, e al momento del salvataggio
+            tornava a essere quello di partenza — con le cime ancora
+            tutte dentro.  Percio' i testi si salvavano e le X no.
+            Adesso si leggono le cime che si vedono: quelle rimaste dopo
+            le X sono quelle che finiscono nel database.  */
+        let cimeRimaste = null;
+        const listaCime = document.getElementById("cime-vista");
+        if (listaCime) {
+          cimeRimaste = [...listaCime.querySelectorAll("li[data-id]")]
+            .map(li => Number(li.dataset.id)).filter(Boolean);
+        }
+        if (!cimeRimaste || !cimeRimaste.length) {
+          const g = Array.isArray(window.__cimeGiro) ? window.__cimeGiro.map(Number).filter(Boolean) : [];
+          cimeRimaste = g.length ? g : null;
+        }
+        /*  la cima della relazione c'e' sempre  */
+        if (cimeRimaste && Number(CIMA) && cimeRimaste.indexOf(Number(CIMA)) === -1) {
+          cimeRimaste.push(Number(CIMA));
+        }
         if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
 
         /*  quale riga aggiornare  */
