@@ -519,8 +519,8 @@ function numeri(stat) {
     ...dislivello(stat.dislivello),
     ["Quota di partenza", stat.quota_partenza ? stat.quota_partenza + " m" : null, "quota_partenza"],
     ["Tipo di percorso", stat.tipo_percorso, "tipo_percorso"],
-    ["Esposizione della via", stat.esposizione, null],
-    ["Versante di salita", stat.versante, null],
+    ["Esposizione della via", stat.esposizione, "esposizione"],
+    ["Versante di salita", stat.versante, "versante"],
     ["Tempo", stat.tempo ? (stat.tempo + " " + (stat.tempo_unita || "")).trim() : null, "tempo"],
     ["Difficolta'", stat.difficolta, "difficolta"]
   ].filter(c => c[1]);
@@ -1331,17 +1331,7 @@ function esportaTxtRelazione(rel) {
     const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    /*  IL NOME DEL FILE PORTA IL NOME DELLA CIMA:
-        "relazione_la_meta.txt".  Prima usava il numero ("relazione_89.txt"),
-        e per ritrovarla bisognava sapere a quale cima corrispondeva.
-        Il nome si legge dal titolo della pagina, che la cima ce l'ha.  */
-    const titoloPagina = (document.querySelector("h1") || {}).textContent || "";
-    const nomeFile = String(titoloPagina || r0.nome || r0.nome_cima || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/gi, "")
-      .replace(/\s+/g, "_")
-      .replace(/^_+|_+$/g, "") || (r0.cima_id || "cima");
-    a.download = "relazione_" + nomeFile + ".txt";
+    a.download = "relazione_" + (r0.cima_id || "cima") + ".txt";
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   } catch (e) { alert("Non riesco a preparare il file: " + (e.message || e)); }
@@ -1796,7 +1786,8 @@ async function eliminaRelazione(rel) {
                        dislivello_piu: "dislivello_piu",
                        dislivello_meno: "dislivello_meno",
                        quota_partenza: "quota_partenza",
-                       tipo_percorso: "tipo_percorso", difficolta: "difficolta" };
+                       tipo_percorso: "tipo_percorso", difficolta: "difficolta",
+                       esposizione: "esposizione", versante: "versante" };
 
       /*  LE TENDINE.  Le stesse voci del diario, cosi' quello che si
           sceglie qui e' identico a quello che si sceglie la'.  */
@@ -1824,7 +1815,20 @@ async function eliminaRelazione(rel) {
           ["BS", "BS \u2014 Buon sci"],
           ["OS", "OS \u2014 Ottimo sci"]
         ]
-      };
+      };      /*  ESPOSIZIONE E VERSANTE: le stesse voci del diario, cosi' quello
+          che si sceglie qui e' quello che si legge la'.  */
+      TENDINE.esposizione = (window.TENDINE_ESPOSIZIONE || [
+        ["Nord", "Nord"], ["Nord-Est", "Nord-Est"], ["Est", "Est"],
+        ["Sud-Est", "Sud-Est"], ["Sud", "Sud"], ["Sud-Ovest", "Sud-Ovest"],
+        ["Ovest", "Ovest"], ["Nord-Ovest", "Nord-Ovest"]
+      ]);
+      TENDINE.versante = (window.TENDINE_VERSANTE || [
+        ["Nord", "Nord"], ["Nord-Est", "Nord-Est"], ["Est", "Est"],
+        ["Sud-Est", "Sud-Est"], ["Sud", "Sud"], ["Sud-Ovest", "Sud-Ovest"],
+        ["Ovest", "Ovest"], ["Nord-Ovest", "Nord-Ovest"],
+        ["Ovest/Nord-Ovest", "Ovest/Nord-Ovest"]
+      ]);
+
 
       [...foglio.querySelectorAll(".numero[data-campo]")].forEach(box => {
         const chiave = box.dataset.campo;
@@ -2012,7 +2016,8 @@ async function eliminaRelazione(rel) {
             ============================================================ */
         const valori = {};
         ["km", "tempo", "dislivello", "dislivello_piu", "dislivello_meno",
-         "quota_partenza", "tipo_percorso", "difficolta"]
+         "quota_partenza", "tipo_percorso", "difficolta",
+         "esposizione", "versante"]
           .forEach(chiave => {
             const c = document.getElementById("mod-num-" + chiave);
             if (c) valori[chiave] = c.value.trim();
@@ -2031,6 +2036,9 @@ async function eliminaRelazione(rel) {
           if ("difficolta" in valori) {
             stat.difficolta = valori.difficolta || null;
           }
+          /*  LE DUE TENDINE NUOVE  */
+          if ("esposizione" in valori) stat.esposizione = valori.esposizione || null;
+          if ("versante" in valori)    stat.versante    = valori.versante    || null;
           if ("tempo" in valori) {
             /*  il numero e' il campo, l'unita' e' la tendina sotto  */
             stat.tempo = valori.tempo ? valori.tempo.replace(/[^\d.,]/g, "").trim() : null;
