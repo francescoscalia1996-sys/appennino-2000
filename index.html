@@ -3014,7 +3014,9 @@ function apriDiario(cimaId) {
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
-      /*  il racconto della relazione, quello che vede la pagina  */
+      /*  IL RACCONTO DELLA RELAZIONE: quello che vede la pagina.
+          La matita lo salva in "relazioni.relazione", e qui si tiene da
+          parte per rimetterlo nel campo del diario.  */
       window.__RACCONTO_RELAZIONE__ = (rel.relazione || "").trim() || null;
       const av2 = document.getElementById("d-esito-xlsx");
       if (av2) av2.textContent = "Stai correggendo la relazione del " +
@@ -3189,12 +3191,11 @@ function apriDiario(cimaId) {
          .replace(/\s*,+\s*$/, "")
          .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
-    /*  SE NELLA RELAZIONE C'E' UN RACCONTO PIU' FRESCO, VINCE QUELLO.
-        Il racconto puo' essere stato corretto dalla matita, nella pagina
+    /*  SE LA RELAZIONE HA UN RACCONTO, VINCE QUELLO.
+        Il racconto puo' essere stato corretto con la matita nella pagina
         della relazione: li' finisce in "relazioni.relazione".  Prima il
-        diario ripescava solo il testo vecchio dalla spunta, e la frase
-        aggiunta con la matita non si ritrovava.  Adesso, se quella riga
-        ha un racconto, si usa quello.  */
+        diario ripescava solo il testo vecchio della spunta, e la frase
+        aggiunta con la matita non si ritrovava.  */
     if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
     $("d-relazione").value = r;
 
