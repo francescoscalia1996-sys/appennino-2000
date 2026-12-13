@@ -4110,11 +4110,13 @@ $("lista").addEventListener("click", e => {
   if (d.classList.contains("apri-scialp")) {
     e.preventDefault();
     e.stopPropagation();
-    const id = Number(d.dataset.id);
-    const adesso = spunte.get(id) || {};
-    const acceso = !adesso.scialpinismo;
-    alternaSegno(id, "scialpinismo");
-    if (acceso && !adesso.invernale) alternaSegno(id, "invernale");
+    /*  UNA CHIAMATA SOLA, come il trail.
+        Prima ne partivano due in fila — il segno dello sci e poi quello
+        invernale — e non si aspettavano: la seconda riscriveva la riga
+        partendo dal valore letto prima, cancellando la prima.  Cosi' lo
+        scialpinismo restava acceso a schermo ma non veniva salvato, e
+        aggiornando la pagina spariva.  */
+    alternaSegno(Number(d.dataset.id), "scialpinismo");
     return;
   }
   /*  IL DIARIO: si riconosce dalla sua classe, e viene PRIMA degli
