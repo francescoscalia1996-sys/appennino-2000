@@ -94,8 +94,8 @@
   <a href="./mappa.html">&#128506; Mappa delle cime</a>
   <!--  IMPORTARE UNA RELAZIONE: si sceglie il file .xlsx, e la relazione
         compare nell'elenco.  Accanto a "Torna alla Home", come richiesto.  -->
-  <button type="button" id="btn-importa-feed">&#11014; Importa dati .txt</button>
-  <input type="file" id="file-feed" accept=".txt,text/plain" class="nascosto-file">
+  <button type="button" id="btn-importa-feed">&#11014; Importa .xlsx</button>
+  <input type="file" id="file-feed" accept=".xlsx,.xls,.csv" class="nascosto-file">
 </div>
 
 <h1>Le relazioni</h1>
@@ -240,10 +240,17 @@ async function leggiRelazioni(io, quale) {
           del giro, la cima che si e' aperta scrivendo la relazione.
           La quota non si usa: la piu' alta del giro e' la 86, che
           non e' la cima scelta.  */
-      const sonoPrincipale = (x) => x.relazione_di != null
-        && Number(x.relazione_di) === Number(x.cima_id);
+      /*  SI TIENE LA RIGA CHE PORTA IL RACCONTO, e fra due si tiene
+          quella con la data piu' recente.  Prima si sceglieva seguendo
+          "relazione_di": quel campo punta alla cima principale del giro,
+          che NON e' per forza la cima su cui e' scritto il racconto.
+          Cosi' la scheda del Marsicano usciva col nome e la quota del
+          Monte Forcone, e il collegamento portava alla cima sbagliata.  */
+      const haRacconto = (x) => !!String(x.__racconto || "").trim();
       if (!ora) { gruppi.set(chiave, r); return; }
-      if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
+      if (haRacconto(r) && !haRacconto(ora)) { gruppi.set(chiave, r); return; }
+      if (!haRacconto(r) && haRacconto(ora)) return;
+      if (String(r.fatta_il || "") > String(ora.fatta_il || "")) gruppi.set(chiave, r);
     });
     righe = [...gruppi.values()];
   }
@@ -264,15 +271,7 @@ async function leggiRelazioni(io, quale) {
 
   if (quale === "mie") righe = righe.filter(r => String(r.user_id) === String(io));
 
-  /*  i nomi di chi ha scritto.
-      L'AUTORE SI LEGGE DA "autore": la funzione "relazioni_pubbliche"
-      restituisce quel campo, non "user_id".  Prima si cercava
-      "user_id", che li' non esiste (o arriva vuoto): la tabella
-      "profili" non veniva mai interrogata, e la scheda ripiegava su
-      "@un montanaro" — il testo che dice "non lo so".
-      Si accettano tutte e due le forme, cosi' vale per le righe nuove
-      e per quelle scritte prima.  */
-  righe.forEach(r => { r.user_id = r.autore || r.user_id || null; });
+  /*  i nomi di chi ha scritto  */
   const nomi = {};
   const ids = [...new Set(righe.map(r => r.user_id).filter(Boolean))];
   if (ids.length) {
@@ -394,18 +393,18 @@ async function importaFeed(file) {
     esito.className = errore ? "stato errore" : "stato";
   };
   try {
-    /*  IL FILE E' DI TESTO: una riga per campo, "Campo = Valore".
-        Si legge cosi', senza librerie: si apre col Blocco note e si
-        corregge a mano.  Restano valide anche le righe con i due punti.  */
-    const testo = await file.text();
+    if (typeof XLSX === "undefined") { dire("La libreria dei file Excel non e' caricata.", true); return; }
+    const buf = await file.arrayBuffer();
+    const libro = XLSX.read(buf, { type: "array" });
+    const foglio = libro.Sheets[libro.SheetNames[0]];
+    const righe = XLSX.utils.sheet_to_json(foglio, { header: 1, blankrows: false });
+
     const d = {};
-    String(testo || "").split(/\r?\n/).forEach(riga => {
-      if (!riga.trim()) return;
-      const m = riga.match(/^\s*([^=:]+?)\s*[=:]\s*(.*)$/);
-      if (!m) return;
-      const campo = String(m[1] || "").trim().toLowerCase();
+    righe.forEach(r => {
+      if (!r || r.length < 2) return;
+      const campo = String(r[0] || "").trim().toLowerCase();
       if (!campo || campo === "campo") return;
-      d[campo] = String(m[2] || "").trim();
+      d[campo] = r[1] == null ? "" : String(r[1]).trim();
     });
 
     const cimaId = parseInt(d["id cima"] || d["cima_id"] || "", 10);
