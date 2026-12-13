@@ -1976,8 +1976,27 @@ async function eliminaRelazione(rel) {
         } else {
           q = q.eq("cima_id", CIMA).eq("autore", sess.session.user.id);
         }
-        const { error } = await q;
-        if (error) throw error;
+        /*  SI LEGGE L'ESITO, E SI CONTANO LE RIGHE TOCCATE.
+            Prima il messaggio "Salvato" usciva sempre: se il database
+            rifiutava la scrittura, o se l'aggiornamento non toccava
+            nessuna riga (identificativo sbagliato, permesso mancante),
+            la pagina diceva lo stesso che era andato tutto bene.
+            Adesso si guarda la risposta: l'errore, e quante righe sono
+            state scritte.  */
+        let scritte = null;
+        try {
+          const ris = await q.select();
+          if (ris.error) throw ris.error;
+          scritte = Array.isArray(ris.data) ? ris.data.length : null;
+        } catch (e1) {
+          /*  se la select non e' permessa, si riprova senza chiederla  */
+          const { error } = await q;
+          if (error) throw error;
+        }
+        if (scritte === 0) {
+          throw new Error("il database non ha aggiornato nessuna riga: " +
+            "controlla di essere l'autore di questa relazione");
+        }
 
         /*  E LE ALTRE CIME DEL GIRO si allineano: la data e i segni
             dell'uscita valgono per tutte, come nel diario.  */
