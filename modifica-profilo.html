@@ -152,10 +152,7 @@
 <body>
 
 <div class="navigazione">
-  <span class="comandi-testa">
   <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-  <a class="link-home" href="./profilo-pubblico.html" id="btn-mio-profilo" style="display:none">&#128100; Il mio profilo</a>
-  </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -172,7 +169,7 @@
 </div>
 
 <h1>Il mio profilo</h1>
-<p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina se la rendi pubblica. Nome, cognome e soprannome sono obbligatori,
+<p class="sottotitolo">Quello che scrivi qui compare sulla tua pagina se la rendi pubblica. Nome e cognome sono obbligatori,
 tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.</p>
 
 <div id="accesso" class="nascosto">
@@ -188,11 +185,8 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 <main id="modulo" class="nascosto">
 
   <h2>Chi sei?</h2>
-  <label for="nome">Nome (obbligatorio)</label>
-  <input type="text" id="nome" placeholder="Nome" autocomplete="given-name">
-
-  <label for="cognome">Cognome (obbligatorio)</label>
-  <input type="text" id="cognome" placeholder="Cognome" autocomplete="family-name">
+  <label for="nome">Nome e cognome (obbligatorio)</label>
+  <input type="text" id="nome" placeholder="Nome Cognome">
 
   <label for="soprannome">Soprannome della pagina pubblica</label>
   <p class="aiuto" id="aiuto-soprannome">È il nome che identifica il tuo account nell'indirizzo
@@ -258,6 +252,7 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
+    <button type="button" id="vedi">Guarda la mia pagina</button>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
@@ -410,20 +405,6 @@ $("copia-link").onclick = async () => {
   }
 };
 
-/* il pulsante in alto: si accende quando si conosce il soprannome.
-   Sta fuori dal caricamento dei campi: se qualcosa qui non riesce, il modulo
-   si mostra lo stesso */
-function accendiPulsanteProfilo(soprannome) {
-  try {
-    const bp = document.getElementById("btn-mio-profilo");
-    if (!bp) return;
-    const sop = (soprannome || "").trim();
-    if (!sop) { bp.style.display = "none"; return; }
-    bp.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
-    bp.style.display = "";
-  } catch (e) { /* niente pulsante: la pagina funziona come prima */ }
-}
-
 async function carica() {
   const { data: sess } = await DB.auth.getSession();
   if (!sess || !sess.session) {
@@ -443,12 +424,10 @@ async function carica() {
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
   if (data) {
     $("nome").value = data.nome || "";
-    $("cognome").value = data.cognome || "";
     $("soprannome").value = data.soprannome || "";
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
-    accendiPulsanteProfilo(data.soprannome);
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
     $("mostra-vietate").checked = data.mostra_vietate !== false;
@@ -456,7 +435,6 @@ async function carica() {
     disegnaSocial();
   } else {
     $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
-    $("cognome").value = "";
     /* primo accesso: propongo un soprannome ricavato dal nome */
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
@@ -469,8 +447,7 @@ async function carica() {
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
-  const cognome = $("cognome").value.trim();
-  if (!nome || !cognome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
+  if (!nome) { avviso("Nome e cognome sono obbligatori.", "errore"); return; }
   $("salva").disabled = true;
 
   avviso("Salvo...");
@@ -485,7 +462,6 @@ $("salva").onclick = async () => {
   const riga = {
     id: utente.id,
     nome,
-    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
@@ -501,6 +477,21 @@ $("salva").onclick = async () => {
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
+
+$("vedi").onclick = () => {
+  const s = pulisciSoprannome($("soprannome").value);
+  /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
+     prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
+  if (!$("pubblico").checked) {
+    mostraAvvisoPrivato();
+    return;
+  }
+  if (!s) {
+    mostraAvviso("Scegli un soprannome e salva, poi la tua pagina sarà raggiungibile.", "errore");
+    return;
+  }
+  window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
+};
 
 /* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
 function mostraAvvisoPrivato() {
@@ -549,8 +540,8 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
