@@ -1952,15 +1952,44 @@ async function eliminaRelazione(rel) {
         }
 
         aggiorna.note_condizioni = noteTesto || null;
-        /*  se il racconto c'era solo nel campo vecchio, questo lo
-            sposta nel campo nuovo: cosi' resta modificabile  */
-        if (campoRac && campoRac.value.trim()) aggiorna.condizioni = null;
 
-        const { error } = await DB.from("spunte")
-          .update(aggiorna)
-          .eq("cima_id", CIMA)
-          .eq("user_id", sess.session.user.id);
+        /*  ============================================================
+            LA MATITA SALVA NELLA TABELLA "relazioni", NON IN "spunte".
+            Prima scriveva in "spunte", la tabella vecchia: ma questa
+            pagina, e il diario, leggono da "relazioni".  Percio' le
+            modifiche finivano in un posto che nessuno leggeva — la X
+            su una cima non teneva, e riaprendo la cima tornava.
+            Si aggiorna PROPRIO LA RIGA che si sta mostrando: quella
+            indicata nell'indirizzo, o la piu' recente di questa cima.
+            ============================================================ */
+        /*  LE CIME DEL GIRO: quelle rimaste dopo le X  */
+        const cimeRimaste = (Array.isArray(window.__cimeGiro) && window.__cimeGiro.length)
+          ? window.__cimeGiro.map(Number).filter(Boolean)
+          : null;
+        if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
+
+        /*  quale riga aggiornare  */
+        const idr = (r && (r.__id || r.id)) ? Number(r.__id || r.id) : null;
+        let q = DB.from("relazioni").update(aggiorna);
+        if (idr) {
+          q = q.eq("id", idr);
+        } else {
+          q = q.eq("cima_id", CIMA).eq("autore", sess.session.user.id);
+        }
+        const { error } = await q;
         if (error) throw error;
+
+        /*  E LE ALTRE CIME DEL GIRO si allineano: la data e i segni
+            dell'uscita valgono per tutte, come nel diario.  */
+        try {
+          const altre = (cimeRimaste || []).filter(n => Number(n) !== Number(CIMA));
+          if (altre.length) {
+            await DB.from("spunte")
+              .update({ fatta_il: (r && r.fatta_il) || null })
+              .eq("user_id", sess.session.user.id)
+              .in("cima_id", altre);
+          }
+        } catch (e) { /* le cime restano come sono: la relazione e' salvata */ }
 
         esito.className = "esito ok";
         esito.textContent = "Salvato. Il diario e' aggiornato.";
