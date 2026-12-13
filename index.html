@@ -3079,12 +3079,13 @@ function apriDiario(cimaId) {
          .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
          .replace(/\s*difficolta':\s*[^,]+/gi, " ")
          .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
-         /*  E LE VOCI DEL MATERIALE: il racconto si portava dietro la lista
-             di quello che era stato spuntato ("rifugi attrezzatura
-             invernale: scarponi alpinismo, ramponi, piccozza, occhiali").
-             Nel Breve racconto non serve: il materiale ha la sua sezione.  */
+         /*  E LE VOCI DEL MATERIALE accodate al racconto: "rifugi
+             attrezzatura invernale: scarponi alpinismo, ramponi,
+             piccozza, occhiali".  Nel Breve racconto non servono: il
+             materiale ha la sua sezione, la 4.  */
          .replace(/\s*rifugi[^:]*attrezzatura[^:]*:[^,]*/gi, " ")
          .replace(/\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)[^:]*:[^,]*/gi, " ")
+         .replace(/\s*avvicinamento\s*(con)?[^:]*:[^,]*/gi, " ")
          .replace(/\s*(scarpette|scarponi|ramponi|piccozza\/?e?|occhiali|casco|imbrago|corde?|rinvii|friend|nut|chiodi|viti|fittoni|pelli|bastoncini|artva|pala|sonda|zaino)[^,]*/gi, " ")
          .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
     r = r.replace(/^[,\s]+|[,\s]+$/g, "");
@@ -3300,21 +3301,6 @@ function apriDiario(cimaId) {
   /*  e il materiale: se c'era un testo libero, torna nel suo campo  */
   const matSalv = (esistente && esistente.materiale) || {};
   const dett = matSalv.dettagli || {};
-
-  /*  LE CASELLE DEL MATERIALE TORNANO SPUNTATE.
-      Si usa "matSalv", che e' gia' qui sopra: prima ne avevo dichiarata
-      una seconda con lo stesso nome, e due dichiarazioni uguali
-      fermavano tutto lo script — la pagina non si apriva piu'.  */
-  [["d-lista-arp", matSalv.arrampicata], ["d-lista-multi", matSalv.multitiro],
-   ["d-lista-inv", matSalv.invernale], ["d-lista-scialp", matSalv.scialpinismo]]
-    .forEach(function (coppia) {
-      const lista = coppia[0], fam = coppia[1];
-      if (!fam) return;
-      const voci = Array.isArray(fam.voci) ? fam.voci : [];
-      document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
-        c.checked = voci.indexOf(c.value) !== -1;
-      });
-    });
   mettiVal("d-corda-testo", dett.corda);
   mettiVal("d-rinvii-testo", dett.rinvii);
   mettiVal("d-piccozza-testo", dett.piccozza);
