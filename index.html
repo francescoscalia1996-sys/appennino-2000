@@ -3309,11 +3309,11 @@ function apriDiario(cimaId) {
   mettiTesto("d-cornicioni-testo", cs.cornicioni);
   mettiTesto("d-acqua-testo", cs.acqua);
   mettiTesto("d-rifugi-testo", cs.rifugi);
-  const cRif = document.getElementById("d-rifugi");
-  if (cRif) {
-    cRif.checked = !!(cs.rifugi || (Array.isArray(cs.note) && cs.note.indexOf("rifugi") !== -1));
-    const boxRif = document.getElementById("d-rifugi-box");
-    if (boxRif) boxRif.classList.toggle("nascosto", !cRif.checked);
+  const cRif2 = document.getElementById("d-rifugi");
+  const boxRif2 = document.getElementById("d-rifugi-box");
+  if (cRif2) {
+    cRif2.checked = !!(cs.rifugi || (Array.isArray(cs.note) && cs.note.indexOf("rifugi") !== -1));
+    if (boxRif2) boxRif2.classList.toggle("nascosto", !cRif2.checked);
   }
   mettiTesto("d-rifugi-testo", cs.rifugi);
 
@@ -3556,7 +3556,6 @@ $("d-invernale").addEventListener("change", () => {
   });
 });
 document.querySelectorAll("#d-scelte input").forEach(c => {
-  /*  SENTIERO CHIUSO  */
   if (c.value === "sentiero chiuso") {
     c.addEventListener("change", () => {
       const box = $("d-chiuso-box");
@@ -3565,7 +3564,7 @@ document.querySelectorAll("#d-scelte input").forEach(c => {
     });
     return;
   }
-  /*  RIFUGI E BIVACCHI: la spunta apre il suo riquadro  */
+  /*  RIFUGI E BIVACCHI: apre il suo riquadro  */
   if (c.value === "rifugi") {
     c.addEventListener("change", () => {
       const box = $("d-rifugi-box");
@@ -4845,12 +4844,19 @@ function esportaDiario() {
       ["Traccia GPX",  v("d-gpx")],
       ["Nome traccia", v("d-gpx-nome")]
     ];
-    const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
-    const libro  = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro, foglio, "Diario");
-    XLSX.writeFile(libro, "diario_cima.xlsx");
+    /*  IL FILE E' DI TESTO: una riga per campo, "Campo = Valore".
+        Si apre col Blocco note, si legge e si corregge a mano.  */
+    const testo = righe.map(r => r[0] + " = " +
+      (r[1] === null || r[1] === undefined ? "" : String(r[1]))).join("\n") + "\n";
+    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "relazione_" + (window.__CIMA_DIARIO__ || "cima") + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     const esito = document.getElementById("d-esito-xlsx");
-    if (esito) esito.textContent = "File scaricato.";
+    if (esito) esito.textContent = "File scaricato: il .txt, una riga per campo.";
   } catch (e) {
     alert("Non riesco a preparare il file: " + (e.message || e));
   }
