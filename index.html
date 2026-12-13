@@ -862,6 +862,11 @@
 
 
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
+
+  /*  LA VOCE DELLA CATENA SU ALTITUDOMAP: piccola, dentro il titolo  */
+  .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
+    text-decoration:none; white-space:nowrap; margin-left:.3rem; }
+  .riga-catena h3 .altitudo:hover { text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -4228,12 +4233,31 @@ function render() {
     }).sort((a, b) => b.q - a.q);
 
     if (!lista.length) return;
+/*  LE CATENE SU ALTITUDOMAP: il collegamento al rilievo in 3D.  */
+const ALTITUDO = {
+  "Gran Sasso": "https://altitudomap.it/parchi/gran-sasso/3d/",
+  "Maiella": "https://altitudomap.it/#3d-majella",
+  "Matese": "https://altitudomap.it/parchi/matese/3d/",
+  "PNALM": "https://altitudomap.it/parchi/abruzzo/3d/",
+  "Sibillini": "https://altitudomap.it/parchi/sibillini/3d/",
+  "Tosco-Emiliano": "https://altitudomap.it/parchi/tosco-emiliano/3d/",
+  "Pollino": "https://altitudomap.it/parchi/pollino/3d/",
+  "Sirino": "https://altitudomap.it/parchi/lucano/3d/",
+  "Simbruini-Ernici-Càntari": "https://altitudomap.it/parchi/monti-simbruini/3d/"
+};
+
+
     const fatteGruppo = CIME.filter(c => c.g === g.nome && spunte.has(c.id)).length;
     const totGruppo = CIME.filter(c => c.g === g.nome).length;
     /* ogni catena si puo' richiudere: toccando il titolo, le cime spariscono */
     out += `<div class="catena" data-catena="${esc(g.nome)}">`;
     out += `<div class="riga-catena" role="button" tabindex="0" aria-expanded="true">` +
-             `<h3><span class="freccia">&#9662;</span> ${esc(g.nome)}</h3>` +
+                 /*  LA CATENA SU ALTITUDOMAP: la voce compare accanto al nome,
+        e solo dove c'e' un indirizzo.  Si apre in un'altra scheda.  */
+    const link3D = ALTITUDO[g.nome]
+      ? ` <a class="altitudo" href="${ALTITUDO[g.nome]}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Vedi questo rilievo in 3D su AltitudoMap">&#9968; Realt&#224; virtuale AltitudoMap</a>`
+      : "";
+    out += `<h3><span class="freccia">&#9662;</span> ${esc(g.nome)}${link3D}</h3>` +
              `<span>${fatteGruppo} / ${totGruppo} fatte</span></div>`;
     out += `<div class="corpo-catena">`;
 
