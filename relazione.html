@@ -692,6 +692,16 @@ async function disegnaRelazione(r) {
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
 
+        /*  IL RACCONTO, SOTTO L'ELENCO DELLE CIME.
+            Prima la sezione "La via" non lo mostrava: c'erano la via,
+            il tipo di percorso e le cime, e il racconto restava fuori.
+            Si legge dal campo "relazione" della riga.  */
+        const racc = (r.relazione || "").trim();
+        if (racc) {
+          h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
+               "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
+        }
+
         /*  ============================================================
             I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
             del giro e i loro nomi esistono.  Fuori da questa funzione
