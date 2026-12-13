@@ -45,11 +45,20 @@
     border:1px solid #b9a48c; border-radius:18px; background:#f7f1e8; color:#4a3524;
     font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
   .scheda-cima .spunta-cima:hover { background:#efe5d6; }
-  .scheda-cima .pulsanti-cima { display:flex; gap:.4rem; margin-top:.5rem; }
-  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; flex:1; padding:.45rem .3rem;
-    font-size:.8rem; white-space:nowrap; }
+  /*  I PULSANTI DELLA CIMA: due per riga, corti, dentro il riquadro.
+      Con quattro in fila uscivano dal popup e si leggevano male.  */
+  .scheda-cima .pulsanti-cima { display:grid; grid-template-columns:1fr 1fr;
+    gap:.35rem; margin-top:.55rem; }
+  .scheda-cima .pulsanti-cima .spunta-cima { margin-top:0; width:100%;
+    padding:.4rem .35rem; font-size:.78rem; line-height:1.2;
+    white-space:normal; text-align:center; }
   .scheda-cima .spunta-inv { border-color:#7fb3d5; background:#eaf4fb; color:#1c5b85; }
   .scheda-cima .spunta-inv:hover { background:#dcecf8; }
+  /*  e i due segni: giallo il trail, blu lo scialpinismo  */
+  .scheda-cima .spunta-trail { border-color:#e8c65a; background:#fdf7e3; color:#8a6a12; }
+  .scheda-cima .spunta-trail:hover { background:#fbefcd; }
+  .scheda-cima .spunta-scialp { border-color:#8ab6dc; background:#eef5fc; color:#1c5b85; }
+  .scheda-cima .spunta-scialp:hover { background:#e0eefa; }
   .contatore { font-size:.85rem; color:#8a8578; margin-left:.3rem; }
   .cerca-riga { position:relative; margin:0 0 .5rem; max-width:420px; }
   #cerca-cima { width:100%; max-width:420px; padding:.55rem .8rem; font-size:.92rem;
@@ -88,7 +97,8 @@
       <button type="button" class="torna-home" id="btn-panoramica">&#9968; Panoramica</button>
       <a class="torna-home" href="./index.html">&#8962; Torna alla Home</a>
       <!--  ALTITUDOMAP: si apre in un'altra scheda.  La mappa delle cime
-            resta qui: questo e' solo un rimando a chi disegna il rilievo.  -->
+            resta questa: il collegamento e' solo un rimando al rilievo
+            in 3D, per chi vuole vedere la forma della montagna.  -->
       <a class="torna-home" href="https://altitudomap.it/" target="_blank"
          rel="noopener">&#9968; AltitudoMap</a>
     </span>
@@ -107,6 +117,8 @@
     <button data-f="alpinistiche">Alpinistiche</button>
     <button data-f="vietate">Riserva integrale</button>
     <button data-f="invernali">&#10052; Invernale</button>
+    <button data-f="trail">&#127939; Trail running</button>
+    <button data-f="scialp">&#127935;&#65039; Scialpinismo</button>
     <span class="contatore" id="contatore"></span>
   </div>
 </div>
@@ -139,6 +151,27 @@ const PIN_COLORE = {
   alpinistiche: "#ff1a1a",   /* rosso vivo */
   vietate:      "#8a5a2b"    /* marrone */
 };
+
+/*  LE DUE GOCCE DEI SEGNI: gialla per il trail, blu per lo scialpinismo.
+    Sono la stessa forma delle altre, cambia solo il colore.  */
+function gocciaTrail() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#f2c317" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+function gocciaScialp() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 30 42">' +
+    '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 24 15 41 15 41s14-17 14-26.1C29 7.2 22.7 1 15 1z" ' +
+    'fill="#1c6fb8" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="15" cy="14.5" r="4.6" fill="#ffffff" opacity="0.9"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
 
 /* segnalino a goccia, disegnato qui: cambia solo il colore */
 function segnalino(colore) {
@@ -178,6 +211,9 @@ const TIPI   = { normale:"Normale", alpinistiche:"Alpinistica", vietate:"Riserva
 
 let spunte = new Set();
 let spunteInv = new Set();
+/*  LE CIME SEGNATE: gialle per il trail, blu per lo scialpinismo  */
+let spunteTrail = new Set();
+let spunteScialp = new Set();
 let filtro = "tutte";
 let mappa = null;
 let segni = [];
@@ -191,12 +227,16 @@ async function caricaSpunte() {
 
     /* si chiedono le spunte con il fiocco. Se la lettura fallisce lo si dice:
        una mappa vuota senza spiegazione sembra un guasto della mappa. */
-    const { data, error } = await DB.from("spunte").select("cima_id, invernale");
+    const { data, error } = await DB.from("spunte")
+      .select("cima_id, invernale, trail, scialpinismo");
     if (error) throw error;
 
     spunte = new Set((data || []).map(r => r.cima_id));
     /* le cime fatte d'inverno: hanno il fiocco sul segnaposto */
     spunteInv = new Set((data || []).filter(r => r.invernale).map(r => r.cima_id));
+    /*  il trail e lo scialpinismo: due gocce colorate  */
+    spunteTrail = new Set((data || []).filter(r => r.trail).map(r => r.cima_id));
+    spunteScialp = new Set((data || []).filter(r => r.scialpinismo).map(r => r.cima_id));
   } catch (e) {
     /* la lettura e' fallita: lo si scrive nel contatore, in chiaro */
     const c = document.getElementById("contatore");
@@ -215,6 +255,9 @@ function disegna() {
     if (filtro === "vietate") return c.s === "vietate";
     /* il filtro "invernale": solo le cime che HAI FATTO d'inverno */
     if (filtro === "invernali") return spunteInv.has(c.id);
+    /*  il trail e lo scialpinismo: le cime dove hai messo il segno  */
+    if (filtro === "trail")  return spunteTrail.has(c.id);
+    if (filtro === "scialp") return spunteScialp.has(c.id);
     return true;
   });
 
@@ -224,10 +267,17 @@ function disegna() {
   visibili.forEach(c => {
     const fatta = spunte.has(c.id);
     const inv = spunteInv.has(c.id);
-    /* segnalino a goccia per tutte le cime, col colore della categoria;
-       quelle fatte diventano bianche, con il fiocco se fatte d'inverno. */
+    /*  I SEGNI COLORATI: giallo per il trail, blu per lo scialpinismo.
+        Chi ha fatto la cima con gli sci la vede blu, chi l'ha corsa
+        la vede gialla; le altre restano come prima.  */
+    const tr  = spunteTrail.has(c.id);
+    const sc  = spunteScialp.has(c.id);
     const icona = L.icon({
-      iconUrl: fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s]),
+      /*  IL TRAIL HA LA PRECEDENZA: giallo.  Se una cima e' segnata
+          sia trail sia sci, la goccia gialla vince — cosi' si vede.  */
+      iconUrl: tr ? gocciaTrail()
+             : sc ? gocciaScialp()
+             : (fatta ? (inv ? gocciaFiocco() : gocciaBianca()) : segnalino(PIN_COLORE[c.s])),
       iconSize:    [38, 52],
       iconAnchor:  [19, 51],
       popupAnchor: [0, -46]
@@ -247,10 +297,22 @@ function disegna() {
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
+              /*  TRAIL E SCIALPINISMO: il segno si mette e si toglie da qui,
+                  e il segnalino cambia colore (giallo trail, blu sci).  */
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
+                '" data-segno="trail" data-val="' + (tr ? '0' : '1') + '">' +
+                (tr ? '&#127939; Togli il trail' : '&#127939; In trail running') + '</button>' +
+              '<button type="button" class="spunta-cima spunta-scialp" data-cima="' + c.id +
+                '" data-segno="scialpinismo" data-val="' + (sc ? '0' : '1') + '">' +
+                (sc ? '&#127935; Togli lo sci' : '&#127935; Con gli sci') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
+                '" data-segno="trail" data-val="1">&#127939; In trail running</button>' +
+              '<button type="button" class="spunta-cima spunta-scialp" data-cima="' + c.id +
+                '" data-segno="scialpinismo" data-val="1">&#127935; Con gli sci</button>' +
             '</div>') +
       '</div>'
     );
@@ -369,6 +431,11 @@ function mostraScheda(idCima) {
   if (!c) return;
   const fatta = spunte.has(c.id);
   const inv = spunteInv.has(c.id);
+  /*  E I DUE SEGNI: senza queste due righe il pulsante del trail e quello
+      dello sci restavano col testo vecchio — "Togli il trail" anche dopo
+      averlo tolto — e non c'era piu' modo di rimetterli.  */
+  const tr = spunteTrail.has(c.id);
+  const sc = spunteScialp.has(c.id);
 
   L.popup({ maxWidth: 260 })
     .setLatLng([c.lat, c.lon])
@@ -393,6 +460,38 @@ function mostraScheda(idCima) {
             '</div>') +
       '</div>')
     .openOn(mappa);
+}
+
+/*  MARCA UN SEGNO (trail o scialpinismo) SU UNA CIMA, DALLA MAPPA.
+    Si salva nella spunta della cima: se la cima non era ancora fatta,
+    la si crea con la data di oggi, cosi' il segno non si perde.  */
+async function segnaDaMappa(idCima, segno, valore) {
+  const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data: sess } = await DB.auth.getSession();
+  if (!sess || !sess.session) {
+    alert("Per segnare le cime devi prima fare l'accesso dall'app.");
+    return;
+  }
+  const utente = sess.session.user;
+  const cimaId = Number(idCima);
+  if (segno !== "trail" && segno !== "scialpinismo") return;
+  try {
+    const oggi = new Date().toISOString().slice(0, 10);
+    /*  si aggiorna la riga se c'e', altrimenti si crea  */
+    const { error } = await DB.from("spunte").upsert(
+      { user_id: utente.id, cima_id: cimaId, fatta: true,
+        fatta_il: oggi, [segno]: !!valore },
+      { onConflict: "user_id,cima_id" }
+    );
+    if (error) throw error;
+    /*  e l'elenco in memoria, cosi' il segnalino cambia colore subito  */
+    const insieme = segno === "trail" ? spunteTrail : spunteScialp;
+    if (valore) insieme.add(cimaId); else insieme.delete(cimaId);
+    disegna();
+    mostraScheda(cimaId);
+  } catch (e) {
+    alert("Non riuscito: " + (e.message || e));
+  }
 }
 
 async function spuntaDaMappa(idCima, invernale) {
@@ -443,7 +542,22 @@ async function spuntaDaMappa(idCima, invernale) {
 /* il pulsante si collega a ogni scheda che si apre */
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".spunta-cima");
-  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1"); }
+  if (!b) return;
+  e.preventDefault();
+  /*  TRAIL E SCIALPINISMO: hanno il loro segno, e si accendono
+      e si spengono senza togliere la spunta alla cima  */
+  if (b.dataset.segno) {
+    /*  IL VALORE SI LEGGE ADESSO, NON DAL PULSANTE.
+        Il pulsante porta il valore di quando la scheda e' stata disegnata:
+        una volta tolto il segno, continuava a mandare "togli".  Qui il
+        segno si accende se e' spento e si spegne se e' acceso.  */
+    const id = Number(b.dataset.cima);
+    const segno = b.dataset.segno;
+    const acceso = segno === "trail" ? spunteTrail.has(id) : spunteScialp.has(id);
+    segnaDaMappa(id, segno, !acceso);
+    return;
+  }
+  spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1");
 });
 
 const xCerca = document.getElementById("x-cima");
@@ -498,6 +612,7 @@ avvia();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
