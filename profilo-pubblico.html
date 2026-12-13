@@ -690,8 +690,13 @@ async function caricaConteggi() {
     /*  "Restanti senza vincoli": dalle 232 (le cime senza vincoli) si
         tolgono le fatte che stanno dentro le 232, cioe' le normali.
         Le alpinistiche e le vietate sono fuori da questo insieme.  */
-    const fatteSenzaVincoli = (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0);
-    metti("n-mancanti", (r.totali || 0) - (r.vietate || 0) - (r.alpinistiche || 0) - fatteSenzaVincoli);
+    /*  "Restanti senza vincoli": la funzione conteggi_cime lo restituisce
+        gia' calcolato (232 senza vincoli meno le 210 fatte = 22).  Il
+        conto a mano che c'era qui dava 47, perche' partiva da tutte le
+        cime invece che dalle sole senza vincoli.  */
+    metti("n-mancanti", r.restanti_senza_vincoli != null
+                          ? r.restanti_senza_vincoli
+                          : (r.totali || 0) - (r.fatte || 0));
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
@@ -833,8 +838,9 @@ document.querySelectorAll(".consulta").forEach(b => {
             numero si legge accanto all'elenco e non si confonde con i
             "restanti senza vincoli" delle caselle in alto.  */
         righe = (tutte || []).filter(c => !fatti.has(c.id));
-        titolo = "Cime restanti (comprese alpinistiche e riserve integrali) (" +
-                 righe.length + ")";
+        /*  IL NUMERO NON SI SCRIVE QUI: disegnaElenco lo aggiunge da solo,
+            e scrivendolo anche qui usciva due volte — "(47) (47)".  */
+        titolo = "Cime restanti (comprese alpinistiche e riserve integrali)";
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
