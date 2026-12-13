@@ -5288,6 +5288,36 @@ async function mostraElencoRelazioni() {
 /*  RIAPRIRE UNA RELAZIONE VECCHIA NEL DIARIO, per correggerla.
     Si carica la riga scelta in "relazioni" e si dice al salvataggio
     che quella e' la relazione da aggiornare, non una nuova.  */
+
+/*  ================================================================
+    OGNI VOCE APRE LA SUA CASELLA DI TESTO.
+    Vale per tutte le voci che hanno un campo sotto — neve, misto,
+    protezione, tiri, calate, cenge, acqua, rifugi, cornicioni… —
+    comprese quelle aggiunte dopo.  Prima l'elenco era scritto a mano
+    in due punti diversi, e le voci che non erano in lista restavano
+    senza il loro campo: si spuntava e non si poteva scrivere niente.
+    ================================================================ */
+(function collegaCaselleDiTesto() {
+  const dlg = document.getElementById("dialog-diario");
+  if (!dlg) return;
+  dlg.querySelectorAll("input[type=checkbox]").forEach(c => {
+    if (!c.id || c.id.indexOf("d-") !== 0) return;
+    const box = document.getElementById(c.id + "-box");
+    if (!box) return;
+    const apri = () => {
+      box.classList.toggle("nascosto", !c.checked);
+      if (!c.checked) {
+        const campo = box.querySelector("input[type=text]");
+        if (campo) campo.value = "";
+      }
+    };
+    c.addEventListener("change", apri);
+    /*  e se la voce e' spuntata quando la finestra si apre, il campo
+        si mostra subito  */
+    if (c.checked) box.classList.remove("nascosto");
+  });
+})();
+
 /*  ================================================================
     UN DIARIO PULITO.  La usano due percorsi: "Aggiungi un'altra
     relazione" (si scrive un'uscita nuova, da zero) e la riapertura di
@@ -5304,12 +5334,14 @@ function svuotaDiario() {
     if (c.type === "file") { c.value = ""; return; }
     c.value = "";
   });
-  /*  le caselle delle note si richiudono: senza questo restavano
-      aperte e sembrava che ci fosse ancora roba dentro  */
-  dlg.querySelectorAll("input[type=checkbox]").forEach(c => {
-    const box = document.getElementById(c.id + "-box");
-    if (box) box.style.display = "none";
-  });
+  /*  LE CASELLE DELLE NOTE SI RICHIUDONO, ma con la stessa leva che usano
+      per aprirsi: la classe "nascosto".  Prima qui si scriveva
+      style.display = "none", mentre l'apertura toglieva la classe: lo
+      stile in linea vince sulla classe, quindi la casella restava
+      invisibile per sempre — si spuntava la voce e il campo sotto non
+      compariva piu'.  */
+  dlg.querySelectorAll("div[id$=\"-box\"]").forEach(b => b.classList.add("nascosto"));
+  dlg.querySelectorAll("div[id$=\"-lista\"]").forEach(b => b.classList.add("nascosto"));
   if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
     CIME_TOCCATE.length = 0;
     if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
