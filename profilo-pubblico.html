@@ -691,13 +691,7 @@ async function caricaConteggi() {
         tolgono le fatte che stanno dentro le 232, cioe' le normali.
         Le alpinistiche e le vietate sono fuori da questo insieme.  */
     const fatteSenzaVincoli = (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0);
-    /*  LE CIME SENZA VINCOLI SONO 232: le 264 totali meno le 27 in
-        riserva integrale e le 5 alpinistiche.  Prima si partiva da
-        "r.totali" e si sottraevano le MIE spunte nelle categorie
-        (1 e 6), per questo usciva 47 invece di 22.
-        232 - 210 = 22  */
-    const N_SENZA_VINCOLI = 264 - 27 - 5;
-    metti("n-mancanti", N_SENZA_VINCOLI - fatteSenzaVincoli);
+    metti("n-mancanti", (r.totali || 0) - (r.vietate || 0) - (r.alpinistiche || 0) - fatteSenzaVincoli);
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
@@ -834,13 +828,7 @@ document.querySelectorAll(".consulta").forEach(b => {
         const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
-        /*  TUTTE LE CIME CHE RESTANO, comprese alpinistiche e riserve
-            integrali: si colorano come nell'elenco delle fatte, rosso e
-            marrone, cosi' le due liste si leggono allo stesso modo.  */
-        /*  TUTTE LE CIME CHE RESTANO, comprese quelle con un vincolo:
-            le alpinistiche si leggono in rosso, le riserve integrali in
-            marrone, come nell'elenco delle fatte.  */
-        titolo = "Cime che restano da fare (comprese alpinistiche e riserve integrali)";
+        titolo = "Cime che restano da fare";
         righe = (tutte || []).filter(c => !fatti.has(c.id));
       }
       disegnaElenco(titolo, righe);
@@ -859,6 +847,7 @@ if (document.readyState !== "loading") caricaConteggi();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
