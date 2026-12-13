@@ -3333,6 +3333,39 @@ function apriDiario(cimaId) {
   mettiVal("d-rinvii-testo", dett.rinvii);
   mettiVal("d-piccozza-testo", dett.piccozza);
 
+  /*  LE VOCI DEL MATERIALE TORNANO SPUNTATE.
+      Prima si rileggeva solo la casella della famiglia ("Attrezzatura
+      invernale") e i tre testi liberi: le voci dentro - scarponi da
+      alpinismo, ramponi, piccozza, occhiali - restavano vuote e si
+      dovevano rispuntare ogni volta.  Si rimette il segno su ogni voce
+      salvata, e il riquadro della piccozza si riapre se c'e' il testo.  */
+  [["d-lista-arp", matSalv.arrampicata], ["d-lista-multi", matSalv.multitiro],
+   ["d-lista-inv", matSalv.invernale], ["d-lista-scialp", matSalv.scialpinismo]]
+    .forEach(function (coppia) {
+      const lista = coppia[0], fam = coppia[1];
+      if (!fam) return;
+      const voci = Array.isArray(fam.voci) ? fam.voci : [];
+      document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
+        c.checked = voci.indexOf(c.value) !== -1;
+      });
+      /*  e il campo libero della famiglia (per esempio "Una o due piccozze?")  */
+      const campoAltro = document.getElementById(lista.replace("d-lista", "d-altro"));
+      if (campoAltro && fam.altro && !String(campoAltro.value || "").trim()) {
+        campoAltro.value = fam.altro;
+      }
+    });
+
+  /*  LA PICCOZZA: se c'e' il testo "Una", la casella va spuntata e il
+      suo riquadro riaperto, cosi' si vede quello che era stato scritto.  */
+  (function () {
+    const cPicc = document.getElementById("d-piccozza");
+    const bPicc = document.getElementById("d-piccozza-box");
+    const tPicc = document.getElementById("d-piccozza-testo");
+    if (cPicc && dett.piccozza) cPicc.checked = true;
+    if (tPicc && dett.piccozza && !String(tPicc.value || "").trim()) tPicc.value = dett.piccozza;
+    if (bPicc) bPicc.classList.toggle("nascosto", !(cPicc && cPicc.checked));
+  })();
+
   /*  e i campi delle condizioni, presi da "condizioni_scelte"  */
   const cs = (esistente && esistente.condizioni_scelte) || {};
   const mettiTesto = (id, v) => {
