@@ -153,9 +153,9 @@
 
 <div class="navigazione">
   <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-  <!--  TORNA AL MIO PROFILO: riporta alla propria pagina pubblica.
-        Il pulsante in fondo, "Guarda la mia pagina", resta dov'e'.  -->
-  <a class="link-home" id="torna-al-profilo" href="#" title="Vai alla tua pagina pubblica">&#128100; Torna al mio profilo</a>
+  <!--  TORNA AL MIO PROFILO: apre la propria pagina pubblica.  Il
+        collegamento si riempie col soprannome scritto nel campo.  -->
+  <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Torna al mio profilo</a>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -257,7 +257,6 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 
   <div class="barra">
     <button type="button" id="salva" class="principale">Salva il profilo</button>
-    <button type="button" id="vedi">Guarda la mia pagina</button>
     <button type="button" id="copia-link">Copia il link</button>
     <button type="button" id="esci">Esci</button>
   </div>
@@ -485,20 +484,7 @@ $("salva").onclick = async () => {
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
 
-/*  IL PULSANTE IN ALTO: porta alla propria pagina pubblica col soprannome
-    che c'e' adesso nel campo, senza dover scorrere fino in fondo.  */
-const aggiornaTornaAlProfilo = () => {
-  const b = document.getElementById("torna-al-profilo");
-  if (!b) return;
-  const s = pulisciSoprannome($("soprannome").value);
-  b.href = s ? "./profilo-pubblico.html?u=" + encodeURIComponent(s) : "#";
-};
-if (document.getElementById("soprannome")) {
-  $("soprannome").addEventListener("input", aggiornaTornaAlProfilo);
-}
-aggiornaTornaAlProfilo();
-
-$("vedi").onclick = () => {
+const vaiAlMioProfilo = () => {
   const s = pulisciSoprannome($("soprannome").value);
   /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
      prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
@@ -512,6 +498,11 @@ $("vedi").onclick = () => {
   }
   window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
 };
+
+/*  IL PULSANTE IN ALTO: stessa strada di prima, ma in cima alla pagina,
+    e senza dover scorrere fino in fondo.  */
+const bTorna = document.getElementById("torna-al-profilo");
+if (bTorna) bTorna.addEventListener("click", (e) => { e.preventDefault(); vaiAlMioProfilo(); });
 
 /* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
 function mostraAvvisoPrivato() {
@@ -560,7 +551,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
-  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
