@@ -346,7 +346,7 @@
         proprie relazioni  -->
   <div class="nav-riga">
     <button type="button" id="btn-esporta" class="nav-xls nascosto"
-            title="Scarica questa relazione in un file Excel">Esporta .xlsx</button>
+            title="Scarica questa relazione in un file di testo">&#11015; Esporta dati .txt</button>
   </div>
 </div>
 
@@ -1276,6 +1276,55 @@ async function caricaCommenti(r, sessione) {
     leggerne uno per riempire i campi.  Le due funzioni si attivano
     solo sulle proprie relazioni: i pulsanti compaiono con la matita.
     ================================================================ */
+/*  ESPORTARE IN .TXT: le stesse righe del diario, "Campo = Valore",
+    una per riga, apribile col Blocco note.  */
+function esportaTxtRelazione(rel) {
+  try {
+    const r0 = rel || R_MOSTRATA || r || null;
+    if (!r0) { alert("Non c'e' nessuna relazione da esportare."); return; }
+    const tec = r0.tecnica || {}; const avv = tec.avvicinamento || {};
+    const st  = r0.statistiche || {}; const sc = r0.condizioni_scelte || {};
+    const righe = [
+      ["Id cima", r0.cima_id || ""],
+      ["Cima", r0.nome || r0.nome_cima || ""],
+      ["Catena", r0.gruppo || ""],
+      ["Quota", r0.quota || ""],
+      ["Autore", r0.nome_utente || r0.soprannome || ""],
+      ["Data uscita", r0.fatta_il || ""],
+      ["Via", r0.nome_via || r0.via_ritorno || ""],
+      ["Racconto", r0.relazione || ""],
+      ["Parcheggio", r0.note_condizioni || ""],
+      ["Sentiero chiuso", sc.chiuso_perche || ""],
+      ["Valanghe o frane", sc.valanghe || ""],
+      ["Cornicioni", sc.cornicioni || ""],
+      ["Fonti che erogano acqua", sc.acqua || ""],
+      ["Rifugi o bivacchi", sc.rifugi || ""],
+      ["Avvicinamento pulito", avv.pulito || ""],
+      ["Avvicinamento con neve", avv.neve || ""],
+      ["Tiri", tec.tiri || ""],
+      ["Calate", tec.calate || ""],
+      ["Cenge", tec.cenge || ""],
+      ["Canale", tec.canale || ""],
+      ["Chilometri", st.km || ""],
+      ["Dislivello", st.dislivello || ""],
+      ["Quota partenza", st.quota_partenza || ""],
+      ["Tipo percorso", st.tipo_percorso || ""],
+      ["Tempo", st.tempo || ""],
+      ["Difficolta", st.difficolta || ""],
+      ["Traccia GPX", r0.gpx || ""],
+      ["Nome traccia", r0.gpx_nome || ""]
+    ];
+    const testo = righe.map(x => x[0] + " = " +
+      (x[1] === null || x[1] === undefined ? "" : String(x[1]))).join("\n") + "\n";
+    const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "relazione_" + (r0.cima_id || "cima") + ".txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  } catch (e) { alert("Non riesco a preparare il file: " + (e.message || e)); }
+}
+
 function esportaExcel(rel) {
   try {
     if (typeof XLSX === "undefined") { alert("La libreria dei file Excel non e' caricata."); return; }
@@ -1553,7 +1602,7 @@ async function eliminaRelazione(rel) {
         const bXls = document.getElementById("btn-esporta");
         if (bXls) {
           bXls.classList.remove("nascosto");
-          bXls.onclick = () => esportaExcel(R_MOSTRATA || r);
+          bXls.onclick = () => esportaTxtRelazione(R_MOSTRATA || r);
         }
       } else {
         /*  SULLE RELAZIONI DEGLI ALTRI la matita non c'e':
