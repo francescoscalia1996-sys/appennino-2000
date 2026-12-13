@@ -2969,15 +2969,45 @@ function apriDiario(cimaId) {
   (async () => {
     try {
       if (!utente) return;
-      const { data, error } = await DB.from("relazioni")
+      /*  PRIMA LA RELAZIONE DI QUESTA CIMA.  */
+      let rel = null;
+      const ris = await DB.from("relazioni")
         .select("*")
         .eq("cima_id", Number(cimaId))
         .eq("autore", utente.id)
         .order("scritto_il", { ascending: false })
         .limit(1);
-      if (error || !data || !data.length) return;
+      if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
+
+      /*  SE QUI NON C'E', SI CERCA QUELLA DEL GIRO.
+          La relazione sta su una cima sola: aprendo una cima collegata
+          (il Marsicano est, il Forcone, Colle Angelo) non ce n'e' una
+          propria, e il diario si apriva vuoto.  Si guarda la spunta di
+          questa cima: se punta a un'altra cima con "relazione_di",
+          quella e' la principale del giro, e la relazione e' la sua.
+          Cosi' la stessa relazione si legge nel diario di ogni cima.  */
+      if (!rel) {
+        const { data: sp } = await DB.from("spunte")
+          .select("relazione_di, cime_collegate, fatta_il")
+          .eq("cima_id", Number(cimaId))
+          .eq("user_id", utente.id)
+          .maybeSingle();
+        const principale = sp && sp.relazione_di ? Number(sp.relazione_di) : null;
+        const elenco = (sp && Array.isArray(sp.cime_collegate)) ? sp.cime_collegate.map(Number) : [];
+        const candidate = [...new Set([principale, ...elenco].filter(Boolean))]
+          .filter(n => Number(n) !== Number(cimaId));
+        if (candidate.length) {
+          const ris2 = await DB.from("relazioni")
+            .select("*")
+            .in("cima_id", candidate)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+      if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
-      const rel = data[0];
       DIARIO_RELAZIONE_ID = Number(rel.id);
       const av2 = document.getElementById("d-esito-xlsx");
       if (av2) av2.textContent = "Stai correggendo la relazione del " +
