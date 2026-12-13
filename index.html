@@ -3300,6 +3300,21 @@ function apriDiario(cimaId) {
   /*  e il materiale: se c'era un testo libero, torna nel suo campo  */
   const matSalv = (esistente && esistente.materiale) || {};
   const dett = matSalv.dettagli || {};
+
+  /*  LE CASELLE DEL MATERIALE TORNANO SPUNTATE.
+      Si usa "matSalv", che e' gia' qui sopra: prima ne avevo dichiarata
+      una seconda con lo stesso nome, e due dichiarazioni uguali
+      fermavano tutto lo script — la pagina non si apriva piu'.  */
+  [["d-lista-arp", matSalv.arrampicata], ["d-lista-multi", matSalv.multitiro],
+   ["d-lista-inv", matSalv.invernale], ["d-lista-scialp", matSalv.scialpinismo]]
+    .forEach(function (coppia) {
+      const lista = coppia[0], fam = coppia[1];
+      if (!fam) return;
+      const voci = Array.isArray(fam.voci) ? fam.voci : [];
+      document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
+        c.checked = voci.indexOf(c.value) !== -1;
+      });
+    });
   mettiVal("d-corda-testo", dett.corda);
   mettiVal("d-rinvii-testo", dett.rinvii);
   mettiVal("d-piccozza-testo", dett.piccozza);
@@ -3336,22 +3351,6 @@ function apriDiario(cimaId) {
   /*  la casella dello scialpinismo: se la colonna non esiste ancora
       sul database, resta vuota senza far danni  */
   if (typeof window.mettiScialp === "function") window.mettiScialp(!!sp0.scialpinismo);
-
-  /*  IL MATERIALE: LE CASELLE TORNANO SPUNTATE.
-      Prima si rileggevano solo i testi liberi, non i segni: riaprendo la
-      cima, attrezzatura invernale, scarponi, ramponi, piccozza e occhiali
-      risultavano vuoti e si dovevano rispuntare ogni volta.  */
-  const matSalv = (esistente && esistente.materiale) || {};
-  [["d-lista-arp", matSalv.arrampicata], ["d-lista-multi", matSalv.multitiro],
-   ["d-lista-inv", matSalv.invernale], ["d-lista-scialp", matSalv.scialpinismo]]
-    .forEach(function (coppia) {
-      const lista = coppia[0], fam = coppia[1];
-      if (!fam) return;
-      const voci = Array.isArray(fam.voci) ? fam.voci : [];
-      document.querySelectorAll("#" + lista + " input[type=checkbox]").forEach(function (c) {
-        c.checked = voci.indexOf(c.value) !== -1;
-      });
-    });
 
   /*  e i blocchi della neve si accendono di conseguenza  */
   if (typeof aggiornaInverno === "function") aggiornaInverno();
