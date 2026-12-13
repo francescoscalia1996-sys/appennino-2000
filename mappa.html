@@ -426,6 +426,11 @@ function mostraScheda(idCima) {
   if (!c) return;
   const fatta = spunte.has(c.id);
   const inv = spunteInv.has(c.id);
+  /*  E I DUE SEGNI: senza queste due righe il pulsante del trail e quello
+      dello sci restavano col testo vecchio — "Togli il trail" anche dopo
+      averlo tolto — e non c'era piu' modo di rimetterli.  */
+  const tr = spunteTrail.has(c.id);
+  const sc = spunteScialp.has(c.id);
 
   L.popup({ maxWidth: 260 })
     .setLatLng([c.lat, c.lon])
@@ -537,7 +542,14 @@ document.addEventListener("click", (e) => {
   /*  TRAIL E SCIALPINISMO: hanno il loro segno, e si accendono
       e si spengono senza togliere la spunta alla cima  */
   if (b.dataset.segno) {
-    segnaDaMappa(b.dataset.cima, b.dataset.segno, b.dataset.val === "1");
+    /*  IL VALORE SI LEGGE ADESSO, NON DAL PULSANTE.
+        Il pulsante porta il valore di quando la scheda e' stata disegnata:
+        una volta tolto il segno, continuava a mandare "togli".  Qui il
+        segno si accende se e' spento e si spegne se e' acceso.  */
+    const id = Number(b.dataset.cima);
+    const segno = b.dataset.segno;
+    const acceso = segno === "trail" ? spunteTrail.has(id) : spunteScialp.has(id);
+    segnaDaMappa(id, segno, !acceso);
     return;
   }
   spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1");
