@@ -281,10 +281,22 @@ function disegna() {
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id +
                 '" data-inv="' + (inv ? '0' : '1') + '">' +
                 (inv ? '&#10052; Togli il fiocco' : '&#10052; Fatta invernale') + '</button>' +
+              /*  TRAIL E SCIALPINISMO: il segno si mette e si toglie da qui,
+                  e il segnalino cambia colore (giallo trail, blu sci).  */
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
+                '" data-segno="trail" data-val="' + (tr ? '0' : '1') + '">' +
+                (tr ? '&#127939; Togli il trail' : '&#127939; In trail running') + '</button>' +
+              '<button type="button" class="spunta-cima spunta-scialp" data-cima="' + c.id +
+                '" data-segno="scialpinismo" data-val="' + (sc ? '0' : '1') + '">' +
+                (sc ? '&#127935; Togli lo sci' : '&#127935; Con gli sci') + '</button>' +
             '</div>'
           : '<div class="pulsanti-cima">' +
               '<button type="button" class="spunta-cima" data-cima="' + c.id + '">&#10003; Fatta</button>' +
               '<button type="button" class="spunta-cima spunta-inv" data-cima="' + c.id + '" data-inv="1">&#10052; Fatta invernale?</button>' +
+              '<button type="button" class="spunta-cima spunta-trail" data-cima="' + c.id +
+                '" data-segno="trail" data-val="1">&#127939; In trail running</button>' +
+              '<button type="button" class="spunta-cima spunta-scialp" data-cima="' + c.id +
+                '" data-segno="scialpinismo" data-val="1">&#127935; Con gli sci</button>' +
             '</div>') +
       '</div>'
     );
@@ -429,6 +441,38 @@ function mostraScheda(idCima) {
     .openOn(mappa);
 }
 
+/*  MARCA UN SEGNO (trail o scialpinismo) SU UNA CIMA, DALLA MAPPA.
+    Si salva nella spunta della cima: se la cima non era ancora fatta,
+    la si crea con la data di oggi, cosi' il segno non si perde.  */
+async function segnaDaMappa(idCima, segno, valore) {
+  const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data: sess } = await DB.auth.getSession();
+  if (!sess || !sess.session) {
+    alert("Per segnare le cime devi prima fare l'accesso dall'app.");
+    return;
+  }
+  const utente = sess.session.user;
+  const cimaId = Number(idCima);
+  if (segno !== "trail" && segno !== "scialpinismo") return;
+  try {
+    const oggi = new Date().toISOString().slice(0, 10);
+    /*  si aggiorna la riga se c'e', altrimenti si crea  */
+    const { error } = await DB.from("spunte").upsert(
+      { user_id: utente.id, cima_id: cimaId, fatta: true,
+        fatta_il: oggi, [segno]: !!valore },
+      { onConflict: "user_id,cima_id" }
+    );
+    if (error) throw error;
+    /*  e l'elenco in memoria, cosi' il segnalino cambia colore subito  */
+    const insieme = segno === "trail" ? spunteTrail : spunteScialp;
+    if (valore) insieme.add(cimaId); else insieme.delete(cimaId);
+    disegna();
+    mostraScheda(cimaId);
+  } catch (e) {
+    alert("Non riuscito: " + (e.message || e));
+  }
+}
+
 async function spuntaDaMappa(idCima, invernale) {
   const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data: sess } = await DB.auth.getSession();
@@ -477,7 +521,15 @@ async function spuntaDaMappa(idCima, invernale) {
 /* il pulsante si collega a ogni scheda che si apre */
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".spunta-cima");
-  if (b) { e.preventDefault(); spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1"); }
+  if (!b) return;
+  e.preventDefault();
+  /*  TRAIL E SCIALPINISMO: hanno il loro segno, e si accendono
+      e si spengono senza togliere la spunta alla cima  */
+  if (b.dataset.segno) {
+    segnaDaMappa(b.dataset.cima, b.dataset.segno, b.dataset.val === "1");
+    return;
+  }
+  spuntaDaMappa(b.dataset.cima, b.dataset.inv === "1");
 });
 
 const xCerca = document.getElementById("x-cima");
