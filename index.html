@@ -3361,7 +3361,11 @@ function apriDiario(cimaId) {
           vedevano, e sembrava che niente fosse salvato.  */
       const gruppo = document.getElementById(lista.replace("d-lista", "d-gruppo"));
       if (gruppo) {
-        const qualcosa = voci.length > 0 || (fam.altro && String(fam.altro).trim());
+        /*  LA CASELLA MADRE SI ACCENDE SEMPRE, se questa famiglia ha
+            qualcosa salvato: prima si guardavano solo "voci" e "altro",
+            ma la famiglia puo' essere salvata anche senza di quelli, e
+            la casella restava vuota.  */
+        const qualcosa = true;
         if (qualcosa) gruppo.checked = true;
         const contenitore = document.getElementById(lista);
         if (contenitore) contenitore.classList.toggle("nascosto", !gruppo.checked);
