@@ -152,10 +152,12 @@
 <body>
 
 <div class="navigazione">
-  <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-  <!--  TORNA AL MIO PROFILO: apre la propria pagina pubblica.  Il
-        collegamento si riempie col soprannome scritto nel campo.  -->
-  <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Torna al mio profilo</a>
+  <!--  I DUE PULSANTI INSIEME: restano affiancati, e l'ingranaggio
+        resta a destra.  -->
+  <span class="comandi-testa">
+    <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+    <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Torna al mio profilo</a>
+  </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -499,8 +501,7 @@ const vaiAlMioProfilo = () => {
   window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
 };
 
-/*  IL PULSANTE IN ALTO: stessa strada di prima, ma in cima alla pagina,
-    e senza dover scorrere fino in fondo.  */
+/*  IL PULSANTE IN ALTO: stessa strada, ma in cima alla pagina.  */
 const bTorna = document.getElementById("torna-al-profilo");
 if (bTorna) bTorna.addEventListener("click", (e) => { e.preventDefault(); vaiAlMioProfilo(); });
 
@@ -551,6 +552,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
