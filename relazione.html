@@ -615,6 +615,10 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ testata  */
     h += "<header class='testata'>";
     h += "<h1>" + esc(r.nome) + "</h1>";
+    /*  CATENA E QUOTA: stanno QUI, sotto il nome della cima, e non si
+        ripetono dentro la sezione della via.  */
+    h += "<p class='sotto-nome'>" + esc(r.gruppo || "") +
+         (r.quota ? " &middot; " + r.quota + " m" : "") + "</p>";
     /*  CATENA E QUOTA NON SI RIPETONO.
         Questa riga le scriveva nella testata, ma il nome della cima e
         la quota sono gia' nel titolo: cosi' comparivano due volte, e
