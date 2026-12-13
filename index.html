@@ -3353,6 +3353,21 @@ function apriDiario(cimaId) {
       if (campoAltro && fam.altro && !String(campoAltro.value || "").trim()) {
         campoAltro.value = fam.altro;
       }
+
+      /*  LA SPUNTA MADRE SI RIACCENDE, E IL SUO BLOCCO SI APRE.
+          Prima si rimettevano i segni sulle voci (scarponi, ramponi,
+          piccozza) ma la casella che le contiene — "Attrezzatura
+          invernale" — restava vuota: senza di lei le voci non si
+          vedevano, e sembrava che niente fosse salvato.  */
+      const gruppo = document.getElementById(lista.replace("d-lista", "d-gruppo"));
+      if (gruppo) {
+        const qualcosa = voci.length > 0 || (fam.altro && String(fam.altro).trim());
+        if (qualcosa) gruppo.checked = true;
+        const contenitore = document.getElementById(lista);
+        if (contenitore) contenitore.classList.toggle("nascosto", !gruppo.checked);
+        const rigaGruppo = document.getElementById(lista.replace("d-lista", "d-gruppo") + "-riga");
+        if (rigaGruppo) rigaGruppo.classList.remove("nascosto");
+      }
     });
 
   /*  LA PICCOZZA: se c'e' il testo "Una", la casella va spuntata e il
@@ -4927,15 +4942,12 @@ function esportaDiario() {
       ["Nome traccia", v("d-gpx-nome")]
     ];
     /*  IL FILE E' DI TESTO, COL NOME DELLA CIMA:
-        "relazione_monte_marsicano.txt" — relazione, trattino basso,
-        nome della cima, .txt.  Si apre col Blocco note.  */
+        "relazione_monte_marsicano.txt".  */
     const testo = righe.map(function (r) {
       return r[0] + " = " + (r[1] === null || r[1] === undefined ? "" : String(r[1]));
     }).join("\n") + "\n";
     const nomeCima = String(($("d-titolo") || {}).textContent || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/gi, "")
-      .replace(/\s+/g, "_")
+      .toLowerCase().replace(/[^a-z0-9\s]/gi, "").replace(/\s+/g, "_")
       .replace(/^_+|_+$/g, "") || (window.__CIMA_DIARIO__ || "cima");
     const blob = new Blob([testo], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
