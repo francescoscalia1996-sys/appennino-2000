@@ -153,6 +153,9 @@
 
 <div class="navigazione">
   <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
+  <!--  TORNA AL MIO PROFILO: riporta alla propria pagina pubblica.
+        Il pulsante in fondo, "Guarda la mia pagina", resta dov'e'.  -->
+  <a class="link-home" id="torna-al-profilo" href="#" title="Vai alla tua pagina pubblica">&#128100; Torna al mio profilo</a>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
             aria-expanded="false" title="Privacy e sicurezza">
@@ -481,6 +484,19 @@ $("salva").onclick = async () => {
 };
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
+
+/*  IL PULSANTE IN ALTO: porta alla propria pagina pubblica col soprannome
+    che c'e' adesso nel campo, senza dover scorrere fino in fondo.  */
+const aggiornaTornaAlProfilo = () => {
+  const b = document.getElementById("torna-al-profilo");
+  if (!b) return;
+  const s = pulisciSoprannome($("soprannome").value);
+  b.href = s ? "./profilo-pubblico.html?u=" + encodeURIComponent(s) : "#";
+};
+if (document.getElementById("soprannome")) {
+  $("soprannome").addEventListener("input", aggiornaTornaAlProfilo);
+}
+aggiornaTornaAlProfilo();
 
 $("vedi").onclick = () => {
   const s = pulisciSoprannome($("soprannome").value);
