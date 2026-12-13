@@ -5164,29 +5164,11 @@ function collegaNuovaRelazione() {
     const boxE = document.getElementById("d-elenco-relazioni-box");
     if (boxE) boxE.style.display = "none";
 
-    /*  SI SVUOTA TUTTO IL DIARIO, senza elencare i campi a mano.
-        Un elenco scritto a mano e' sempre incompleto: prima alcuni
-        campi restavano pieni proprio perche' non erano in lista.  */
-    const dlg = document.getElementById("dialog-diario");
-    if (dlg) {
-      dlg.querySelectorAll("input, textarea, select").forEach(c => {
-        if (c.id === "d-esito-xlsx") return;          /* la riga del messaggio */
-        if (c.type === "checkbox" || c.type === "radio") { c.checked = false; return; }
-        if (c.type === "file") { c.value = ""; return; }
-        c.value = "";
-      });
-    }
-
-    /*  LE CASELLE DELLE USCITE E DELLE CIME: spente anche loro  */
-    document.querySelectorAll("#dialog-diario input[type=checkbox]").forEach(c => {
-      c.checked = false;
-    });
-
-    /*  e le cime toccate: si svuota l'elenco  */
-    if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
-      CIME_TOCCATE.length = 0;
-      if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
-    }
+    /*  IL DIARIO SI SVUOTA DAVVERO: una funzione sola, la stessa che
+        usa la riapertura di una relazione vecchia.  Cosi' non resta
+        nessuna spunta, nessun numero e nessun materiale dell'uscita
+        di prima: la nuova relazione parte da zero.  */
+    if (typeof svuotaDiario === "function") svuotaDiario();
 
     /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
@@ -5297,6 +5279,36 @@ async function mostraElencoRelazioni() {
 /*  RIAPRIRE UNA RELAZIONE VECCHIA NEL DIARIO, per correggerla.
     Si carica la riga scelta in "relazioni" e si dice al salvataggio
     che quella e' la relazione da aggiornare, non una nuova.  */
+/*  ================================================================
+    UN DIARIO PULITO.  La usano due percorsi: "Aggiungi un'altra
+    relazione" (si scrive un'uscita nuova, da zero) e la riapertura di
+    una relazione vecchia (prima si pulisce, poi si rimette quella).
+    Prima ognuno svuotava per conto suo, e i campi non elencati
+    restavano pieni: le spunte di due uscite diverse si mescolavano.
+    ================================================================ */
+function svuotaDiario() {
+  const dlg = document.getElementById("dialog-diario");
+  if (!dlg) return;
+  dlg.querySelectorAll("input, textarea, select").forEach(c => {
+    if (c.id === "d-esito-xlsx") return;              /* la riga del messaggio */
+    if (c.type === "checkbox" || c.type === "radio") { c.checked = false; return; }
+    if (c.type === "file") { c.value = ""; return; }
+    c.value = "";
+  });
+  /*  le caselle delle note si richiudono: senza questo restavano
+      aperte e sembrava che ci fosse ancora roba dentro  */
+  dlg.querySelectorAll("input[type=checkbox]").forEach(c => {
+    const box = document.getElementById(c.id + "-box");
+    if (box) box.style.display = "none";
+  });
+  if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
+    CIME_TOCCATE.length = 0;
+    if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+  }
+  if (typeof ripristinaMateriale === "function") ripristinaMateriale();
+  window.__RACCONTO_RELAZIONE__ = null;
+}
+
 async function caricaRelazioneNelDiario(idRelazione) {
   const { data, error } = await DB.from("relazioni")
     .select("*").eq("id", Number(idRelazione)).maybeSingle();
@@ -5306,10 +5318,23 @@ async function caricaRelazioneNelDiario(idRelazione) {
   }
   DIARIO_RELAZIONE_ID = Number(idRelazione);
   DIARIO_NUOVA_RELAZIONE = false;      /* si corregge quella, non se ne crea una */
-  const metti = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
-  const scegli = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
-  const segna = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
 
+  /*  SI PARTE DA UN DIARIO PULITO, poi si rimettono solo i campi di
+      QUESTA relazione.  Senza questo, aprendo una relazione vecchia
+      restavano le spunte e i numeri di quella aperta prima, e i dati
+      di due uscite diverse finivano nello stesso diario.  */
+  if (typeof svuotaDiario === "function") svuotaDiario();
+
+  const el = (id) => document.getElementById(id);
+  const metti = (id, v) => { const e = el(id); if (e) e.value = (v === null || v === undefined) ? "" : String(v); };
+  const scegli = (id, v) => { const e = el(id); if (!e) return;
+    if (!v) { e.value = ""; return; }
+    const t = [...e.options].find(o => o.value === v || o.textContent.trim() === String(v).trim());
+    e.value = t ? t.value : "";
+  };
+  const segna = (id, v) => { const e = el(id); if (e) e.checked = !!v; };
+
+  /*  IL RACCONTO E LA DATA  */
   metti("d-data", data.fatta_il ? String(data.fatta_il).slice(0, 10) : "");
   metti("d-nome-via", data.nome_via);
   metti("d-relazione", data.relazione);
@@ -5317,66 +5342,60 @@ async function caricaRelazioneNelDiario(idRelazione) {
   metti("d-gpx", data.gpx);
   metti("d-gpx-nome", data.gpx_nome);
 
-  /*  I NUMERI DELL'USCITA.  Prima si rimettevano solo data, racconto
-      e poche altre caselle: riaprendo una relazione vecchia i numeri,
-      le condizioni trovate e il materiale restavano quelli del diario
-      di prima — o vuoti — e sembrava che la relazione non fosse mai
-      stata salvata.  Qui si rimette TUTTO quello che si e' salvato.  */
+  /*  I NUMERI DELL'USCITA  */
   const st = data.statistiche || {};
   metti("d-km", st.km);
   metti("d-quota-partenza", st.quota_partenza);
   metti("d-tempo", st.tempo);
-  if (st.tempo_unita) scegli("d-tempo-unita", st.tempo_unita);
+  scegli("d-tempo-unita", st.tempo_unita);
   scegli("d-tipo-percorso", st.tipo_percorso);
   scegli("d-esposizione", st.esposizione);
   scegli("d-versante", st.versante);
   scegli("d-difficolta", st.difficolta);
-  if (st.dislivello != null) {
+  if (st.dislivello) {
     const d = String(st.dislivello).split(/[,\-\u2013]/);
     metti("d-dislivello-piu", (d[0] || "").trim());
     metti("d-dislivello-meno", (d[1] || "").trim());
   }
 
-  /*  LE CONDIZIONI TROVATE (neve, sentiero, acqua, vento…)  */
+  /*  LE CONDIZIONI TROVATE  */
   const cs = data.condizioni_scelte || {};
-  ["neve", "sentiero", "acqua", "vento", "rifugi", "valanghe", "cornicioni",
-   "greggi", "fonti"].forEach(chiave => {
-    if (!(chiave in cs)) return;
+  Object.keys(cs).forEach(chiave => {
+    const e = el("d-" + chiave);
+    if (!e) return;
     const v = cs[chiave];
-    segna("d-" + chiave, (v === true || v === "true" || v === "s\u00ec" || v === "si" || v === 1));
-    const nota = document.getElementById("d-" + chiave + "-nota");
-    if (nota && typeof v === "string" && v.trim() && v !== "true" && v !== "s\u00ec") nota.value = v;
+    if (e.type === "checkbox") {
+      e.checked = (v === true || v === "true" || v === 1 || v === "s\u00ec" || v === "si");
+      const box = el("d-" + chiave + "-box");
+      if (box && e.checked) box.style.display = "block";
+    } else {
+      if (typeof v === "string") e.value = v;
+    }
   });
-  metti("d-neve-quota", cs.neve_quota);
-  metti("d-acqua-nota", cs.acqua_nota);
 
-  /*  IL MATERIALE e i tratti tecnici  */
+  /*  IL MATERIALE  */
   const mat = data.materiale || {};
-  Object.keys(mat).forEach(k => segna("d-mat-" + k, mat[k]));
+  Object.keys(mat).forEach(k2 => segna("d-" + k2, mat[k2]));
   if (typeof ripristinaMateriale === "function") ripristinaMateriale();
 
+  /*  I SEGNI  */
   segna("d-invernale", data.invernale);
   segna("d-trail", data.trail);
-  segna("d-scialp", data.scialpinismo);
   if (typeof aggiornaInverno === "function") aggiornaInverno();
 
-  /*  e lo si dice a chi sta guardando, cosi' si vede che i dati ci sono  */
-  const quanti = [st.km, st.dislivello, st.quota_partenza, st.tipo_percorso,
-                  st.esposizione, st.versante, st.difficolta, st.tempo]
-                 .filter(x => x !== null && x !== undefined && x !== "").length;
-  const av0 = document.getElementById("d-esito-xlsx");
-  if (av0) av0.textContent = "Relazione del " +
+  /*  LE CIME DEL GIRO  */
+  if (Array.isArray(data.cime_collegate) && typeof CIME_TOCCATE !== "undefined") {
+    CIME_TOCCATE.length = 0;
+    data.cime_collegate.forEach(x => { const n = Number(x); if (!isNaN(n)) CIME_TOCCATE.push(n); });
+    if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
+  }
+
+  const box0 = el("d-elenco-relazioni-box");
+  if (box0) box0.style.display = "none";
+  const av = el("d-esito-xlsx");
+  if (av) av.textContent = "Stai correggendo la relazione del " +
     (data.fatta_il ? String(data.fatta_il).slice(0, 10) : "(senza data)") +
-    " ricaricata nel diario (" + quanti + " voci dei numeri): salvando si aggiorna quella.";
-  const cInv = document.getElementById("d-invernale");
-  if (cInv) cInv.checked = !!data.invernale;
-  const cTr = document.getElementById("d-trail");
-  if (cTr) cTr.checked = !!data.trail;
-  if (typeof aggiornaInverno === "function") aggiornaInverno();
-
-  const box = document.getElementById("d-elenco-relazioni-box");
-  if (box) box.style.display = "none";
-
+    ": le altre relazioni di questa cima restano dove sono.";
 }
 
 /*  il pulsante "Tutte le relazioni" si collega all'apertura  */
