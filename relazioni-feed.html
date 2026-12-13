@@ -179,7 +179,11 @@ function scheda(r) {
       /*  IL COLLEGAMENTO PORTA ALLA RELAZIONE ESATTA.
           Si passa anche l'autore: cosi' aprendo una voce del feed si
           legge quella relazione, non la piu' recente della stessa cima.  */
+      /*  IL NUMERO DELLA RELAZIONE NELL'INDIRIZZO.  Su una stessa cima
+          ci possono essere piu' uscite: senza questo, il pulsante apre
+          sempre la piu' recente e le altre sembrano perse.  */
       "<a class='apri' href='./relazione.html?cima=" + r.cima_id +
+        (r.id_relazione ? "&relazione=" + r.id_relazione : "") +
         "&di=" + encodeURIComponent(r.soprannome || r.user_id || "") +
         "'>Leggi la relazione &#8594;</a>" +
     "</div>";
@@ -240,17 +244,10 @@ async function leggiRelazioni(io, quale) {
           del giro, la cima che si e' aperta scrivendo la relazione.
           La quota non si usa: la piu' alta del giro e' la 86, che
           non e' la cima scelta.  */
-      /*  SI TIENE LA RIGA CHE PORTA IL RACCONTO, e fra due si tiene
-          quella con la data piu' recente.  Prima si sceglieva seguendo
-          "relazione_di": quel campo punta alla cima principale del giro,
-          che NON e' per forza la cima su cui e' scritto il racconto.
-          Cosi' la scheda del Marsicano usciva col nome e la quota del
-          Monte Forcone, e il collegamento portava alla cima sbagliata.  */
-      const haRacconto = (x) => !!String(x.__racconto || "").trim();
+      const sonoPrincipale = (x) => x.relazione_di != null
+        && Number(x.relazione_di) === Number(x.cima_id);
       if (!ora) { gruppi.set(chiave, r); return; }
-      if (haRacconto(r) && !haRacconto(ora)) { gruppi.set(chiave, r); return; }
-      if (!haRacconto(r) && haRacconto(ora)) return;
-      if (String(r.fatta_il || "") > String(ora.fatta_il || "")) gruppi.set(chiave, r);
+      if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
     });
     righe = [...gruppi.values()];
   }
