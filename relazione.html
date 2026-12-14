@@ -960,9 +960,35 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  le note delle relazioni vecchie  */
-    if (vecchioDiviso && vecchioDiviso.note.length)
-      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    /*  LE NOTE DELLE RELAZIONI VECCHIE, SENZA DOPPIONI.
+        "dividiVecchio" mette in "note" ogni pezzo che comincia con
+        "parcheggio:", "sentiero chiuso:", "acqua:", "rifugi:" — le stesse
+        voci che qui sopra sono gia' state mostrate col titoletto e il tic.
+        Stampándole di nuovo qui, comparivano due volte: una bella in alto
+        e una grezza in fondo ("parcheggio: ...", "acqua: ...").
+        Adesso si mostra solo quello che NON e' gia' comparso sopra.  */
+    if (vecchioDiviso && vecchioDiviso.note.length) {
+      const giaViste = new Set();
+      (typeof vociNota !== "undefined" ? vociNota : []).forEach(v => {
+        giaViste.add(String(v.tic || "").toLowerCase().trim());
+      });
+      /*  e anche le voci del campo singolo (condizioni_scelte)  */
+      (typeof vociCond !== "undefined" ? vociCond : []).forEach(v => {
+        giaViste.add(String(v.tic || "").toLowerCase().trim());
+      });
+      const rimaste = vecchioDiviso.note.filter(x => {
+        const m = String(x).match(/^\s*([^:]+)\s*:/);
+        const nome = m ? m[1].toLowerCase().trim() : "";
+        /*  "acqua presente" e "fonti che erogano acqua" sono la stessa voce  */
+        const k = nome
+          .replace(/^fonti che erogano\s+/, "acqua")
+          .replace(/^acqua presente$/, "acqua")
+          .replace(/^valanghe o frane sul percorso$/, "valanghe o frane");
+        return !giaViste.has(k) && !giaViste.has(nome);
+      });
+      if (rimaste.length)
+        cond += "<ul class='voci'>" + rimaste.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    }
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
