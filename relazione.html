@@ -1419,7 +1419,7 @@ async function eliminaRelazione(rel) {
       "Tutti i dati di questa relazione (racconto, via, materiale, numeri, " +
       "condizioni) verranno eliminati DEFINITIVAMENTE.\n\n" +
       "Non si potranno recuperare, nemmeno togliendo e rimettendo la spunta. " +
-      "La cima resta fra quelle che hai fatto.")) return;
+      "La cima resta fra quelle che hai fatto, senza la data dell'uscita.")) return;
 
   try {
     const { data: sess } = await DB.auth.getSession();
