@@ -634,9 +634,15 @@ async function disegnaRelazione(r) {
     h += "</div></header>";
 
     /* ------------------------------------------------ da dove vengono i dati  */
+    /*  IL TESTO VECCHIO SI DIVIDE SEMPRE, QUANDO C'E'.
+        Prima si divideva solo se NESSUN campo nuovo esisteva ("!nuovo"):
+        una riga che aveva sia "condizioni" sia "relazione" non passava
+        mai di qui, e il vecchio restava a meta' — si vedeva nell'elenco
+        del feed, dove il racconto comincia due volte.
+        Adesso la divisione si fa ogni volta che c'e' del testo vecchio;
+        quello che non si riconosce finisce sotto "Note", come prima.  */
     const vecchio = (r.condizioni || "").trim();
-    const nuovo  = !!(r.relazione || r.statistiche || r.materiale || r.tecnica);
-    const vecchioDiviso = (!nuovo && vecchio) ? dividiVecchio(vecchio) : null;
+    const vecchioDiviso = vecchio ? dividiVecchio(vecchio) : null;
 
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
@@ -2171,17 +2177,20 @@ async function eliminaRelazione(rel) {
             la pagina diceva lo stesso che era andato tutto bene.
             Adesso si guarda la risposta: l'errore, e quante righe sono
             state scritte.  */
-        let scritte = null;
-        try {
-          const ris = await q.select();
-          if (ris.error) throw ris.error;
-          scritte = Array.isArray(ris.data) ? ris.data.length : null;
-        } catch (e1) {
-          /*  se la select non e' permessa, si riprova senza chiederla  */
-          const { error } = await q;
-          if (error) throw error;
-        }
-        if (scritte === 0) {
+        /*  SI CHIEDE LA RIGA AGGIORNATA IN UNA SOLA CHIAMATA.
+            Prima si costruiva la query e la si eseguiva due volte (con e
+            senza "select"): rieseguire la stessa istanza non e' una
+            seconda possibilita' pulita, e il messaggio "Salvato" usciva
+            anche quando non era stato scritto niente.
+            Adesso la query si costruisce una volta sola e la risposta si
+            guarda davvero: se non torna nessuna riga, si dice.  */
+        const { data: righe, error: errSalva } = await DB.from("relazioni")
+          .update(aggiorna)
+          .eq("id", idr)
+          .eq("autore", sess.session.user.id)
+          .select("id");
+        if (errSalva) throw errSalva;
+        if (!righe || !righe.length) {
           throw new Error("il database non ha aggiornato nessuna riga: " +
             "controlla di essere l'autore di questa relazione");
         }
@@ -2197,6 +2206,19 @@ async function eliminaRelazione(rel) {
               .in("cima_id", altre);
           }
         } catch (e) { /* le cime restano come sono: la relazione e' salvata */ }
+
+        /*  LO SNAPSHOT SI AGGIORNA CON QUELLO CHE E' STATO SCRITTO.
+            "aggiorna" porta solo i campi cambiati; "r" e' la copia letta
+            all'apertura della pagina. Senza questo passaggio, la modifica
+            successiva ripartiva dalla copia vecchia e rimetteva indietro
+            i campi della prima: e' quello che accumulava il testo nelle
+            condizioni (il racconto ripetuto due volte).  */
+        try {
+          Object.assign(riga0, aggiorna);
+          if (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA) {
+            Object.assign(R_MOSTRATA, aggiorna);
+          }
+        } catch (e) { /* la copia resta quella di prima: la scrittura e' andata */ }
 
         esito.className = "esito ok";
         esito.textContent = "Salvato. Il diario e' aggiornato.";
