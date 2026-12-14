@@ -997,10 +997,17 @@ async function disegnaRelazione(r) {
       (typeof vociCond !== "undefined" ? vociCond : []).forEach(v => {
         giaViste.add(chiave(v.tic));
       });
+      /*  IL PARCHEGGIO NON SI RIPETE.
+          La voce "Parcheggio" e' gia' mostrata sopra col suo tic, presa
+          da "note_condizioni"; qui in fondo ricompariva in forma grezza
+          ("parcheggio: Da Pescasseroli si puo' imboccare...").  Si tiene
+          fuori dalla lista: la voce buona resta, questa sparisce.  */
       const rimaste = vecchioDiviso.note.filter(x => {
         const m = String(x).match(/^\s*([^:]+)\s*:/);
         const nome = m ? m[1] : "";
-        return !giaViste.has(chiave(nome));
+        const k = chiave(nome);
+        if (k === "parcheggio") return false;
+        return !giaViste.has(k);
       });
       if (rimaste.length)
         cond += "<ul class='voci'>" + rimaste.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
