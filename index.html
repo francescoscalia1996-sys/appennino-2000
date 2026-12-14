@@ -2518,7 +2518,8 @@ async function caricaSpunte() {
   const { data, error } = await DB.from("spunte")
     .select("cima_id, fatta_il, note, condizioni, invernale, trail, scialpinismo," +
             "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
-            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate")
+            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate," +
+            "relazione_di")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
@@ -2528,7 +2529,8 @@ async function caricaSpunte() {
     note_condizioni: r.note_condizioni, gpx: r.gpx, gpx_nome: r.gpx_nome,
     condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
     materiale: r.materiale, statistiche: r.statistiche,
-    cime_collegate: r.cime_collegate
+    cime_collegate: r.cime_collegate,
+    relazione_di: r.relazione_di
   }]));
 }
 
@@ -3008,13 +3010,38 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
-      /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
-          Prima, se qui non c'era niente, si andava a prendere la relazione
-          di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
-          e la si riversava in questi campi: aprendo il diario di La Meta
-          ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
-          ogni cima mostra la sua relazione, e se non ne ha una si parte
-          da un diario pulito.  */
+      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
+          DEL GIRO A CUI APPARTIENE.
+          Il giro e' UNO SOLO: la relazione sta sulla cima da cui e' stata
+          scritta, e le cime toccate portano nella loro riga "relazione_di"
+          = quella cima.  Aprendo il diario di Forcone, di Colle Angelo o
+          di Calanga si mostra percio' lo STESSO diario del Marsicano, e
+          salvando si aggiorna quella stessa relazione: cosi' le cime del
+          giro restano allineate, e non nasce una relazione per ogni cima
+          toccata.  */
+      if (!rel) {
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*")
+            .eq("cima_id", principale)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+
+      /*  se non c'e' nessuna relazione, ne' qui ne' sulla principale,
+          il diario si apre pulito  */
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
