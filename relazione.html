@@ -970,21 +970,34 @@ async function disegnaRelazione(r) {
     if (vecchioDiviso && vecchioDiviso.note.length) {
       const giaViste = new Set();
       (typeof vociNota !== "undefined" ? vociNota : []).forEach(v => {
-        giaViste.add(String(v.tic || "").toLowerCase().trim());
+        giaViste.add(chiave(v.tic));
       });
       /*  e anche le voci del campo singolo (condizioni_scelte)  */
       (typeof vociCond !== "undefined" ? vociCond : []).forEach(v => {
-        giaViste.add(String(v.tic || "").toLowerCase().trim());
+        giaViste.add(chiave(v.tic));
       });
+      /*  I NOMI SONO SCRITTI IN DUE MODI DIVERSI.
+          Le voci in alto hanno i titoli lunghi ("Fonti che erogano acqua",
+          "Rifugi o bivacchi"), il testo vecchio ha le forme brevi
+          ("acqua", "rifugi", "parcheggio").  Si riducono tutti a una
+          forma sola, cosi' il confronto li riconosce.  */
+      const chiave = (s) => String(s || "").toLowerCase().trim()
+        .replace(/^fonti che erogano\s+(acqua)?$/, "acqua")
+        .replace(/^acqua presente$/, "acqua")
+        .replace(/^sorgenti?$/, "acqua")
+        .replace(/^rifugi o bivacchi$/, "rifugi")
+        .replace(/^rifugio o bivacco$/, "rifugi")
+        .replace(/^bivacchi?$/, "rifugi")
+        .replace(/^valanghe o frane sul percorso$/, "valanghe o frane")
+        .replace(/^cornicioni di neve$/, "cornicioni")
+        .replace(/^sentiero chiuso.*$/, "sentiero chiuso")
+        .replace(/^parcheggio.*$/, "parcheggio")
+        .replace(/\s+/g, " ");
+
       const rimaste = vecchioDiviso.note.filter(x => {
         const m = String(x).match(/^\s*([^:]+)\s*:/);
-        const nome = m ? m[1].toLowerCase().trim() : "";
-        /*  "acqua presente" e "fonti che erogano acqua" sono la stessa voce  */
-        const k = nome
-          .replace(/^fonti che erogano\s+/, "acqua")
-          .replace(/^acqua presente$/, "acqua")
-          .replace(/^valanghe o frane sul percorso$/, "valanghe o frane");
-        return !giaViste.has(k) && !giaViste.has(nome);
+        const nome = m ? m[1] : "";
+        return !giaViste.has(chiave(nome));
       });
       if (rimaste.length)
         cond += "<ul class='voci'>" + rimaste.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
