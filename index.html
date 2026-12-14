@@ -754,11 +754,10 @@
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
                        margin:.25rem 0 .35rem; }
-  /*  LE CASELLE PIU' MARCATE: la scritta era piccola e chiara.  */
-  .scelte-condizioni label { display:flex; align-items:center; gap:.55rem;
-                             font-size:1rem; color:#2f2114; font-weight:800;
-                             border:1.5px solid #cbbda4; border-radius:10px;
-                             padding:.6rem .75rem; background:#faf7f1;
+  .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
+                             font-size:.9rem; color:#4a3524; font-weight:600;
+                             border:1px solid #ddd8cc; border-radius:10px;
+                             padding:.55rem .7rem; background:#faf8f4;
                              cursor:pointer; min-width:0; }
   .scelte-condizioni label span { min-width:0; }
   /*  LE CASELLE DELLE SEZIONI 2, 3 e 5: UNA SOTTO L'ALTRA.
@@ -3010,6 +3009,28 @@ function apriDiario(cimaId) {
         .order("scritto_il", { ascending: false })
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
+
+      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
+          DEL GIRO (legame "relazione_di"): senza questo la ricerca si
+          fermava sulla cima aperta e usciva, e aprendo Cima di Colle
+          Angelo le cime del giro non c'erano.  */
+      if (!rel) {
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*").eq("cima_id", principale).eq("autore", utente.id)
+            .order("scritto_il", { ascending: false }).limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
           DEL GIRO A CUI APPARTIENE.
