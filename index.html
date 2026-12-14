@@ -134,34 +134,6 @@
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
   .accesso .avviso-visite { text-align:center !important; }
-
-  /*  IL PIEDE STA FUORI DA <main>.
-      Le regole qui sopra centrano il contenitore, ma i COLLEGAMENTI
-      erano coperti solo con "main .piede-pagina a": fuori da <main>
-      quel selettore non li raggiunge piu', e i link restavano
-      allineati a sinistra col carattere del browser.
-      Queste regole li prendono dovunque sia il piede, e li tengono
-      centrati, in fila, del colore del sito e senza sottolineatura —
-      come nelle altre pagine.  */
-  .piede-pagina {
-    display:flex !important; justify-content:center !important;
-    align-items:center !important; gap:1.4rem; flex-wrap:wrap;
-    width:100% !important; max-width:100%; text-align:center !important;
-    margin:.4rem auto .5rem !important; padding:0 !important; }
-  .piede-pagina a,
-  .piede-pagina a:link,
-  .piede-pagina a:visited,
-  body > .piede-pagina a,
-  body > .piede-pagina a:link,
-  body > .piede-pagina a:visited {
-    text-decoration:none !important; color:#7a5230 !important;
-    font-weight:600 !important; font-size:.9rem !important;
-    font-family:inherit !important;
-    background:none !important; border:0; padding:0 !important;
-    display:inline-block; text-align:center !important; }
-  .piede-pagina a:hover, .piede-pagina a:focus,
-  body > .piede-pagina a:hover, body > .piede-pagina a:focus {
-    text-decoration:underline !important; color:#5c3d21 !important; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -5468,14 +5440,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-
-</script>
-<div class="piede-pagina">
-  <a href="./aiuto.html">Aiuto</a>
-  <a href="./condizioni.html">Condizioni</a>
-  <a href="./privacy.html">Privacy</a>
-  <a href="./fonti.html">Fonti</a>
-</div>
-<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
 </html>
