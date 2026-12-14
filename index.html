@@ -843,11 +843,18 @@
   /*  LE SEZIONI DEL DIARIO A PILLOLA: numero e titolo dentro una
       pastiglia chiara, col bordo del sito. Si distingue a colpo
       d'occhio dove comincia ogni sezione.  */
+  /*  LE SEZIONI DEL DIARIO, PIU' MARCATE.
+      Erano una pastiglia chiara con testo piccolo in maiuscolo: si
+      perdevano in mezzo ai campi.  Adesso la scritta e' piu' grande e
+      piu' scura, la pastiglia ha il bordo e il fondo del sito, e la
+      sezione aperta si riconosce a colpo d'occhio.  */
   dialog#dialog-diario h4.sezione-diario {
-    margin:1rem 0 .45rem; padding:.5rem .85rem;
-    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
-    color:#7a5230; font-weight:700;
-    background:#faf6f0; border:1px solid #e6dfd2; border-radius:20px; }
+    margin:1.15rem 0 .55rem; padding:.65rem .95rem;
+    font-size:.95rem; letter-spacing:.02em; text-transform:none;
+    color:#3a2a1c; font-weight:800;
+    background:#f2ebdf; border:1.5px solid #c9b48f; border-left:5px solid #7a5230;
+    border-radius:12px; }
+  dialog#dialog-diario h4.sezione-diario .freccia-s { color:#7a5230; font-size:1rem; }
   dialog#dialog-diario h4.sezione-diario:first-of-type { border-top:0; margin-top:.3rem; }
   /*  LA FISARMONICA: una sezione per volta.
       Il titolo si tocca; quella aperta si chiude e si apre la nuova.  */
@@ -3011,9 +3018,13 @@ function apriDiario(cimaId) {
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO (legame "relazione_di"): senza questo la ricerca si
-          fermava sulla cima aperta e usciva, e aprendo Cima di Colle
-          Angelo le cime del giro non c'erano.  */
+          DEL GIRO A CUI APPARTIENE.
+          Il giro e' uno solo: la relazione sta sulla cima da cui e'
+          scritta, e le cime toccate portano nella loro riga il legame
+          "relazione_di".  Senza questo passaggio la ricerca si fermava
+          sulla cima aperta, non trovava nulla e usciva: e' per questo
+          che aprendo il diario di Cima di Colle Angelo le cime del giro
+          non comparivano.  */
       if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
@@ -3026,8 +3037,11 @@ function apriDiario(cimaId) {
         }
         if (principale && principale !== Number(cimaId)) {
           const ris2 = await DB.from("relazioni")
-            .select("*").eq("cima_id", principale).eq("autore", utente.id)
-            .order("scritto_il", { ascending: false }).limit(1);
+            .select("*")
+            .eq("cima_id", principale)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
           if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
         }
       }
@@ -3246,9 +3260,14 @@ function apriDiario(cimaId) {
         della relazione: li' finisce in "relazioni.relazione".  Prima il
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
-    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E': la pulizia
-        qui sopra serve ai testi VECCHI, e troncava a meta' un racconto
-        che contiene "canale ottimale".  */
+    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
+        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
+        racconto e note tecniche erano appiccicati in un campo solo.
+        Ma se il racconto arriva da una relazione e' gia' scritto a mano,
+        e le regole che tolgono la "zavorra" tagliano DA LI' IN POI: un
+        racconto che contiene per caso "canale ottimale" o "soggetti a
+        multe" veniva troncato a meta'.  E' il racconto tagliato che si
+        vede aprendo il diario di Monte Forcone.  */
     if (window.__RACCONTO_RELAZIONE__) {
       $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
     } else {
@@ -3288,41 +3307,8 @@ function apriDiario(cimaId) {
 
   /* il perche' del sentiero chiuso */
   const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
-  /*  scrive SOLO se il campo e' vuoto  */
-  const campoChiuso = $("d-chiuso-testo");
-  if (campoChiuso && !String(campoChiuso.value || "").trim()) {
-    campoChiuso.value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
-  }
+  if ($("d-chiuso-testo")) $("d-chiuso-testo").value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
   document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
-
-  /*  I TESTI DI VIABILITA' SI RISCRIVONO ALLA FINE.
-      Le caselle qui sopra sono state appena rilette: adesso i testi della
-      relazione si rimettono, e nessuno li cancella piu'.  Prima venivano
-      scritti prima di questo punto, e gli ascoltatori delle caselle li
-      svuotavano ("sentiero chiuso") oppure non venivano riempiti affatto
-      ("fonti che erogano acqua"): le caselle risultavano spuntate col
-      testo vuoto.  */
-  (function () {
-    const scRif = (esistente && esistente.condizioni_scelte) || {};
-    const coppie = [
-      ["d-chiuso", "d-chiuso-box", "d-chiuso-testo", scRif.chiuso_perche],
-      ["d-valanghe", "d-valanghe-box", "d-valanghe-testo", scRif.valanghe],
-      ["d-cornicioni", "d-cornicioni-box", "d-cornicioni-testo", scRif.cornicioni],
-      ["d-acqua", "d-acqua-box", "d-acqua-testo", scRif.acqua],
-      ["d-rifugi", "d-rifugi-box", "d-rifugi-testo", scRif.rifugi]
-    ];
-    coppie.forEach(function (q) {
-      const casella = document.getElementById(q[0]);
-      const riquadro = document.getElementById(q[1]);
-      const campo = document.getElementById(q[2]);
-      if (!casella || !campo) return;
-      const testo = (q[3] === null || q[3] === undefined) ? "" : String(q[3]).trim();
-      if (!testo) return;                       /* niente da rimettere */
-      campo.value = testo;
-      casella.checked = true;                   /* la casella c'e' perche' il testo c'e' */
-      if (riquadro) riquadro.classList.remove("nascosto");
-    });
-  })();
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
     c.checked = new RegExp("neve[^—]*" + c.value, "i").test(cond);
