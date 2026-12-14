@@ -3246,17 +3246,9 @@ function apriDiario(cimaId) {
     if (tp) seVuoto("d-tipo-percorso", tp[1].trim());
   }
 
-  /*  IL PERCHE' DEL SENTIERO CHIUSO.
-      Se la relazione ha gia' portato il suo testo, quello resta: il
-      testo vecchio della spunta NON deve svuotarlo.  Prima questa riga
-      scriveva sempre, e quando nel testo vecchio non trovava niente il
-      campo veniva azzerato: e' per questo che sulle cime con la data le
-      voci di viabilita' si vedevano vuote.  */
+  /* il perche' del sentiero chiuso */
   const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
-  const campoChiuso = $("d-chiuso-testo");
-  if (campoChiuso && !String(campoChiuso.value || "").trim()) {
-    campoChiuso.value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
-  }
+  if ($("d-chiuso-testo")) $("d-chiuso-testo").value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
   document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
