@@ -134,6 +134,26 @@
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
   .accesso .avviso-visite { text-align:center !important; }
+
+  /*  IL PIEDE STA FUORI DA <main>, e le regole per i COLLEGAMENTI erano
+      rimaste solo con "main .piede-pagina a": la' fuori non li raggiungono,
+      e i link restavano a sinistra col viola del browser.  */
+  .piede-pagina {
+    display:flex !important; justify-content:center !important;
+    align-items:center !important; gap:1.4rem; flex-wrap:wrap;
+    width:100% !important; max-width:100%; text-align:center !important;
+    margin:.4rem auto .5rem !important; padding:0 !important; }
+  .piede-pagina a, .piede-pagina a:link, .piede-pagina a:visited,
+  body > .piede-pagina a, body > .piede-pagina a:link,
+  body > .piede-pagina a:visited {
+    text-decoration:none !important; color:#7a5230 !important;
+    font-weight:600 !important; font-size:.9rem !important;
+    font-family:inherit !important; background:none !important;
+    border:0; padding:0 !important; display:inline-block;
+    text-align:center !important; }
+  .piede-pagina a:hover, .piede-pagina a:focus,
+  body > .piede-pagina a:hover, body > .piede-pagina a:focus {
+    text-decoration:underline !important; color:#5c3d21 !important; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
