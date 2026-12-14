@@ -3200,20 +3200,8 @@ function apriDiario(cimaId) {
         della relazione: li' finisce in "relazioni.relazione".  Prima il
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
-    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
-        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
-        racconto e note tecniche erano appiccicati in un campo solo.
-        Ma se il racconto arriva da una relazione, e' gia' scritto a mano
-        e non va toccato: le regole che tolgono la "zavorra" tagliano da
-        li' in poi, e un racconto che contiene per caso "canale ottimale"
-        o "soggetti a multe" veniva troncato a meta'.  E' quello che si
-        vedeva nelle cime collegate: il racconto tagliato, non quello
-        intero che si legge nella pagina della relazione.  */
-    if (window.__RACCONTO_RELAZIONE__) {
-      $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
-    } else {
-      $("d-relazione").value = r;
-    }
+    if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
+    $("d-relazione").value = r;
 
     /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
         cosi' non si riscrivono a mano a ogni apertura.  */
