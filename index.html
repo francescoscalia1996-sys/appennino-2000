@@ -134,26 +134,6 @@
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
   .accesso .avviso-visite { text-align:center !important; }
-
-  /*  IL PIEDE STA FUORI DA <main>, e le regole per i COLLEGAMENTI erano
-      rimaste solo con "main .piede-pagina a": la' fuori non li raggiungono,
-      e i link restavano a sinistra col viola del browser.  */
-  .piede-pagina {
-    display:flex !important; justify-content:center !important;
-    align-items:center !important; gap:1.4rem; flex-wrap:wrap;
-    width:100% !important; max-width:100%; text-align:center !important;
-    margin:.4rem auto .5rem !important; padding:0 !important; }
-  .piede-pagina a, .piede-pagina a:link, .piede-pagina a:visited,
-  body > .piede-pagina a, body > .piede-pagina a:link,
-  body > .piede-pagina a:visited {
-    text-decoration:none !important; color:#7a5230 !important;
-    font-weight:600 !important; font-size:.9rem !important;
-    font-family:inherit !important; background:none !important;
-    border:0; padding:0 !important; display:inline-block;
-    text-align:center !important; }
-  .piede-pagina a:hover, .piede-pagina a:focus,
-  body > .piede-pagina a:hover, body > .piede-pagina a:focus {
-    text-decoration:underline !important; color:#5c3d21 !important; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -2538,7 +2518,8 @@ async function caricaSpunte() {
   const { data, error } = await DB.from("spunte")
     .select("cima_id, fatta_il, note, condizioni, invernale, trail, scialpinismo," +
             "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
-            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate")
+            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate," +
+            "relazione_di")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
@@ -2548,7 +2529,10 @@ async function caricaSpunte() {
     note_condizioni: r.note_condizioni, gpx: r.gpx, gpx_nome: r.gpx_nome,
     condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
     materiale: r.materiale, statistiche: r.statistiche,
-    cime_collegate: r.cime_collegate
+    cime_collegate: r.cime_collegate,
+    /*  IL LEGAME COL GIRO: la cima che porta la relazione di questa
+        uscita.  Serve ad aprire il diario da una cima toccata.  */
+    relazione_di: r.relazione_di
   }]));
 }
 
@@ -3018,7 +3002,14 @@ function apriDiario(cimaId) {
   (async () => {
     try {
       if (!utente) return;
-      /*  PRIMA LA RELAZIONE DI QUESTA CIMA.  */
+      /*  LA RELAZIONE DI QUESTA CIMA, O QUELLA DEL GIRO A CUI APPARTIENE.
+          Il giro e' UNO SOLO: la relazione sta sulla cima da cui e'
+          stata scritta (la principale), e le cime toccate portano nella
+          loro riga "relazione_di" = la principale.  Aprendo il diario di
+          una cima toccata — Forcone, La Meta, Colle Angelo — si mostra
+          percio' lo STESSO diario del Marsicano, e salvando si aggiorna
+          quella stessa relazione: cosi' le cime del giro restano tutte
+          allineate, e non nasce una relazione per ogni cima toccata.  */
       let rel = null;
       const ris = await DB.from("relazioni")
         .select("*")
@@ -3028,13 +3019,32 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
-      /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
-          Prima, se qui non c'era niente, si andava a prendere la relazione
-          di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
-          e la si riversava in questi campi: aprendo il diario di La Meta
-          ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
-          ogni cima mostra la sua relazione, e se non ne ha una si parte
-          da un diario pulito.  */
+      if (!rel) {
+        /*  la cima principale del giro: dal legame "relazione_di"  */
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          /*  se il legame non c'e', si cerca la principale fra le
+              spunte: quella che ha questa cima nel suo elenco  */
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*")
+            .eq("cima_id", principale)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+
+      /*  se non c'e' nessuna relazione, ne' qui ne' sulla principale,
+          il diario si apre pulito  */
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
