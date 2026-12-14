@@ -3298,9 +3298,16 @@ function apriDiario(cimaId) {
     if (tp) seVuoto("d-tipo-percorso", tp[1].trim());
   }
 
-  /* il perche' del sentiero chiuso */
+  /*  IL PERCHE' DEL SENTIERO CHIUSO.
+      Se la relazione ha gia' portato il suo testo, quello resta: questa
+      riga scriveva SEMPRE, e quando nel testo vecchio della spunta non
+      trovava niente svuotava il campo.  E' il motivo per cui la casella
+      "Sentiero chiuso" compariva spuntata col suo testo vuoto.  */
   const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
-  if ($("d-chiuso-testo")) $("d-chiuso-testo").value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
+  const campoChiuso = $("d-chiuso-testo");
+  if (campoChiuso && !String(campoChiuso.value || "").trim()) {
+    campoChiuso.value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
+  }
   document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
