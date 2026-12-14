@@ -3010,6 +3010,35 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
+      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
+          DEL GIRO A CUI APPARTIENE.
+          Il giro e' uno solo: la relazione sta sulla cima da cui e'
+          scritta, e le cime toccate portano nella loro riga il legame
+          "relazione_di".  Senza questo passaggio la ricerca si fermava
+          sulla cima aperta, non trovava nulla e usciva: e' per questo
+          che aprendo il diario di Cima di Colle Angelo le cime del giro
+          non comparivano.  */
+      if (!rel) {
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*")
+            .eq("cima_id", principale)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+
       /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
           Prima, se qui non c'era niente, si andava a prendere la relazione
           di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
@@ -3224,8 +3253,19 @@ function apriDiario(cimaId) {
         della relazione: li' finisce in "relazioni.relazione".  Prima il
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
-    if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
-    $("d-relazione").value = r;
+    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
+        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
+        racconto e note tecniche erano appiccicati in un campo solo.
+        Ma se il racconto arriva da una relazione e' gia' scritto a mano,
+        e le regole che tolgono la "zavorra" tagliano DA LI' IN POI: un
+        racconto che contiene per caso "canale ottimale" o "soggetti a
+        multe" veniva troncato a meta'.  E' il racconto tagliato che si
+        vede aprendo il diario di Monte Forcone.  */
+    if (window.__RACCONTO_RELAZIONE__) {
+      $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
+    } else {
+      $("d-relazione").value = r;
+    }
 
     /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
         cosi' non si riscrivono a mano a ogni apertura.  */
