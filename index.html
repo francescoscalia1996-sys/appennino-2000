@@ -3010,13 +3010,38 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
-      /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
-          Prima, se qui non c'era niente, si andava a prendere la relazione
-          di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
-          e la si riversava in questi campi: aprendo il diario di La Meta
-          ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
-          ogni cima mostra la sua relazione, e se non ne ha una si parte
-          da un diario pulito.  */
+      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
+          DEL GIRO A CUI APPARTIENE.
+          Il giro e' UNO SOLO: la relazione sta sulla cima da cui e' stata
+          scritta, e le cime toccate portano nella loro riga "relazione_di"
+          = quella cima.  Aprendo il diario di Forcone, di Colle Angelo o
+          di Calanga si mostra percio' lo STESSO diario del Marsicano, e
+          salvando si aggiorna quella stessa relazione: cosi' le cime del
+          giro restano allineate, e non nasce una relazione per ogni cima
+          toccata.  */
+      if (!rel) {
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*")
+            .eq("cima_id", principale)
+            .eq("autore", utente.id)
+            .order("scritto_il", { ascending: false })
+            .limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+
+      /*  se non c'e' nessuna relazione, ne' qui ne' sulla principale,
+          il diario si apre pulito  */
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
@@ -3035,23 +3060,13 @@ function apriDiario(cimaId) {
           e il diario sembrava vuoto mentre nella cima principale era
           pieno.  Qui i dati si rimettono dentro, gli stessi che la cima
           principale legge dalla sua spunta.  */
-      /*  LA RELAZIONE VINCE SULLA SPUNTA.
-          La spunta e la relazione sono due cose diverse: sul Monte
-          Marsicano la spunta portava "ewai" e la data 13/12, mentre la
-          relazione della traversata e' quella del 21 novembre.  Prima si
-          riempivano i campi solo se VUOTI ("mettiV"), quindi quello che
-          c'era nella spunta restava, e la relazione non si vedeva mai.
-          Adesso i campi della relazione si SOVRASCRIVONO con i suoi
-          valori: la data del diario e' quella della relazione.  */
       const mettiV = (id, v) => {
         const e = document.getElementById(id);
-        if (!e) return;
-        if (v === null || v === undefined || v === "") return;   /* niente da mettere */
-        e.value = v;
+        if (e && !String(e.value || "").trim()) e.value = (v === null || v === undefined) ? "" : v;
       };
-      if ($("d-data")) $("d-data").value = rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "";
+      mettiV("d-data", rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "");
       mettiV("d-nome-via", rel.nome_via);
-      if ($("d-relazione")) $("d-relazione").value = rel.relazione || "";
+      mettiV("d-relazione", rel.relazione);
       mettiV("d-parcheggio", rel.note_condizioni);
       mettiV("d-gpx", rel.gpx);
       mettiV("d-gpx-nome", rel.gpx_nome);
@@ -4287,33 +4302,25 @@ const ALTITUDO = {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
-      /*  LA DATA E' QUELLA DELLA RELAZIONE, E VALE PER TUTTO IL GIRO.
-          Una cima mostra la data se esiste una relazione per il giro a
-          cui appartiene — la sua, o quella della cima principale a cui
-          e' legata.  E la data mostrata e' QUELLA DELLA RELAZIONE, uguale
-          su tutte le cime del giro: prima si leggeva la data della
-          spunta, e le cime dello stesso giro ne mostravano di diverse
-          (13/12 sul Marsicano, 12/12 sulla cima est, 21/11 su Forcone)
-          pur essendo una uscita sola.
-          Se la relazione non c'e', non compare nessuna data: la cima
-          resta fra quelle fatte.  */
-      const principaleDi = (x) => {
-        const d = Number(x && x.relazione_di);
-        return (d && d !== Number(c.id)) ? d : Number(c.id);
-      };
-      const capo = principaleDi(sp);
-      const spCapo = spunte.get(capo) || null;
-      const haRelazione = !!(spCapo && (
-        (spCapo.relazione && String(spCapo.relazione).trim()) ||
-        (spCapo.nome_via && String(spCapo.nome_via).trim()) ||
-        (spCapo.condizioni && String(spCapo.condizioni).trim()) ||
-        (spCapo.note_condizioni && String(spCapo.note_condizioni).trim())
+      /*  LA DATA SI MOSTRA SOLO SE C'E' UNA RELAZIONE.
+          Prima si mostrava sempre che la spunta avesse una data: ma la
+          spunta e la relazione sono due cose diverse, e cancellando la
+          relazione la data restava li'. Sul Monte Marsicano si vedevano
+          due date senza che ci fosse piu' nessuna relazione a cui
+          appartenessero.
+          Adesso la data compare solo se quella cima porta una relazione:
+          la sua, oppure quella della cima principale del giro a cui e'
+          legata ("relazione_di"). Se la relazione e' stata cancellata,
+          non compare nessuna data — la cima resta fra quelle fatte.  */
+      const haRelazione = !!(sp && (
+        (sp.relazione && String(sp.relazione).trim()) ||
+        (sp.nome_via && String(sp.nome_via).trim()) ||
+        (sp.condizioni && String(sp.condizioni).trim()) ||
+        (sp.note_condizioni && String(sp.note_condizioni).trim())
       ));
-      /*  la data della relazione: quella della cima principale  */
-      const dataGiro = haRelazione ? (spCapo.fatta_il || null) : null;
       /* sotto il nome: la data (se c'e' una relazione), il badge, la nota */
       const pezzi = [];
-      if (dataGiro) pezzi.push(dataIT(dataGiro));
+      if (sp && sp.fatta_il && haRelazione) pezzi.push(dataIT(sp.fatta_il));
       if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
       if (sp && sp.note) pezzi.push(esc(sp.note));
       const dettaglio = pezzi.length
