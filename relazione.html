@@ -1324,7 +1324,14 @@ function esportaTxtRelazione(rel) {
       ["Tempo", st.tempo || ""],
       ["Difficolta", st.difficolta || ""],
       ["Traccia GPX", r0.gpx || ""],
-      ["Nome traccia", r0.gpx_nome || ""]
+      ["Nome traccia", r0.gpx_nome || ""],
+      /*  LE CIME DEL GIRO: senza queste, un giro esportato e reimportato
+          torna a raccontare una cima sola. Si scrivono come elenco di
+          identificativi separati da virgola, la forma che legge
+          "importaFeed".  */
+      ["Cime toccate", (Array.isArray(r0.cime_collegate)
+        ? r0.cime_collegate.join(", ") : "")],
+      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
     ];
     const testo = righe.map(x => x[0] + " = " +
       (x[1] === null || x[1] === undefined ? "" : String(x[1]))).join("\n") + "\n";
@@ -1367,7 +1374,12 @@ function esportaExcel(rel) {
       ["Avvicinamento con neve", avv.neve || ""],
       ["Avvicinamento con neve fino a", avv.neve_quota || ""],
       ["Note condizioni", r0.note_condizioni || ""],
-      ["Traccia GPX", r0.gpx || ""]
+      ["Traccia GPX", r0.gpx || ""],
+      /*  LE CIME DEL GIRO: le stesse del file .txt, con lo stesso nome.
+          E' quello che permette all'importazione di ricostruire il giro.  */
+      ["Cime toccate", (Array.isArray(r0.cime_collegate)
+        ? r0.cime_collegate.join(", ") : "")],
+      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
     ];
     const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
     const libro = XLSX.utils.book_new();
@@ -1499,9 +1511,21 @@ async function eliminaRelazione(rel) {
         qui se ne mostra UNA, quella indicata con ?di=<autore>.
         Senza indicazione si prende la piu' recente.  Le altre restano
         nel feed, ognuna nella sua pagina.  */
+    /*  QUALE RELAZIONE APRIRE: SI CHIEDE PER IDENTIFICATIVO.
+        Prima si usava solo "?di=<autore>": su una cima con due relazioni
+        dello stesso autore — il Monte Marsicano ne ha due, la 93 del 21
+        novembre e la 98 del 12 dicembre — il confronto trovava la prima
+        e apriva sempre quella. La relazione di novembre non si poteva
+        aprire in nessun modo.
+        Adesso "?r=<identificativo>" sceglie la riga esatta, e "di"
+        resta come ripiego per gli indirizzi vecchi gia' in giro.  */
+    const RIGA = parseInt((new URLSearchParams(location.search).get("r") || ""), 10);
     const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
     let scelta = null;
-    if (DI) {
+    if (RIGA) {
+      scelta = scritte.find(r => Number(r.id_relazione || r.id) === RIGA) || null;
+    }
+    if (!scelta && DI) {
       /*  IL CONFRONTO NON GUARDA MAIUSCOLE NE' SPAZI:
           nell'indirizzo il soprannome puo' arrivare scritto in altro modo.
           Si accetta anche l'identificativo utente, se e' quello che c'e'.  */

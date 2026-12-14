@@ -177,9 +177,12 @@ function scheda(r) {
       (r.anteprima ? "<p class='anteprima'>" + esc(r.anteprima) + "</p>" : "") +
       (targhette ? "<div class='targhette'>" + targhette + "</div>" : "") +
       /*  IL COLLEGAMENTO PORTA ALLA RELAZIONE ESATTA.
-          Si passa anche l'autore: cosi' aprendo una voce del feed si
-          legge quella relazione, non la piu' recente della stessa cima.  */
+          Si passa l'IDENTIFICATIVO della riga ("?r="): su una cima con
+          due relazioni dello stesso autore il solo autore non distingue
+          niente, e si apriva sempre la piu' recente. L'autore resta
+          nell'indirizzo: serve a chi ha il link salvato.  */
       "<a class='apri' href='./relazione.html?cima=" + r.cima_id +
+        (r.id_relazione ? "&r=" + encodeURIComponent(r.id_relazione) : "") +
         "&di=" + encodeURIComponent(r.soprannome || r.user_id || "") +
         "'>Leggi la relazione &#8594;</a>" +
     "</div>";
@@ -435,9 +438,33 @@ async function importaFeed(file) {
     const io = sess && sess.session ? sess.session.user.id : null;
     if (!io) { dire("Per importare devi essere collegato.", true); return; }
 
+    /*  LE CIME DEL GIRO.
+        Prima si leggeva solo il primo numero ("parseInt" si ferma li'),
+        e quel numero non entrava nemmeno nella riga: un giro esportato e
+        reimportato tornava a raccontare una cima sola. Adesso si leggono
+        tutti gli identificativi dell'elenco, si escludono i doppioni e la
+        cima principale, e si scrivono nella riga — cosi' ogni cima
+        toccata si racconta da sola.  */
+    const toccate = String(d["cime toccate"] || "")
+      .split(/[,\s;]+/)
+      .map(n => parseInt(n, 10))
+      .filter(n => n && n !== cimaId);
+    const cimeGiro = [...new Set([cimaId, ...toccate])];
+
+    /*  LA CIMA PRINCIPALE: dal file, se c'e'; altrimenti e' la piu'
+        bassa dell'elenco, con lo stesso criterio del feed.  */
+    const principale = parseInt(d["cima principale"] || "", 10)
+      || Math.min(...cimeGiro);
+    /*  la cima principale deve stare nell'elenco  */
+    if (!cimeGiro.includes(principale)) cimeGiro.push(principale);
+
     const riga = {
       autore: io,
       cima_id: cimaId,
+      /*  l'identificativo della cima principale del giro: e' quello che
+          permette al feed di riconoscere il giro  */
+      relazione_di: principale,
+      cime_collegate: cimeGiro,
       fatta_il: d["data uscita"] || null,
       relazione: d["racconto"] || null,
       nome_via: d["via"] || null,
@@ -447,8 +474,6 @@ async function importaFeed(file) {
       trail: (d["trail"] || "").toLowerCase().startsWith("s"),
       scritto_il: new Date().toISOString()
     };
-    /*  la cima toccata: dal file, se c'e'  */
-    const figlia = parseInt(d["cime toccate"] || "", 10);
 
     const { error } = await DB.from("relazioni").insert(riga);
     if (error) { dire("Non salvato: " + error.message, true); return; }
