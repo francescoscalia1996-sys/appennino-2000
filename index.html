@@ -3011,13 +3011,9 @@ function apriDiario(cimaId) {
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO A CUI APPARTIENE.
-          Il giro e' uno solo: la relazione sta sulla cima da cui e'
-          scritta, e le cime toccate portano nella loro riga il legame
-          "relazione_di".  Senza questo passaggio la ricerca si fermava
-          sulla cima aperta, non trovava nulla e usciva: e' per questo
-          che aprendo il diario di Cima di Colle Angelo le cime del giro
-          non comparivano.  */
+          DEL GIRO A CUI APPARTIENE (legame "relazione_di").  Senza questo
+          la ricerca si fermava sulla cima aperta e usciva: e' per questo
+          che aprendo Cima di Colle Angelo le cime del giro non c'erano.  */
       if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
@@ -3030,11 +3026,8 @@ function apriDiario(cimaId) {
         }
         if (principale && principale !== Number(cimaId)) {
           const ris2 = await DB.from("relazioni")
-            .select("*")
-            .eq("cima_id", principale)
-            .eq("autore", utente.id)
-            .order("scritto_il", { ascending: false })
-            .limit(1);
+            .select("*").eq("cima_id", principale).eq("autore", utente.id)
+            .order("scritto_il", { ascending: false }).limit(1);
           if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
         }
       }
@@ -3254,13 +3247,10 @@ function apriDiario(cimaId) {
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
     /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
-        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
-        racconto e note tecniche erano appiccicati in un campo solo.
-        Ma se il racconto arriva da una relazione e' gia' scritto a mano,
-        e le regole che tolgono la "zavorra" tagliano DA LI' IN POI: un
-        racconto che contiene per caso "canale ottimale" o "soggetti a
-        multe" veniva troncato a meta'.  E' il racconto tagliato che si
-        vede aprendo il diario di Monte Forcone.  */
+        La pulizia qui sopra serve ai testi VECCHI delle spunte; ma un
+        racconto gia' scritto a mano veniva troncato dalle regole che
+        tagliano da una parola in poi ("canale ottimale" nel racconto del
+        Marsicano).  E' il racconto tagliato di Monte Forcone.  */
     if (window.__RACCONTO_RELAZIONE__) {
       $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
     } else {
@@ -3298,12 +3288,10 @@ function apriDiario(cimaId) {
     if (tp) seVuoto("d-tipo-percorso", tp[1].trim());
   }
 
-  /*  IL PERCHE' DEL SENTIERO CHIUSO.
-      Se la relazione ha gia' portato il suo testo, quello resta: questa
-      riga scriveva SEMPRE, e quando nel testo vecchio della spunta non
-      trovava niente svuotava il campo.  E' il motivo per cui la casella
-      "Sentiero chiuso" compariva spuntata col suo testo vuoto.  */
+  /* il perche' del sentiero chiuso */
   const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
+  /*  scrive SOLO se il campo e' vuoto: prima scriveva sempre e, non
+      trovando niente nel testo vecchio, svuotava il testo della relazione  */
   const campoChiuso = $("d-chiuso-testo");
   if (campoChiuso && !String(campoChiuso.value || "").trim()) {
     campoChiuso.value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
