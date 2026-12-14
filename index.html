@@ -754,10 +754,12 @@
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
                        margin:.25rem 0 .35rem; }
-  .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
-                             font-size:.9rem; color:#4a3524; font-weight:600;
-                             border:1px solid #ddd8cc; border-radius:10px;
-                             padding:.55rem .7rem; background:#faf8f4;
+  /*  LE CASELLE PIU' MARCATE: la scritta era piccola e chiara e si
+      perdeva.  Adesso e' piu' grande, piu' scura e piu' spessa.  */
+  .scelte-condizioni label { display:flex; align-items:center; gap:.55rem;
+                             font-size:1rem; color:#2f2114; font-weight:800;
+                             border:1.5px solid #cbbda4; border-radius:10px;
+                             padding:.6rem .75rem; background:#faf7f1;
                              cursor:pointer; min-width:0; }
   .scelte-condizioni label span { min-width:0; }
   /*  LE CASELLE DELLE SEZIONI 2, 3 e 5: UNA SOTTO L'ALTRA.
@@ -843,18 +845,11 @@
   /*  LE SEZIONI DEL DIARIO A PILLOLA: numero e titolo dentro una
       pastiglia chiara, col bordo del sito. Si distingue a colpo
       d'occhio dove comincia ogni sezione.  */
-  /*  LE SEZIONI DEL DIARIO, PIU' MARCATE.
-      Erano una pastiglia chiara con testo piccolo in maiuscolo: si
-      perdevano in mezzo ai campi.  Adesso la scritta e' piu' grande e
-      piu' scura, la pastiglia ha il bordo e il fondo del sito, e la
-      sezione aperta si riconosce a colpo d'occhio.  */
   dialog#dialog-diario h4.sezione-diario {
-    margin:1.15rem 0 .55rem; padding:.65rem .95rem;
-    font-size:.95rem; letter-spacing:.02em; text-transform:none;
-    color:#3a2a1c; font-weight:800;
-    background:#f2ebdf; border:1.5px solid #c9b48f; border-left:5px solid #7a5230;
-    border-radius:12px; }
-  dialog#dialog-diario h4.sezione-diario .freccia-s { color:#7a5230; font-size:1rem; }
+    margin:1rem 0 .45rem; padding:.5rem .85rem;
+    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+    color:#7a5230; font-weight:700;
+    background:#faf6f0; border:1px solid #e6dfd2; border-radius:20px; }
   dialog#dialog-diario h4.sezione-diario:first-of-type { border-top:0; margin-top:.3rem; }
   /*  LA FISARMONICA: una sezione per volta.
       Il titolo si tocca; quella aperta si chiude e si apre la nuova.  */
