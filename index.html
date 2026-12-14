@@ -2518,8 +2518,7 @@ async function caricaSpunte() {
   const { data, error } = await DB.from("spunte")
     .select("cima_id, fatta_il, note, condizioni, invernale, trail, scialpinismo," +
             "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
-            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate," +
-            "relazione_di")
+            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
@@ -2529,8 +2528,7 @@ async function caricaSpunte() {
     note_condizioni: r.note_condizioni, gpx: r.gpx, gpx_nome: r.gpx_nome,
     condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
     materiale: r.materiale, statistiche: r.statistiche,
-    cime_collegate: r.cime_collegate,
-    relazione_di: r.relazione_di
+    cime_collegate: r.cime_collegate
   }]));
 }
 
@@ -3010,38 +3008,13 @@ function apriDiario(cimaId) {
         .limit(1);
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
-      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO A CUI APPARTIENE.
-          Il giro e' UNO SOLO: la relazione sta sulla cima da cui e' stata
-          scritta, e le cime toccate portano nella loro riga "relazione_di"
-          = quella cima.  Aprendo il diario di Forcone, di Colle Angelo o
-          di Calanga si mostra percio' lo STESSO diario del Marsicano, e
-          salvando si aggiorna quella stessa relazione: cosi' le cime del
-          giro restano allineate, e non nasce una relazione per ogni cima
-          toccata.  */
-      if (!rel) {
-        const mia = spunte.get(Number(cimaId)) || {};
-        let principale = Number(mia.relazione_di) || null;
-        if (!principale || principale === Number(cimaId)) {
-          for (const [id, sp2] of spunte.entries()) {
-            const el = Array.isArray(sp2.cime_collegate)
-              ? sp2.cime_collegate.map(Number) : [];
-            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
-          }
-        }
-        if (principale && principale !== Number(cimaId)) {
-          const ris2 = await DB.from("relazioni")
-            .select("*")
-            .eq("cima_id", principale)
-            .eq("autore", utente.id)
-            .order("scritto_il", { ascending: false })
-            .limit(1);
-          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
-        }
-      }
-
-      /*  se non c'e' nessuna relazione, ne' qui ne' sulla principale,
-          il diario si apre pulito  */
+      /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
+          Prima, se qui non c'era niente, si andava a prendere la relazione
+          di UN'ALTRA cima — seguendo "relazione_di" e "cime_collegate" —
+          e la si riversava in questi campi: aprendo il diario di La Meta
+          ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
+          ogni cima mostra la sua relazione, e se non ne ha una si parte
+          da un diario pulito.  */
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
@@ -3227,8 +3200,20 @@ function apriDiario(cimaId) {
         della relazione: li' finisce in "relazioni.relazione".  Prima il
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
-    if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
-    $("d-relazione").value = r;
+    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
+        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
+        racconto e note tecniche erano appiccicati in un campo solo.
+        Ma se il racconto arriva da una relazione, e' gia' scritto a mano
+        e non va toccato: le regole che tolgono la "zavorra" tagliano da
+        li' in poi, e un racconto che contiene per caso "canale ottimale"
+        o "soggetti a multe" veniva troncato a meta'.  E' quello che si
+        vedeva nelle cime collegate: il racconto tagliato, non quello
+        intero che si legge nella pagina della relazione.  */
+    if (window.__RACCONTO_RELAZIONE__) {
+      $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
+    } else {
+      $("d-relazione").value = r;
+    }
 
     /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
         cosi' non si riscrivono a mano a ogni apertura.  */
@@ -3261,9 +3246,17 @@ function apriDiario(cimaId) {
     if (tp) seVuoto("d-tipo-percorso", tp[1].trim());
   }
 
-  /* il perche' del sentiero chiuso */
+  /*  IL PERCHE' DEL SENTIERO CHIUSO.
+      Se la relazione ha gia' portato il suo testo, quello resta: il
+      testo vecchio della spunta NON deve svuotarlo.  Prima questa riga
+      scriveva sempre, e quando nel testo vecchio non trovava niente il
+      campo veniva azzerato: e' per questo che sulle cime con la data le
+      voci di viabilita' si vedevano vuote.  */
   const trovatoChiuso = cond.match(/chiuso perche':\s*([^—]+)/i);
-  if ($("d-chiuso-testo")) $("d-chiuso-testo").value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
+  const campoChiuso = $("d-chiuso-testo");
+  if (campoChiuso && !String(campoChiuso.value || "").trim()) {
+    campoChiuso.value = trovatoChiuso ? trovatoChiuso[1].trim() : "";
+  }
   document.querySelectorAll("#d-scelte input").forEach(c => { c.checked = cond.includes(c.value); });
   document.querySelectorAll("#d-neve input").forEach(c => {
     if (c.value === "canale") return;
