@@ -240,10 +240,25 @@ async function leggiRelazioni(io, quale) {
           del giro, la cima che si e' aperta scrivendo la relazione.
           La quota non si usa: la piu' alta del giro e' la 86, che
           non e' la cima scelta.  */
-      const sonoPrincipale = (x) => x.relazione_di != null
-        && Number(x.relazione_di) === Number(x.cima_id);
+      /*  QUALE RIGA DEL GIRO SI TIENE.
+          Prima si confrontava "relazione_di" con "cima_id": ma la funzione
+          restituiva "r.cima_id" nel campo "relazione_di", quindi il test era
+          vero per OGNI riga e non sceglieva niente. Vinceva la prima che
+          arrivava dal database, e il nome della cima nella scheda cambiava
+          da una ricarica all'altra.
+          Adesso si usa la cima piu' bassa dell'elenco delle cime toccate:
+          e' un criterio stabile, non dipende dall'ordine di risposta.
+          Se l'elenco non c'e', si ripiega su "relazione_di".  */
+      const cimaPrincipale = (x) => {
+        const el = Array.isArray(x.cime_collegate)
+          ? x.cime_collegate.map(Number).filter(Boolean) : [];
+        if (el.length) return Math.min(...el);
+        if (x.relazione_di != null) return Number(x.relazione_di);
+        return Number(x.cima_id);
+      };
       if (!ora) { gruppi.set(chiave, r); return; }
-      if (sonoPrincipale(r) && !sonoPrincipale(ora)) gruppi.set(chiave, r);
+      /*  si tiene la riga che punta alla cima piu' bassa  */
+      if (cimaPrincipale(r) < cimaPrincipale(ora)) gruppi.set(chiave, r);
     });
     righe = [...gruppi.values()];
   }
@@ -304,7 +319,12 @@ async function leggiRelazioni(io, quale) {
       gruppo: c.g || "",
       quota: c.q || null,
       fatta_il: r.fatta_il,
-      scritto_il: r.condizioni_il,
+      /*  "scritto_il": la funzione lo restituisce con questo nome.
+          Prima si leggeva "condizioni_il", che era il nome con cui la
+          funzione spacciava la stessa colonna ("relazioni.scritto_il"),
+          mentre "condizioni_cime" legge "spunte.condizioni_il" — un'altra
+          colonna. Adesso il nome e' quello vero.  */
+      scritto_il: r.scritto_il || r.condizioni_il,
       anteprima: anteprima,
       invernale: !!r.invernale,
       trail: !!r.trail,

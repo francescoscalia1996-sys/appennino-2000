@@ -1409,7 +1409,13 @@ async function eliminaRelazione(rel) {
 
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
     /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
-    const idr = r0.__id || r0.id_relazione || null;
+    /*  "id_relazione" e' il nome che restituisce "relazione_cima":
+        va cercato per primo, gli altri restano come ripiego.  */
+    const idr = r0.id_relazione || r0.__id || r0.id || null;
+    if (!idr) {
+      alert("Manca l'identificativo di questa relazione: ricarica la pagina e riprova.");
+      return;
+    }
     if (idr) q = q.eq("id", idr);
 
     const { error } = await q;
@@ -2108,14 +2114,32 @@ async function eliminaRelazione(rel) {
             vedi: le cime che togli restano tolte.  */
         if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
 
-        /*  quale riga aggiornare  */
-        const idr = (r && (r.__id || r.id)) ? Number(r.__id || r.id) : null;
-        let q = DB.from("relazioni").update(aggiorna);
-        if (idr) {
-          q = q.eq("id", idr);
-        } else {
-          q = q.eq("cima_id", CIMA).eq("autore", sess.session.user.id);
+        /*  QUALE RIGA AGGIORNARE.
+            Prima si leggeva "r.__id || r.id": ma "__id" viene riempito su
+            R_MOSTRATA (la relazione scelta a schermo), e "r" e' un'altra
+            variabile — quindi non lo vedeva mai. Il risultato: idr sempre
+            null, e la query ripiegava su cima_id + autore, cioe' "una
+            riga qualsiasi di questa cima". Sul Monte Marsicano, che ha due
+            relazioni (93 del 21 novembre e 98 del 12 dicembre), la matita
+            scriveva sempre sulla piu' recente: la 93 era irraggiungibile.
+            "relazione_cima" restituisce l'identificativo col nome
+            "id_relazione": e' quello il nome da leggere.
+            E senza identificativo non si scrive: si avvisa.  */
+        const riga0 = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA)
+                      ? R_MOSTRATA : r;
+        const idr = (riga0 && (riga0.id_relazione || riga0.__id || riga0.id))
+                    ? Number(riga0.id_relazione || riga0.__id || riga0.id)
+                    : null;
+        if (!idr) {
+          esito.className = "esito errore";
+          esito.textContent = "Non so quale relazione modificare: " +
+            "ricarica la pagina e riprova.";
+          salva.disabled = false;
+          return;
         }
+        let q = DB.from("relazioni").update(aggiorna)
+          .eq("id", idr)
+          .eq("autore", sess.session.user.id);
         /*  SI LEGGE L'ESITO, E SI CONTANO LE RIGHE TOCCATE.
             Prima il messaggio "Salvato" usciva sempre: se il database
             rifiutava la scrittura, o se l'aggiornamento non toccava
