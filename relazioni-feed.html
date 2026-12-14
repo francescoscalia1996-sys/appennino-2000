@@ -252,16 +252,17 @@ async function leggiRelazioni(io, quale) {
           Adesso si usa la cima piu' bassa dell'elenco delle cime toccate:
           e' un criterio stabile, non dipende dall'ordine di risposta.
           Se l'elenco non c'e', si ripiega su "relazione_di".  */
-      const cimaPrincipale = (x) => {
-        const el = Array.isArray(x.cime_collegate)
-          ? x.cime_collegate.map(Number).filter(Boolean) : [];
-        if (el.length) return Math.min(...el);
-        if (x.relazione_di != null) return Number(x.relazione_di);
-        return Number(x.cima_id);
-      };
+      /*  LA CIMA PRINCIPALE E' QUELLA DA CUI SI SCRIVE LA RELAZIONE.
+          E' la cima del diario, quella che si apre per scrivere: in
+          tabella e' "cima_id", e il database la riporta anche in
+          "relazione_di". Le cime toccate NON contano per questa scelta:
+          il giro del Marsicano parte dalla 88 e tocca la 90, la 86, la
+          103 e la 92, ma la scheda resta quella della 88 — la stessa che
+          si apre dal diario.  */
+      const ePrincipale = (x) =>
+        x.relazione_di == null || Number(x.relazione_di) === Number(x.cima_id);
       if (!ora) { gruppi.set(chiave, r); return; }
-      /*  si tiene la riga che punta alla cima piu' bassa  */
-      if (cimaPrincipale(r) < cimaPrincipale(ora)) gruppi.set(chiave, r);
+      if (ePrincipale(r) && !ePrincipale(ora)) gruppi.set(chiave, r);
     });
     righe = [...gruppi.values()];
   }
@@ -451,10 +452,10 @@ async function importaFeed(file) {
       .filter(n => n && n !== cimaId);
     const cimeGiro = [...new Set([cimaId, ...toccate])];
 
-    /*  LA CIMA PRINCIPALE: dal file, se c'e'; altrimenti e' la piu'
-        bassa dell'elenco, con lo stesso criterio del feed.  */
-    const principale = parseInt(d["cima principale"] || "", 10)
-      || Math.min(...cimeGiro);
+    /*  LA CIMA PRINCIPALE E' QUELLA DA CUI SI SCRIVE LA RELAZIONE:
+        la cima del file, quella del diario. Non e' la piu' alta ne' la
+        piu' bassa del giro — e' la cima che si apre per scrivere.  */
+    const principale = parseInt(d["cima principale"] || "", 10) || cimaId;
     /*  la cima principale deve stare nell'elenco  */
     if (!cimeGiro.includes(principale)) cimeGiro.push(principale);
 
