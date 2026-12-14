@@ -3043,11 +3043,16 @@ function apriDiario(cimaId) {
           c'era nella spunta restava, e la relazione non si vedeva mai.
           Adesso i campi della relazione si SOVRASCRIVONO con i suoi
           valori: la data del diario e' quella della relazione.  */
+      /*  COPIA, NON RIEMPIMENTO: anche i valori vuoti si scrivono.
+          Prima i campi vuoti della relazione venivano saltati, e restava
+          dentro quello che c'era nella spunta di quella cima: il diario
+          di una cima collegata sembrava "quasi" uguale a quello del
+          Marsicano.  Adesso e' una copia: quello che c'e' nella
+          relazione si vede, quello che non c'e' resta vuoto.  */
       const mettiV = (id, v) => {
         const e = document.getElementById(id);
         if (!e) return;
-        if (v === null || v === undefined || v === "") return;   /* niente da mettere */
-        e.value = v;
+        e.value = (v === null || v === undefined) ? "" : String(v);
       };
       if ($("d-data")) $("d-data").value = rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "";
       mettiV("d-nome-via", rel.nome_via);
@@ -3131,10 +3136,17 @@ function apriDiario(cimaId) {
       }
       if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
 
-      /*  le cime del giro, cosi' correggendo non si perdono  */
+      /*  LE CIME DEL GIRO: tutte, ESCLUSA LA CIMA DEL DIARIO.
+          Si prende l'elenco della relazione e vi si aggiunge la cima
+          principale (che nell'elenco salvato non c'e'), poi si toglie
+          la cima che si sta aprendo: cosi' aprendo Forcone si vedono le
+          altre quattro, aprendo il Marsicano le altre quattro.
+          La cima del diario non entra mai nell'elenco: se ci entrasse,
+          salvando il giro cambierebbe capofila da sola.  */
       const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
       const tutte = [Number(rel.cima_id), ...legate.map(Number)]
-        .filter((v, i, a) => v && a.indexOf(v) === i);
+        .filter((v, i, a) => v && a.indexOf(v) === i)
+        .filter(v => v !== Number(cimaId));
       if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
         CIME_TOCCATE.length = 0;
         tutte.forEach(id => CIME_TOCCATE.push(id));
