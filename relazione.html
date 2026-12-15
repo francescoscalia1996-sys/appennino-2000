@@ -1016,11 +1016,21 @@ async function disegnaRelazione(r) {
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    if (vecchioDiviso && vecchioDiviso.numeri.length) {
+    /*  LE CASELLE DEI NUMERI, NON L'ELENCO.
+        Quando la relazione ha i suoi numeri nelle statistiche si usano
+        QUELLI, disegnati a casella come sempre.  Il vecchio ramo che
+        stampa l'elenco con i tic serve solo alle relazioni che non hanno
+        numeri propri: prima vinceva lui ogni volta che esisteva il testo
+        vecchio, ed e' il motivo per cui i numeri comparivano a elenco.  */
+    const haNumeri = !!(r.statistiche && Object.keys(r.statistiche).some(k => {
+      const v = r.statistiche[k];
+      return v !== null && v !== undefined && String(v).trim() !== "";
+    }));
+    if (haNumeri) {
+      h += numeri(r.statistiche);
+    } else if (vecchioDiviso && vecchioDiviso.numeri.length) {
       h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
         vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
     }
 
     /*  in fondo, la traccia del percorso se c'e'  */
@@ -2291,5 +2301,6 @@ async function eliminaRelazione(rel) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
 
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
