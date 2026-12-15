@@ -268,12 +268,23 @@
       della catena si comprimeva e le cifre restavano schiacciate.
       Qui la tabella scorre di lato, con le colonne larghe il giusto.  */
   @media (max-width:640px) {
-    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .gruppi table { min-width:560px; }
-    .gruppi th.col-catena { width:34%; }
+    /*  LA TABELLA SCORRE, E SI VEDE CHE SCORRE.
+        Le colonne sono sette (catena, totali, fatte, restanti, invernali,
+        scialpinismo, trail running) e sul telefono non ci stanno tutte:
+        il contenitore scorre in orizzontale, e la larghezza minima tiene
+        le colonne leggibili invece di comprimerle.
+        L'ombra sul bordo destro e' il segno che c'e' altro da vedere:
+        senza, sembra che la tabella finisca li'.  */
+    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch;
+              background:
+                linear-gradient(to left, rgba(122,82,48,.13), rgba(122,82,48,0)) right / 22px 100% no-repeat,
+                #fff; }
+    .gruppi table { min-width:640px; }
+    .gruppi th.col-catena { width:30%; }
     .gruppi th, .gruppi td { padding:.55rem .7rem; font-size:.86rem; }
-    .gruppi th { font-size:.66rem; letter-spacing:.04em; }
-    .gruppi th.num, .gruppi td.num { width:13%; }
+    .gruppi th { font-size:.66rem; letter-spacing:.04em;
+                 white-space:normal; line-height:1.15; }
+    .gruppi th.num, .gruppi td.num { width:11.6%; }
   }
 
   /*  SUL TELEFONO STRETTO: le intestazioni della tabella vanno a
@@ -754,18 +765,11 @@
                     padding:.55rem .7rem; margin:.7rem 0 .5rem; }
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
                        margin:.25rem 0 .35rem; }
-  /*  LE SCRITTE DELLE CASELLE, SCURE COME LE ALTRE ETICHETTE.
-      Usavano un colore proprio che, dentro la pastiglia, si leggeva
-      spento: "Sentiero chiuso", "Fonti che erogano acqua" e le altre
-      sembravano sbiadite accanto a "Cosa hai trovato sul percorso".
-      Adesso usano lo stesso colore e lo stesso peso delle etichette
-      del diario (#3a3a35, grassetto): si leggono uguali.  */
   .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
                              font-size:1rem; color:#3a3a35; font-weight:600;
                              border:1px solid #ddd8cc; border-radius:10px;
                              padding:.55rem .7rem; background:#faf8f4;
                              cursor:pointer; min-width:0; }
-  .scelte-condizioni label:has(input:checked) { color:#2b2b27; }
   .scelte-condizioni label span { min-width:0; }
   /*  LE CASELLE DELLE SEZIONI 2, 3 e 5: UNA SOTTO L'ALTRA.
       Erano affiancate a due per riga, ma i testi lunghi si spezzavano
@@ -3018,9 +3022,7 @@ function apriDiario(cimaId) {
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO (legame "relazione_di"): senza questo la ricerca si
-          fermava sulla cima aperta e usciva, e aprendo Cima di Colle
-          Angelo le cime del giro non c'erano.  */
+          DEL GIRO (legame "relazione_di").  */
       if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
@@ -4282,8 +4284,8 @@ function render() {
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
     '<th class="num">Restanti</th><th class="num">Invernali</th>' +
-    '<th class="num">Trail running</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0, tl = 0;
+    '<th class="num">Scialpinismo</th><th class="num">Trail running</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0, tl = 0, ts = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -4293,15 +4295,17 @@ function render() {
     ti += invCat;
     const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
     tl += trailCat;
+    const scialpCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).scialpinismo).length;
+    ts += scialpCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
             `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
-            `<td class="num">${trailCat}</td></tr>`;
+            `<td class="num">${scialpCat}</td><td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td>` +
-          `<td class="num">${tl}</td></tr></tfoot></table>`;
+          `<td class="num">${ts}</td><td class="num">${tl}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
 
