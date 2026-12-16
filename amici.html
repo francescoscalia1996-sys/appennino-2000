@@ -123,7 +123,7 @@ async function leggiMiei() {
     alpinistiche: righe.filter(r => tipo(r.cima_id) === "alpinistiche").length,
     vietate: righe.filter(r => tipo(r.cima_id) === "vietate").length,
     invernali: righe.filter(r => r.invernale).length,
-    mostra_vietate: (prof && prof.mostra_vietate) !== false
+    mostra_vietate: (prof && prof.mostra_vietate) === true
   };
 }
 
@@ -293,8 +293,8 @@ async function apriConfronto(soprannome) {
     if (!mieiDati) mieiDati = await leggiMiei();
 
     const mostraViet = (suo.io_mostro_vietate === true)
-                    && (suo.mostra_vietate !== false)
-                    && (mieiDati.mostra_vietate !== false);
+                    && (suo.mostra_vietate === true)
+                    && (mieiDati.mostra_vietate === true);
 
     const riga = (nome, s, m) => "<div class='riga-c'><span>" + nome + "</span>" +
       "<span class='cifra'>" + s + "</span><span class='cifra mia'>" + m + "</span></div>";
@@ -351,8 +351,8 @@ async function aggiorna() {
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
-    <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

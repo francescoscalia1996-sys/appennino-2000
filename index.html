@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<link rel="icon" href="icona-192.png">
-
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7a5230">
 <title>Appennino 2000</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icona-192.png">
 <style>
   :root { --verde:#7a5230; --verde-scuro:#5c3d22;  /* colore principale: terra */ --rosso:#a33; --sfondo:#f5f3ee; }
@@ -112,28 +111,20 @@
      del sito (marrone, senza sottolineatura). Le regole sono forzate perche'
      dentro <main> valgono anche gli stili generali, che li rendevano viola
      e li tiravano a sinistra. */
-  /*  IL PIEDE: gli stessi stili del profilo pubblico.
-      Niente piu' regole forzate: ora il piede sta fuori da <main>,
-      e bastano le regole normali.  */
-  .piede-pagina { display:flex; justify-content:center; align-items:center;
-                  gap:1.4rem; flex-wrap:wrap; margin:.4rem 0 .5rem;
-                  width:100%; text-align:center; }
-  .piede-pagina a { text-decoration:none; color:#7a5230;
-                    font-weight:600; font-size:.9rem; }
-  .piede-pagina a:hover { text-decoration:underline; }
-  .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 2rem; line-height:1.5;
-                   width:100%; }
-
-  /*  il piede non deve mai finire dentro un contenitore che lo
-      tira a sinistra: si centra comunque, in ogni pagina  */
-  body > .piede-pagina,
-  body > .avviso-visite { display:block; }
-  body > .piede-pagina { display:flex; justify-content:center; }
-  main .piede-pagina, #app .piede-pagina,
-  .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
-  main .avviso-visite, #app .avviso-visite,
-  .accesso .avviso-visite { text-align:center !important; }
+  main .piede-pagina { display:flex !important; justify-content:center !important;
+                  align-items:center; gap:1.4rem; flex-wrap:wrap;
+                  width:100% !important; max-width:100%; text-align:center;
+                  margin:.2rem auto .3rem !important; padding:0; }
+  main .piede-pagina a,
+  .piede-pagina a {
+    text-decoration:none !important; color:#7a5230 !important;
+    font-weight:600 !important; font-size:.9rem !important;
+    background:none; border:0; padding:0; display:inline-block; text-align:center; }
+  main .piede-pagina a:hover,
+  .piede-pagina a:hover { text-decoration:underline !important; }
+  main .avviso-visite, .avviso-visite {
+    text-align:center !important; font-size:.8rem; color:#8a7a66;
+    margin:.2rem 0 .8rem; line-height:1.5; width:100%; }
   .avviso-visite a { color:#7a5230; font-weight:600; text-decoration:underline; }
   .notifiche-titolo { margin:.1rem 0 .45rem; font-size:.82rem; text-transform:uppercase;
     letter-spacing:.04em; color:#8a8578; }
@@ -150,6 +141,12 @@
   .notifica .vuoto { color:#777; font-size:.86rem; } right:0; top:calc(100% + 6px); z-index:1200;
     min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
+  .menu-impostazioni a.voce-facebook { display:flex; align-items:center; gap:.45rem;
+      width:100%; text-align:left; text-decoration:none; padding:.6rem .7rem;
+      font-family:inherit; font-size:.94rem; color:#222; border-radius:8px; }
+  .menu-impostazioni a.voce-facebook:hover { background:#f7f1e8; }
+  .icona-fb { display:inline-flex; align-items:center; justify-content:center;
+              width:20px; height:20px; flex:none; background:#1877f2; border-radius:5px; }
   .menu-impostazioni button { display:block; width:100%; text-align:left; border:0;
     background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
     font-family:inherit; font-size:.92rem; color:#3a3a35; }
@@ -201,96 +198,21 @@
                  box-shadow:0 1px 3px rgba(40,40,30,.04); }
   .stat-titolo { margin:0 0 .9rem; font-size:.82rem; letter-spacing:.09em; text-transform:uppercase;
                  color:#8a8578; font-weight:600; border:0; padding:0; }
-  /*  LE SEI CASELLE IN UNA RIGA SOLA.
-      Erano a quattro colonne, quindi la quinta e la sesta andavano a
-      capo. Adesso sono sei, strette quanto serve.  */
-  /*  LE CASELLE: cinque colonne UGUALI, cosi' nessuna si allarga
-      piu' delle altre e la riga resta piena da un bordo all'altro.  */
-  /*  SEI CASELLE IN UNA RIGA SOLA.
-      Larghezze identiche e nessun minimo: cosi' restano affiancate
-      anche sullo schermo stretto, invece di mandare a capo la sesta.  */
-  .stat-griglia { display:grid;
-                  grid-template-columns:repeat(6, minmax(0,1fr));
-                  gap:.4rem; align-items:stretch; }
-  @media (max-width:700px) {
-    .stat-griglia { gap:.3rem; }
-    .stat-card { padding:.7rem .3rem .6rem; }
-    .stat-num { font-size:1.5rem; }
-    .stat-lab { font-size:.72rem; }
-    .stat-sub { font-size:.66rem; }
-  }
-  .stat-card { display:flex; flex-direction:column; align-items:center;
-               justify-content:flex-start; min-width:0; height:100%; }
+  .stat-griglia { display:grid; grid-template-columns:repeat(4,1fr); gap:.65rem; }
   .stat-card { background:#f9f6f2; border:1px solid #ece4da; border-radius:12px;
                padding:.95rem .5rem .85rem; text-align:center; }
   .stat-num { font-size:2.05rem; font-weight:700; color:var(--verde); font-variant-numeric:tabular-nums;
               line-height:1.05; letter-spacing:-.02em; }
-  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem;
-              line-height:1.25; }
-  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem;
-              line-height:1.25; }
-  /*  I DUE CONTATORI: pillole affiancate, ognuna della larghezza
-      del suo testo.  Cosi' restano su una riga sola e non si
-      sformano ne' si troncano.  */
-  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;
-               margin-top:.85rem; border-top:1px solid #f1eee6;
-               padding-top:.8rem; }
-  .stat-riga > span { flex:0 0 auto;
-                      background:#f9f6f2; border:1px solid #ece4da;
-                      border-radius:22px; padding:.5rem 1.05rem;
-                      color:#55524a; font-size:.98rem; line-height:1.3;
-                      white-space:nowrap; }
-  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums;
-                 font-weight:700; font-size:1.05em; white-space:nowrap; }
-  /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
-  /*  SUL TELEFONO: due per riga, con la larghezza minima che
-      lascia respiro al testo  */
+  .stat-lab { font-size:.85rem; color:#3a3a35; margin-top:.3rem; }
+  .stat-sub { font-size:.74rem; color:#918b7e; margin-top:.1rem; }
+  .stat-riga { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;
+               border-top:1px solid #f1eee6; padding-top:.8rem; }
+  .stat-riga > span { background:#f9f6f2; border:1px solid #ece4da; border-radius:22px;
+                      padding:.5rem 1.05rem; font-size:.98rem; color:#55524a; }
+  .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums; font-weight:700; font-size:1.05rem; }
   @media (max-width:640px) {
-    /*  le caselle: due per riga, con il testo che respira  */
-    .stat-griglia { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-    .stat-num { font-size:1.55rem; }
-    .stat-card { padding:.7rem .45rem .6rem; }
-    .stat-lab { font-size:.8rem; }
-    .stat-sub { font-size:.7rem; }
-    /*  I DUE CONTATORI: uno per riga, larghi quanto lo schermo.
-        Il testo puo' andare a capo DENTRO la pillola, cosi' non
-        esce piu' dal bordo come faceva "Riserva integrale o vietate".  */
-    .stat-riga { flex-wrap:wrap; }
-    .stat-riga > span { flex:1 1 100%; max-width:100%; box-sizing:border-box;
-                        font-size:.85rem; padding:.5rem .8rem;
-                        white-space:normal; overflow-wrap:anywhere;
-                        text-align:center; }
-    .stat-riga b { white-space:normal; }
-  }
-
-  /*  LA TABELLA PER CATENA SUL TELEFONO.
-      Su schermo stretto le sei colonne non ci stanno: la colonna
-      della catena si comprimeva e le cifre restavano schiacciate.
-      Qui la tabella scorre di lato, con le colonne larghe il giusto.  */
-  @media (max-width:640px) {
-    /*  LA TABELLA SCORRE, E SI VEDE CHE SCORRE.
-        Le colonne sono sette (catena, totali, fatte, restanti, invernali,
-        scialpinismo, trail running) e sul telefono non ci stanno tutte:
-        il contenitore scorre in orizzontale, e la larghezza minima tiene
-        le colonne leggibili invece di comprimerle.
-        L'ombra sul bordo destro e' il segno che c'e' altro da vedere:
-        senza, sembra che la tabella finisca li'.  */
-    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch;
-              background:
-                linear-gradient(to left, rgba(122,82,48,.13), rgba(122,82,48,0)) right / 22px 100% no-repeat,
-                #fff; }
-    .gruppi table { min-width:640px; }
-    .gruppi th.col-catena { width:30%; }
-    .gruppi th, .gruppi td { padding:.55rem .7rem; font-size:.86rem; }
-    .gruppi th { font-size:.66rem; letter-spacing:.04em;
-                 white-space:normal; line-height:1.15; }
-    .gruppi th.num, .gruppi td.num { width:11.6%; }
-  }
-
-  /*  SUL TELEFONO STRETTO: le intestazioni della tabella vanno a
-      capo una parola per riga, invece di allargarla a dismisura  */
-  @media (max-width:430px) {
-    .gruppi th { white-space:normal; line-height:1.2; }
+    .stat-griglia { grid-template-columns:repeat(2,1fr); }
+    .stat-num { font-size:1.8rem; }
   }
 
   /* ------------------------------------------------------------------ elenco */
@@ -302,14 +224,11 @@
     outline:none; border-color:var(--verde); box-shadow:0 0 0 3px rgba(122,82,48,.14); }
   .filtri, .azioni { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
   /* elenco: ogni catena e' un blocco, con il titolo sulla sua riga e le cime sotto, in griglia */
-  /*  IL RITMO DELLE CATENE: un po' piu' stretto, cosi' in una
-      schermata si vedono piu' cime (idea presa da Gulliver).  */
-  .catena { margin:1.05rem 0 1.3rem; }
+  .catena { margin:1.4rem 0 1.8rem; }
   /* la riga della catena si tocca: le cime si richiudono e si riaprono */
   .catena > .riga-catena { cursor:pointer; user-select:none;
-    -webkit-tap-highlight-color:transparent; padding:.4rem .7rem; border-radius:20px;
-    background:#faf6f0; border:1px solid #e6dfd2;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.7); }
+    -webkit-tap-highlight-color:transparent; padding:.35rem .4rem; border-radius:10px;
+    background:#faf6f0; border:1px solid #e6dfd2; }
   .catena > .riga-catena:hover { background:#f3ece1; }
   .catena > .riga-catena .freccia { display:inline-block; font-size:.9rem; color:#7a5230;
     transition:transform .18s ease; margin-right:.15rem; }
@@ -322,13 +241,8 @@
                            border-bottom:2px solid #e8e4da; padding-bottom:.5rem; margin-bottom:.85rem; }
   .catena > .riga-catena h3 { margin:0; border:0; padding:0; font-size:1.22rem; letter-spacing:-.01em; }
   .catena > .riga-catena > span { font-size:.82rem; color:#8a8578; }
-  /* la griglia delle cime: caselle strette, piu' di una per riga.
-     Su un telefono ne stanno due, su uno schermo largo quattro o cinque:
-     cosi' l'elenco resta compatto, a caselle, e si richiude dalla catena. */
   .catena > .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:.55rem; align-items:start; }
   @media (max-width:640px) { .catena > .griglia { grid-template-columns:1fr; } }
-  /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
-     Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
   /* ogni cima e' una scheda a griglia: casella | nome | icone | quota.
      Cosi' i nomi partono tutti dalla stessa colonna e le quote sono incolonnate. */
   label { display:grid; grid-template-columns:auto 1fr auto auto; gap:.55rem;
@@ -358,24 +272,6 @@
                   padding:.5rem 1rem; box-shadow:0 1px 2px rgba(60,40,20,.06); }
   .legenda i { width:18px; height:18px; border-radius:5px; display:inline-block; flex:none; }
   .leg-bianca i { background:#fff; border:1px solid #cfcabd; }
-
-  /*  IL PALLINO VERDE: "le cime che mancano a entrambi"  */
-  .pallino-ok { display:inline-block; width:.62rem; height:.62rem; border-radius:50%;
-    background:#5fae5f; border:1px solid #3f7a3f; margin-right:.45rem;
-    vertical-align:middle; }
-
-  /*  LE CATENE DEL CONFRONTO: il titolo si tocca e l'elenco si chiude  */
-  .catena-comuni { margin:.55rem 0 .2rem; }
-  .riga-catena-comuni { display:flex; align-items:baseline; gap:.4rem;
-    margin:0; padding:.35rem .4rem; font-size:.9rem; color:#4a3524;
-    background:#faf6f0; border:1px solid #e6dfd2; border-radius:9px;
-    cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
-  .riga-catena-comuni:hover { background:#f3ece1; }
-  .riga-catena-comuni .freccia-c { display:inline-block; font-size:.8rem;
-    color:#7a5230; transition:transform .18s ease; }
-  .catena-comuni.chiusa .riga-catena-comuni .freccia-c { transform:rotate(-90deg); }
-  .catena-comuni.chiusa .corpo-comuni { display:none; }
-  .corpo-comuni { padding:.2rem 0 0 .2rem; }
   .velo { position:fixed; inset:0; background:rgba(40,28,18,.55); z-index:2000;
           display:flex; align-items:center; justify-content:center; padding:1rem; }
   .finestra { background:#fff; border-radius:14px; padding:1.1rem 1.2rem 1rem;
@@ -403,62 +299,10 @@
   .badge-inv { color:#1a5ea8; font-weight:700; }
   .nota-cima.apri-fiocco { color:#c9d2d9; }
   .nota-cima.apri-fiocco.acceso { color:#1a5ea8; }
-  /*  il trail: grigio quando non c'e', giallo quando c'e'  */
-  .nota-cima.apri-trail { color:#d8cfc0; }
-  .nota-cima.apri-trail.acceso { color:#c9971a; }
-  .nota-cima.apri-scialp { color:#d8cfc0; }
-  .nota-cima.apri-scialp.acceso { color:#2f6b8f; }
-  /*  i testi di aiuto: compatti, senza il vuoto sopra e sotto.
-      E' la parte che faceva sembrare la finestra piena di spazi.  */
-  .aiuto-data { font-size:.9rem; color:#6a6459; line-height:1.35; margin:0 0 .45rem; }
-  /*  L'AVVISO SULLA RELAZIONE PUBBLICA: compare solo a chi ha il profilo
-      privato. Giallo tenue, cosi' si nota senza sembrare un errore.  */
-  .avviso-relazione { background:#fdf7e0; border:1px solid #ddb63c;
-    border-left:5px solid #cf9d20; border-radius:11px; color:#6b4e08;
-    font-size:.92rem; line-height:1.5; padding:.7rem .85rem; margin:.5rem 0 .7rem; }
-  .avviso-relazione.nascosto { display:none !important; }
-  /*  IL MESSAGGIO "REL AZIONE SALVATA": verde, dentro il diario  */
-  .avviso-salvato { background:#eef7ef; border:1px solid #7fae8a; border-radius:12px;
-    color:#2f6b3c; font-size:1rem; font-weight:600; line-height:1.5;
-    padding:.9rem 1rem; margin:.9rem 0 .2rem; text-align:center; }
-  .avviso-salvato .piccolo { display:block; font-size:.85rem; font-weight:400;
-    color:#4a6b4a; margin-top:.3rem; }
-  .riga-invernale { display:flex; align-items:center; gap:.4rem; border:0;
-                    padding:0; margin:0; font-weight:600; color:#3a3a35; }
-
-  /*  LE CIME TOCCATE: il campo di ricerca, i suggerimenti e le
-      targhette delle cime scelte.  */
-  .cerca-cime { position:relative; }
-  .cerca-cime input { width:100%; box-sizing:border-box; font:inherit; font-size:.95rem;
-    padding:.55rem .7rem; border:1px solid #ddd6c8; border-radius:10px;
-    background:#fff; }
-  .cerca-cime input:focus { outline:none; border-color:#7a5230;
-    box-shadow:0 0 0 3px rgba(122,82,48,.14); }
-  .suggerimenti { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 4px);
-    background:#fff; border:1px solid #ddd8cc; border-radius:10px;
-    box-shadow:0 6px 18px rgba(60,40,20,.18); max-height:14rem; overflow-y:auto; }
-  .suggerimenti.nascosto { display:none; }
-  .suggerimenti button { display:block; width:100%; text-align:left; border:0;
-    background:transparent; font:inherit; font-size:.9rem; color:#3a3a35;
-    padding:.5rem .7rem; cursor:pointer; }
-  .suggerimenti button:hover { background:#f7f1e8; }
-  .suggerimenti .vuoto { padding:.5rem .7rem; font-size:.88rem; color:#8a8578; }
-  .cime-scelte { display:flex; flex-wrap:wrap; gap:.35rem; margin:.5rem 0 0; }
-  .targhetta-cima { display:inline-flex; align-items:center; gap:.35rem;
-    background:#f1ede5; border:1px solid #ddd3c2; border-radius:16px;
-    padding:.3rem .6rem; font-size:.85rem; color:#3a3a35; }
-  .targhetta-cima button { border:0; background:transparent; cursor:pointer;
-    font:inherit; font-size:.95rem; line-height:1; color:#8a7a66; padding:0 .1rem; }
-  .targhetta-cima button:hover { color:#a33; }
+  .aiuto-data { font-size:.78rem; color:#8a8578; margin:.25rem 0 .1rem; }
+  .riga-invernale { display:flex; align-items:center; gap:.45rem; border:0; padding:.35rem 0 .1rem;
+                    font-size:.9rem; color:#333; cursor:pointer; }
   .riga-invernale input { width:1.15rem; height:1.15rem; accent-color:#1a5ea8; }
-  /*  LE DUE SPUNTE, invernale e trail: accanto su schermo largo,
-      una sotto l'altra su telefono. Spazi ridotti al minimo.  */
-  .riga-spunte { display:flex; flex-direction:row; gap:1.1rem;
-                 flex-wrap:nowrap; align-items:center; margin:.15rem 0 .1rem; }
-  @media (max-width:560px) {
-    .riga-spunte { flex-direction:column; align-items:flex-start; gap:.25rem; }
-  }
-  .riga-spunte .riga-invernale { margin:0; padding:.15rem 0; line-height:1.3; }
   .vuoto { color:#777; padding:1rem 0; }
   /* ------------------------------------------------ ricerca degli escursionisti */
   .riga-cerca { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
@@ -542,17 +386,14 @@
                text-transform:uppercase; letter-spacing:.06em;
                padding:.7rem .9rem; background:#faf8f4;
                border-bottom:1px solid #e6e0d4; white-space:nowrap; }
-  .gruppi th.col-catena { width:28%; }
+  .gruppi th.col-catena { width:40%; }
   .gruppi td { padding:.6rem .9rem; border-bottom:1px solid #efece4;
                font-size:.94rem; white-space:nowrap; }
   /* ogni riga ha il suo bordo: le ultime due della tabella no, per non raddoppiare */
   .gruppi tbody tr:nth-child(even) td { background:#fcfbf8; }
   .gruppi tbody tr:last-child td { border-bottom:1px solid #e6e0d4; }
   /* le quattro cifre: colonne uguali, allineate a destra, ognuna col suo spazio */
-  /*  LE COLONNE DEI NUMERI: tutte della stessa larghezza, cosi' i numeri
-      restano incolonnati e la tabella e' uniforme.  */
-  .gruppi { table-layout:fixed; }
-  .gruppi th.num, .gruppi td.num { text-align:right; width:14.4%; }
+  .gruppi th.num, .gruppi td.num { text-align:right; width:15%; }
   /* separatori verticali fra le colonne dei numeri: leggeri, in trasparenza */
   /* una riga verticale fra OGNI colonna: catena | totali | fatte | restanti | invernali */
   .gruppi th, .gruppi td { border-left:1px solid rgba(122,82,48,.14); }
@@ -569,23 +410,16 @@
   .gruppi tfoot td:first-child { text-transform:uppercase; letter-spacing:.03em;
                                  font-size:.82rem; color:#3a3a35; }
   @media (max-width:640px) {
-    /*  LA TABELLA SCORRE SUL TELEFONO.
-        Prima c'era una regola che diceva "la tabella sta tutta nella
-        larghezza del telefono: niente barra orizzontale", e le colonne
-        erano in percentuale: con sette colonne si schiacciavano, e i
-        titoli (INVERNALI, SCIALPINISMO, TRAIL RUNNING) si accavallavano.
-        Adesso le colonne hanno una larghezza FISSA in pixel: la tabella
-        diventa piu' larga dello schermo e il trascinamento funziona.  */
-    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed;
-                    width:auto; }
-    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:nowrap; }
-    .gruppi th { font-size:.6rem; letter-spacing:.02em; line-height:1.2;
-                 text-align:left; white-space:normal; }
-    .gruppi th.col-catena, .gruppi td:first-child { width:104px; }
-    .gruppi th.num, .gruppi td.num { text-align:right; width:62px; }
+    /* la tabella sta tutta nella larghezza del telefono: niente barra orizzontale */
+    .gruppi { overflow-x:visible; }
+    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed; }
+    .gruppi th, .gruppi td { padding:.5rem .3rem; white-space:normal; }
+    .gruppi th { font-size:.58rem; letter-spacing:0; line-height:1.2; text-align:left; }
+    .gruppi th.num, .gruppi td.num { text-align:right; }
+    .gruppi th.col-catena, .gruppi td:first-child { width:32%; }
+    .gruppi th.num, .gruppi td.num { width:17%; }
     .gruppi td { font-size:.84rem; }
-    .gruppi tfoot td { padding:.55rem .45rem; }
+    .gruppi tfoot td { padding:.55rem .3rem; }
     .gruppi tfoot td:first-child { font-size:.7rem; }
   }
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
@@ -600,45 +434,20 @@
   .avviso.errore { color:var(--rosso); }
 
   /* ------------------------------------------------------------------ accesso */
-  #schermata-accesso { max-width:460px; margin:6vh auto 0; background:rgba(255,255,255,.96);
+  #schermata-accesso { max-width:420px; margin:6vh auto 0; background:rgba(255,255,255,.96);
                       border:1px solid #ddd8cc; border-radius:16px; padding:1.4rem;
                       box-shadow:0 4px 18px rgba(40,40,30,.10); }
   #schermata-accesso h1 { text-align:center; margin-bottom:.2rem; }
   #schermata-accesso p.sottotitolo { text-align:center; color:#666; font-size:.92rem; margin:.2rem 0 1.4rem; }
   #schermata-accesso input { width:100%; padding:.7rem; font-size:1rem; margin:.35rem 0; border:1px solid #bbb; border-radius:8px; }
-  /* niente striscia gialla quando il browser riempie i campi da solo */
-  #schermata-accesso input:-webkit-autofill,
-  #schermata-accesso input:-webkit-autofill:hover,
-  #schermata-accesso input:-webkit-autofill:focus {
-      -webkit-box-shadow:0 0 0 1000px #fff inset !important;
-      box-shadow:0 0 0 1000px #fff inset !important;
-      -webkit-text-fill-color:#222 !important;
-      transition:background-color 9999s ease-in-out 0s; }
-  /* ---------------------------------------------------------------- occhio
-     Il campo dietro, il pulsante sopra, a destra. Il pulsante non ha fondo:
-     non deve coprire nulla, si vede solo l'icona. */
-  /* La casella e l'occhio: il contenitore ha la larghezza della casella, e il
-     campo dentro non impone una larghezza propria. Cosi' il bordo destro del
-     contenitore coincide con quello della casella, e l'occhio arriva in fondo. */
-  #schermata-accesso .password-container { position:relative; display:block;
-                        width:100%; max-width:100%; margin:.35rem 0;
-                        padding:0; }
-  #schermata-accesso .password-container input {
-                        display:block; width:100%; max-width:100%; margin:0;
-                        box-sizing:border-box;
-                        padding:.7rem 3.2rem .7rem .8rem; }
-  /* l'occhio: appoggiato al bordo destro DELLA CASELLA, senza alcuno sfondo */
-  #schermata-accesso .toggle-password {
-                        position:absolute; right:.55rem; top:50%;
-                        transform:translateY(-50%);
-                        width:auto; height:auto; padding:.25rem; margin:0;
-                        background:none; border:0; outline:0; box-shadow:none;
-                        -webkit-appearance:none; appearance:none;
-                        cursor:pointer; display:inline-flex; align-items:center;
-                        justify-content:center; color:#8a8578; z-index:2; }
-  .toggle-password:hover { color:#4a3524; }
-  .toggle-password svg { display:block; pointer-events:none; }
-.avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
+  /* Campo password: il bordo lo disegna il CONTENITORE, non il campo.
+     Cosi' i due combaciano e l'occhio, ancorato al contenitore,
+     finisce sul bordo destro. E' la stessa struttura della pagina
+     "Nuova password", dove funziona. */
+  .campo-password { position:relative; display:block; width:100%; margin:.35rem 0; }
+  .campo-password input { display:block; width:100%; margin:0;
+                          padding-right:3.4rem; box-sizing:border-box; }
+  .avviso-password { min-height:0; height:0; overflow:hidden; margin:0;
                      font-size:.9rem; font-weight:600; text-align:left; }
   .avviso-password.ok { color:#2f7d32; height:auto; min-height:1.2em;
                         margin:.1rem 0 .5rem; overflow:visible; }
@@ -646,14 +455,6 @@
                             margin:.1rem 0 .5rem; overflow:visible; }
   #schermata-accesso button { width:100%; margin:.5rem 0 0; padding:.7rem; font-size:1rem; border-radius:8px; }
   /* "Password dimenticata?" e' un collegamento, non un pulsante: niente rilievo */
-  .invito-cime { margin:1.2rem 0 0; padding-top:1rem; border-top:1px solid #e3ded4;
-                 text-align:center; }
-  .invito-cime p { font-size:.88rem; color:#6a6459; margin:0 0 .6rem; }
-  .invito-cime a.nav { display:inline-block; text-decoration:none; font-size:.9rem;
-                       color:#4a3524; font-weight:600; border:1px solid #b9a48c;
-                       border-radius:20px; padding:.5rem 1rem;
-                       background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
-  .invito-cime a.nav:hover { filter:brightness(1.03); }
   #schermata-accesso button.collegamento {
     background:none; border:0; box-shadow:none; text-shadow:none;
     color:var(--verde); font-size:.9rem; font-weight:600; text-decoration:underline;
@@ -663,260 +464,30 @@
   .link-testa { display:flex; gap:.4rem; margin:.7rem 0 0; }
   .link-testa button { flex:1; background:#f0ede6; border-color:#ddd8cc; font-weight:400; }
   .link-testa button.attivo { background:var(--verde); color:#fff; border-color:var(--verde); font-weight:600; }
-  /* le due prese d'atto: due righe semplici, alte quanto il testo.
-     Nessun riquadro: la pagina di accesso ingrandisce gli input, e questo
-     blocco deve restare fuori da quella regola. */
-  #schermata-accesso .consensi { display:block; width:100%; margin:.8rem 0 .3rem; }
-  #schermata-accesso .consenso {
-      display:flex; align-items:flex-start; gap:.5rem;
-      width:100%; height:auto; max-height:none;
-      padding:.25rem 0; margin:0 0 .35rem; border:0; border-radius:0;
-      background:none; box-shadow:none;
-      font-size:.9rem; line-height:1.35; color:#333; cursor:pointer; }
-  #schermata-accesso .consenso input {
-      width:1.05rem; height:1.05rem; min-width:1.05rem; padding:0;
-      flex:none; margin:.15rem 0 0; accent-color:#7a5230; }
-  #schermata-accesso .consenso span { flex:1 1 auto; min-width:0; padding:0; }
-  #schermata-accesso .consenso a { color:#7a5230; font-weight:600; }
-  .avviso-consenso { font-size:.85rem; margin:.35rem 0 .5rem; }
-  .aiuto-sop { font-size:.8rem; color:#777; margin:.15rem 0 .5rem; }
-  .aiuto-sop.errore { color:#a33; font-weight:600; }
-  .aiuto-sop.ok { color:#2f7d32; }
+  .consenso { display:flex; align-items:flex-start; gap:.6rem; margin:.9rem 0 .3rem;
+              font-size:.88rem; line-height:1.45; color:#333; cursor:pointer; }
+  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin-top:.15rem;
+                    accent-color:#7a5230; }
+  .consenso a { color:#7a5230; font-weight:600; }
+  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
+  .avviso-consenso.errore { color:#a33; }
+  .consenso { display:flex; align-items:flex-start; gap:.6rem; margin:.9rem 0 .3rem;
+              font-size:.88rem; line-height:1.45; color:#333; cursor:pointer; }
+  .consenso input { width:1.15rem; height:1.15rem; flex:none; margin-top:.15rem;
+                    accent-color:#7a5230; }
+  .consenso a { color:#7a5230; font-weight:600; }
+  .avviso-consenso { font-size:.85rem; margin:.2rem 0 .6rem; }
   .avviso-consenso.errore { color:#a33; }
   .nascosto { display:none !important; }
   .caricamento { text-align:center; color:#666; padding:2rem 0; }
   dialog { border:1px solid #ddd8cc; border-radius:12px; padding:1.1rem; max-width:420px; width:92%; }
   dialog h3 { margin:0 0 .6rem; font-size:1.1rem; }
   .nota-dialog { font-size:.85rem; color:#666; margin:0 0 .6rem; }
-  dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.2rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
-  .condizioni { background:#fff; border:1px solid var(--bordo); border-radius:12px;
-               padding:.8rem .9rem .9rem; margin:0 0 1rem; }
-  .condizioni.nascosto { display:none; }
-  .condizioni-testa { display:flex; align-items:baseline; justify-content:space-between;
-                      gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
-  .condizioni-titolo { font-size:1rem; margin:0; }
-  /*  le righe delle condizioni in home: ordinate, e con il pulsante
-      che porta alla relazione completa  */
-  .condizioni .c-riga { display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap;
-    padding:.6rem .1rem; border-bottom:1px solid #efe9de; }
-  .condizioni .c-riga:last-child { border-bottom:0; }
-  .condizioni .c-cima { font-weight:700; color:#2c2a25; }
-  .condizioni .c-catena { font-size:.86rem; color:#6a6459; }
-  /*  le righe: due livelli. Sopra il nome e la catena, sotto la data,
-      il quando e il pulsante — ognuno al suo posto, senza andare a capo a caso.  */
-  .condizioni .c-riga { display:block; padding:.7rem .1rem; border-bottom:1px solid #efe9de; }
-  .condizioni .c-sopra { display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap; }
-  .condizioni .c-sotto { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
-                         margin-top:.35rem; }
-  .condizioni .c-data { font-size:.88rem; font-weight:600; color:#4a3524; }
-  .condizioni .c-segnalata { font-size:.78rem; color:#9a9388; }
-  .condizioni .c-dettaglio { margin-left:auto; }
-  .condizioni .c-dettaglio { display:inline-block; flex:none; font-size:.85rem;
-    font-weight:700; text-decoration:none; color:#4a3524; border:1px solid #b9a48c;
-    border-radius:16px; padding:.35rem .8rem; background:#f7f1e8; }
-  .condizioni .c-dettaglio:hover { background:#efe5d6; }
-  .condizioni-altro { text-decoration:none; font-size:.86rem; font-weight:600; color:#7a5230; }
-  .condizioni-altro:hover { text-decoration:underline; }
-  .condizioni-nota { font-size:.86rem; color:#6a6459; margin:.2rem 0 0; }
-  .c-riga { display:flex; gap:.5rem; align-items:baseline; padding:.45rem 0;
-            border-bottom:1px solid #f0ece1; font-size:.9rem; }
-  .c-riga:last-child { border-bottom:0; }
-  .c-cima { font-weight:600; color:#3a2a18; flex:none; }
-  .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
-  .c-testo { flex:1; min-width:0; color:#333; }
-  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
-  /*  LE STATISTICHE DEL PERCORSO: un campo per riga, etichetta sopra.
-      Sono caselle-e-campo, non semplici caselle da spuntare.  */
-  #d-statistiche, #d-statistiche-extra { display:flex; flex-direction:column; gap:.4rem; }
-  .stat-campo { display:block; width:100%; border:1px solid #ddd8cc; border-radius:10px;
-    padding:.55rem .7rem; background:#fff; }
-  .stat-campo:hover { background:#f9f5ee; }
-  .stat-nome { display:block; font-size:.82rem; letter-spacing:.04em; color:#8a8578;
-    font-weight:700; text-transform:uppercase; margin-bottom:.25rem; }
-  /* la riga che spiega cosa scrivere nel campo */
-  .stat-spiega { display:block; font-size:.78rem; color:#8a8578; line-height:1.35;
-    margin-top:.3rem; font-weight:400; }
-
-  /*  IL CAMPO CON L'UNITA' DI MISURA ACCANTO: si scrive solo il numero,
-      l'unita' la mette il sito da solo e resta li' ferma.  */
-  .stat-con-unita { display:flex; align-items:center; gap:.45rem; }
-  /*  IL TEMPO DI PERCORRENZA: meta' riga al numero, meta' alla tendina.
-      Cosi' il campo e' comodo da toccare e la tendina resta accanto,
-      visibile per intero.  */
-  .stat-con-unita.due-meta > input { flex:1 1 50%; width:50%; }
-  .stat-con-unita.due-meta > .unita-select { flex:1 1 50%; width:50%; }
-  /*  LA LARGHEZZA VALE PER TUTTI I CAMPI, numerici compresi.
-      Il campo prende lo spazio LIBERO della riga e puo' stringersi,
-      cosi' la tendina accanto resta visibile: prima prendeva tutta la
-      larghezza e la tendina veniva spinta fuori dallo schermo.  */
-  .stat-con-unita input { flex:1 1 auto; min-width:0; width:auto; }
-  /*  la tendina delle unita' non si stringe mai: deve restare leggibile  */
-  .stat-con-unita .unita-select { flex:0 0 auto; }
-  .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
-    color:#7a5230; white-space:nowrap; }
-  .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
-    font-weight:600; color:#4a3524; padding:.35rem .5rem; border:1px solid #ddd6c8;
-    border-radius:8px; background:#fff; }
-  /*  la larghezza piena vale per i campi SEMPLICI della sezione.
-      Dentro le righe con l'unita' di misura no: li' il campo prende lo
-      spazio libero e la tendina resta accanto, visibile.  */
-  .stat-campo > input[type="text"], .stat-campo > select { width:100%; margin:0; }
-  .stat-campo .stat-con-unita select { width:auto; }
-  .stat-campo select { font:inherit; font-size:.95rem; padding:.5rem .6rem;
-    border:1px solid #ddd6c8; border-radius:10px; background:#fff; color:#2c2a25; }
-  .stat-campo select:focus { outline:none; border-color:var(--verde);
-    box-shadow:0 0 0 3px rgba(122,82,48,.14); }
-
-  .nota-materiale { font-size:.86rem; color:#6a6459; line-height:1.4; margin:.35rem 0 0;
-                    background:#faf6f0; border-left:3px solid #b9a48c; border-radius:8px;
-                    padding:.55rem .7rem; margin:.7rem 0 .5rem; }
-  .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
-                       margin:.25rem 0 .35rem; }
-  .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
-                             font-size:1rem; color:#3a3a35; font-weight:600;
-                             border:1px solid #ddd8cc; border-radius:10px;
-                             padding:.55rem .7rem; background:#faf8f4;
-                             cursor:pointer; min-width:0; }
-  .scelte-condizioni label span { min-width:0; }
-  /*  LE CASELLE DELLE SEZIONI 2, 3 e 5: UNA SOTTO L'ALTRA.
-      Erano affiancate a due per riga, ma i testi lunghi si spezzavano
-      e non si capiva quali box appartenessero a quali.  */
-  .scelte-condizioni { grid-template-columns:1fr; }
-  .scelte-condizioni label:hover { background:#f3eee6; }
-  .scelte-condizioni label:has(input:checked) { background:#eef7ef;
-                                                border-color:#9dc0a3; color:#2f6b3c; }
-  .scelte-condizioni input { margin:0; flex:none; width:1.05rem; height:1.05rem;
-                             accent-color:#3f8f4f; }
-  .scelte-condizioni input[type="checkbox"] { -webkit-appearance:checkbox; appearance:checkbox; }
-  @media (max-width:420px) { .scelte-condizioni { grid-template-columns:1fr; } }
-  /* la X di chiusura: in alto a destra, tonda e discreta */
-  dialog#dialog-diario { position:relative; }
-  .chiudi-x { position:absolute; top:.5rem; right:.55rem; z-index:5;
-    width:2.1rem; height:2.1rem; padding:0; border-radius:50%;
-    border:1px solid #e0d9cc; background:#f7f2ea; color:#5c4a36;
-    font-size:1.25rem; font-weight:700; line-height:1; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; }
-  .chiudi-x:hover { background:#eee5d8; }
-  .chiudi-x:active { transform:translateY(1px); }
-
-  /*  LA FINESTRA DEL DIARIO: spazi uniformi e stretti.
-      Le etichette, i campi e i testi di aiuto hanno margini piccoli e
-      uguali: cosi' non ci sono piu' i vuoti tra un blocco e l'altro.  */
-  dialog#dialog-diario label { display:block; font-size:1rem; color:#3a3a35;
-    font-weight:600; margin:.85rem 0 .25rem; padding:0; }
-  dialog#dialog-diario input[type="text"],
-  dialog#dialog-diario input[type="date"],
-  dialog#dialog-diario textarea { margin:0 0 .2rem; }
-  dialog#dialog-diario .scelte-condizioni { margin:.35rem 0 .2rem; }
-  /*  I BOX DEI DETTAGLI: larghi quanto la finestra, cosi' il suggerimento
-      non si taglia e si legge tutto.  */
-  dialog#dialog-diario .scelte-condizioni input[type="text"],
-  dialog#dialog-diario div[id$="-box"] input[type="text"] { width:100%; }
-  dialog#dialog-diario div[id$="-box"] { margin:.35rem 0 .2rem; }
-
-  /*  LE LISTE DEL MATERIALE: una voce per riga, in colonna.
-      Non usano la griglia a due colonne delle opzioni brevi: li' i nomi
-      sono lunghi, e su PC si affiancavano spezzandosi. Adesso la lista e'
-      un blocco in colonna e ogni voce prende tutta la larghezza.  */
-  /*  IL BLOCCO DEL MATERIALE: in colonna, una cosa sotto l'altra.
-      Prima era una griglia a due colonne e metteva la casella a sinistra
-      e la sua lista a destra: sbagliato. Adesso: casella, la sua lista
-      sotto, poi la casella successiva.  */
-  #d-materiale { display:flex; flex-direction:column; gap:.45rem; }
-  #d-materiale > label { width:100%; }
-  #d-materiale > div[id^="d-lista-"] { width:100%; margin:.1rem 0 .5rem; }
-
-  /*  LE LISTE DEL MATERIALE: in elenco, una voce per riga, tutte
-      sotto la loro casella. Non usano la griglia a due colonne.  */
-  .lista-materiale { display:flex; flex-direction:column; gap:.35rem;
-    align-items:stretch; width:100%; margin:.15rem 0 .55rem; padding-left:.85rem; }
-  .lista-materiale > label { width:100%; display:flex; align-items:flex-start; gap:.5rem;
-    font-size:.9rem; font-weight:600; color:#4a3524;
-    border:1px solid #ddd8cc; border-radius:10px;
-    padding:.6rem .75rem; background:#fff; cursor:pointer; }
-  .lista-materiale > label:hover { background:#f3eee6; }
-  .lista-materiale > label:has(input:checked) { background:#eef7ef; border-color:#9dc0a3; }
-  .lista-materiale > label input { margin-top:.15rem; flex:none; }
-  .lista-materiale > input[type="text"] { width:100%; }
-
-  /*  IL BOX DI UNA VOCE: sta SOTTO la sua casella, staccato e rientrato.
-      Cosi' si vede che appartiene a quella voce e non e' la voce stessa.  */
-  .lista-materiale > div[id$="-box"] {
-    margin:.15rem 0 .5rem; padding-left:.9rem; }
-  .lista-materiale > div[id$="-box"] input[type="text"] { width:100%; }
-  /* e quando il box e' chiuso non deve occupare spazio */
-  .lista-materiale > div[id$="-box"].nascosto { display:none !important; }
-
-  /*  I BOX DEI DETTAGLI (canali, valanghe, cornicioni, acqua):
-      ognuno sta SOTTO LA SUA CASELLA, rientrato e con una lineetta
-      a sinistra che lo lega a lei. Cosi' non si confondono tra loro.  */
-  dialog#dialog-diario div[id$="-box"] {
-    margin:.35rem 0 .7rem; padding-left:.95rem;
-    border-left:2px solid #e5d9c6; }
-  dialog#dialog-diario div[id$="-box"] input[type="text"] { width:100%; }
-  dialog#dialog-diario h3 { margin:.1rem 0 .35rem; }
-  dialog#dialog-diario .nota-dialog { margin:0 0 .5rem; }
-  /*  LE SEZIONI DEL DIARIO: un titolo per gruppo, per non perdersi
-      in una colonna lunghissima.  */
-  /*  LE SEZIONI DEL DIARIO A PILLOLA: numero e titolo dentro una
-      pastiglia chiara, col bordo del sito. Si distingue a colpo
-      d'occhio dove comincia ogni sezione.  */
-  dialog#dialog-diario h4.sezione-diario {
-    margin:1rem 0 .45rem; padding:.5rem .85rem;
-    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
-    color:#7a5230; font-weight:700;
-    background:#faf6f0; border:1px solid #e6dfd2; border-radius:20px; }
-  dialog#dialog-diario h4.sezione-diario:first-of-type { border-top:0; margin-top:.3rem; }
-  /*  LA FISARMONICA: una sezione per volta.
-      Il titolo si tocca; quella aperta si chiude e si apre la nuova.  */
-  dialog#dialog-diario h4.sezione-diario { cursor:pointer; user-select:none;
-    display:flex; align-items:center; gap:.4rem; }
-  dialog#dialog-diario h4.sezione-diario .freccia-s { font-size:.9rem; color:#7a5230;
-    transition:transform .18s ease; display:inline-block; }
-  dialog#dialog-diario h4.sezione-diario.chiuso .freccia-s { transform:rotate(-90deg); }
-  dialog#dialog-diario .sezione { display:block; }
-  dialog#dialog-diario .sezione.nascosto { display:none !important; }
-
-
-
+  dialog input, dialog textarea { width:100%; padding:.6rem; font-size:.95rem; margin:.3rem 0; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
   .azioni-dialog { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem; }
-
-  /*  LA VOCE DELLA CATENA SU ALTITUDOMAP: piccola, dentro il titolo  */
-  .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
-    text-decoration:none; white-space:nowrap; margin-left:.3rem; }
-  .riga-catena h3 .altitudo:hover { text-decoration:underline; }
 </style>
 </head>
 <body>
-
-<!-- ==================================================================== -->
-<!--  LA PRIMA PAGINA: chi non ha l'account vede le cime (la vetrina);     -->
-<!--  chi ha l'account entra nell'app.                                     -->
-<!-- ==================================================================== -->
-<script>
-(function () {
-  /* gia' rimandati una volta? allora si resta qui, per non girare in tondo */
-  if (sessionStorage.getItem("vetrina-fatta") === "1") return;
-
-  var chiave = (document.cookie.match(/(^|;\s*)sb-[^=]+-auth-token=([^;]*)/) || [])[1];
-  /* la sessione di Supabase vive nel localStorage: se c'e', sei collegato */
-  var collegato = false;
-  try {
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && k.indexOf("sb-") === 0 && k.indexOf("auth-token") !== -1) {
-        var v = localStorage.getItem(k);
-        if (v && v.indexOf("access_token") !== -1) { collegato = true; break; }
-      }
-    }
-  } catch (e) { /* niente accesso allo spazio: si resta qui */ }
-
-  if (collegato) return;                     /* ha l'account: si apre l'app */
-  if (location.search.indexOf("resta=1") !== -1) return;  /* richiesta esplicita di restare */
-  sessionStorage.setItem("vetrina-fatta", "1");
-  location.replace("./cimedaesterno.html");   /* la vetrina */
-}());
-</script>
 
 <!-- ==================================================================== -->
 <!--  CONFIGURAZIONE: incolla qui i due valori del tuo progetto Supabase  -->
@@ -943,15 +514,7 @@
       },
       body: JSON.stringify({
         p_pagina: location.pathname,
-        p_browser: navigator.userAgent,
-        p_mio: (function () {
-          try {
-            if (new URLSearchParams(location.search).get("mio") === "1") {
-              localStorage.setItem("visite-mie", "1");
-            }
-            return localStorage.getItem("visite-mie") === "1";
-          } catch (e) { return false; }
-        }())
+        p_browser: navigator.userAgent
       })
     }).catch(() => {});
   }
@@ -959,46 +522,13 @@
 
 <div id="caricamento" class="caricamento">Caricamento…</div>
 
-<script>
-/*  ================================================================
-    IL SALVAVITA DELLA PRIMA SCHERMATA.
-    Si decide cosa mostrare: l'app se sei collegato, la schermata
-    di accesso se no.  Se dopo 4 secondi nessuna delle due e'
-    comparsa, si mostra l'accesso: meglio chiedere di entrare che
-    restare fermi su "Caricamento…".
-    ================================================================ */
-/*  ARRIVANDO CON ?accesso=1 LA SCHERMATA SI APRE SUBITO.
-    Serve a chi preme "Entra o crea l'account" in cimedaesterno.html:
-    con un clic solo arriva qui e trova il modulo aperto, invece di
-    dover cliccare una seconda volta.  */
-setTimeout(function () {
-  const app = document.getElementById("app");
-  const acc = document.getElementById("schermata-accesso");
-  const car = document.getElementById("caricamento");
-  if (!app || !acc) return;
-
-  if ((new URLSearchParams(location.search).get("accesso") || "") === "1") {
-    if (car) car.classList.add("nascosto");
-    acc.classList.remove("nascosto");
-    return;
-  }
-
-  const appVisibile = app && !app.classList.contains("nascosto");
-  const accVisibile = acc && !acc.classList.contains("nascosto");
-  if (appVisibile || accVisibile) return;
-
-  if (car) car.classList.add("nascosto");
-  acc.classList.remove("nascosto");
-}, 4000);
-</script>
-
 <!-- ------------------------------------------------------- schermata accesso -->
 <section id="schermata-accesso" class="nascosto">
   <figure class="testata-app">
     <img src="logo-semplice.svg" alt="Appennino 2000 — le cime sopra i 2000 metri dell'Appennino"
          width="900" height="400">
   </figure>
-  <p class="sottotitolo">Le cime sopra i 2000 metri dell&#8217;Appennino</p>
+  <p class="sottotitolo">Le cime sopra i 2000 metri dell'Appennino</p>
 
   <div class="link-testa">
     <button id="tab-entra" class="attivo">Entra</button>
@@ -1006,65 +536,32 @@ setTimeout(function () {
   </div>
 
   <input type="email" id="email" placeholder="La tua email" autocomplete="email">
-  <div class="password-container">
+  <div class="campo-password">
     <input type="password" id="password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
-    <button type="button" class="toggle-password" id="occhio-1" aria-label="Mostra password">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-      </svg>
-    </button>
   </div>
-  <div class="password-container nascosto" id="blocco-ripeti">
+  <div class="campo-password nascosto" id="blocco-ripeti">
     <input type="password" id="password-bis" placeholder="Ripeti la password" autocomplete="new-password">
-    <button type="button" class="toggle-password" id="occhio-2" aria-label="Mostra password">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-      </svg>
-    </button>
   </div>
   <p id="avviso-password-bis" class="avviso-password nascosto"></p>
-  <input type="text" id="nome" placeholder="Nome" class="nascosto" autocomplete="given-name">
-  <input type="text" id="cognome-reg" placeholder="Cognome" class="nascosto" autocomplete="family-name">
+  <input type="text" id="nome" placeholder="Nome e cognome" class="nascosto" autocomplete="name">
 
-  <!-- il soprannome: e' l'indirizzo della pagina pubblica, si sceglie alla registrazione -->
-  <div id="blocco-sop" class="nascosto">
-    <input type="text" id="soprannome-reg" placeholder="Soprannome (per esempio: ilaria95)"
-           autocapitalize="off" autocomplete="off" spellcheck="false">
-    <p id="stato-sop-reg" class="aiuto-sop">Solo minuscole, numeri e trattini: sar&#224; l&#8217;indirizzo
-      della tua pagina pubblica.</p>
-  </div>
+  <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
+  <label id="blocco-consenso" class="consenso nascosto">
+    <input type="checkbox" id="consenso-privacy">
+    <span>Ho letto come vengono trattati i miei dati &#8212;
+      <a href="./privacy.html" target="_blank" rel="noopener">Come e perch&#233;</a></span>
+  </label>
+  <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
-  <!-- le due prese d'atto: compaiono solo quando si crea l'account -->
-  <div id="blocco-consenso" class="consensi nascosto">
-    <label class="consenso">
-      <input type="checkbox" id="consenso-privacy">
-      <span>Ho letto e accetto l&#8217;<a href="./privacy.html" target="_blank" rel="noopener">informativa
-        privacy</a> &#8212; come vengono trattati i miei dati</span>
-    </label>
-    <label class="consenso">
-      <input type="checkbox" id="consenso-condizioni">
-      <span>Ho letto e accetto le <a href="./condizioni.html" target="_blank" rel="noopener">condizioni
-        di utilizzo</a> &#8212; il sito &#232; amatoriale e le informazioni sulle cime sono indicative</span>
-    </label>
-  </div>
+  <!-- la presa d'atto dell'informativa: compare solo quando si crea l'account -->
+  <label id="blocco-consenso" class="consenso nascosto">
+    <input type="checkbox" id="consenso-privacy">
+    <span>Ho letto come vengono trattati i miei dati &#8212;
+      <a href="./privacy.html" target="_blank" rel="noopener">Come e perch&#233;</a></span>
+  </label>
   <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
   <button id="btn-accedi" class="principale">Entra</button>
-
   <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
   <button id="btn-google">Continua con Google</button>
 
@@ -1096,6 +593,16 @@ setTimeout(function () {
         <button type="button" id="m-webcam" title="Le webcam dell&#39;Appennino, divise per catena montuosa">🎥 Consulta Webcam d&#39;Appennino</button>
         <button type="button" id="m-meteo" title="Previsioni e bollettini meteo, cima per cima">&#127780;&#65039; Meteo e bollettini</button>
         <button type="button" id="m-mappa" title="Localizza sulla mappa tutte le cime d&#39;Appennino">&#128506;&#65039; Mappa delle cime</button>
+        <a class="voce-facebook" href="https://www.facebook.com/groups/1696994639104672"
+           target="_blank" rel="noopener" id="m-facebook"
+           title="Apri il gruppo Appennino 2000 su Facebook">
+          <span class="icona-fb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="#fff">
+              <path d="M15.5 8.5h-2V7.2c0-.6.4-.8.7-.8h1.3V4.1L13.9 4c-2 0-3.1 1.4-3.1 3v1.5H9v2.6h1.8V20h3v-8.9h2.1l.6-2.6z"/>
+            </svg>
+          </span>
+          Gruppo Facebook
+        </a>
         <button type="button" id="m-sincronizza" title="Rilegge le tue cime dal database e aggiorna la pagina">&#128260; Sincronizza</button>
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
         <button type="button" id="m-esci" title="Chiudi la sessione su questo dispositivo">Esci</button>
@@ -1114,59 +621,41 @@ setTimeout(function () {
     <p>Carico le tue cime…</p>
   </div>
 
-  <!-- le condizioni delle cime, segnalate dagli utenti -->
-  <section class="condizioni" id="condizioni">
-    <div class="condizioni-testa">
-      <h2 class="condizioni-titolo">Uscite recenti e condizioni attuali</h2>
-      <a class="condizioni-altro" href="./condizioni-cime.html">Vedi altro &#8594;</a>
-    </div>
-    <div id="condizioni-elenco"></div>
-    <p class="condizioni-nota" id="condizioni-nota"></p>
-  </section>
-
   <section class="statistiche" id="statistiche">
     <h2 class="stat-titolo">Statistiche</h2>
     <div class="stat-griglia">
       <div class="stat-card">
         <div class="stat-num" id="s-fatte">0</div>
-        <div class="stat-lab">Cime spuntate</div>
-        <div class="stat-sub" id="s-fatte-sub">su 264 totali</div>
+        <div class="stat-lab">Le mie Cime</div>
+        <div class="stat-sub" id="s-fatte-sub">su 264</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-232">0</div>
+        <div class="stat-lab">Senza vincoli</div>
+        <div class="stat-sub" id="s-232-sub">su 232</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-mancanti">0</div>
         <div class="stat-lab">Restanti</div>
-        <div class="stat-sub" id="s-mancanti-sub">su 264 totali</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="s-232">0</div>
-        <div class="stat-lab">Restanti senza vincoli</div>
-        <div class="stat-sub" id="s-232-sub">su 232 totali</div>
+        <div class="stat-sub" id="s-mancanti-sub">su 232</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="s-inv">0</div>
         <div class="stat-lab">In invernale</div>
-        <div class="stat-sub" id="s-inv-sub">ramponi e piccozza o scialpinismo</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="s-trail">0</div>
-        <div class="stat-lab">In trail running</div>
-        <div class="stat-sub" id="s-trail-sub">cime fatte di corsa</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="s-scialp">0</div>
-        <div class="stat-lab">In scialpinismo</div>
-        <div class="stat-sub" id="s-scialp-sub">cime fatte con gli sci</div>
+        <div class="stat-sub">ramponi e piccozza o scialpinismo</div>
       </div>
     </div>
-
-    <!--  LE DUE PILLOLE STANNO SOTTO LA GRIGLIA, SU UNA RIGA LORO.
-          Prima erano dentro il blocco delle caselle e finivano di lato,
-          strette fra la griglia e il bordo.  -->
     <div class="stat-riga">
       <span>Alpinistiche <b id="s-alp">0 / 5</b></span>
       <span>Riserva integrale o vietate <b id="s-viet">0 / 27</b></span>
     </div>
   </section>
+
+  <div class="azioni" id="azioni">
+    <button id="btn-esporta" title="Scarica un file .json con le tue cime spuntate, da conservare come copia">Esporta spunte (file .json)</button>
+    <button id="btn-importa" title="Carica un file .json esportato da qui e rimette le tue spunte">Importa spunte (file .json)</button>
+    <input type="file" id="file-spunte" accept=".json,application/json" hidden>
+  </div>
 
   <section id="sezione-utenti" class="nascosto">
     <h2>Cerca utente</h2>
@@ -1211,18 +700,19 @@ setTimeout(function () {
     <button data-f="tutte" class="attivo">Tutte</button>
     <button data-f="da-fare">Da fare</button>
     <button data-f="fatte">Fatte</button>
+    <button data-f="anno">Fatte quest'anno</button>
     <button data-f="invernali">❄️ Invernale</button>
-    <button data-f="scialp">🎿️ Scialpinismo</button>
-    <button data-f="trail">🏃 Trail running</button>
   </div>
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
   </div>
 
+
+
   <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
        La campanella porta qui, sotto l'ultima catena. -->
   <section id="sezione-richieste" class="richieste-app">
-    <h2 class="titolo-richieste">&#128276; Amici e novita'</h2>
+    <h2 class="titolo-richieste">&#128276; Richieste di amicizia</h2>
     <div id="notifiche-elenco"></div>
   </section>
 
@@ -1233,18 +723,13 @@ setTimeout(function () {
     </button>
   </p>
 
+  <div class="piede-pagina">
+    <a href="./aiuto.html">Aiuto</a>
+    <a href="./condizioni.html">Condizioni</a>
+    <a href="./privacy.html">Privacy</a>
+  </div>
+  <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </main>
-
-<!--  IL PIEDE STA FUORI DA <main>: dentro, gli stili generali lo
-      tiravano a sinistra e gli cambiavano il colore. Fuori, resta
-      centrato come su tutte le altre pagine.  -->
-<div class="piede-pagina">
-  <a href="./aiuto.html">Aiuto</a>
-  <a href="./condizioni.html">Condizioni</a>
-  <a href="./privacy.html">Privacy</a>
-  <a href="./fonti.html">Fonti</a>
-</div>
-<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <div id="finestra-segnala" class="velo nascosto">
   <div class="finestra">
@@ -1272,7 +757,7 @@ setTimeout(function () {
   <h3>Password dimenticata</h3>
   <p class="nota-dialog">Scrivi l'indirizzo email con cui ti sei registrato: ti mandiamo un
   messaggio con il link per scegliere una password nuova.</p>
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Il tuo indirizzo email</label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Il tuo indirizzo email</label>
   <input type="email" id="email-reset" placeholder="nome@gmail.com" autocomplete="email"
          autocapitalize="none" spellcheck="false">
   <div class="azioni-dialog">
@@ -1283,474 +768,22 @@ setTimeout(function () {
 
 <!-- ------------------------------------------------------- finestra diario -->
 <dialog id="dialog-diario">
-  <!--  LA X: chiude la finestra in qualunque punto tu sia,
-        senza dover scorrere fino al pulsante "Annulla".  -->
-  <button type="button" id="d-chiudi-x" class="chiudi-x"
-          aria-label="Chiudi la finestra" title="Chiudi senza salvare">&#215;</button>
   <h3 id="d-titolo">Cima fatta</h3>
-
-  <!--  L'AVVISO: compare solo se la relazione non e' entrata nel
-        database.  La cima resta spuntata, ma il fatto si sa.  -->
-  <p id="d-avviso-relazione" role="alert"
-     style="display:none;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #b4432a;border-radius:.5rem;background:#fdf0ec;color:#8c2f1c;font-size:.95rem;line-height:1.35"></p>
-
-  <!--  L'ELENCO DELLE RELAZIONI DI QUESTA CIMA.
-        Una cima si puo' raccontare piu' volte: qui si vedono tutte,
-        e ognuna si puo' riaprire per correggerla.  riaperta -->
-  <div id="d-elenco-relazioni-box" style="display:none;margin:.5rem 0 .3rem;padding:.6rem .7rem;border:1px solid #cbb493;border-radius:.6rem;background:#fbf7f0">
-    <p style="margin:0 0 .4rem;font-weight:600;color:#3a3a35">Le tue relazioni su questa cima</p>
-    <div id="d-elenco-relazioni-lista"></div>
-  </div>
-
-  <!--  UN ALTRO RACCONTO SULLA STESSA CIMA.
-        Sta qui, sotto il nome: premendolo il diario si svuota subito,
-        e salvando nasce una relazione nuova invece di correggere
-        quella che c'e'.  La cima resta fra quelle fatte.  -->
-  <p style="margin:.5rem 0 .2rem;display:flex;gap:.5rem;flex-wrap:wrap">
-    <button type="button" id="d-elenco-relazioni"
-            title="Vedi tutte le relazioni che hai scritto su questa cima">&#128214; Tutte le relazioni</button>
-    <button type="button" id="d-nuova-relazione"
-            title="Scrivi un altro racconto su questa cima: il diario si svuota e la cima resta fra quelle fatte">&#10133; Aggiungi un&#8217;altra relazione</button>
-  </p>
-
-  
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>1. L'uscita</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Data dell'uscita (obbligatoria)</label>
-  <input type="date" id="d-data" required>
-  <p class="aiuto-data" id="aiuto-data">Specifica il giorno dell'uscita.</p>
-
-  <div class="riga-spunte">
-    <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
-    <label class="riga-invernale"><input type="checkbox" id="d-trail"> <span>Fatta in Trail running &#127939;</span></label>
-  </div>
-
-  <!--  ============================================================
-        LE CIME TOCCATE IN QUESTA USCITA.
-        Se l'escursione passa da piu' cime, si scelgono qui: la
-        relazione viene scritta su tutte, ognuna con la sua riga
-        nel diario e il suo contatore.
-        ============================================================ -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Cime toccate in questa uscita</label>
-  <p class="aiuto-data">Se il giro passa da pi&#249; cime, cercale qui e aggiungile:
-  la relazione verr&#224; scritta su tutte, e ognuna risulter&#224; fatta.</p>
-  <div class="cerca-cime">
-    <input type="text" id="d-cerca-cima" placeholder="Cerca una cima da aggiungere..."
-           autocomplete="off" autocapitalize="none" spellcheck="false">
-    <div class="suggerimenti nascosto" id="d-suggerimenti"></div>
-  </div>
-  <div class="cime-scelte" id="d-cime-scelte"></div>
-
-  <!--  IL RACCONTO, QUI NEL CAMPO 1 SOTTO LE CIME TOCCATE:
-        e' la prima cosa che si scrive.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Breve racconto dell'uscita</label>
-  <p class="aiuto-data">Com'e' andata, in breve.</p>
-  <textarea id="d-relazione" rows="3" placeholder="Per esempio: partiti dal bivio alle 6, neve dagli 1800, in vetta alle 10..."></textarea>
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>2. Nel dettaglio</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Nome della <b>via</b> seguita</label>
-  <input type="text" id="d-nome-via" placeholder="Per esempio: Via normale, Cresta Ovest, Canale Sivitilli">
-  <p class="aiuto-data">Il nome della via che hai percorso: aiuta chi cerca la stessa.</p>
-
-<div id="d-blocco-neve-canale" class="nascosto">
-<!--  LE INFORMAZIONI SUI CANALI: solo per chi ha fatto un canale o una via su neve.  -->
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.9rem 0 0;padding:0">Condizioni neve del <b>canale</b></label>
-    <p class="aiuto-data">Solo se hai fatto un canale o una via su neve: spunta com'era la neve e scrivi quale canale hai fatto.</p>
-    <div class="scelte-condizioni" id="d-neve">
-      <label><input type="checkbox" id="d-avv-pulito" value="avvicinamento pulito"> &#127795; Avvicinamento su sentiero pulito</label>
-      <div id="d-avv-pulito-box" class="nascosto">
-        <input type="text" id="d-avv-pulito-testo" placeholder="Fino a che km?">
-      </div>
-      <label><input type="checkbox" id="d-avv-neve" value="avvicinamento neve"> &#127935;&#65039; Avvicinamento con neve perlopi&#249; farinosa o sfondosa</label>
-      <div id="d-avv-neve-box" class="nascosto">
-        <input type="text" id="d-avv-neve-testo" placeholder="Fino a che km?">
-      </div>
-      <!--  ogni casella ha il suo campo SUBITO SOTTO: si apre li',
-            non in fondo al gruppo  -->
-      <label><input type="checkbox" value="neve canale ottimale" id="d-neve-ottimale"> &#129482; Neve nel canale marmorea o ottimale</label>
-      <div id="d-neve-ottimale-box" class="nascosto">
-        <input type="text" id="d-neve-ottimale-testo" placeholder="Che neve? Da che quota? Fino a dove?">
-      </div>
-      <label><input type="checkbox" value="tratti di misto" id="d-misto"> &#127784;&#65039; Presenza di tratti di misto</label>
-      <div id="d-misto-box" class="nascosto">
-        <input type="text" id="d-misto-testo" placeholder="A che altezza? In che condizioni &#232;?">
-      </div>
-      <label><input type="checkbox" value="canale proteggibile" id="d-proteg"> &#128737;&#65039; Tratti di canale proteggibili</label>
-      <div id="d-proteg-box" class="nascosto">
-        <input type="text" id="d-proteg-testo" placeholder="In che modo?">
-      </div>
-      <label><input type="checkbox" value="canale non proteggibile" id="d-nonproteg"> &#9200; Canale difficile da proteggere</label>
-      <div id="d-nonproteg-box" class="nascosto">
-        <input type="text" id="d-nonproteg-testo" placeholder="Perch&#233;?">
-      </div>
-      <!--  QUALE CANALE: dentro il blocco, cosi' compare solo d'inverno  -->
-    <input type="text" id="d-canale" placeholder="Quale canale: per esempio Canale Sivitilli&#8230;">
-  </div>
-
-
-  <!--  L'AVVISO SULLA PUBBLICITA DELLA RELAZIONE.
-        Compare SOLO a chi ha il profilo privato: la relazione, con il suo
-        racconto, va comunque in "Tutte le relazioni" e la leggono tutti.
-        Meglio dirlo qui, prima di scrivere, che lasciarlo scoprire dopo.  -->
-  <p id="avviso-relazione-pubblica" class="avviso-relazione nascosto">
-    &#9888;&#65039; Il tuo profilo &#232; privato ma la tua relazione sar&#224; visibile per tutti in
-    &laquo;Tutte le relazioni&raquo;: Aiuterai altri montanari con le tue informazioni.
-  </p>
-
-
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>3. La parte tecnica</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Tratti tecnici da affrontare?</label>
-  <p class="aiuto-data">Se nella via ci sono passaggi tecnici, sii chiaro.</p>
-  <div class="scelte-condizioni" id="d-tecnici">
-    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
-    <label><input type="checkbox" value="tiri" id="d-tiri"> &#129495;&#127995; Tiri o multitiro: specifica numero e metri</label>
-    <div id="d-tiri-box" class="nascosto">
-      <input type="text" id="d-tiri-testo"
-             placeholder="Soste e spit presenti? A quanti mt?">
-    </div>
-    <label><input type="checkbox" value="calate" id="d-calate"> &#129525; Calate: specifica numero e metri</label>
-    <div id="d-calate-box" class="nascosto">
-      <input type="text" id="d-calate-testo"
-             placeholder="Quante calate? Quanti mt? Soste?">
-    </div>
-    <label><input type="checkbox" value="cenge o traversi" id="d-cenge"> &#128065;&#65039; Cenge o traversi</label>
-    <div id="d-cenge-box" class="nascosto">
-      <input type="text" id="d-cenge-testo"
-             placeholder="Quanti? Di quanti mt? Spit presenti?">
-    </div>
-  </div>
-  <p class="nota-materiale">Consiglio di consultare online le relazioni sui tratti tecnici,
-  parti preparato.</p>
-
-  <!--  CONDIZIONI NEVE DEL CANALE: solo sulle cime INVERNALI.
-      Si accende e si spegne con la casella "Fatta in invernale".  -->
-  
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>4. Il materiale</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Materiale consigliato</label>
-  <p class="aiuto-data">Cosa serve per questa cima: spunta quello che hai usato e aggiungi quello che manca.</p>
-
-  <!--  TRE CASELLE: ognuna apre la sua lista di materiali da spuntare.
-        La terza, invernale, compare solo sulle cime segnate invernali.  -->
-  <div class="scelte-condizioni" id="d-materiale">
-    <label><input type="checkbox" value="attrezzatura arrampicata" id="d-gruppo-arp"> &#129495;&#127995; Attrezzatura d&#8217;arrampicata</label>
-    <div id="d-lista-arp" class="lista-materiale nascosto">
-    <label><input type="checkbox" value="corde" id="d-corda"> &#129525; Corde: specifica da quanti metri</label>
-    <div id="d-corda-box" class="nascosto">
-      <input type="text" id="d-corda-testo" placeholder="Da quanti metri?">
-    </div>
-    <label><input type="checkbox" value="mezzecorde" id="d-mezzecorde"> &#129525; Mezze corde</label>
-    <div id="d-mezzecorde-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-testo" placeholder="Da quanti metri?">
-    </div>
-    <label><input type="checkbox" value="cordini kevlar dyneema" id="d-cordini"> &#129525; Cordini kevlar/dyneema</label>
-    <div id="d-cordini-box" class="nascosto">
-      <input type="text" id="d-cordini-testo" placeholder="Di che misure?">
-    </div>
-    <label><input type="checkbox" value="longe daisy chain"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
-    <label><input type="checkbox" value="scarpette"> &#129660; Scarpette d&#8217;arrampicata</label>
-    <label><input type="checkbox" value="casco"> &#9937;&#65039; Casco</label>
-    <label><input type="checkbox" value="imbrago"> &#129509; Imbrago</label>
-    <label><input type="checkbox" value="magnesite"> &#128176; Sacchetto portamagnesite e magnesite</label>
-    <label><input type="checkbox" value="secchiello discensore"> &#128274; Secchiello/Discensore</label>
-    <label><input type="checkbox" value="rinvii moschettoni" id="d-rinvii"> &#128272; Rinvii e moschettoni - Quanti?</label>
-    <div id="d-rinvii-box" class="nascosto">
-      <input type="text" id="d-rinvii-testo" placeholder="Quanti?">
-    </div>
-        <input type="text" id="d-altro-arp" placeholder="Altro materiale: non presente tra le caselle">
-  </div>
-
-    <label><input type="checkbox" value="attrezzatura multitiro" id="d-gruppo-multi"> &#128119;&#127995; Attrezzatura per multitiro</label>
-    <div id="d-lista-multi" class="lista-materiale nascosto">
-    <label><input type="checkbox" value="corde multi" id="d-corda-multi"> &#129525; Corde: specifica da quanti metri</label>
-    <div id="d-corda-multi-box" class="nascosto">
-      <input type="text" id="d-corda-multi-testo" placeholder="Da quanti metri?">
-    </div>
-    <label><input type="checkbox" value="mezzecorde multi" id="d-mezzecorde-multi"> &#129525; Mezze corde</label>
-    <div id="d-mezzecorde-multi-box" class="nascosto">
-      <input type="text" id="d-mezzecorde-multi-testo" placeholder="Da quanti metri?">
-    </div>
-    <label><input type="checkbox" value="cordini kevlar dyneema multi" id="d-cordini-multi"> &#129525; Cordini kevlar/dyneema</label>
-    <div id="d-cordini-multi-box" class="nascosto">
-      <input type="text" id="d-cordini-multi-testo" placeholder="Di che misure?">
-    </div>
-    <label><input type="checkbox" value="longe daisy chain multi"> &#129697; Longe/daisy chain/longe dinamica/spezzone di corda</label>
-    <label><input type="checkbox" value="scarpette multi"> &#129660; Scarpette d&#8217;arrampicata</label>
-    <label><input type="checkbox" value="friend" id="d-friend"> &#128295; Friend</label>
-    <div id="d-friend-box" class="nascosto">
-      <input type="text" id="d-friend-testo" placeholder="Quanti? Quali misure?">
-    </div>
-    <label><input type="checkbox" value="nut" id="d-nut"> &#128297; Nut</label>
-    <div id="d-nut-box" class="nascosto">
-      <input type="text" id="d-nut-testo" placeholder="Quanti? Quali misure?">
-    </div>
-    <label><input type="checkbox" value="chiodi" id="d-chiodi"> &#128296; Chiodi</label>
-    <div id="d-chiodi-box" class="nascosto">
-      <input type="text" id="d-chiodi-testo" placeholder="Quanti? Che tipo?">
-    </div>
-    <label><input type="checkbox" value="casco multi"> &#9937;&#65039; Casco</label>
-    <label><input type="checkbox" value="imbrago multi"> &#129509; Imbrago</label>
-    <label><input type="checkbox" value="secchiello discensore multi"> &#128274; Secchiello/Discensore</label>
-    <label><input type="checkbox" value="rinvii moschettoni multi" id="d-rinvii-multi"> &#128272; Rinvii e moschettoni - Quanti?</label>
-    <div id="d-rinvii-multi-box" class="nascosto">
-    <input type="text" id="d-rinvii-multi-testo" placeholder="Quanti?">
-  </div>
-    <label><input type="checkbox" value="magnesite multi"> &#128176; Sacchetto portamagnesite e magnesite</label>
-        <input type="text" id="d-altro-multi" placeholder="Altro materiale: non presente tra le caselle">
-  </div>
-
-    <label id="d-gruppo-inv-riga" class="nascosto"><input type="checkbox" value="attrezzatura invernale" id="d-gruppo-inv"> &#129482; Attrezzatura invernale</label>
-    <div id="d-lista-inv" class="lista-materiale nascosto">
-    <label><input type="checkbox" value="scarponi alpinismo"> &#129406; Scarponi da alpinismo</label>
-    <label><input type="checkbox" value="ramponi"> &#129482; Ramponi</label>
-    <label><input type="checkbox" value="piccozza" id="d-piccozza"> &#9876;&#65039; Piccozza/e</label>
-    <div id="d-piccozza-box" class="nascosto">
-    <input type="text" id="d-piccozza-testo" placeholder="Una o due piccozze?">
-  </div>
-    <label><input type="checkbox" value="casco inv"> &#9937;&#65039; Casco</label>
-    <label><input type="checkbox" value="imbrago inv"> &#129509; Imbrago</label>
-    <label><input type="checkbox" value="artva pala sonda"> &#128243; Kit Artva, Pala e Sonda</label>
-    <label><input type="checkbox" value="corde dry" id="d-corde-dry"> &#129525; Corde dry</label>
-    <div id="d-corde-dry-box" class="nascosto">
-      <input type="text" id="d-corde-dry-testo" placeholder="Da quanti metri?">
-    </div>
-    <label><input type="checkbox" value="fittoni neve"> &#128721; Fittoni da neve</label>
-    <label><input type="checkbox" value="viti ghiaccio" id="d-viti"> &#128298; Viti da ghiaccio</label>
-    <div id="d-viti-box" class="nascosto">
-    <input type="text" id="d-viti-testo" placeholder="Quante?">
-  </div>
-    <label><input type="checkbox" value="occhiali cat 3 4"> &#128374;&#65039; Occhiali cat. 3/4</label>
-        <input type="text" id="d-altro-inv" placeholder="Altro materiale: non presente tra le caselle">
-  </div>
-
-    <label id="d-gruppo-scialp-riga" class="nascosto"><input type="checkbox" value="attrezzatura scialpinismo" id="d-gruppo-scialp"> &#9975;&#65039; Attrezzatura da scialpinismo</label>
-    <div id="d-lista-scialp" class="lista-materiale nascosto">
-    <label><input type="checkbox" value="sci alpinismo"> &#9975;&#65039; Sci da alpinismo</label>
-    <label><input type="checkbox" value="pelli salita"> &#129525; Pelli di salita</label>
-    <label><input type="checkbox" value="scarponi scialp" > &#129406; Scarponi da scialpinismo</label>
-    <label><input type="checkbox" value="bastoncini"> &#127993; Bastoncini</label>
-    <label><input type="checkbox" value="ramponi scialp"> &#129482; Ramponi</label>
-    <label><input type="checkbox" value="piccozza scialp" id="d-piccozza-scialp"> &#9876;&#65039; Piccozza/e</label>
-    <div id="d-piccozza-scialp-box" class="nascosto">
-    <input type="text" id="d-piccozza-scialp-testo" placeholder="Una o due piccozze?">
-  </div>
-    <label><input type="checkbox" value="casco scialp"> &#9937;&#65039; Casco</label>
-    <label><input type="checkbox" value="artva pala sonda scialp"> &#128243; Kit Artva, Pala e Sonda</label>
-    <label><input type="checkbox" value="zaino abs" > &#127890; Zaino con airbag (ABS)</label>
-    <label><input type="checkbox" value="occhiali scialp"> &#128374;&#65039; Occhiali/Maschera</label>
-        <input type="text" id="d-altro-scialp" placeholder="Altro materiale: non presente tra le caselle">
-  </div>
-  </div>
-
-  <!--  i box dei dettagli: compaiono con la loro casella  -->
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>5. Info su viabilità</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Dove si riesce ad arrivare in auto?</label>
-  <p class="aiuto-data">Fino a dove si arriva a parcheggiare, e com'&#232; la strada: neve, un tratto chiuso, un'ordinanza.</p>
-  <input type="text" id="d-parcheggio" placeholder="Per esempio: si parcheggia al bivio, strada chiusa al km 8 per neve">
-
-  <!--  QUELLO CHE TROVI SUL TERRENO: sentieri chiusi, frane, valanghe.
-        Le caselle stanno A DUE PER RIGA, per non allungare la pagina.  -->
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Cosa hai trovato sul percorso</label>
-  <p class="aiuto-data">Spunta quello che hai incontrato: sono le informazioni che servono di pi&#249; a chi viene dopo.</p>
-
-  <div class="scelte-condizioni" id="d-scelte">
-    <!--  ogni casella ha il suo campo SUBITO SOTTO  -->
-    <label><input type="checkbox" value="sentiero chiuso" id="d-chiuso"> &#128683; Sentiero chiuso</label>
-    <div id="d-chiuso-box" class="nascosto">
-      <p class="aiuto-data">Perch&#233; &#232; chiuso? Scrivilo: &#232; l'informazione pi&#249; utile per chi viene dopo.</p>
-      <input type="text" id="d-chiuso-testo" placeholder="Per esempio: frana al km 3">
-    </div>
-    <label><input type="checkbox" value="valanghe o frane" id="d-valanghe"> &#9888;&#65039; Valanghe o frane sul percorso</label>
-    <div id="d-valanghe-box" class="nascosto">
-      <input type="text" id="d-valanghe-testo" placeholder="A che altezza? nei pressi di">
-    </div>
-    <label><input type="checkbox" value="greggi"> &#128017; Gregge con cani da guardiania</label>
-    <label><input type="checkbox" value="acqua presente" id="d-acqua"> &#128167; Fonti che erogano acqua</label>
-    <div id="d-acqua-box" class="nascosto">
-      <input type="text" id="d-acqua-testo" placeholder="Nome fonte, dove si trova">
-    </div>
-    <label><input type="checkbox" value="rifugi" id="d-rifugi"> &#127968; Rifugi e bivacchi</label>
-    <div id="d-rifugi-box" class="nascosto">
-      <input type="text" id="d-rifugi-testo" placeholder="Quali rifugi o bivacchi: nome e dove li hai trovati">
-    </div>
-  </div>
-
-  <!--  CORNICIONI: solo sulle cime INVERNALI, hanno senso solo sulla neve  -->
-  <div id="d-blocco-inverno">
-    <!--  SOLO I CORNICIONI dipendono dalla spunta "invernale"  -->
-    <div class="scelte-condizioni" id="d-scelte-inverno">
-      <label><input type="checkbox" value="cornicioni" id="d-cornicioni"> &#9760;&#65039; Cornicioni di neve</label>
-    </div>
-
-    <!--  compare solo se hai spuntato "cornicioni"  -->
-    <div id="d-cornicioni-box" class="nascosto">
-      <input type="text" id="d-cornicioni-testo" placeholder="Dove? Sotto quale cima? Nel canale?">
-    </div>
-  </div>
-
-  <!--  STATISTICHE DEL PERCORSO: i numeri dell'uscita.  -->
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">▾</span>6. I numeri</h4>
-  <section class="sezione">
-  <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Statistiche del percorso</label>
-  <p class="aiuto-data">I numeri dell&#8217;uscita: aiutano a capire tempistiche e difficolt&#224; complessive.
-  Sii sincero e coerente, &#232; fondamentale.</p>
-  <div class="scelte-condizioni" id="d-statistiche">
-    <label class="stat-campo"><span class="stat-nome">Chilometri totali</span>
-      <span class="stat-con-unita"><input type="text" id="d-km" placeholder="Per esempio: 12,5"><span class="unita">km</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Dislivello positivo (D+)</span>
-      <span class="stat-con-unita"><input type="text" id="d-dislivello-piu" placeholder="Per esempio: 1200"><span class="unita">m</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Dislivello negativo (D&#8722;)</span>
-      <span class="stat-con-unita"><input type="text" id="d-dislivello-meno" placeholder="Per esempio: 1300"><span class="unita">m</span></span></label>
-    <label class="stat-campo"><span class="stat-nome">Tipo di percorso</span>
-      <select id="d-tipo-percorso">
-        <option value="">&#8212; scegli &#8212;</option>
-        <option value="Anello">Anello</option>
-        <option value="Andata e ritorno">Andata e ritorno</option>
-        <option value="Traversata">Traversata</option>
-      </select></label>
-    <label class="stat-campo"><span class="stat-nome">Esposizione della via</span>
-      <select id="d-esposizione">
-        <option value="">&#8212; scegli &#8212;</option>
-        <option value="Versante Nord (N) - Settentrionale">Versante Nord (N) &#8212; Settentrionale</option>
-        <option value="Versante Sud (S) - Meridionale">Versante Sud (S) &#8212; Meridionale</option>
-        <option value="Versante Est (E) - Orientale">Versante Est (E) &#8212; Orientale (di Levante)</option>
-        <option value="Versante Ovest (O/W) - Occidentale">Versante Ovest (O/W) &#8212; Occidentale (di Ponente)</option>
-        <option value="Versante Nord-Est (NE) - Grecale">Versante Nord-Est (NE) &#8212; Grecale</option>
-        <option value="Versante Sud-Est (SE) - Scirocco">Versante Sud-Est (SE) &#8212; Scirocco</option>
-        <option value="Versante Sud-Ovest (SO/SW) - Libeccio">Versante Sud-Ovest (SO/SW) &#8212; Libeccio</option>
-        <option value="Versante Nord-Ovest (NO/NW) - Maestrale">Versante Nord-Ovest (NO/NW) &#8212; Maestrale</option>
-        <option value="Versante Nord-Nord-Est (NNE)">Versante Nord-Nord-Est (NNE)</option>
-        <option value="Versante Est-Nord-Est (ENE)">Versante Est-Nord-Est (ENE)</option>
-        <option value="Versante Est-Sud-Est (ESE)">Versante Est-Sud-Est (ESE)</option>
-        <option value="Versante Sud-Sud-Est (SSE)">Versante Sud-Sud-Est (SSE)</option>
-        <option value="Versante Sud-Sud-Ovest (SSO/SSW)">Versante Sud-Sud-Ovest (SSO/SSW)</option>
-        <option value="Versante Ovest-Sud-Ovest (OSO/WSW)">Versante Ovest-Sud-Ovest (OSO/WSW)</option>
-        <option value="Versante Ovest-Nord-Ovest (ONO/WNW)">Versante Ovest-Nord-Ovest (ONO/WNW)</option>
-        <option value="Versante Nord-Nord-Ovest (NNO/NNW)">Versante Nord-Nord-Ovest (NNO/NNW)</option>
-      </select>
-      <span class="stat-spiega">Verso dove guarda la parete: nord, sud-est, ovest.</span></label>
-    <label class="stat-campo"><span class="stat-nome">Versante di salita</span>
-      <input type="text" id="d-versante" placeholder="Per esempio: versante nord">
-      <span class="stat-spiega">Da quale lato si sale: per esempio dal Teramano o da Campo Imperatore.</span></label>
-    <label class="stat-campo"><span class="stat-nome">Tempo di percorrenza</span>
-      <span class="stat-con-unita due-meta">
-        <input type="number" id="d-tempo" inputmode="numeric" min="0" step="1"
-               autocomplete="off" placeholder="Per esempio: 6">
-        <select id="d-tempo-unita" class="unita-select">
-          <option value="minuti">minuti</option>
-          <option value="ore" selected>ore</option>
-          <option value="giorni">giorni</option>
-        </select>
-      </span></label>
-  </div>
-  <div id="d-statistiche-extra" class="scelte-condizioni" style="margin-top:.35rem">
-    <label class="stat-campo"><span class="stat-nome">Difficolt&#224;</span>
-      <select id="d-difficolta">
-        <option value="">&#8212; scegli &#8212;</option>
-
-        <optgroup label="Escursionismo">
-          <option value="T">T &#8212; Turistico</option>
-          <option value="E">E &#8212; Escursionistico</option>
-          <option value="EE">EE &#8212; Escursionisti esperti</option>
-          <option value="EEA">EEA &#8212; Escursionisti esperti con attrezzatura</option>
-        </optgroup>
-
-        <optgroup label="Alpinismo">
-          <option value="F">F &#8212; Facile</option>
-          <option value="PD">PD &#8212; Poco difficile</option>
-          <option value="AD">AD &#8212; Abbastanza difficile</option>
-          <option value="D">D &#8212; Difficile</option>
-          <option value="TD">TD &#8212; Molto difficile</option>
-          <option value="ED">ED &#8212; Estremamente difficile</option>
-        </optgroup>
-
-        <optgroup label="Arrampicata (gradi UIAA)">
-          <option value="II">II</option>
-          <option value="III">III</option>
-          <option value="IV">IV</option>
-          <option value="IV+">IV+</option>
-          <option value="V">V</option>
-          <option value="V+">V+</option>
-          <option value="VI">VI</option>
-          <option value="VI+">VI+</option>
-          <option value="VII">VII</option>
-          <option value="VII+">VII+</option>
-          <option value="VIII">VIII</option>
-          <option value="VIII+">VIII+</option>
-        </optgroup>
-
-        <optgroup label="Scialpinismo">
-          <option value="MS">MS &#8212; Medio sci</option>
-          <option value="BS">BS &#8212; Buon sci</option>
-          <option value="OS">OS &#8212; Ottimo sci</option>
-        </optgroup>
-      </select></label>
-    <label class="stat-campo"><span class="stat-nome">Quota di partenza</span>
-      <span class="stat-con-unita"><input type="text" id="d-quota-partenza" placeholder="Per esempio: 1400"><span class="unita">m</span></span></label>
-  </div>
-
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>7. Link traccia GPX</h4>
-  <section class="sezione">
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">Indirizzo della traccia</label>
-    <p class="aiuto-data">Se hai registrato il percorso con un&#8217;app (Komoot, Wikiloc, Garmin, Strava&#8230;),
-    incolla qui il link pubblico della traccia: chi legge potr&#224; aprirla o scaricarla sul suo telefono.
-    Deve iniziare con <b>http</b>.</p>
-    <input type="url" id="d-gpx" inputmode="url" autocomplete="off"
-           placeholder="Per esempio: https://www.wikiloc.com/percorsi/&#8230;">
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.85rem 0 0;padding:0">Come si chiama la traccia</label>
-    <p class="aiuto-data">Facoltativo: serve a riconoscerla nell&#8217;elenco. Per esempio <i>&#171;Salita dal campo sportivo&#187;</i>.</p>
-    <input type="text" id="d-gpx-nome" maxlength="80" placeholder="Nome della traccia (facoltativo)">
-  </section>
-
-  <h4 class="sezione-diario" role="button" tabindex="0"><span class="freccia-s">&#9662;</span>8. Importa/Esporta dati relazione .txt</h4>
-  <section class="sezione">
-    <label style="border:0;padding:0;display:block;font-size:1rem;color:#3a3a35;font-weight:600;margin:.55rem 0 0;padding:0">I dati di questa uscita in un file</label>
-    <p class="aiuto-data">Scarica quello che hai scritto qui in un file di testo, oppure riempi il diario leggendone uno:
-      sono gli stessi campi, cosi' il file si puo' preparare con calma anche fuori dal sito.</p>
-    <div class="scelte-condizioni" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0 0">
-      <button type="button" id="d-esporta">&#11015; Esporta dati .txt</button>
-      <button type="button" id="d-importa">&#11014; Importa dati .txt</button>
-    </div>
-    <input type="file" id="d-file-excel" accept=".txt,text/plain" class="nascosto-file">
-    <p class="aiuto-data" id="d-esito-xlsx"></p>
-  </section>
-
-<div class="azioni-dialog" id="d-azioni-salva">
+  <p class="nota-dialog">Tutto facoltativo: se non ti servono, chiudi senza salvare.</p>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Data dell'uscita</label>
+  <input type="date" id="d-data">
+  <p class="aiuto-data">Se non la scegli, la cima viene salvata senza data.</p>
+  <label class="riga-invernale"><input type="checkbox" id="d-invernale"> <span>Fatta in invernale ❄️</span></label>
+  <label style="border:0;padding:0;display:block;font-size:.9rem;color:#555">Note (facoltative)</label>
+  <textarea id="d-note" rows="3" placeholder="Compagni, tempo, via seguita…"></textarea>
+  <div class="azioni-dialog">
     <button type="button" id="d-mappa" title="Apre la mappa sulla cima, per vedere dove si trova">📍 Localizza sulla mappa</button>
     <button id="d-annulla" title="Chiude senza salvare niente">Annulla</button>
     <button id="d-salva" title="Salva la cima con la data, le note e il fiocco se l'hai fatta d'inverno" class="principale">Salva</button>
   </div>
-
-  <!--  LA CONFERMA DEL SALVATAGGIO: compare al posto dei pulsanti
-        quando il salvataggio e' andato a buon fine. Il diario resta
-        aperto finche' non tocchi "Chiudi", cosi' si vede che e' salvata.  -->
-  <div id="esito-salvataggio" class="nascosto"></div>
-  <div class="azioni-dialog nascosto" id="d-chiudi-dopo-salva">
-    <button type="button" id="d-chiudi-dopo-salva-btn" class="principale">Chiudi</button>
-  </div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<!--  LA LIBRERIA PER I FILE EXCEL: serve alla sezione 8 del diario  -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ==========================================================================
    Appennino 2000 — frontend
@@ -1759,6 +792,1305 @@ setTimeout(function () {
    ========================================================================== */
 
 const CIME = [{"id":1,"g":"Gran Sasso","n":"Monte Corno Grande, vetta occidentale","q":2912,"s":"normale"},{"id":2,"g":"Gran Sasso","n":"Monte Corno Grande, vetta orientale","q":2903,"s":"normale"},{"id":3,"g":"Gran Sasso","n":"Monte Corno Grande, vetta centrale","q":2893,"s":"alpinistiche"},{"id":4,"g":"Gran Sasso","n":"Torrione Cambi","q":2875,"s":"alpinistiche"},{"id":5,"g":"Gran Sasso","n":"Monte Corno Piccolo","q":2655,"s":"normale"},{"id":6,"g":"Gran Sasso","n":"Pizzo d'Intermesoli","q":2635,"s":"normale"},{"id":7,"g":"Gran Sasso","n":"Monte Corvo","q":2623,"s":"normale"},{"id":8,"g":"Gran Sasso","n":"Punta dei Due","q":2608,"s":"alpinistiche"},{"id":9,"g":"Gran Sasso","n":"Monte Camicia","q":2564,"s":"normale"},{"id":10,"g":"Gran Sasso","n":"Monte Prena","q":2561,"s":"normale"},{"id":11,"g":"Gran Sasso","n":"Monte Corvo, vetta occidentale","q":2533,"s":"normale"},{"id":12,"g":"Gran Sasso","n":"Pizzo Cefalone","q":2533,"s":"normale"},{"id":13,"g":"Gran Sasso","n":"Monte Aquila","q":2494,"s":"normale"},{"id":14,"g":"Gran Sasso","n":"Pizzo d'Intermesoli, vetta settentrionale","q":2483,"s":"normale"},{"id":15,"g":"Gran Sasso","n":"Monte Infornace","q":2469,"s":"normale"},{"id":16,"g":"Gran Sasso","n":"Cima delle Malecoste","q":2444,"s":"normale"},{"id":17,"g":"Gran Sasso","n":"Cima Giovanni Paolo II","q":2425,"s":"normale"},{"id":18,"g":"Gran Sasso","n":"Monte Portella, anticima nord-est","q":2422,"s":"normale"},{"id":19,"g":"Gran Sasso","n":"Monte Brancastello","q":2385,"s":"normale"},{"id":20,"g":"Gran Sasso","n":"Monte Portella","q":2385,"s":"normale"},{"id":21,"g":"Gran Sasso","n":"Pizzo Cefalone, anticima est","q":2379,"s":"normale"},{"id":22,"g":"Gran Sasso","n":"Cima Il Carabiniere o Venacquaro","q":2377,"s":"normale"},{"id":23,"g":"Gran Sasso","n":"Torri di Casanova","q":2362,"s":"normale"},{"id":24,"g":"Gran Sasso","n":"Monte Tremoggia","q":2350,"s":"normale"},{"id":25,"g":"Gran Sasso","n":"Pizzo di Camarda","q":2332,"s":"normale"},{"id":26,"g":"Gran Sasso","n":"Cima del Vado di Piaverano","q":2327,"s":"normale"},{"id":27,"g":"Gran Sasso","n":"Cima Falasca","q":2300,"s":"normale"},{"id":28,"g":"Gran Sasso","n":"Dente del Lupo","q":2297,"s":"alpinistiche"},{"id":29,"g":"Gran Sasso","n":"Cima del Mozzone","q":2290,"s":"normale"},{"id":30,"g":"Gran Sasso","n":"Cima di Iaccio del Vaduccio","q":2282,"s":"normale"},{"id":31,"g":"Gran Sasso","n":"Picco Pio XI","q":2282,"s":"normale"},{"id":32,"g":"Gran Sasso","n":"Monte della Scindarella","q":2233,"s":"normale"},{"id":33,"g":"Gran Sasso","n":"Pizzo S. Gabriele","q":2214,"s":"normale"},{"id":34,"g":"Gran Sasso","n":"Monte Ienca","q":2208,"s":"normale"},{"id":35,"g":"Gran Sasso","n":"Monte San Franco","q":2132,"s":"normale"},{"id":36,"g":"Gran Sasso","n":"Monte S. Gregorio di Paganica","q":2076,"s":"normale"},{"id":37,"g":"Gran Sasso","n":"Cima delle Veticole","q":2044,"s":"normale"},{"id":38,"g":"Gran Sasso","n":"Monte Siella","q":2027,"s":"normale"},{"id":39,"g":"Monti della Laga","n":"Monte Gorzano","q":2458,"s":"normale"},{"id":40,"g":"Monti della Laga","n":"Cima Lepri","q":2445,"s":"normale"},{"id":41,"g":"Monti della Laga","n":"Pizzo di Sevo","q":2419,"s":"normale"},{"id":42,"g":"Monti della Laga","n":"Pizzo di Moscio","q":2411,"s":"normale"},{"id":43,"g":"Monti della Laga","n":"Cima della Laghetta, anticima nord","q":2372,"s":"normale"},{"id":44,"g":"Monti della Laga","n":"Cima della Laghetta","q":2369,"s":"normale"},{"id":45,"g":"Monti della Laga","n":"Monte Spaccato","q":2283,"s":"normale"},{"id":46,"g":"Monti della Laga","n":"Cima della Laghetta, anticima sud","q":2270,"s":"normale"},{"id":47,"g":"Monti della Laga","n":"Monte Pelone meridionale","q":2259,"s":"normale"},{"id":48,"g":"Monti della Laga","n":"Monte Pizzitello","q":2221,"s":"normale"},{"id":49,"g":"Monti della Laga","n":"Monte di Mezzo di Campotosto","q":2155,"s":"normale"},{"id":50,"g":"Monti della Laga","n":"Monte di Mezzo del Sevo","q":2138,"s":"normale"},{"id":51,"g":"Monti della Laga","n":"Macera della Morte","q":2073,"s":"normale"},{"id":52,"g":"Monti della Laga","n":"Monte Pelone settentrionale","q":2057,"s":"normale"},{"id":53,"g":"Monti della Laga","n":"Monte Le Vene","q":2020,"s":"normale"},{"id":54,"g":"Maiella","n":"Monte Amaro","q":2793,"s":"normale"},{"id":55,"g":"Maiella","n":"Monte Acquaviva","q":2737,"s":"normale"},{"id":56,"g":"Maiella","n":"Monte Acquaviva, anticima ovest","q":2727,"s":"normale"},{"id":57,"g":"Maiella","n":"Monte Focalone","q":2676,"s":"normale"},{"id":58,"g":"Maiella","n":"Cima dei 3 Portoni","q":2673,"s":"normale"},{"id":59,"g":"Maiella","n":"Monte S. Angelo","q":2669,"s":"normale"},{"id":60,"g":"Maiella","n":"Monte Rotondo","q":2658,"s":"normale"},{"id":61,"g":"Maiella","n":"Monte Pescofalcone","q":2657,"s":"normale"},{"id":62,"g":"Maiella","n":"Cima Pomilio","q":2656,"s":"normale"},{"id":63,"g":"Maiella","n":"Monte Macellaro","q":2646,"s":"normale"},{"id":64,"g":"Maiella","n":"Cima delle Murelle","q":2596,"s":"normale"},{"id":65,"g":"Maiella","n":"Cima di Fondo di Maiella","q":2593,"s":"normale"},{"id":66,"g":"Maiella","n":"Cima dell'Altare","q":2542,"s":"normale"},{"id":67,"g":"Maiella","n":"Cima di Fondo di Femmina Morta","q":2487,"s":"normale"},{"id":68,"g":"Maiella","n":"Tavola Rotonda","q":2404,"s":"normale"},{"id":69,"g":"Maiella","n":"Il Martellese","q":2259,"s":"normale"},{"id":70,"g":"Maiella","n":"Cima Forcone","q":2240,"s":"normale"},{"id":71,"g":"Maiella","n":"Cima Sala del Monaco (o delle Mandrelle)","q":2214,"s":"normale"},{"id":72,"g":"Maiella","n":"Monte Pizzone","q":2214,"s":"normale"},{"id":73,"g":"Maiella","n":"Monte Cavallo","q":2171,"s":"normale"},{"id":74,"g":"Maiella","n":"Blockhaus","q":2142,"s":"normale"},{"id":75,"g":"Maiella","n":"Monte Porrara","q":2137,"s":"normale"},{"id":76,"g":"Maiella","n":"Monte Rotella","q":2129,"s":"normale"},{"id":77,"g":"Maiella","n":"Cima Ogniquota","q":2100,"s":"normale"},{"id":78,"g":"Maiella","n":"Monte d'Ugni","q":2093,"s":"normale"},{"id":79,"g":"Maiella","n":"Monte Morrone","q":2061,"s":"normale"},{"id":80,"g":"Maiella","n":"Monte Rapina","q":2027,"s":"normale"},{"id":81,"g":"Maiella","n":"Cima Macirenelle","q":2017,"s":"normale"},{"id":82,"g":"Maiella","n":"Cima Sulmona o Cima di Mucchia di Pacentro","q":2001,"s":"normale"},{"id":83,"g":"Matese","n":"Monte Miletto","q":2050,"s":"normale"},{"id":84,"g":"PNALM","n":"Monte Greco","q":2283,"s":"normale"},{"id":85,"g":"PNALM","n":"Serra Rocca Chiarano","q":2262,"s":"normale"},{"id":86,"g":"PNALM","n":"Monte Marsicano, cima est","q":2253,"s":"vietate"},{"id":87,"g":"PNALM","n":"Monte Petroso","q":2249,"s":"vietate"},{"id":88,"g":"PNALM","n":"Monte Marsicano","q":2245,"s":"normale"},{"id":89,"g":"PNALM","n":"La Meta","q":2242,"s":"normale"},{"id":90,"g":"PNALM","n":"Monte Forcone","q":2226,"s":"vietate"},{"id":91,"g":"PNALM","n":"Monte Ninna","q":2220,"s":"vietate"},{"id":92,"g":"PNALM","n":"Cima di Colle Angelo","q":2217,"s":"normale"},{"id":93,"g":"PNALM","n":"Cima dello Scalone","q":2212,"s":"normale"},{"id":94,"g":"PNALM","n":"La Terratta","q":2208,"s":"normale"},{"id":95,"g":"PNALM","n":"Monte Petroso, anticima sud o Innominata","q":2193,"s":"vietate"},{"id":96,"g":"PNALM","n":"Monte Tartaro","q":2191,"s":"vietate"},{"id":97,"g":"PNALM","n":"Gendarme de La Meta","q":2185,"s":"vietate"},{"id":98,"g":"PNALM","n":"Monte della Corte","q":2182,"s":"vietate"},{"id":99,"g":"PNALM","n":"Monte Chiarano","q":2178,"s":"normale"},{"id":100,"g":"PNALM","n":"Rocca Chiarano","q":2175,"s":"normale"},{"id":101,"g":"PNALM","n":"Monte Altare","q":2174,"s":"vietate"},{"id":102,"g":"PNALM","n":"Monte Genzana","q":2170,"s":"normale"},{"id":103,"g":"PNALM","n":"Monte Calanga","q":2168,"s":"vietate"},{"id":104,"g":"PNALM","n":"Monte a Mare","q":2160,"s":"normale"},{"id":105,"g":"PNALM","n":"Monte Argatone","q":2149,"s":"normale"},{"id":106,"g":"PNALM","n":"Toppe del Tesoro","q":2140,"s":"normale"},{"id":107,"g":"PNALM","n":"Serra della Terratta, cima sud","q":2122,"s":"vietate"},{"id":108,"g":"PNALM","n":"La Metuccia","q":2105,"s":"vietate"},{"id":109,"g":"PNALM","n":"Monte Capraro","q":2100,"s":"vietate"},{"id":110,"g":"PNALM","n":"Monte Rognone","q":2089,"s":"normale"},{"id":111,"g":"PNALM","n":"Cima delle Gravare di Sotto","q":2087,"s":"normale"},{"id":112,"g":"PNALM","n":"Serra del Carapale settentrionale","q":2086,"s":"normale"},{"id":113,"g":"PNALM","n":"Serra Leardi","q":2083,"s":"normale"},{"id":114,"g":"PNALM","n":"Coste dell'Altare","q":2075,"s":"normale"},{"id":115,"g":"PNALM","n":"Monte Iamiccio","q":2074,"s":"vietate"},{"id":116,"g":"PNALM","n":"Balzo della Chiesa","q":2073,"s":"vietate"},{"id":117,"g":"PNALM","n":"Monte Bellaveduta","q":2061,"s":"normale"},{"id":118,"g":"PNALM","n":"Cima Antone Rotondo Nord","q":2060,"s":"normale"},{"id":119,"g":"PNALM","n":"Monte Pratello","q":2058,"s":"normale"},{"id":120,"g":"PNALM","n":"Serra Cappella, cima sud","q":2056,"s":"vietate"},{"id":121,"g":"PNALM","n":"Monte Cavallo","q":2039,"s":"vietate"},{"id":122,"g":"PNALM","n":"Serra Cappella, cima nord","q":2038,"s":"vietate"},{"id":123,"g":"PNALM","n":"Monte Forcellone","q":2030,"s":"normale"},{"id":124,"g":"PNALM","n":"Serra del Campitello","q":2026,"s":"vietate"},{"id":125,"g":"PNALM","n":"Monte Mare","q":2020,"s":"normale"},{"id":126,"g":"PNALM","n":"Rocca Altiera","q":2018,"s":"normale"},{"id":127,"g":"PNALM","n":"Cima a Mare o Cima Campaglione","q":2014,"s":"vietate"},{"id":128,"g":"PNALM","n":"Monte del Campitello","q":2014,"s":"vietate"},{"id":129,"g":"PNALM","n":"Cappello del Prete","q":2013,"s":"normale"},{"id":130,"g":"PNALM","n":"Monte Palombo","q":2013,"s":"vietate"},{"id":131,"g":"PNALM","n":"La Navetta","q":2011,"s":"vietate"},{"id":132,"g":"PNALM","n":"Monte Godi","q":2011,"s":"vietate"},{"id":133,"g":"PNALM","n":"Cima di Serra Matarazzo","q":2007,"s":"normale"},{"id":134,"g":"PNALM","n":"La Vedetta (Cima dei Biscurri)","q":2007,"s":"vietate"},{"id":135,"g":"PNALM","n":"Monte Ferruccia","q":2005,"s":"normale"},{"id":136,"g":"PNALM","n":"Monte Cornacchia","q":2003,"s":"normale"},{"id":137,"g":"PNALM","n":"Cima Est del Passo Cavuto","q":2002,"s":"vietate"},{"id":138,"g":"PNALM","n":"Serra di Monte Canzoni","q":2000,"s":"normale"},{"id":139,"g":"Pollino","n":"Serra Dolcedorme","q":2266,"s":"normale"},{"id":140,"g":"Pollino","n":"Monte Pollino","q":2248,"s":"normale"},{"id":141,"g":"Pollino","n":"Serra del Prete","q":2180,"s":"normale"},{"id":142,"g":"Pollino","n":"Timpa Valle Piana","q":2163,"s":"normale"},{"id":143,"g":"Pollino","n":"Serra delle Ciavole","q":2130,"s":"normale"},{"id":144,"g":"Pollino","n":"Serra di Crispo","q":2053,"s":"normale"},{"id":145,"g":"Reatini","n":"Monte Terminillo","q":2216,"s":"normale"},{"id":146,"g":"Reatini","n":"Vetta Sassetelli","q":2139,"s":"normale"},{"id":147,"g":"Reatini","n":"Monte Terminilletto","q":2108,"s":"normale"},{"id":148,"g":"Reatini","n":"Monte di Cambio","q":2081,"s":"normale"},{"id":149,"g":"Reatini","n":"Cima Vall'Organo","q":2080,"s":"normale"},{"id":150,"g":"Reatini","n":"Monte Elefante","q":2015,"s":"normale"},{"id":151,"g":"Reatini","n":"Monte Valloni","q":2004,"s":"normale"},{"id":152,"g":"Simbruini-Ernici-Càntari","n":"Monte Viglio","q":2156,"s":"normale"},{"id":153,"g":"Simbruini-Ernici-Càntari","n":"I Cantari","q":2103,"s":"normale"},{"id":154,"g":"Simbruini-Ernici-Càntari","n":"Monte del Passeggio","q":2064,"s":"normale"},{"id":155,"g":"Simbruini-Ernici-Càntari","n":"Pizzo Deta","q":2041,"s":"normale"},{"id":156,"g":"Simbruini-Ernici-Càntari","n":"Monte Cotento","q":2015,"s":"normale"},{"id":157,"g":"Simbruini-Ernici-Càntari","n":"Monte Pratillo","q":2007,"s":"normale"},{"id":158,"g":"Simbruini-Ernici-Càntari","n":"Monte Fragara","q":2005,"s":"normale"},{"id":159,"g":"Simbruini-Ernici-Càntari","n":"Monte Ginepro","q":2004,"s":"normale"},{"id":160,"g":"Sibillini","n":"Monte Vettore","q":2476,"s":"normale"},{"id":161,"g":"Sibillini","n":"Cima del Redentore","q":2448,"s":"normale"},{"id":162,"g":"Sibillini","n":"Cima del Lago","q":2422,"s":"normale"},{"id":163,"g":"Sibillini","n":"Pizzo del Diavolo","q":2410,"s":"normale"},{"id":164,"g":"Sibillini","n":"Punta di Prato Pulito","q":2373,"s":"normale"},{"id":165,"g":"Sibillini","n":"Cima dell'Osservatorio","q":2350,"s":"normale"},{"id":166,"g":"Sibillini","n":"Monte Priora","q":2332,"s":"normale"},{"id":167,"g":"Sibillini","n":"Cima di Pretare o Il Pizzo","q":2281,"s":"normale"},{"id":168,"g":"Sibillini","n":"Pizzo Berro","q":2259,"s":"normale"},{"id":169,"g":"Sibillini","n":"Quarto S. Lorenzo o Cima di Castelluccio","q":2247,"s":"normale"},{"id":170,"g":"Sibillini","n":"Monte Porche","q":2233,"s":"normale"},{"id":171,"g":"Sibillini","n":"Cima di Forca Viola","q":2230,"s":"normale"},{"id":172,"g":"Sibillini","n":"Cima di Vallelunga","q":2221,"s":"normale"},{"id":173,"g":"Sibillini","n":"Monte Argentella","q":2200,"s":"normale"},{"id":174,"g":"Sibillini","n":"Monte Sibilla","q":2173,"s":"normale"},{"id":175,"g":"Sibillini","n":"Monte Bove sud","q":2169,"s":"normale"},{"id":176,"g":"Sibillini","n":"Palazzo Borghese","q":2145,"s":"normale"},{"id":177,"g":"Sibillini","n":"Sasso di Palazzo Borghese","q":2119,"s":"normale"},{"id":178,"g":"Sibillini","n":"Monte Torrone","q":2117,"s":"normale"},{"id":179,"g":"Sibillini","n":"Cima di Vallinfante","q":2113,"s":"normale"},{"id":180,"g":"Sibillini","n":"Monte Bove nord","q":2112,"s":"normale"},{"id":181,"g":"Sibillini","n":"Monte Rotondo","q":2102,"s":"normale"},{"id":182,"g":"Sibillini","n":"Sasso d'Andrè","q":2100,"s":"normale"},{"id":183,"g":"Sibillini","n":"Pizzo Tre Vescovi","q":2092,"s":"normale"},{"id":184,"g":"Sibillini","n":"Cima di Passo Cattivo","q":2065,"s":"normale"},{"id":185,"g":"Sibillini","n":"Monte Bicco","q":2052,"s":"normale"},{"id":186,"g":"Sibillini","n":"Monte Vettoretto","q":2052,"s":"normale"},{"id":187,"g":"Sibillini","n":"Monte Pizzo Acuto","q":2035,"s":"normale"},{"id":188,"g":"Sirino","n":"Monte del Papa (Sirino)","q":2005,"s":"normale"},{"id":189,"g":"Tosco-Emiliano","n":"Monte Cimone","q":2165,"s":"normale"},{"id":190,"g":"Tosco-Emiliano","n":"Monte Cusna","q":2121,"s":"normale"},{"id":191,"g":"Tosco-Emiliano","n":"Monte Cimoncino","q":2118,"s":"normale"},{"id":192,"g":"Tosco-Emiliano","n":"Sasso del Morto","q":2077,"s":"normale"},{"id":193,"g":"Tosco-Emiliano","n":"Monte La Piella","q":2071,"s":"normale"},{"id":194,"g":"Tosco-Emiliano","n":"Monte Prado","q":2054,"s":"normale"},{"id":195,"g":"Tosco-Emiliano","n":"Alpe di Succiso","q":2017,"s":"normale"},{"id":196,"g":"Sirente-Velino","n":"Monte Velino","q":2486,"s":"normale"},{"id":197,"g":"Sirente-Velino","n":"Monte Cafornia","q":2424,"s":"normale"},{"id":198,"g":"Sirente-Velino","n":"Cima Avezzano","q":2378,"s":"normale"},{"id":199,"g":"Sirente-Velino","n":"Monte di Sevice","q":2355,"s":"normale"},{"id":200,"g":"Sirente-Velino","n":"Monte Sirente","q":2348,"s":"normale"},{"id":201,"g":"Sirente-Velino","n":"Costognillo","q":2339,"s":"normale"},{"id":202,"g":"Sirente-Velino","n":"Cimata Fossa dei Cavalli","q":2301,"s":"normale"},{"id":203,"g":"Sirente-Velino","n":"La Castellina","q":2277,"s":"normale"},{"id":204,"g":"Sirente-Velino","n":"Il Costone","q":2271,"s":"normale"},{"id":205,"g":"Sirente-Velino","n":"Punta Macerola","q":2258,"s":"normale"},{"id":206,"g":"Sirente-Velino","n":"Punta Trento","q":2243,"s":"normale"},{"id":207,"g":"Sirente-Velino","n":"Costone, vetta occidentale","q":2239,"s":"normale"},{"id":208,"g":"Sirente-Velino","n":"Punta Trieste","q":2230,"s":"normale"},{"id":209,"g":"Sirente-Velino","n":"Monte Magnola","q":2220,"s":"normale"},{"id":210,"g":"Sirente-Velino","n":"Monte Ocre","q":2209,"s":"normale"},{"id":211,"g":"Sirente-Velino","n":"Murolungo","q":2184,"s":"normale"},{"id":212,"g":"Sirente-Velino","n":"Costa della Tavola","q":2182,"s":"normale"},{"id":213,"g":"Sirente-Velino","n":"Capo di Pezza","q":2177,"s":"normale"},{"id":214,"g":"Sirente-Velino","n":"Monte Puzzillo","q":2174,"s":"normale"},{"id":215,"g":"Sirente-Velino","n":"Cima di Roscia Grande","q":2172,"s":"normale"},{"id":216,"g":"Sirente-Velino","n":"Monte il Bicchero","q":2161,"s":"normale"},{"id":217,"g":"Sirente-Velino","n":"Cimata della Cerasa","q":2159,"s":"normale"},{"id":218,"g":"Sirente-Velino","n":"Monte Cagno","q":2153,"s":"normale"},{"id":219,"g":"Sirente-Velino","n":"Monte di Canale","q":2151,"s":"normale"},{"id":220,"g":"Sirente-Velino","n":"Monte Cefalone","q":2142,"s":"normale"},{"id":221,"g":"Sirente-Velino","n":"Monte Morrone","q":2141,"s":"normale"},{"id":222,"g":"Sirente-Velino","n":"Cimata di Puzzillo","q":2140,"s":"normale"},{"id":223,"g":"Sirente-Velino","n":"Cimata di Pezza","q":2132,"s":"normale"},{"id":224,"g":"Sirente-Velino","n":"Cima Campitello o Cima Nord del Passo del Puzzillo","q":2131,"s":"normale"},{"id":225,"g":"Sirente-Velino","n":"Cima ZIS","q":2130,"s":"normale"},{"id":226,"g":"Sirente-Velino","n":"Monte Cornacchia","q":2128,"s":"normale"},{"id":227,"g":"Sirente-Velino","n":"Sperone Tiburtini","q":2128,"s":"normale"},{"id":228,"g":"Sirente-Velino","n":"Cimata Fossa Palomba","q":2120,"s":"normale"},{"id":229,"g":"Sirente-Velino","n":"Il Tempio","q":2099,"s":"alpinistiche"},{"id":230,"g":"Sirente-Velino","n":"Cima del Morretano","q":2098,"s":"normale"},{"id":231,"g":"Sirente-Velino","n":"Cimata di Macchia Triste","q":2090,"s":"normale"},{"id":232,"g":"Sirente-Velino","n":"Cimata di Pezza, anticima est","q":2074,"s":"normale"},{"id":233,"g":"Sirente-Velino","n":"La Torricella","q":2071,"s":"normale"},{"id":234,"g":"Sirente-Velino","n":"Monte Rozza","q":2064,"s":"normale"},{"id":235,"g":"Sirente-Velino","n":"Monte Rotondo","q":2062,"s":"normale"},{"id":236,"g":"Sirente-Velino","n":"Monte Orsello","q":2043,"s":"normale"},{"id":237,"g":"Sirente-Velino","n":"Monte S. Nicola","q":2012,"s":"normale"},{"id":238,"g":"Sirente-Velino","n":"Punta dell'Uccettù","q":2006,"s":"normale"},{"id":239,"g":"Sirente-Velino","n":"Monte Cava","q":2000,"s":"normale"},{"id":240,"g":"Gran Sasso","n":"Monte Corno Grande, vetta or. anticima nord","q":2700,"s":"normale"},{"id":241,"g":"Gran Sasso","n":"La Cimetta","q":2266,"s":"normale"},{"id":242,"g":"Gran Sasso","n":"Monte della Scindarella, anticima nord-ovest","q":2199,"s":"normale"},{"id":243,"g":"Gran Sasso","n":"Il Morrone","q":2067,"s":"normale"},{"id":244,"g":"Monti della Laga","n":"La Cipollara","q":2125,"s":"normale"},{"id":245,"g":"Monti della Laga","n":"La Montagnola","q":2014,"s":"normale"},{"id":246,"g":"Monti della Laga","n":"Colle del Vento","q":2010,"s":"normale"},{"id":247,"g":"Maiella","n":"Cima di Femmina Morta","q":2423,"s":"normale"},{"id":248,"g":"Maiella","n":"Altare dello Stincone","q":2413,"s":"normale"},{"id":249,"g":"Maiella","n":"Colle d'Acquaviva","q":2200,"s":"normale"},{"id":250,"g":"PNALM","n":"Petrosello","q":2171,"s":"vietate"},{"id":251,"g":"PNALM","n":"Serra della Terratta","q":2163,"s":"normale"},{"id":252,"g":"PNALM","n":"Serra del Carapale meridionale","q":2106,"s":"normale"},{"id":253,"g":"PNALM","n":"Serra le Gravare","q":2104,"s":"normale"},{"id":254,"g":"PNALM","n":"Argatone, anticima nord","q":2103,"s":"normale"},{"id":255,"g":"Pollino","n":"Serra delle Ciavole, cima sud","q":2127,"s":"normale"},{"id":256,"g":"Pollino","n":"Timpa Pino di Michele","q":2069,"s":"normale"},{"id":257,"g":"Pollino","n":"Serra del Pollinello","q":2044,"s":"normale"},{"id":258,"g":"Pollino","n":"Serretta della Porticella","q":2000,"s":"normale"},{"id":259,"g":"Simbruini-Ernici-Càntari","n":"Gendarme del Viglio","q":2113,"s":"normale"},{"id":260,"g":"Sirente-Velino","n":"La Sentinella","q":2178,"s":"normale"},{"id":261,"g":"Sirente-Velino","n":"Costone della Cerasa","q":2119,"s":"normale"},{"id":262,"g":"Sirente-Velino","n":"Cima di Iaccio dei Montoni","q":2083,"s":"normale"},{"id":263,"g":"Sirente-Velino","n":"Cima dei Monti di Bagno","q":2073,"s":"normale"},{"id":264,"g":"Sirente-Velino","n":"Costa Stellata","q":2067,"s":"normale"}];
+
+const GRUPPI = [];
+CIME.forEach(c => {
+  let g = GRUPPI.find(x => x.nome === c.g);
+  if (!g) GRUPPI.push({ nome: c.g, max: c.q, totale: 1 });
+  else { if (c.q > g.max) g.max = c.q; g.totale++; }
+});
+
+const TOT = CIME.length;
+const N_NORMALE = CIME.filter(c => c.s === "normale").length;
+const N_ALP = CIME.filter(c => c.s === "alpinistiche").length;const N_VIET = CIME.filter(c => c.s === "vietate").length;
+
+/* map cima_id -> {fatta_il, note}; l'anteprima locale evita lo sfarfallio al caricamento */
+const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let spunte = new Map();
+let utente = null;
+let filtro = "tutte";
+let cimaInModifica = null;
+let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
+let SOPRANNOME_MIO = "";   /* serve per leggere la preferenza con la funzione */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const oggiISO = () => new Date().toISOString().slice(0, 10);
+const dataIT = iso => iso ? iso.split("-").reverse().join("/") : "";
+
+function avviso(testo, esito) {
+  const el = $("avviso");
+  el.textContent = testo;
+  el.className = "avviso " + (esito || "");
+}
+
+function avvisoStato(testo, esito) {
+  const el = $("stato-sync");
+  el.textContent = testo;
+  el.className = "avviso " + (esito || "");
+}
+
+/* ------------------------------------------------------------------ accesso */
+let modo = "entra";
+
+$("tab-entra").onclick   = () => impostaModo("entra");
+$("tab-registra").onclick = () => impostaModo("registra");
+
+function impostaModo(m) {
+  modo = m;
+  nascondiPassword();
+  $("tab-entra").classList.toggle("attivo", m === "entra");
+  $("tab-registra").classList.toggle("attivo", m === "registra");
+  $("nome").classList.toggle("nascosto", m !== "registra");
+  $("blocco-ripeti").classList.toggle("nascosto", m !== "registra");
+  $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
+  if (m !== "registra") {
+    $("consenso-privacy").checked = false;
+    $("avviso-consenso").classList.add("nascosto");
+  }
+  /* la casella dell'informativa: si vede solo quando si crea l'account */
+  $("blocco-consenso").classList.toggle("nascosto", m !== "registra");
+  if (m !== "registra") {
+    $("consenso-privacy").checked = false;
+    $("avviso-consenso").classList.add("nascosto");
+  }
+  $("avviso-password-bis").classList.toggle("nascosto", m !== "registra");
+  if (m !== "registra") { $("password-bis").value = ""; mostraAvvisoBis(); }
+  $("btn-accedi").textContent = m === "registra" ? "Crea account" : "Entra";
+  $("password").autocomplete = m === "registra" ? "new-password" : "current-password";
+  messaggioAccesso("");
+}
+
+/* le due password devono coincidere: avviso mentre scrivi, e blocco sull'invio */
+function mostraAvvisoBis() {
+  const el = $("avviso-password-bis");
+  const a = $("password").value;
+  const b = $("password-bis").value;
+  if (!a && !b) { el.textContent = "\u00a0"; el.className = "avviso-password"; return; }
+  if (a && b && a === b) {
+    el.textContent = "Le password coincidono.";
+    el.className = "avviso-password ok";
+  } else if (b) {
+    el.textContent = "Le password non sono ancora uguali.";
+    el.className = "avviso-password errore";
+  } else {
+    el.textContent = "\u00a0";
+    el.className = "avviso-password";
+  }
+}
+$("password").addEventListener("input", mostraAvvisoBis);
+$("password-bis").addEventListener("input", mostraAvvisoBis);
+
+function messaggioAccesso(t, esito) {
+  const el = $("msg-accesso");
+  el.textContent = t;
+  el.className = "avviso " + (esito || "");
+}
+
+
+/* quando si cambia scheda (Entra / Crea account) o si esce, la password torna nascosta */
+function nascondiPassword() {
+  const campo = $("password");
+  if (campo.type === "text") campo.type = "password";
+}
+
+$("btn-accedi").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) { messaggioAccesso("Inserisci email e password.", "errore"); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    messaggioAccesso("«" + email + "» non e' un indirizzo email completo.", "errore");
+    $("email").focus();
+    return;
+  }
+  if (password.length < 6) { messaggioAccesso("La password deve avere almeno 6 caratteri.", "errore"); return; }
+  if (modo === "registra" && password !== $("password-bis").value) {
+    messaggioAccesso("Le due password non sono uguali: controlla e riprova.", "errore");
+    $("password-bis").focus();
+    return;
+  }
+  /* la presa d'atto dell'informativa: solo quando si crea l'account */
+  if (modo === "registra" && !$("consenso-privacy").checked) {
+    const av = $("avviso-consenso");
+    av.textContent = "Per creare l'account devi prima leggere come vengono trattati i tuoi dati.";
+    av.className = "avviso-consenso errore";
+    av.classList.remove("nascosto");
+    $("consenso-privacy").focus();
+    return;
+  }
+  /* la presa d'atto dell'informativa: solo quando si crea l'account */
+  if (modo === "registra" && !$("consenso-privacy").checked) {
+    const av = $("avviso-consenso");
+    av.textContent = "Per creare l'account devi prima leggere come vengono trattati i tuoi dati.";
+    av.className = "avviso-consenso errore";
+    av.classList.remove("nascosto");
+    $("consenso-privacy").focus();
+    return;
+  }
+  $("btn-accedi").disabled = true;
+  messaggioAccesso("Un momento…");
+  try {
+    if (modo === "registra") {
+      const nome = $("nome").value.trim();
+      const { data, error } = await DB.auth.signUp({
+        email, password, options: { data: { nome: nome || email.split("@")[0] } }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        messaggioAccesso("Account creato. Controlla la posta e conferma l'email, poi entra.", "ok");
+        $("btn-accedi").disabled = false;
+        return;
+      }
+    } else {
+      const { error } = await DB.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+  } catch (e) {
+    messaggioAccesso(traduciErrore(e.message), "errore");
+    $("btn-accedi").disabled = false;
+  }
+};
+
+/* password dimenticata: Supabase manda un'email con il link per reimpostarla */
+$("btn-dimenticata").onclick = () => {
+  messaggioAccesso("");
+  /* la finestra parte con l'email della schermata, se c'e' gia' */
+  $("email-reset").value = $("email").value.trim();
+  $("dialog-password").showModal();
+  setTimeout(() => $("email-reset").focus(), 60);
+};
+
+$("reset-annulla").onclick = () => $("dialog-password").close();
+
+$("reset-invia").onclick = async () => {
+  const email = $("email-reset").value.trim();
+
+  if (!email) {
+    $("email-reset").focus();
+    $("email-reset").setCustomValidity("Scrivi il tuo indirizzo email");
+    $("email-reset").reportValidity();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    $("email-reset").setCustomValidity("Questo indirizzo non e' completo: scrivilo tutto, per esempio nome@gmail.com");
+    $("email-reset").reportValidity();
+    return;
+  }
+  $("email-reset").setCustomValidity("");
+
+  const bottone = $("reset-invia");
+  const testoPrima = bottone.textContent;
+  bottone.disabled = true;
+  bottone.textContent = "Mando l'email…";
+
+  const { error } = await DB.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  bottone.disabled = false;
+  bottone.textContent = testoPrima;
+
+  if (error) {
+    $("email-reset").setCustomValidity(traduciErrore(error.message));
+    $("email-reset").reportValidity();
+    return;
+  }
+  $("dialog-password").close();
+  messaggioAccesso("Ti ho mandato un'email a " + email +
+    ": apri il link che contiene per scegliere la nuova password.", "ok");
+};
+
+$("btn-google").onclick = async () => {
+  const { error } = await DB.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) messaggioAccesso(traduciErrore(error.message), "errore");
+};
+
+/* ------------------------------------------------------- l'ingranaggio */
+const menuImp = $("menu-impostazioni");
+$("btn-torna-su").onclick = (e) => {
+  e.stopPropagation();
+  /* in cima davvero: si prova con scrollTo e, se la pagina non si muove,
+     si porta a fuoco l'intestazione, che e' la strada che funziona su
+     tutti i telefoni */
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  setTimeout(() => {
+    if (window.scrollY > 8) {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, 500);
+};
+
+$("btn-campanello").onclick = (e) => {
+  e.stopPropagation();
+  /* il campanello non apre piu' una tendina: porta IN FONDO alla pagina,
+     dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
+     l'altezza della pagina e' quella definitiva e lo scorrimento arriva
+     davvero in fondo, senza fermarsi a meta'. */
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(() => {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+    }, 120);
+  });
+};
+
+const btnImp = $("btn-ingranaggio");
+
+btnImp.onclick = (e) => {
+  e.stopPropagation();
+  const aperto = !menuImp.classList.contains("nascosto");
+  menuImp.classList.toggle("nascosto", aperto);
+  btnImp.setAttribute("aria-expanded", aperto ? "false" : "true");
+  /* se era aperta la tendina delle notifiche, si chiude */
+  const boxN = document.getElementById("menu-notifiche");
+  if (boxN && !boxN.classList.contains("nascosto")) {
+    boxN.classList.add("nascosto");
+    const b = document.getElementById("btn-campanello");
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+};
+
+/* un clic fuori dal menu lo chiude */
+/* UN SOLO gestore per il tocco fuori: chiude sempre entrambe le tendine.
+   Prima ce n'erano due, e il secondo non toccava l'ingranaggio. */
+/* all'apertura della pagina, e a ogni accesso, le tendine sono CHIUSE.
+   Il menu non deve mai comparire da solo: lo apre solo il tocco. */
+function assicuraTendineChiuse() {
+  ["menu-impostazioni", "menu-notifiche"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("nascosto");
+  });
+  const bi = document.getElementById("btn-ingranaggio");
+  const bc = document.getElementById("btn-campanello");
+  if (bi) bi.setAttribute("aria-expanded", "false");
+  if (bc) bc.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("DOMContentLoaded", assicuraTendineChiuse);
+window.addEventListener("pageshow", assicuraTendineChiuse);
+
+function chiudiTutteLeTendine() {
+  const mi = document.getElementById("menu-impostazioni");
+  const mn = document.getElementById("menu-notifiche");
+  const bi = document.getElementById("btn-ingranaggio");
+  const bc = document.getElementById("btn-campanello");
+  if (mi) mi.classList.add("nascosto");
+  if (mn) mn.classList.add("nascosto");
+  if (bi) bi.setAttribute("aria-expanded", "false");
+  if (bc) bc.setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("click", (e) => {
+  /* un tocco dentro una delle due tendine, o sui due pulsanti, non chiude
+     niente: sono i loro stessi gestori a decidere */
+  const dentro = e.target.closest && e.target.closest(
+    ".menu-notifiche, .menu-impostazioni, #btn-campanello, #btn-ingranaggio");
+  if (dentro) return;
+  /* tocco sulle voci del menu: si chiude e la voce fa il suo lavoro */
+  chiudiTutteLeTendine();
+});
+
+/* il tasto Esc chiude le tendine, come ci si aspetta su computer */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") chiudiTutteLeTendine();
+});
+
+const chiudiMenu = () => {
+  menuImp.classList.add("nascosto");
+  btnImp.setAttribute("aria-expanded", "false");
+};
+
+/* ogni voce fa quello che faceva il pulsante corrispondente */
+function apriUtenti() {
+  const sez = $("sezione-utenti");
+  const era = !sez.classList.contains("nascosto");
+  sez.classList.toggle("nascosto", era);
+  if (!era) {
+    sez.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("cerca-utenti").value = "";
+    $("risultati-utenti").innerHTML = "";
+    $("stato-utenti").textContent = "";
+    $("cerca-utenti").focus();
+  }
+}
+
+$("m-utenti").onclick      = () => { chiudiMenu(); apriUtenti(); };
+$("m-profilo").onclick     = () => { chiudiMenu(); window.location.href = "./modifica-profilo.html"; };
+$("m-facebook").onclick = () => { chiudiMenu(); };
+$("m-sincronizza").onclick = () => { chiudiMenu(); sincronizza(); };
+$("m-pubblici").onclick    = () => { chiudiMenu(); window.location.href = "./profili.html"; };
+$("m-webcam").onclick       = () => { chiudiMenu(); window.location.href = "./webcam.html"; };
+$("m-meteo").onclick        = () => { chiudiMenu(); window.location.href = "./meteo.html"; };
+$("m-mappa").onclick       = () => { chiudiMenu(); window.location.href = "./mappa.html"; };
+$("m-esci").onclick        = () => { chiudiMenu(); esci(); };
+$("m-segnala").onclick     = () => { chiudiMenu(); apriSegnalazione(); };
+
+/* ------------------------------------------------ segnala un problema */
+function apriSegnalazione() {
+  $("seg-testo").value = "";
+  $("seg-avviso").textContent = "";
+  $("seg-avviso").className = "avviso";
+  $("finestra-segnala").classList.remove("nascosto");
+  $("seg-testo").focus();
+}
+
+$("seg-chiudi").onclick = () => $("finestra-segnala").classList.add("nascosto");
+$("finestra-segnala").onclick = (e) => {
+  if (e.target.id === "finestra-segnala") $("finestra-segnala").classList.add("nascosto");
+};
+
+$("seg-invia").onclick = async () => {
+  const testo = $("seg-testo").value.trim();
+  const av = $("seg-avviso");
+  if (testo.length < 5) {
+    av.textContent = "Scrivi almeno una frase, cosi' si capisce il problema.";
+    av.className = "avviso errore";
+    return;
+  }
+  $("seg-invia").disabled = true;
+  av.textContent = "Invio…";
+  av.className = "avviso";
+  try {
+    const { error } = await DB.from("segnalazioni").insert({
+      user_id: utente ? utente.id : null,
+      email: utente ? utente.email : null,
+      tipo: $("seg-tipo").value,
+      testo: testo,
+      pagina: location.pathname
+    });
+    if (error) throw error;
+    av.textContent = "Segnalazione inviata, grazie!";
+    av.className = "avviso ok";
+  } catch (e) {
+    av.textContent = "Non riuscito: " + (e.message || e);
+    av.className = "avviso errore";
+  }
+  $("seg-invia").disabled = false;
+};
+
+async function esci() {
+  await DB.auth.signOut();
+  /* si ricarica da zero: cosi' non resta in memoria nulla dell'account precedente */
+  spunte = new Map();
+  utente = null;
+  window.location.replace(window.location.pathname);
+}
+
+function traduciErrore(m) {
+  m = String(m || "");
+  if (/Invalid login credentials/i.test(m)) return "Email o password non corretti.";
+  if (/Email not confirmed/i.test(m))     return "Devi prima confermare l'email che ti abbiamo inviato.";
+  if (/User already registered/i.test(m)) return "Questa email è già registrata: usa Entra.";
+  if (/Password should be at least/i.test(m)) return "La password è troppo corta.";
+  if (/Failed to fetch|network/i.test(m)) return "Nessuna connessione: controlla la rete e riprova.";
+  if (/Unable to validate email|invalid format/i.test(m)) return "L'indirizzo email non e' completo o non e' valido.";
+  if (/User not found/i.test(m)) return "Non risulta nessun account con questo indirizzo.";
+  return m;
+}
+
+/* ------------------------------------------------------------------- spunte */
+
+/* il pallino rosso su "I miei amici": quante richieste hai da rispondere */
+
+/* la tendina delle notifiche: le richieste di amicizia, con accetta o rifiuta */
+async function mostraNotifiche() {
+  /* la sezione e' sempre visibile: qui si riempie soltanto */
+  const elenco = document.getElementById("notifiche-elenco");
+  if (!elenco) return;
+  elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
+
+
+  try {
+    /* si chiedono i dati di CHI HA MANDATO la richiesta: senza, resta
+       solo il ripiego "un montanaro" */
+    const { data, error } = await DB.from("amicizie")
+      .select("id, chiede")
+      .eq("riceve", utente.id).eq("stato", "in_attesa");
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      /* la tendina resta aperta anche senza richieste: dice com'e' la
+         situazione e dove si va per cercare qualcuno */
+      /* il pulsante serve anche qui: la sezione sta in fondo alla pagina,
+         quindi si deve poter risalire in ogni caso */
+      const rigaSu = document.getElementById("btn-torna-su");
+      if (rigaSu) rigaSu.classList.remove("nascosto");
+      elenco.innerHTML =
+        "<p class='vuoto'>Nessuna richiesta da rispondere.</p>" +
+        "<p class='vuoto piccolo'>Quando qualcuno ti chiede l'amicizia, la trovi qui. " +
+        "Puoi cercare montanari in " +
+        "<a href='./profili.html' class='link-profili'>Profili pubblici</a>.</p>";
+      return;
+    }
+
+    /* i nomi di chi ha mandato le richieste: si chiedono a parte, per
+       identificativo. Cosi' non dipende dal nome del collegamento. */
+    const idChi = data.map(r => r.chiede).filter(Boolean);
+    const nomi = {};
+    if (idChi.length) {
+      /* i nomi si chiedono a parte, per identificativo, SENZA filtro sul
+         profilo pubblico: chi ti manda una richiesta si e' fatto conoscere,
+         quindi il suo nome si mostra anche se il profilo e' privato. */
+      /* si prova PRIMA la funzione del database, che legge i nomi anche
+         quando il profilo di chi manda la richiesta e' privato: la lettura
+         diretta, sulle regole di sicurezza, non passa. */
+      let preso = false;
+      try {
+        const { data: viaFn } = await DB.rpc("nomi_di", { ids: idChi });
+        (viaFn || []).forEach(x => {
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          if (n) { nomi[x.id] = c ? (n + " " + c).trim() : n; preso = true; }
+        });
+      } catch (e) { /* la funzione non c'e': si prova la lettura diretta */ }
+
+      const { data: prof, error: eProf } = await DB.from("profili")
+        .select("id, nome, cognome").in("id", idChi);
+      if (eProf || !preso) {
+        /* se la lettura diretta non basta, si usa la funzione del database,
+           che legge i profili senza dipendere dalle regole di sicurezza */
+        const { data: viaFn } = await DB.rpc("nomi_di", { ids: idChi });
+        (viaFn || []).forEach(x => {
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          nomi[x.id] = c ? (n + " " + c).trim() : n;
+        });
+      } else {
+        (prof || []).forEach(x => {
+          /* nome e cognome uniti. Se il cognome manca, si mostra solo il nome */
+          const n = (x.nome || "").trim();
+          const c = (x.cognome || "").trim();
+          nomi[x.id] = c ? (n + " " + c).trim() : n;
+        });
+      }
+    }
+    /* ci sono richieste: compare anche il pulsante per risalire */
+    const pulsanteSu = document.getElementById("btn-torna-su");
+    if (pulsanteSu) pulsanteSu.classList.remove("nascosto");
+    data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
+    elenco.innerHTML = "";
+    data.forEach(r => {
+      /* il nome preso dalla lettura fatta sopra */
+      const chi = (r._nome || "").trim() || "Un montanaro";
+      const riga = document.createElement("div");
+      riga.className = "notifica";
+
+      const nome = document.createElement("span");
+      nome.className = "chi";
+      /* la frase intera, col nome di chi l'ha mandata */
+      nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
+      riga.appendChild(nome);
+
+      const si = document.createElement("button");
+      si.type = "button"; si.className = "accetta"; si.textContent = "Accetta";
+      si.onclick = () => rispondiNotifica(r.id, "accettata");
+      riga.appendChild(si);
+
+      const no = document.createElement("button");
+      no.type = "button"; no.className = "rifiuta"; no.textContent = "Rifiuta";
+      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
+      riga.appendChild(no);
+
+      elenco.appendChild(riga);
+    });
+  } catch (e) {
+    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+  }
+}
+
+async function rispondiNotifica(id, scelta) {
+  const { error } = await DB.from("amicizie")
+    .update({ stato: scelta, risposto_il: new Date().toISOString() }).eq("id", id);
+  if (error) { avviso("Non salvato: " + traduciErrore(error.message), "errore"); return; }
+  avviso(scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.", "ok");
+  await controllaRichieste();     /* il pallino e il titolo si aggiornano */
+  await mostraNotifiche();       /* e la tendina si riempie di nuovo */
+  await mostraNotifiche();       /* si chiude, perche' era aperta */
+}
+
+
+/* toccando fuori dalla tendina delle notifiche, si chiude */
+/* (il tocco fuori e' gestito una volta sola, piu' sotto) */
+
+async function controllaRichieste() {
+  const pallino = document.getElementById("pallino-amici");
+  if (!pallino || !utente) return;
+  try {
+    const { data, error } = await DB.from("amicizie")
+      .select("id").eq("riceve", utente.id).eq("stato", "in_attesa");
+    if (error) throw error;
+    const n = (data || []).length;
+    if (n > 0) {
+      pallino.textContent = n;
+      pallino.classList.remove("nascosto");
+    } else {
+      pallino.classList.add("nascosto");
+    }
+    /* e il titolo della scheda: "(1) Appennino 2000", come su Facebook */
+    document.title = n > 0 ? "(" + n + ") Appennino 2000" : "Appennino 2000";
+  } catch (e) { /* niente pallino */ }
+}
+
+async function caricaSpunte() {
+  const { data, error } = await DB.from("spunte").select("cima_id, fatta_il, note, invernale");
+  if (error) throw error;
+  spunte = new Map((data || []).map(r => [r.cima_id, { fatta_il: r.fatta_il, note: r.note, invernale: !!r.invernale }]));
+}
+
+async function salvaSpunta(cimaId, fattaIl, note, invernale) {
+  const { error } = await DB.from("spunte").upsert(
+    { user_id: utente.id, cima_id: cimaId, fatta_il: fattaIl, note: note || null, invernale: !!invernale },
+    { onConflict: "user_id,cima_id" }
+  );
+  if (error) throw error;
+  spunte.set(cimaId, { fatta_il: fattaIl, note: note || null, invernale: !!invernale });
+}
+
+async function cancellaSpunta(cimaId) {
+  const { error } = await DB.from("spunte").delete().eq("cima_id", cimaId);
+  if (error) throw error;
+  spunte.delete(cimaId);
+}
+
+/* spunta o toglie la spunta. Nient'altro: data e note sono un gesto separato */
+/* mette SOLO il fiocco: la cima resta fra le fatte */
+async function mettiSoloFiocco(cimaId) {
+  try {
+    await cambiaSoloFiocco(cimaId, true);
+    avviso("Segnata anche come fatta in invernale.", "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+/* Cambia SOLO la colonna "invernale", senza toccare data e note.
+   Cosi' togliere o mettere il fiocco non fa mai uscire la cima dalle fatte. */
+async function cambiaSoloFiocco(cimaId, valore) {
+  const { error } = await DB.from("spunte")
+    .update({ invernale: !!valore })
+    .eq("cima_id", cimaId);
+  if (error) throw error;
+  const sp = spunte.get(cimaId) || {};
+  spunte.set(cimaId, { fatta_il: sp.fatta_il || null, note: sp.note || null, invernale: !!valore });
+}
+
+/* toglie SOLO il fiocco: la cima resta fra le fatte */
+async function togliSoloFiocco(cimaId) {
+  try {
+    await cambiaSoloFiocco(cimaId, false);
+    avviso("Fiocco invernale tolto. La cima resta fra le fatte.", "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+async function toggle(cimaId) {
+  try {
+    if (spunte.has(cimaId)) {
+      await cancellaSpunta(cimaId);
+      avviso("Spunta tolta.", "ok");
+    } else {
+      await salvaSpunta(cimaId, null, "", false);   /* spuntare e basta: nessuna data */
+      avviso("Cima spuntata.", "ok");
+    }
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+
+function apriDiario(cimaId) {
+  cimaInModifica = cimaId;
+  const cima = CIME.find(c => c.id === cimaId);
+  const esistente = spunte.get(cimaId);
+  $("d-titolo").textContent = cima.n;
+  /* la data NON si precompila con oggi: parte vuota se non c'e' gia' una data salvata */
+  $("d-data").value = (esistente && esistente.fatta_il) || "";
+  $("d-note").placeholder = "Compagni, tempo, via seguita…";
+  $("d-note").value = (esistente && esistente.note) || "";
+  $("dialog-diario").showModal();
+}
+
+$("d-annulla").onclick = () => { $("dialog-diario").close(); cimaInModifica = null; };
+
+$("d-mappa").onclick = () => {
+  if (!cimaInModifica) return;
+  window.location.href = "./mappa.html?cima=" + cimaInModifica;
+};
+
+/* salva la spunta. data e note sono facoltative: se mancano si usa oggi e nessuna nota */
+async function salvaCima(cimaId, data, note, invernale, etichetta) {
+  $("dialog-diario").close();
+  cimaInModifica = null;
+  try {
+    /* data vuota = nessuna data salvata (null), non "oggi" */
+    await salvaSpunta(cimaId, data || null, note || "", invernale);
+    avviso(etichetta, "ok");
+  } catch (e) {
+    avviso("Non salvato: " + traduciErrore(e.message), "errore");
+  }
+  render();
+}
+
+/* salva con quello che c'e' nel modulo */
+$("d-salva").onclick = () => {
+  const data = $("d-data").value;                 /* puo' restare vuota: e' facoltativa */
+  const inv = $("d-invernale").checked;
+  const note = $("d-note").value.trim();
+  const etichetta = data
+    ? "Diario aggiornato: " + dataIT(data) + (inv ? " · invernale" : "") + "."
+    : (note || inv ? "Aggiornato" + (inv ? ": invernale" : "") + ", senza data." : "Nessun dato in piu'.");
+  salvaCima(cimaInModifica, data, note, inv, etichetta);
+};
+
+/* il diario si apre solo dal simbolo accanto al nome, mai dal clic sulla casella */
+$("lista").addEventListener("click", e => {
+  const d = e.target.closest("[data-id]");
+  if (!d || d.tagName === "INPUT") return;
+  if (d.classList.contains("apri-mappa")) {
+    e.preventDefault();
+    window.location.href = "./mappa.html?cima=" + d.dataset.id;
+    return;
+  }
+  if (d.classList.contains("nota-cima")) {
+    e.preventDefault();
+    apriDiario(Number(d.dataset.id));
+  }
+});
+
+
+/* --------------------------------------------------------------- rendering */
+function render() {
+  const q = $("cerca").value.trim().toLowerCase();
+  const anno = String(new Date().getFullYear());
+
+  const fatte = spunte.size;
+  const fatteNormale = CIME.filter(c => c.s === "normale" && spunte.has(c.id)).length;
+  const fatteAlp = CIME.filter(c => c.s === "alpinistiche" && spunte.has(c.id)).length;
+  const fatteViet = CIME.filter(c => c.s === "vietate" && spunte.has(c.id)).length;
+  const fatteInv  = [...spunte.values()].filter(s => s.invernale).length;
+
+  $("s-fatte").textContent = fatte;
+  $("s-fatte-sub").textContent = "su " + TOT;
+  $("s-232").textContent = fatteNormale;
+  $("s-232-sub").textContent = "su " + N_NORMALE;
+  $("s-mancanti").textContent = N_NORMALE - fatteNormale;
+  $("s-mancanti-sub").textContent = "su " + N_NORMALE;
+  $("s-alp").textContent = fatteAlp + " / " + N_ALP;
+  $("s-viet").textContent = fatteViet + " / " + N_VIET;
+  $("s-inv").textContent = fatteInv;
+
+  /* tabella per catena montuosa */
+  let html = '<table>' +
+    '<thead><tr><th class="col-catena">Catena montuosa</th>' +
+    '<th class="num">Totali</th><th class="num">Fatte</th>' +
+    '<th class="num">Restanti</th><th class="num">Invernali</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0;
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
+    const tot = CIME.filter(c => c.g === g.nome);
+    const f = tot.filter(c => spunte.has(c.id)).length;
+    tf += f; tt += tot.length;
+    const completo = f === tot.length && tot.length > 0;
+    const invCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).invernale).length;
+    ti += invCat;
+    html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
+            `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
+            `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td></tr>`;
+  });
+  html += `</tbody><tfoot><tr><td>Totale</td>` +
+          `<td class="num">${tt}</td><td class="num">${tf}</td>` +
+          `<td class="num">${tt - tf}</td><td class="num">${ti}</td></tr></tfoot></table>`;
+  $("gruppi").innerHTML = html;
+
+
+  /* elenco */
+  let out = "";
+  GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
+    const lista = CIME.filter(c => c.g === g.nome).filter(c => {
+      /* le cime in riserva integrale restano SEMPRE nell'elenco della home:
+         la spunta agisce sulla pagina pubblica, non qui */
+      if (q && !(c.n.toLowerCase().includes(q) || g.nome.toLowerCase().includes(q))) return false;
+      if (filtro === "fatte") return spunte.has(c.id);
+      if (filtro === "da-fare") return !spunte.has(c.id);
+      if (filtro === "anno") return spunte.has(c.id) && String(spunte.get(c.id).fatta_il).slice(0, 4) === anno;
+      if (filtro === "invernali") return spunte.has(c.id) && spunte.get(c.id).invernale;
+      return true;
+    }).sort((a, b) => b.q - a.q);
+
+    if (!lista.length) return;
+    const fatteGruppo = CIME.filter(c => c.g === g.nome && spunte.has(c.id)).length;
+    const totGruppo = CIME.filter(c => c.g === g.nome).length;
+    /* ogni catena si puo' richiudere: toccando il titolo, le cime spariscono */
+    out += `<div class="catena" data-catena="${esc(g.nome)}">`;
+    out += `<div class="riga-catena" role="button" tabindex="0" aria-expanded="true">` +
+             `<h3><span class="freccia">&#9662;</span> ${esc(g.nome)}</h3>` +
+             `<span>${fatteGruppo} / ${totGruppo} fatte</span></div>`;
+    out += `<div class="corpo-catena">`;
+
+    const viet = lista.filter(c => c.s === "vietate").length;
+    const alp  = lista.filter(c => c.s === "alpinistiche").length;
+    if (alp || viet) {
+      out += `<div class="note-catena">`;
+      if (alp)  out += `<p class="nota-alpinistiche">${alp} alpinistiche: richiedono attrezzatura e preparazione.</p>`;
+      if (viet) out += `<p class="nota-vietate">${viet} in riserva integrale o vietate: informati prima di partire.</p>`;
+      out += `</div>`;
+    }
+
+    out += `<div class="griglia">`;
+
+    lista.forEach(c => {
+      const sp = spunte.get(c.id);
+      /* sotto il nome: la data se c'e', il badge invernale, la nota */
+      const pezzi = [];
+      if (sp && sp.fatta_il) pezzi.push(dataIT(sp.fatta_il));
+      if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
+      if (sp && sp.note) pezzi.push(esc(sp.note));
+      const dettaglio = pezzi.length
+        ? `<span class="dettaglio-uscita">${pezzi.join(" · ")}</span>`
+        : "";
+      const cls = [sp ? "done" : "", c.s === "vietate" ? "vietata" : "", c.s === "alpinistiche" ? "alpinistica" : ""]
+        .filter(Boolean).join(" ");
+      const data = sp
+        ? `<button type="button" class="nota-cima" data-id="${c.id}" title="Aggiungi data e note dell'uscita">📔</button>`
+        : "";
+      /* localizza questa cima sulla mappa, con la sua scheda gia' aperta */
+      const mappaCima = `<button type="button" class="nota-cima apri-mappa" data-id="${c.id}" title="Localizza sulla mappa">📍</button>`;
+      /* il fiocco da solo: si mette e si toglie senza toccare la spunta della cima */
+      const fiocco = sp
+        ? `<button type="button" class="nota-cima apri-fiocco${sp.invernale ? " acceso" : ""}" data-id="${c.id}" title="${sp.invernale ? "Togli il fiocco invernale (la cima resta fra le fatte)" : "Segna anche come fatta in invernale"}">❄</button>`
+        : "";
+      out += `<label class="${cls}">
+        <input type="checkbox" data-id="${c.id}" ${sp ? "checked" : ""}>
+        <span class="nome">${esc(c.n)}${dettaglio}</span>
+        <span class="icone-cima">${fiocco}${data}${mappaCima}</span>
+        <span class="quota">${c.q} m</span>
+      </label>`;
+    });
+    out += `</div></div></div>`;   /* griglia, corpo, catena */
+  });
+  $("lista").innerHTML = out || '<p class="vuoto">Nessuna cima corrisponde alla ricerca.</p>';
+
+  /* ogni titolo di catena chiude e riapre le sue cime.
+     Sta QUI, subito dopo il disegno dell'elenco: prima era agganciato dopo
+     la tabella delle catene, quando le catene non esistevano ancora nel
+     documento, e per questo il tocco non faceva nulla. */
+  document.querySelectorAll(".catena").forEach(cat => {
+    const r = cat.querySelector(".riga-catena");
+    if (!r || r.dataset.pronto === "si") return;
+    r.dataset.pronto = "si";
+    r.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const chiusa = cat.classList.toggle("chiusa");
+      r.setAttribute("aria-expanded", chiusa ? "false" : "true");
+    };
+    r.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        cat.classList.toggle("chiusa");
+        r.setAttribute("aria-expanded",
+          cat.classList.contains("chiusa") ? "false" : "true");
+      }
+    };
+  });
+
+  $("lista").querySelectorAll("input[type=checkbox]").forEach(ch => {
+    ch.onchange = () => toggle(Number(ch.dataset.id));
+  });
+
+  /* il fiocco: un clic lo toglie se c'e', lo mette se non c'e'.
+     Non tocca mai la spunta della cima. */
+  const elenco = $("lista");
+  if (elenco) elenco.querySelectorAll(".apri-fiocco").forEach(b => {
+    b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const id = Number(b.dataset.id);
+      const s2 = spunte.get(id);
+      if (s2 && s2.invernale) togliSoloFiocco(id); else mettiSoloFiocco(id);
+    };
+  });
+
+}
+
+$("cerca").oninput = render;
+document.querySelectorAll(".filtri button").forEach(b => b.onclick = () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll(".filtri button").forEach(x => x.classList.toggle("attivo", x === b));
+  render();
+});
+
+/* ------------------------------------------------- esporta / importa / scheda */
+$("btn-esporta").onclick = () => {
+  const dati = JSON.stringify([...spunte.entries()].map(([id, s]) => ({ id, fatta_il: s.fatta_il, note: s.note, invernale: !!s.invernale })), null, 1);
+  const blob = new Blob([dati], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "appennino-2000-" + oggiISO() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  avviso(`Esportate ${spunte.size} cime nel file ${a.download}`, "ok");
+};
+
+const campoFile = $("file-spunte");
+$("btn-importa").onclick = () => campoFile.click();
+
+campoFile.onchange = async () => {
+  const file = campoFile.files && campoFile.files[0];
+  if (!file) return;
+  try {
+    const dati = JSON.parse(await file.text());
+    if (!Array.isArray(dati)) throw new Error("formato inatteso");
+    const righe = [];
+    dati.forEach(d => {
+      if (typeof d === "number") {                       // vecchio formato del file originale
+        righe.push({ user_id: utente.id, cima_id: d, fatta_il: oggiISO(), note: null, invernale: false });
+      } else if (d && typeof d.id === "number") {
+        righe.push({ user_id: utente.id, cima_id: d.id, fatta_il: d.fatta_il || oggiISO(), note: d.note || null, invernale: !!d.invernale });
+      }
+    });
+    if (!righe.length) throw new Error("nessuna spunta riconosciuta");
+    const { error } = await DB.from("spunte").upsert(righe, { onConflict: "user_id,cima_id" });
+    if (error) throw error;
+    await caricaSpunte();
+    render();
+    avviso(`Importate ${righe.length} cime da ${file.name}`, "ok");
+  } catch (e) {
+    avviso("File non valido: serve un file esportato da Appennino 2000.", "errore");
+  }
+  campoFile.value = "";
+};
+
+async function sincronizza() {
+  avvisoStato("Sincronizzazione…");
+  try {
+    await caricaSpunte();
+    render();
+    avvisoStato("Aggiornato adesso.", "ok");
+  } catch (e) {
+    avvisoStato("Sincronizzazione non riuscita: " + traduciErrore(e.message), "errore");
+  }
+}
+
+/* ------------------------------------------------------------------ avvio */
+async function entra(utenteLoggato) {
+  utente = utenteLoggato;
+
+  /* si riparte sempre da zero: nessun dato dell'account precedente in memoria */
+  spunte = new Map();
+  $("lista").innerHTML = "";
+  $("gruppi").innerHTML = "";
+  $("statistiche").classList.add("nascosto");
+  $("azioni").classList.add("nascosto");
+  $("blocco-elenco").classList.add("nascosto");
+  $("attesa-dati").classList.remove("nascosto");
+
+  $("schermata-accesso").classList.add("nascosto");
+  $("caricamento").classList.add("nascosto");
+  $("app").classList.remove("nascosto");
+
+  /* il nome nella barra: il nome del profilo, la parte prima della chiocciola, o l'email intera */
+  const meta = (utente.user_metadata && utente.user_metadata.nome) || "";
+  const prima = (utente.email || "").split("@")[0];
+  const nomeBreve = meta || prima;
+  $("nome-utente").textContent = nomeBreve.charAt(0).toUpperCase() + nomeBreve.slice(1);
+  avvisoStato("");
+
+  try {
+    await caricaSpunte();
+  } catch (e) {
+    avvisoStato("Non riesco a leggere le spunte: " + traduciErrore(e.message), "errore");
+  }
+
+  /* le richieste di amicizia da rispondere: il pallino sul pulsante del menu */
+  controllaRichieste();
+
+  /* segna che sei entrato adesso: serve per riconoscere gli account inattivi.
+     Se fallisce non succede nulla: l'app funziona lo stesso. */
+  try { await DB.rpc("segnala_accesso"); } catch (e) { /* niente */ }
+
+  /* La scelta sulle cime in riserva integrale si legge con la FUNZIONE del
+     database, non dalla tabella: la funzione e' "security definer" e quindi
+     funziona anche quando la lettura diretta della tabella viene bloccata.
+     E' la stessa funzione che usa la pagina pubblica del profilo. */
+  let valoreLetto = "non letto";
+  try {
+    const { data: pr0, error: ePr } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    if (!ePr && pr0) {
+      mostraVietate = pr0.mostra_vietate === true;
+      valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
+    }
+  } catch (e) { /* si prova con la funzione */ }
+
+  if (valoreLetto === "non letto") {
+    /* la funzione vuole il soprannome: lo si ricava dal proprio profilo */
+    try {
+      const { data: mio } = await DB.from("profili")
+        .select("soprannome").eq("id", utente.id).maybeSingle();
+      if (mio && mio.soprannome) SOPRANNOME_MIO = mio.soprannome;
+    } catch (e) { /* resta vuoto */ }
+  }
+
+  if (valoreLetto === "non letto" && SOPRANNOME_MIO) {
+    try {
+      const { data: pref, error: eFn } = await DB.rpc("mostra_vietate_di",
+        { soprannome_utente: SOPRANNOME_MIO });
+      if (!eFn && typeof pref === "boolean") {
+        mostraVietate = pref !== false;
+        valoreLetto = String(pref) + " (dalla funzione)";
+      } else if (eFn) {
+        valoreLetto = "errore: " + eFn.message;
+      }
+    } catch (e) { valoreLetto = "errore: " + (e.message || e); }
+  }
+
+  if (valoreLetto === "non letto") valoreLetto = "non leggibile (profilo non accessibile)";
+
+
+  /* i dati sono pronti: adesso si mostra tutto */
+  $("attesa-dati").classList.add("nascosto");
+  $("statistiche").classList.remove("nascosto");
+  $("azioni").classList.remove("nascosto");
+  $("blocco-elenco").classList.remove("nascosto");
+  render();
+
+  /* se un altro dispositivo salva mentre questo è aperto, si aggiorna da solo */
+  DB.channel("spunte-sync")
+    .on("postgres_changes", { event: "*", schema: "public", table: "spunte", filter: "user_id=eq." + utente.id },
+        () => { caricaSpunte().then(render).catch(() => {}); })
+    .subscribe();
+}
+
+/* ===========================================================================
+   Ritorno da un link di reset password.
+   Quando si clicca il link dell'email, Supabase riporta l'utente al sito con
+   un codice nell'indirizzo (#access_token=...&type=recovery). L'app se ne
+   accorge e lo porta da sola alla pagina dove scegliere la password nuova:
+   l'utente clicca e non deve fare altro.
+   ========================================================================== */
+/* ---------------------------------------------------------------------------
+   Ritorno da un link di reset password.
+   Due casi, ed entrambi devono finire sulla pagina della nuova password:
+   1) il link e' fresco   -> c'e' un codice nell'indirizzo
+   2) il link e' gia' stato usato -> la sessione e' aperta ma il codice non c'e'
+   Senza questo, il caso 2 lascerebbe l'utente sulla home con l'accesso fatto:
+   e' la cosa che non ha senso e che qui evitiamo.
+   --------------------------------------------------------------------------- */
+function eUnRitornoDaReset() {
+  const hash = window.location.hash || "";
+  const cerca = window.location.search || "";
+  if (!hash && !cerca) return false;
+  if (/type=recovery/i.test(hash) || /type=recovery/i.test(cerca)) return true;
+  if (/access_token=/i.test(hash) && /recovery/i.test(hash)) return true;
+  if (/error_description=/i.test(hash) && /recovery/i.test(hash)) return true;
+  return false;
+}
+
+function vaiAllaPaginaPassword() {
+  try { sessionStorage.setItem("daReset", "si"); } catch (e) {}
+  window.location.replace("./nuova-password.html" + window.location.search + window.location.hash);
+}
+
+if (eUnRitornoDaReset()) {
+  vaiAllaPaginaPassword();
+} else {
+  /* se arrivo da un reset ma il codice non c'e' piu' (link gia' usato),
+     lo segnala un piccolo contrassegno lasciato dall'app: in quel caso
+     porto comunque l'utente alla pagina della password.
+     Lo leggo dal salvataggio locale, che sopravvive al ricaricamento. */
+  let daReset = null;
+  try { daReset = sessionStorage.getItem("daReset"); } catch (e) {}
+  const inReset = /nuova-password|reset/i.test(document.referrer || "");
+
+  if (daReset === "si" || inReset) {
+    try { sessionStorage.removeItem("daReset"); } catch (e) {}
+    /* solo se non e' ancora sulla pagina giusta e se la sessione e' attiva
+       (cioe' il link l'ha gia' autenticato): allora lo riporto ai campi. */
+    DB.auth.getSession().then(function (r) {
+      const attiva = !!(r && r.data && r.data.session);
+      if (attiva) window.location.replace("./nuova-password.html");
+    }).catch(function () {});
+  }
+}
+
+async function avvia() {
+  if (SUPABASE_URL.startsWith("INCOLLA")) {
+    $("caricamento").innerHTML =
+      "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
+    return;
+  }
+  const { data } = await DB.auth.getSession();
+  if (data && data.session) entra(data.session.user);
+  else {
+    $("caricamento").classList.add("nascosto");
+    $("schermata-accesso").classList.remove("nascosto");
+  }
+  DB.auth.onAuthStateChange((evento, sessione) => {
+    if (evento === "SIGNED_IN" && sessione && !utente) entra(sessione.user);
+    if (evento === "SIGNED_OUT") { utente = null; }
+  });
+}
+
+/* ====================== ricerca utenti pubblici (semplice) =================
+   Un blocco unico, tutto qui: il pulsante apre la sezione, il tasto Cerca
+   chiama la funzione del database e disegna i risultati. Nessun collegamento
+   automatico mentre si scrive, cosi' non ci sono punti dove rompersi.
+   ========================================================================== */
+
+/* le funzioni del database disponibili:
+   cerca_utenti(termine)  -> nome, cognome, soprannome, regione, social, fatte
+   conteggi_cime(sopr)    -> fatte, totali, mancanti, alpinistiche, vietate, invernali
+   cime_di(sopr)          -> cima_id, nome, quota, gruppo, sezione               */
+
+async function faiRicerca() {
+  const stato = document.getElementById("stato-utenti");
+  const cont  = document.getElementById("risultati-utenti");
+  const campo = document.getElementById("cerca-utenti");
+  const termine = (campo.value || "").trim();
+
+  cont.innerHTML = "";
+  document.getElementById("confronto").classList.add("nascosto");
+
+  if (!termine) {
+    stato.textContent = "Scrivi un nome, un cognome o un soprannome.";
+    stato.className = "avviso errore";
+    return;
+  }
+
+  stato.textContent = "Cerco…";
+  stato.className = "avviso";
+
+  try {
+    /* controllo di partenza: la libreria di Supabase e' caricata? */
+    const risposta = await DB.rpc("cerca_utenti", { termine: termine });
+
+    /* il database risponde? e con cosa? lo diciamo in chiaro */
+    if (risposta.error) throw risposta.error;
+    const utenti = risposta.data || [];
+
+    if (!utenti.length) {
+      stato.textContent = "Nessun utente trovato con «" + termine + "».";
+      stato.className = "avviso errore";
+      return;
+    }
+    stato.textContent = utenti.length === 1 ? "1 utente trovato" : utenti.length + " utenti trovati";
+    stato.className = "avviso ok";
+
+    utenti.forEach(u => {
+      const iniziale = (u.nome || u.soprannome || "?").trim().charAt(0).toUpperCase();
+      const scheda = document.createElement("div");
+      scheda.className = "scheda-utente";
+
+      const inizialeBox = document.createElement("span");
+      inizialeBox.className = "iniziale-utente";
+      inizialeBox.textContent = iniziale;
+      /* nel sito non si caricano immagini: si mostra l'iniziale del nome */
+      scheda.appendChild(inizialeBox);
+
+      const dati = document.createElement("div");
+      dati.className = "dati";
+      const b = document.createElement("b");
+      b.textContent = u.nome || u.soprannome || "Senza nome";
+      const s = document.createElement("span");
+      s.textContent = (u.regione ? u.regione + " · " : "") + "@" + (u.soprannome || "");
+      dati.appendChild(b); dati.appendChild(s);
+      scheda.appendChild(dati);
+
+      const num = document.createElement("div");
+      num.className = "num";
+      const nb = document.createElement("b"); nb.textContent = u.fatte ?? 0;
+      const ns = document.createElement("span"); ns.textContent = "cime";
+      num.appendChild(nb); num.appendChild(ns);
+      scheda.appendChild(num);
+
+      const comandi = document.createElement("div");
+      comandi.className = "comandi-utente";
+
+      const bottone = document.createElement("button");
+      bottone.type = "button";
+      bottone.className = "mini";
+      bottone.textContent = "Confronta";
+      bottone.onclick = () => mostraConfronto(u);
+      comandi.appendChild(bottone);
+
+      /* apre la sua pagina pubblica: regione, social e i suoi contatori */
+      const apri = document.createElement("button");
+      apri.type = "button";
+      apri.className = "mini";
+      apri.textContent = "Profilo";
+      apri.onclick = () => {
+        if (!u.soprannome) return;
+        window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(u.soprannome);
+      };
+      comandi.appendChild(apri);
+
+      scheda.appendChild(comandi);
+
+      cont.appendChild(scheda);
+    });
+  } catch (e) {
+    stato.textContent = "Ricerca non riuscita: " + (e.message || e);
+    stato.className = "avviso errore";
+  }
+}
+
+async function mostraConfronto(u) {
+  const box = document.getElementById("confronto");
+  box.classList.remove("nascosto");
+  box.innerHTML = "<p>Carico i dati di " + (u.nome || u.soprannome) + "…</p>";
+
+  try {
+    const a = await DB.rpc("conteggi_cime", { soprannome_utente: u.soprannome });
+    const b = await DB.rpc("cime_di",       { soprannome_utente: u.soprannome });
+    if (a.error) throw a.error;
+    if (b.error) throw b.error;
+
+    const suo = (Array.isArray(a.data) ? a.data[0] : a.data) || {};
+    const sueCime = b.data || [];
+
+    const mie = new Set(spunte.keys());
+    const mieiInvernali = [...spunte.values()].filter(s => s.invernale).length;
+
+    /* i miei numeri si contano dalle mie spunte: non si copiano da nessuna parte */
+    const mieNormali = CIME.filter(x => x.s === "normale" && spunte.has(x.id)).length;
+    const mieAlp = CIME.filter(x => x.s === "alpinistiche" && spunte.has(x.id)).length;
+    const mieViet = CIME.filter(x => x.s === "vietate" && spunte.has(x.id)).length;
+
+    box.innerHTML =
+      "<h3>" + (u.nome || u.soprannome) + "</h3>" +
+      "<div class='riga-confronto' style='border:0;color:#8a8578;font-size:.8rem'>" +
+        "<span>@" + (u.soprannome || "") + (u.regione ? " · " + u.regione : "") + "</span>" +
+        "<span class='cifra' style='color:#8a8578;font-weight:600'>lui/lei</span>" +
+        "<span class='cifra mia' style='color:#8a8578'>tu</span></div>" +
+      "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
+      "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
+      "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
+      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate === true)
+        ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
+        : "") +
+      "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
+      "<button type='button' id='chiudi-confronto' class='mini chiudi-confronto'>Chiudi il confronto</button>";
+
+    document.getElementById("chiudi-confronto").onclick = () => {
+      box.classList.add("nascosto");
+      box.innerHTML = "";
+    };
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    box.innerHTML = "<p class='avviso errore'>Confronto non riuscito: " + (e.message || e) + "</p>";
+  }
+}
+
+/* la ricerca utenti si apre dalla voce dell'ingranaggio: qui non serve altro */
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* la ricerca automatica pulisce i risultati */
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));   /* l'elenco torna completo */
+  aggiornaX("cerca", "x-cime");
+};
+
+/* la x si mostra solo quando c'e' del testo */
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
+
+/* ---------- la crocetta che cancella il campo ---------- */
+function aggiornaX(idCampo, idX) {
+  const campo = document.getElementById(idCampo);
+  const x = document.getElementById(idX);
+  if (campo && x) x.classList.toggle("nascosto", !(campo.value || "").length);
+}
+
+document.getElementById("x-utenti").onclick = function () {
+  const campo = document.getElementById("cerca-utenti");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca-utenti", "x-utenti");
+};
+
+document.getElementById("x-cime").onclick = function () {
+  const campo = document.getElementById("cerca");
+  campo.value = "";
+  campo.focus();
+  campo.dispatchEvent(new Event("input"));
+  aggiornaX("cerca", "x-cime");
+};
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  aggiornaX("cerca-utenti", "x-utenti");
+});
+document.getElementById("cerca").addEventListener("input", function () {
+  aggiornaX("cerca", "x-cime");
+});
+
+document.getElementById("btn-cerca-utenti").onclick = faiRicerca;
+
+document.getElementById("cerca-utenti").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); faiRicerca(); }
+});
+
+/* ------------------- ricerca mentre scrivi (con un po' di attesa) -------------
+   I risultati compaiono da soli mezzo secondo dopo che hai smesso di scrivere,
+   senza premere Cerca. Si parte da due lettere in su, per non interrogare il
+   database a ogni tasto. Se svuoti il campo, l'elenco si pulisce.
+   --------------------------------------------------------------------------- */
+let attesaRicerca = null;
+
+document.getElementById("cerca-utenti").addEventListener("input", function () {
+  const termine = (this.value || "").trim();
+  clearTimeout(attesaRicerca);
+
+  if (termine.length === 0) {
+    document.getElementById("risultati-utenti").innerHTML = "";
+    document.getElementById("confronto").classList.add("nascosto");
+    document.getElementById("stato-utenti").textContent =
+      "Scrivi un nome, un cognome o un soprannome.";
+    document.getElementById("stato-utenti").className = "avviso";
+    return;
+  }
+  if (termine.length < 2) return;   /* con una lettera sola si aspetta */
+
+  attesaRicerca = setTimeout(faiRicerca, 500);
+});
+
+/* =========================================== fine ricerca utenti ========= */
+
+avvia();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+rente-Velino","n":"Cimata della Cerasa","q":2159,"s":"normale"},{"id":218,"g":"Sirente-Velino","n":"Monte Cagno","q":2153,"s":"normale"},{"id":219,"g":"Sirente-Velino","n":"Monte di Canale","q":2151,"s":"normale"},{"id":220,"g":"Sirente-Velino","n":"Monte Cefalone","q":2142,"s":"normale"},{"id":221,"g":"Sirente-Velino","n":"Monte Morrone","q":2141,"s":"normale"},{"id":222,"g":"Sirente-Velino","n":"Cimata di Puzzillo","q":2140,"s":"normale"},{"id":223,"g":"Sirente-Velino","n":"Cimata di Pezza","q":2132,"s":"normale"},{"id":224,"g":"Sirente-Velino","n":"Cima Campitello o Cima Nord del Passo del Puzzillo","q":2131,"s":"normale"},{"id":225,"g":"Sirente-Velino","n":"Cima ZIS","q":2130,"s":"normale"},{"id":226,"g":"Sirente-Velino","n":"Monte Cornacchia","q":2128,"s":"normale"},{"id":227,"g":"Sirente-Velino","n":"Sperone Tiburtini","q":2128,"s":"normale"},{"id":228,"g":"Sirente-Velino","n":"Cimata Fossa Palomba","q":2120,"s":"normale"},{"id":229,"g":"Sirente-Velino","n":"Il Tempio","q":2099,"s":"alpinistiche"},{"id":230,"g":"Sirente-Velino","n":"Cima del Morretano","q":2098,"s":"normale"},{"id":231,"g":"Sirente-Velino","n":"Cimata di Macchia Triste","q":2090,"s":"normale"},{"id":232,"g":"Sirente-Velino","n":"Cimata di Pezza, anticima est","q":2074,"s":"normale"},{"id":233,"g":"Sirente-Velino","n":"La Torricella","q":2071,"s":"normale"},{"id":234,"g":"Sirente-Velino","n":"Monte Rozza","q":2064,"s":"normale"},{"id":235,"g":"Sirente-Velino","n":"Monte Rotondo","q":2062,"s":"normale"},{"id":236,"g":"Sirente-Velino","n":"Monte Orsello","q":2043,"s":"normale"},{"id":237,"g":"Sirente-Velino","n":"Monte S. Nicola","q":2012,"s":"normale"},{"id":238,"g":"Sirente-Velino","n":"Punta dell'Uccettù","q":2006,"s":"normale"},{"id":239,"g":"Sirente-Velino","n":"Monte Cava","q":2000,"s":"normale"},{"id":240,"g":"Gran Sasso","n":"Monte Corno Grande, vetta or. anticima nord","q":2700,"s":"normale"},{"id":241,"g":"Gran Sasso","n":"La Cimetta","q":2266,"s":"normale"},{"id":242,"g":"Gran Sasso","n":"Monte della Scindarella, anticima nord-ovest","q":2199,"s":"normale"},{"id":243,"g":"Gran Sasso","n":"Il Morrone","q":2067,"s":"normale"},{"id":244,"g":"Monti della Laga","n":"La Cipollara","q":2125,"s":"normale"},{"id":245,"g":"Monti della Laga","n":"La Montagnola","q":2014,"s":"normale"},{"id":246,"g":"Monti della Laga","n":"Colle del Vento","q":2010,"s":"normale"},{"id":247,"g":"Maiella","n":"Cima di Femmina Morta","q":2423,"s":"normale"},{"id":248,"g":"Maiella","n":"Altare dello Stincone","q":2413,"s":"normale"},{"id":249,"g":"Maiella","n":"Colle d'Acquaviva","q":2200,"s":"normale"},{"id":250,"g":"PNALM","n":"Petrosello","q":2171,"s":"vietate"},{"id":251,"g":"PNALM","n":"Serra della Terratta","q":2163,"s":"normale"},{"id":252,"g":"PNALM","n":"Serra del Carapale meridionale","q":2106,"s":"normale"},{"id":253,"g":"PNALM","n":"Serra le Gravare","q":2104,"s":"normale"},{"id":254,"g":"PNALM","n":"Argatone, anticima nord","q":2103,"s":"normale"},{"id":255,"g":"Pollino","n":"Serra delle Ciavole, cima sud","q":2127,"s":"normale"},{"id":256,"g":"Pollino","n":"Timpa Pino di Michele","q":2069,"s":"normale"},{"id":257,"g":"Pollino","n":"Serra del Pollinello","q":2044,"s":"normale"},{"id":258,"g":"Pollino","n":"Serretta della Porticella","q":2000,"s":"normale"},{"id":259,"g":"Simbruini-Ernici-Càntari","n":"Gendarme del Viglio","q":2113,"s":"normale"},{"id":260,"g":"Sirente-Velino","n":"La Sentinella","q":2178,"s":"normale"},{"id":261,"g":"Sirente-Velino","n":"Costone della Cerasa","q":2119,"s":"normale"},{"id":262,"g":"Sirente-Velino","n":"Cima di Iaccio dei Montoni","q":2083,"s":"normale"},{"id":263,"g":"Sirente-Velino","n":"Cima dei Monti di Bagno","q":2073,"s":"normale"},{"id":264,"g":"Sirente-Velino","n":"Costa Stellata","q":2067,"s":"normale"}];
 
 const GRUPPI = [];
 CIME.forEach(c => {
@@ -3029,7 +3361,9 @@ function apriDiario(cimaId) {
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO (legame "relazione_di").  */
+          DEL GIRO (legame "relazione_di"): senza questo la ricerca si
+          fermava sulla cima aperta e usciva, e aprendo Cima di Colle
+          Angelo le cime del giro non c'erano.  */
       if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
@@ -4291,8 +4625,8 @@ function render() {
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
     '<th class="num">Restanti</th><th class="num">Invernali</th>' +
-    '<th class="num">Scialpinismo</th><th class="num">Trail running</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0, tl = 0, ts = 0;
+    '<th class="num">Trail running</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0, tl = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -4302,17 +4636,15 @@ function render() {
     ti += invCat;
     const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
     tl += trailCat;
-    const scialpCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).scialpinismo).length;
-    ts += scialpCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
             `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
-            `<td class="num">${scialpCat}</td><td class="num">${trailCat}</td></tr>`;
+            `<td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td>` +
-          `<td class="num">${ts}</td><td class="num">${tl}</td></tr></tfoot></table>`;
+          `<td class="num">${tl}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
 

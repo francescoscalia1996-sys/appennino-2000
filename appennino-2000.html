@@ -1153,7 +1153,7 @@ async function entra(utenteLoggato) {
   try {
     const { data: prMV, error: eMV } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
-    if (!eMV && prMV) mostraVietate = prMV.mostra_vietate !== false;
+    if (!eMV && prMV) mostraVietate = prMV.mostra_vietate === true;
   } catch (e) { /* resta true */ }
 
   /* La scelta sulle cime in riserva integrale si legge con la FUNZIONE del
@@ -1165,7 +1165,7 @@ async function entra(utenteLoggato) {
     const { data: pr0, error: ePr } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
     if (!ePr && pr0) {
-      mostraVietate = pr0.mostra_vietate !== false;
+      mostraVietate = pr0.mostra_vietate === true;
       valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
     }
   } catch (e) { /* si prova con la funzione */ }
@@ -1420,7 +1420,7 @@ async function mostraConfronto(u) {
       "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
       "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
       "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
-      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate !== false))
+      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate === true))
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
@@ -1533,5 +1533,6 @@ document.getElementById("cerca-utenti").addEventListener("input", function () {
 
 avvia();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
