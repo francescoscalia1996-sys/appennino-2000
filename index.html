@@ -545,8 +545,17 @@
   /* le quattro cifre: colonne uguali, allineate a destra, ognuna col suo spazio */
   /*  LE COLONNE DEI NUMERI: tutte della stessa larghezza, cosi' i numeri
       restano incolonnati e la tabella e' uniforme.  */
-  .gruppi { table-layout:fixed; }
-  .gruppi th.num, .gruppi td.num { text-align:right; width:12%; }
+  /*  DA PC LE COLONNE USANO LA LARGHEZZA DELLO SCHERMO.
+      Sotto i 640px hanno invece una larghezza FISSA in pixel, ed e' la
+      regola che fa scorrere la tabella sul telefono (il blocco piu' in
+      basso).  Se la larghezza fissa valesse anche da PC, le colonne a
+      destra uscivano dallo schermo: si vedeva solo "TRAIL RUNNING".  */
+  @media (min-width:641px) {
+    .gruppi { table-layout:auto; overflow-x:visible; }
+    .gruppi table { width:100%; }
+    .gruppi th.col-catena, .gruppi td:first-child { width:26%; }
+    .gruppi th.num, .gruppi td.num { width:11%; }
+  }
   /* separatori verticali fra le colonne dei numeri: leggeri, in trasparenza */
   /* una riga verticale fra OGNI colonna: catena | totali | fatte | restanti | invernali */
   .gruppi th, .gruppi td { border-left:1px solid rgba(122,82,48,.14); }
@@ -4258,9 +4267,8 @@ function render() {
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
     '<th class="num">Restanti</th><th class="num">Invernali</th>' +
-    '<th class="num">Scialpinismo</th>' +
     '<th class="num">Trail running</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0, tl = 0, ts = 0;
+  let tf = 0, tt = 0, ti = 0, tl = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -4270,18 +4278,15 @@ function render() {
     ti += invCat;
     const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
     tl += trailCat;
-    /*  SCIALPINISMO: le cime fatte con gli sci  */
-    const scialpCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).scialpinismo).length;
-    ts += scialpCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
             `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
-            `<td class="num">${scialpCat}</td><td class="num">${trailCat}</td></tr>`;
+            `<td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td>` +
-          `<td class="num">${ts}</td><td class="num">${tl}</td></tr></tfoot></table>`;
+          `<td class="num">${tl}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
 
