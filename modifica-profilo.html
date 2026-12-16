@@ -437,7 +437,8 @@ async function carica() {
     $("pubblico").checked = !!data.pubblico;
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
-    $("mostra-vietate").checked = data.mostra_vietate === true;
+    /*  LA SPUNTA SI PRENDE DAL VALORE BOOLEANO.  */
+    $("mostra-vietate").checked = (data.mostra_vietate === true);
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
@@ -446,6 +447,18 @@ async function carica() {
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
+
+  /*  LA CASELLA SI SISTEMA ANCHE FUORI DAL BLOCCO.
+      Dentro "if (data)" ci si arriva solo se la lettura del profilo
+      restituisce una riga: quando non la restituisce, la casella restava
+      come l'aveva lasciata l'azzeramento poco sopra, cioe' vuota — ed e'
+      il motivo per cui la spunta spariva pur essendo salvata nel
+      database.  Qui la si rilegge comunque, dal valore vero.  */
+  try {
+    const { data: soloMV } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    if (soloMV) $("mostra-vietate").checked = (soloMV.mostra_vietate === true);
+  } catch (e) { /* se la lettura non riesce, resta quello che c'e' */ }
 
   /* i dati sono pronti: adesso si mostra il modulo */
   $("attesa-profilo").classList.add("nascosto");
