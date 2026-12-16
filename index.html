@@ -268,12 +268,23 @@
       della catena si comprimeva e le cifre restavano schiacciate.
       Qui la tabella scorre di lato, con le colonne larghe il giusto.  */
   @media (max-width:640px) {
-    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .gruppi table { min-width:560px; }
-    .gruppi th.col-catena { width:34%; }
+    /*  LA TABELLA SCORRE, E SI VEDE CHE SCORRE.
+        Le colonne sono sette (catena, totali, fatte, restanti, invernali,
+        scialpinismo, trail running) e sul telefono non ci stanno tutte:
+        il contenitore scorre in orizzontale, e la larghezza minima tiene
+        le colonne leggibili invece di comprimerle.
+        L'ombra sul bordo destro e' il segno che c'e' altro da vedere:
+        senza, sembra che la tabella finisca li'.  */
+    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch;
+              background:
+                linear-gradient(to left, rgba(122,82,48,.13), rgba(122,82,48,0)) right / 22px 100% no-repeat,
+                #fff; }
+    .gruppi table { min-width:640px; }
+    .gruppi th.col-catena { width:30%; }
     .gruppi th, .gruppi td { padding:.55rem .7rem; font-size:.86rem; }
-    .gruppi th { font-size:.66rem; letter-spacing:.04em; }
-    .gruppi th.num, .gruppi td.num { width:13%; }
+    .gruppi th { font-size:.66rem; letter-spacing:.04em;
+                 white-space:normal; line-height:1.15; }
+    .gruppi th.num, .gruppi td.num { width:11.6%; }
   }
 
   /*  SUL TELEFONO STRETTO: le intestazioni della tabella vanno a
@@ -558,16 +569,23 @@
   .gruppi tfoot td:first-child { text-transform:uppercase; letter-spacing:.03em;
                                  font-size:.82rem; color:#3a3a35; }
   @media (max-width:640px) {
-    /* la tabella sta tutta nella larghezza del telefono: niente barra orizzontale */
-    .gruppi { overflow-x:visible; }
-    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed; }
-    .gruppi th, .gruppi td { padding:.5rem .3rem; white-space:normal; }
-    .gruppi th { font-size:.58rem; letter-spacing:0; line-height:1.2; text-align:left; }
-    .gruppi th.num, .gruppi td.num { text-align:right; }
-    .gruppi th.col-catena, .gruppi td:first-child { width:26%; }
-    .gruppi th.num, .gruppi td.num { width:14.8%; }
+    /*  LA TABELLA SCORRE SUL TELEFONO.
+        Prima c'era una regola che diceva "la tabella sta tutta nella
+        larghezza del telefono: niente barra orizzontale", e le colonne
+        erano in percentuale: con sette colonne si schiacciavano, e i
+        titoli (INVERNALI, SCIALPINISMO, TRAIL RUNNING) si accavallavano.
+        Adesso le colonne hanno una larghezza FISSA in pixel: la tabella
+        diventa piu' larga dello schermo e il trascinamento funziona.  */
+    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed;
+                    width:auto; }
+    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:nowrap; }
+    .gruppi th { font-size:.6rem; letter-spacing:.02em; line-height:1.2;
+                 text-align:left; white-space:normal; }
+    .gruppi th.col-catena, .gruppi td:first-child { width:104px; }
+    .gruppi th.num, .gruppi td.num { text-align:right; width:62px; }
     .gruppi td { font-size:.84rem; }
-    .gruppi tfoot td { padding:.55rem .3rem; }
+    .gruppi tfoot td { padding:.55rem .45rem; }
     .gruppi tfoot td:first-child { font-size:.7rem; }
   }
   .avviso { font-size:.9rem; margin:.2rem 0 .6rem; min-height:1.2em; }
@@ -755,7 +773,7 @@
   .scelte-condizioni { display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
                        margin:.25rem 0 .35rem; }
   .scelte-condizioni label { display:flex; align-items:center; gap:.5rem;
-                             font-size:.9rem; color:#4a3524; font-weight:600;
+                             font-size:1rem; color:#3a3a35; font-weight:600;
                              border:1px solid #ddd8cc; border-radius:10px;
                              padding:.55rem .7rem; background:#faf8f4;
                              cursor:pointer; min-width:0; }
@@ -3011,6 +3029,26 @@ function apriDiario(cimaId) {
       if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
+          DEL GIRO (legame "relazione_di").  */
+      if (!rel) {
+        const mia = spunte.get(Number(cimaId)) || {};
+        let principale = Number(mia.relazione_di) || null;
+        if (!principale || principale === Number(cimaId)) {
+          for (const [id, sp2] of spunte.entries()) {
+            const el = Array.isArray(sp2.cime_collegate)
+              ? sp2.cime_collegate.map(Number) : [];
+            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
+          }
+        }
+        if (principale && principale !== Number(cimaId)) {
+          const ris2 = await DB.from("relazioni")
+            .select("*").eq("cima_id", principale).eq("autore", utente.id)
+            .order("scritto_il", { ascending: false }).limit(1);
+          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
+        }
+      }
+
+      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
           DEL GIRO A CUI APPARTIENE.
           Il giro e' uno solo: la relazione sta sulla cima da cui e'
           scritta, e le cime toccate portano nella loro riga il legame
@@ -4253,8 +4291,8 @@ function render() {
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
     '<th class="num">Restanti</th><th class="num">Invernali</th>' +
-    '<th class="num">Trail running</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0, tl = 0;
+    '<th class="num">Scialpinismo</th><th class="num">Trail running</th></tr></thead><tbody>';
+  let tf = 0, tt = 0, ti = 0, tl = 0, ts = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -4264,15 +4302,17 @@ function render() {
     ti += invCat;
     const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
     tl += trailCat;
+    const scialpCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).scialpinismo).length;
+    ts += scialpCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
             `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
-            `<td class="num">${trailCat}</td></tr>`;
+            `<td class="num">${scialpCat}</td><td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td>` +
-          `<td class="num">${tl}</td></tr></tfoot></table>`;
+          `<td class="num">${ts}</td><td class="num">${tl}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
 
@@ -4649,7 +4689,7 @@ async function entra(utenteLoggato) {
     const { data: pr0, error: ePr } = await DB.from("profili")
       .select("mostra_vietate, pubblico").eq("id", utente.id).maybeSingle();
     if (!ePr && pr0) {
-      mostraVietate = pr0.mostra_vietate === true;
+      mostraVietate = pr0.mostra_vietate !== false;
       valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
       /*  SE IL PROFILO E' PRIVATO, la relazione va comunque in
           "Tutte le relazioni": chi scrive deve saperlo prima.  */
@@ -5007,7 +5047,7 @@ async function mostraConfronto(u) {
       "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
       "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
       "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
-      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate === true)
+      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate !== false)
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
@@ -5517,21 +5557,6 @@ async function caricaRelazioneNelDiario(idRelazione) {
   const av = el("d-esito-xlsx");
   if (av) av.textContent = "Stai correggendo la relazione del " +
     (data.fatta_il ? String(data.fatta_il).slice(0, 10) : "(senza data)") +
-    ": le altre relazioni di questa cima restano dove sono.";
-}
-
-/*  il pulsante "Tutte le relazioni" si collega all'apertura  */
-document.addEventListener("DOMContentLoaded", () => {
-  const btnEl = document.getElementById("d-elenco-relazioni");
-  if (btnEl) btnEl.onclick = () => { mostraElencoRelazioni(); };
-});
-
-</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-</body>
-</html>
-a)") +
     ": le altre relazioni di questa cima restano dove sono.";
 }
 
