@@ -509,7 +509,14 @@ if (bTorna) bTorna.addEventListener("click", (e) => { e.preventDefault(); vaiAlM
 function mostraAvvisoPrivato() {
   const p = $("avviso-privato");
   if (!p) return;
-  p.innerHTML = "Il tuo profilo è privato: solo tu lo vedi. Per farlo vedere agli altri " +
+  /*  SI SCRIVE COME TESTO, NON COME HTML.
+      Era:  p.innerHTML = "Il tuo profilo è privato: ... «Rendi pubblico il
+      profilo» ... «Salva il profilo».";
+      Con innerHTML quella frase entra nell'HTML della pagina: le «» e il
+      testo che le segue spezzavano il markup, e la coda del tag di
+      Cloudflare finiva disegnata come testo in fondo alla pagina.
+      Con textContent la frase e' testo puro e non puo' rompere niente.  */
+  p.textContent = "Il tuo profilo è privato: solo tu lo vedi. Per farlo vedere agli altri " +
     "spunta «Rendi pubblico il profilo» e premi «Salva il profilo».";
   p.className = "avviso-privato errore";
   p.classList.remove("nascosto");
@@ -555,9 +562,5 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-</body>
-</html>
-dule" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
