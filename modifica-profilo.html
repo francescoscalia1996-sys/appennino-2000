@@ -122,8 +122,20 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
+  /*  L'INGRANAGGIO ALLA STESSA ALTEZZA DEI PULSANTI.
+      La sua pastiglia e' rotonda e piu' bassa di "Torna alla Home":
+      con "align-items:center" il contenitore si centrava, ma il
+      pulsante restava visibilmente piu' in basso.  Qui il contenitore
+      della navigazione allinea i figli sulla stessa linea di base e
+      l'ingranaggio prende l'altezza dei pulsanti.  */
   .navigazione { display:flex; justify-content:space-between; align-items:center;
                  gap:.6rem; flex-wrap:wrap; position:relative; }
+  .navigazione .comandi-testa,
+  .navigazione .barra-imp { display:flex; align-items:center; align-self:center; }
+  .navigazione .barra-imp { margin:0; }
+  .navigazione .ingranaggio { align-self:center; height:2.35rem;
+                              padding:.3rem .45rem; }
+  .navigazione .link-home { align-self:center; }
   .barra-imp { position:relative; }
   .ingranaggio { padding:.3rem .45rem; border:1px solid #b9a48c; border-radius:50%;
                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
@@ -210,13 +222,13 @@ tutto il resto è facoltativo: quello che lasci vuoto non si vede sulla pagina.<
 
   <h2>Pubblicazione</h2>
   <label class="voce" style="cursor:pointer">
-    <input type="checkbox" id="pubblico" style="width:1.15rem;height:1.15rem;flex:none;accent-color:#1f6b4a;border:1px solid #8a7a66;border-radius:3px">
+    <input type="checkbox" id="pubblico" style="width:1.15rem;height:1.15rem;accent-color:#7a5230">
     <span>Rendi pubblico il profilo cosicché gli altri utenti possano vedere i dati delle tue cime spuntate.</span>
   </label>
 
   <h2>Cosa vedere nell'app</h2>
   <label class="voce" style="cursor:pointer">
-    <input type="checkbox" id="mostra-vietate" style="width:1.15rem;height:1.15rem;flex:none;accent-color:#1f6b4a;border:1px solid #8a7a66;border-radius:3px">
+    <input type="checkbox" id="mostra-vietate" style="width:1.15rem;height:1.15rem;accent-color:#7a5230">
     <span>Mostra le cime in riserva integrale o vietate (27)</span>
   </label>
   <p class="aiuto">Togliendo la spunta nascondi dall'elenco solo le cime in riserva
@@ -562,5 +574,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
