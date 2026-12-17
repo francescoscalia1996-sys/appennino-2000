@@ -122,24 +122,8 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
-  /*  I TRE COMANDI SULLA STESSA RIGA, ALLA STESSA ALTEZZA.
-      Con "justify-content:space-between" il blocco dei due pulsanti e
-      l'ingranaggio venivano spinti ai due lati; sullo schermo stretto
-      l'ingranaggio andava a capo e finiva sotto.  Qui si usa "nowrap"
-      (non vanno mai a capo), i due gruppi restano vicini, e tutti e tre
-      i comandi hanno la stessa altezza cosi' il bordo superiore e
-      inferiore coincidono.  */
-  .navigazione { display:flex; align-items:center;
-                 gap:.6rem; flex-wrap:nowrap; position:relative; }
-  .navigazione .comandi-testa { display:flex; align-items:center;
-                                gap:.45rem; flex-wrap:nowrap; }
-  .navigazione .barra-imp { display:flex; align-items:center; margin:0 0 0 auto; }
-  .navigazione .link-home,
-  .navigazione .ingranaggio { height:2.45rem; box-sizing:border-box;
-                              display:inline-flex; align-items:center; }
-  .navigazione .ingranaggio { padding:0 .5rem; }
-  .navigazione .ingranaggio img { width:24px; height:24px; }
-  .navigazione .link-home { font-size:.85rem; padding:0 .8rem; white-space:nowrap; }
+  .navigazione { display:flex; justify-content:space-between; align-items:center;
+                 gap:.6rem; flex-wrap:wrap; position:relative; }
   .barra-imp { position:relative; }
   .ingranaggio { padding:.3rem .45rem; border:1px solid #b9a48c; border-radius:50%;
                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
@@ -453,7 +437,8 @@ async function carica() {
     $("pubblico").checked = !!data.pubblico;
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
-    $("mostra-vietate").checked = data.mostra_vietate === true;
+    /*  dal valore booleano: spuntata SOLO se e' vero  */
+    $("mostra-vietate").checked = (data.mostra_vietate === true);
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
@@ -462,6 +447,19 @@ async function carica() {
     $("soprannome").value = pulisciSoprannome($("nome").value);
     disegnaSocial();
   }
+
+  /*  LA SPUNTA SI RILEGGE SEMPRE, ANCHE SE IL BLOCCO SOPRA NON E' ENTRATO.
+      Dentro "if (data)" ci si arriva solo se la lettura del profilo
+      restituisce una riga.  Quando non la restituisce, l'azzeramento di
+      poco prima resta, e la spunta — che nel database c'e' — non compare.
+      Qui la si rilegge per conto suo: piccola chiamata, un campo solo.  */
+  try {
+    const { data: soloMV } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    if (soloMV) {
+      $("mostra-vietate").checked = (soloMV.mostra_vietate === true);
+    }
+  } catch (e) { /* se la lettura non riesce, resta quello che c'e' */ }
 
   /* i dati sono pronti: adesso si mostra il modulo */
   $("attesa-profilo").classList.add("nascosto");
@@ -578,6 +576,5 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
