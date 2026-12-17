@@ -3621,7 +3621,13 @@ $("dialog-diario").showModal();
    avvicinamenti, neve del canale, tratti di misto, protezione del canale,
    tiri, calate, cenge. Senza questo, i box restavano chiusi per sempre.
    =========================================================================== */
-(function boxDelleOpzioni() {
+/*  QUESTA FUNZIONE SI PUO' RICHIAMARE.
+    Prima l'aggancio fra casella e riquadro si faceva una volta sola, al
+    caricamento della pagina.  Premendo "Aggiungi un'altra relazione" il
+    diario viene svuotato e ricostruito: le caselle tornano vuote ma
+    l'aggancio non viene rifatto, e il riquadro col campo di testo non si
+    apre piu'.  Ora si riaggancia ogni volta che serve.  */
+function agganciaBoxDelleOpzioni() {
   const coppie = [
     ["d-acqua",          "d-acqua-box"],
     ["d-valanghe",       "d-valanghe-box"],
@@ -3665,6 +3671,10 @@ $("dialog-diario").showModal();
     const casella = document.getElementById(c[0]);
     const box     = document.getElementById(c[1]);
     if (!casella || !box) return;
+    /*  si aggancia una volta sola per casella, anche se la funzione
+        viene richiamata piu' volte  */
+    if (casella.dataset.boxAgganciato === "1") return;
+    casella.dataset.boxAgganciato = "1";
     casella.addEventListener("change", function () {
       box.classList.toggle("nascosto", !casella.checked);
       if (!casella.checked) {
@@ -3673,7 +3683,9 @@ $("dialog-diario").showModal();
       }
     });
   });
-})();
+}
+agganciaBoxDelleOpzioni();
+window.agganciaBoxDelleOpzioni = agganciaBoxDelleOpzioni;
 
 /* ===========================================================================
    LE TRE CASELLE DEL MATERIALE CONSIGLIATO
@@ -5364,31 +5376,9 @@ async function mostraElencoRelazioni() {
     return;
   }
 
-  /*  LE RELAZIONI DEL GIRO, NON SOLO DI QUESTA CIMA.
-      Prima si cercava solo sulla cima aperta: aprendo una cima toccata
-      (Forcone, Colle Angelo) l'elenco restava vuoto anche quando la cima
-      principale ne aveva due.  Qui si risale alla cima che porta le
-      relazioni — quella indicata da "relazione_di" — e si leggono tutte
-      le sue, in ordine dalla piu' recente.  Cosi' l'elenco e' lo stesso
-      da tutte le cime del giro.  */
-  const apri = Number(cimaInModifica);
-  let principale = apri;
-  try {
-    const mia = spunte.get(apri) || {};
-    const d = Number(mia.relazione_di);
-    if (d && d !== apri) principale = d;
-    else {
-      for (const [id, sp2] of spunte.entries()) {
-        const el = Array.isArray(sp2.cime_collegate)
-          ? sp2.cime_collegate.map(Number) : [];
-        if (el.includes(apri)) { principale = Number(id); break; }
-      }
-    }
-  } catch (e) { /* se il legame non c'e', resta la cima aperta */ }
-
   const { data, error } = await DB.from("relazioni")
-    .select("id, cima_id, fatta_il, nome_via, relazione, invernale, trail, scritto_il")
-    .eq("cima_id", principale)
+    .select("id, fatta_il, nome_via, relazione, invernale, trail, scritto_il")
+    .eq("cima_id", Number(cimaInModifica))
     .eq("autore", utente.id)
     .order("fatta_il", { ascending: false });
 
@@ -5398,10 +5388,7 @@ async function mostraElencoRelazioni() {
     return;
   }
   if (!data || !data.length) {
-    lista.innerHTML = '<p class="aiuto-data" style="margin:0">' +
-      (principale === apri
-        ? 'Su questa cima non hai ancora scritto nessuna relazione.'
-        : 'Su questo giro non hai ancora scritto nessuna relazione.') + '</p>';
+    lista.innerHTML = '<p class="aiuto-data" style="margin:0">Su questa cima non hai ancora scritto nessuna relazione.</p>';
     return;
   }
 
