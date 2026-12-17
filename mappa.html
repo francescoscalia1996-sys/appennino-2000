@@ -21,7 +21,21 @@
                 background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
                 box-shadow:0 2px 3px rgba(60,40,20,.18), inset 0 1px 0 rgba(255,255,255,.95); }
   .torna-home:hover { filter:brightness(1.04); }
-  .comandi-testa { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+  /*  I TRE COMANDI IN MAPPA: UNA RIGA, STESSA ALTEZZA.
+      Con "flex-wrap:wrap" sullo schermo stretto i pulsanti andavano a
+      capo, e la riga si spezzava in due.  Qui restano su una riga sola,
+      con la stessa altezza, cosi' i bordi coincidono.  */
+  .comandi-testa { display:flex; gap:.45rem; align-items:center;
+                   flex-wrap:nowrap; }
+  .comandi-testa .torna-home { height:2.45rem; box-sizing:border-box;
+                               display:inline-flex; align-items:center;
+                               padding:0 .8rem; font-size:.85rem; }
+  .riga-testa { align-items:center; }
+  @media (max-width:420px) {
+    .testa h1 { font-size:1rem; }
+    .comandi-testa .torna-home { padding:0 .55rem; font-size:.78rem;
+                                 height:2.3rem; }
+  }
   button.torna-home { cursor:pointer; font-family:inherit; }
   .filtri { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
   .filtri button { padding:.45rem .85rem; border:1px solid #ddd8cc; border-radius:20px;
