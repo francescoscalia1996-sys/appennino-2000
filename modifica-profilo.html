@@ -122,20 +122,24 @@
   .voce-menu.rosso:hover { background:#fbeaea; }
   .voce-menu:last-child { border-bottom:0; }
   .voce-menu:hover { background:#f7f1e8; }
-  /*  L'INGRANAGGIO ALLA STESSA ALTEZZA DEI PULSANTI.
-      La sua pastiglia e' rotonda e piu' bassa di "Torna alla Home":
-      con "align-items:center" il contenitore si centrava, ma il
-      pulsante restava visibilmente piu' in basso.  Qui il contenitore
-      della navigazione allinea i figli sulla stessa linea di base e
-      l'ingranaggio prende l'altezza dei pulsanti.  */
-  .navigazione { display:flex; justify-content:space-between; align-items:center;
-                 gap:.6rem; flex-wrap:wrap; position:relative; }
-  .navigazione .comandi-testa,
-  .navigazione .barra-imp { display:flex; align-items:center; align-self:center; }
-  .navigazione .barra-imp { margin:0; }
-  .navigazione .ingranaggio { align-self:center; height:2.35rem;
-                              padding:.3rem .45rem; }
-  .navigazione .link-home { align-self:center; }
+  /*  I TRE COMANDI SULLA STESSA RIGA, ALLA STESSA ALTEZZA.
+      Con "justify-content:space-between" il blocco dei due pulsanti e
+      l'ingranaggio venivano spinti ai due lati; sullo schermo stretto
+      l'ingranaggio andava a capo e finiva sotto.  Qui si usa "nowrap"
+      (non vanno mai a capo), i due gruppi restano vicini, e tutti e tre
+      i comandi hanno la stessa altezza cosi' il bordo superiore e
+      inferiore coincidono.  */
+  .navigazione { display:flex; align-items:center;
+                 gap:.6rem; flex-wrap:nowrap; position:relative; }
+  .navigazione .comandi-testa { display:flex; align-items:center;
+                                gap:.45rem; flex-wrap:nowrap; }
+  .navigazione .barra-imp { display:flex; align-items:center; margin:0 0 0 auto; }
+  .navigazione .link-home,
+  .navigazione .ingranaggio { height:2.45rem; box-sizing:border-box;
+                              display:inline-flex; align-items:center; }
+  .navigazione .ingranaggio { padding:0 .5rem; }
+  .navigazione .ingranaggio img { width:24px; height:24px; }
+  .navigazione .link-home { font-size:.85rem; padding:0 .8rem; white-space:nowrap; }
   .barra-imp { position:relative; }
   .ingranaggio { padding:.3rem .45rem; border:1px solid #b9a48c; border-radius:50%;
                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%);
