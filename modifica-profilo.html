@@ -592,10 +592,27 @@ carica();
 /* se il telefono/browser riapre questa pagina dalla memoria, la ricarico:
    cosi' quello che hai appena salvato si vede subito, senza aggiornare a mano */
 window.addEventListener("pageshow", (e) => {
-  /*  e la spunta si rilegge in ogni caso, anche quando la pagina torna
-      dalla memoria del browser senza ricaricarsi  */
+  /*  IL RITORNO DALLA MEMORIA (back_forward) NON RIESEGUE IL CODICE.
+      Rientrando dal pulsante "Torna al mio profilo" il browser ti
+      rimostra la pagina com'era, casella compresa, senza ricaricarla:
+      e' per questo che togliendo la spunta e rientrando la si vedeva
+      ancora spuntata, col valore vecchio.
+      Prima si chiamava la rilettura e POI si ricaricava: la lettura
+      partiva e il ricaricamento la rimetteva da capo.  Adesso l'ordine
+      e' quello giusto, e la rilettura si fa anche senza ricaricare.  */
+  if (e.persisted) {
+    location.reload();
+    return;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && typeof window.rileggiMostraVietate === "function") {
+      window.rileggiMostraVietate();
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (typeof window.rileggiMostraVietate === "function") window.rileggiMostraVietate();
+  });
   if (typeof window.rileggiMostraVietate === "function") window.rileggiMostraVietate();
-  if (e.persisted) location.reload();
 });
 
 </script>
