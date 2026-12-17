@@ -456,9 +456,16 @@ async function carica() {
   try {
     const { data: soloMV } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
-    if (soloMV) {
-      $("mostra-vietate").checked = (soloMV.mostra_vietate === true);
-    }
+    /*  LA CASELLA SI IMPOSTA SEMPRE, NON SOLO QUANDO LA RIGA ARRIVA.
+        Prima c'era "if (soloMV) { ... }": se la lettura non restituiva
+        la riga, la casella NON veniva toccata e restava com'era — cioe'
+        al valore del salvataggio precedente.  E' per questo che togliendo
+        la spunta e rientrando la si vedeva ricomparire: non veniva mai
+        riportata al valore nuovo.  Adesso, se il campo non arriva, la
+        casella si mette a vuoto: il valore di partenza e' "non
+        mostrare" solo se e' esplicitamente vero.  */
+    $("mostra-vietate").checked =
+      !!(soloMV && soloMV.mostra_vietate === true);
   } catch (e) { /* se la lettura non riesce, resta quello che c'e' */ }
 
   /* i dati sono pronti: adesso si mostra il modulo */
