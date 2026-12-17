@@ -3621,12 +3621,6 @@ $("dialog-diario").showModal();
    avvicinamenti, neve del canale, tratti di misto, protezione del canale,
    tiri, calate, cenge. Senza questo, i box restavano chiusi per sempre.
    =========================================================================== */
-/*  QUESTA FUNZIONE SI PUO' RICHIAMARE.
-    Prima l'aggancio fra casella e riquadro si faceva una volta sola, al
-    caricamento della pagina.  Premendo "Aggiungi un'altra relazione" il
-    diario viene svuotato e ricostruito: le caselle tornano vuote ma
-    l'aggancio non viene rifatto, e il riquadro col campo di testo non si
-    apre piu'.  Ora si riaggancia ogni volta che serve.  */
 function agganciaBoxDelleOpzioni() {
   const coppie = [
     ["d-acqua",          "d-acqua-box"],
@@ -3671,8 +3665,6 @@ function agganciaBoxDelleOpzioni() {
     const casella = document.getElementById(c[0]);
     const box     = document.getElementById(c[1]);
     if (!casella || !box) return;
-    /*  si aggancia una volta sola per casella, anche se la funzione
-        viene richiamata piu' volte  */
     if (casella.dataset.boxAgganciato === "1") return;
     casella.dataset.boxAgganciato = "1";
     casella.addEventListener("change", function () {
@@ -3685,7 +3677,6 @@ function agganciaBoxDelleOpzioni() {
   });
 }
 agganciaBoxDelleOpzioni();
-window.agganciaBoxDelleOpzioni = agganciaBoxDelleOpzioni;
 
 /* ===========================================================================
    LE TRE CASELLE DEL MATERIALE CONSIGLIATO
@@ -5321,6 +5312,12 @@ function collegaNuovaRelazione() {
         nessuna spunta, nessun numero e nessun materiale dell'uscita
         di prima: la nuova relazione parte da zero.  */
     if (typeof svuotaDiario === "function") svuotaDiario();
+
+    /*  E I RIQUADRI SI RIAGGANCIANO SUBITO DOPO.
+        Svuotando il diario le caselle restano, ma l'aggancio col loro
+        riquadro va rifatto: senza questa chiamata, spuntando una casella
+        il campo di testo sotto non si apriva piu'.  */
+    if (typeof agganciaBoxDelleOpzioni === "function") agganciaBoxDelleOpzioni();
 
     /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
     document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
