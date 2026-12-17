@@ -453,6 +453,7 @@ async function carica() {
       restituisce una riga.  Quando non la restituisce, l'azzeramento di
       poco prima resta, e la spunta — che nel database c'e' — non compare.
       Qui la si rilegge per conto suo: piccola chiamata, un campo solo.  */
+  await rileggiMostraVietate();
   try {
     const { data: soloMV } = await DB.from("profili")
       .select("mostra_vietate").eq("id", utente.id).maybeSingle();
@@ -472,6 +473,23 @@ async function carica() {
   $("attesa-profilo").classList.add("nascosto");
   $("modulo").classList.remove("nascosto");
 }
+
+/*  LA SPUNTA SI RILEGGE OGNI VOLTA CHE LA PAGINA TORNA VISIBILE.
+    Rientrando dal pulsante "Torna al mio profilo" il browser NON ricarica
+    la pagina: ti rimostra quella che era rimasta in memoria, con la
+    casella com'era, e la lettura del profilo non viene rieseguita.
+    E' la ragione per cui togliendo la spunta e rientrando la si vedeva
+    ricomparire.  Questa funzione si chiama all'apertura e a ogni ritorno.  */
+async function rileggiMostraVietate() {
+  try {
+    if (typeof utente === "undefined" || !utente) return;
+    const { data: riga } = await DB.from("profili")
+      .select("mostra_vietate").eq("id", utente.id).maybeSingle();
+    const el = $("mostra-vietate");
+    if (el) el.checked = !!(riga && riga.mostra_vietate === true);
+  } catch (e) { /* se la lettura non riesce, resta quello che c'e' */ }
+}
+window.rileggiMostraVietate = rileggiMostraVietate;
 
 $("salva").onclick = async () => {
   const nome = $("nome").value.trim();
@@ -573,7 +591,12 @@ $("esci").onclick = async () => {
 carica();
 /* se il telefono/browser riapre questa pagina dalla memoria, la ricarico:
    cosi' quello che hai appena salvato si vede subito, senza aggiornare a mano */
-window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+window.addEventListener("pageshow", (e) => {
+  /*  e la spunta si rilegge in ogni caso, anche quando la pagina torna
+      dalla memoria del browser senza ricaricarsi  */
+  if (typeof window.rileggiMostraVietate === "function") window.rileggiMostraVietate();
+  if (e.persisted) location.reload();
+});
 
 </script>
 <div class="piede-pagina">
