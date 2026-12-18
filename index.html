@@ -2780,6 +2780,27 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     }
   } catch (e) { /* se non riesce, le cime restano come sono */ }
 
+  /*  L'IDENTIFICATIVO DELLA RELAZIONE APPENA SCRITTA.
+      Serve a legare le cime del giro alla PROPRIA relazione, non alla
+      cima: con due relazioni sulla stessa cima il diario e la home non
+      sanno distinguerle ("relazione_di" punta alla cima e basta).
+      Se questa e' una correzione, l'identificativo e' quello della riga
+      aggiornata; se e' una relazione nuova, si rilegge dal database —
+      l'insert non restituisce l'id in tutte le configurazioni.  */
+  let idRelScritta = Number(DIARIO_RELAZIONE_ID) || null;
+  if (!idRelScritta && !DIARIO_NUOVA_RELAZIONE) idRelScritta = null;
+  if (!idRelScritta) {
+    try {
+      const { data: ultima } = await DB.from("relazioni")
+        .select("id")
+        .eq("cima_id", Number(cimaId))
+        .eq("autore", riga.user_id)
+        .order("scritto_il", { ascending: false })
+        .limit(1);
+      if (ultima && ultima.length) idRelScritta = Number(ultima[0].id);
+    } catch (e) { /* senza identificativo restano i legami vecchi */ }
+  }
+
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
@@ -2791,12 +2812,22 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       cime_collegate: null,     /* il legame resta sulla principale */
       /*  il legame con la cima che porta la relazione: si usa per
           farla leggere anche da qui  */
-      relazione_di: Number(cimaId)
+      relazione_di: Number(cimaId),
+      /*  e il legame alla RELAZIONE: e' quello che distingue due uscite
+          sulla stessa cima  */
+      relazione_id: idRelScritta
     };
     const { error: e2 } = await DB.from("spunte")
       .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
     if (e2) throw e2;
   }
+  try {
+    await DB.from("spunte")
+      .update({ relazione_id: idRelScritta })
+      .eq("user_id", riga.user_id)
+      .eq("cima_id", Number(cimaId));
+  } catch (e) { /* la relazione c'e' comunque */ }
+
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
     fatta_il: fattaIl, note: note || null, invernale: !!invernale, trail: !!trail,
