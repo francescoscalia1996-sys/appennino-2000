@@ -2692,6 +2692,16 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       const rigaRel = {
         autore: utente.id,
         cima_id: Number(cimaId),
+        /*  IL LEGAME A SE' STESSA.
+            "relazione_di" dice qual e' la cima che porta la relazione del
+            giro: sulla relazione principale e' la cima stessa.  Prima
+            quel campo si scriveva solo quando si CORREGGEVA una
+            relazione esistente; creandone una nuova restava null, e la
+            relazione non veniva riconosciuta come principale del suo
+            giro.  E' quello che si e' visto sulla relazione del 16
+            dicembre (riga 102: relazione_di null, mentre la 94 del 7
+            dicembre ce l'aveva).  */
+        relazione_di: Number(cimaId),
         fatta_il: riga.fatta_il || null,
         relazione: racconto || null,
         nome_via: riga.nome_via || null,
@@ -2746,12 +2756,11 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
   /*  LE CIME USCITE DALL'ELENCO PERDONO IL LEGAME.
-      Prima il salvataggio aggiungeva e aggiornava soltanto: una cima che
-      era stata nel giro di un'uscita precedente restava con
-      "relazione_di" che puntava a questa cima, e si prendeva la data
-      nuova.  E' quello che e' successo al Pizzo Berro: nella relazione
-      nuova non era stato messo, ma si e' ritrovato con la data nuova.
-      Qui, prima di scrivere, si toglie il legame a tutte le spunte che
+      Il salvataggio aggiungeva e aggiornava soltanto: una cima rimasta
+      nel giro di un'uscita precedente restava con "relazione_di" che
+      puntava a questa cima e si prendeva la data nuova — e' quello che
+      e' successo al Pizzo Berro nella relazione del 16 dicembre.
+      Qui, prima di scrivere, si toglie il legame alle spunte che
       puntavano a questa cima e che NON sono nell'elenco.  */
   try {
     const elencoOra = altreCime.map(Number);
