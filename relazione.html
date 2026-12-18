@@ -1482,35 +1482,59 @@ async function eliminaRelazione(rel) {
     const { error } = await q;
     if (error) { alert("Non riesco a eliminare: " + error.message); return; }
 
-    /*  E LE SPUNTE DELLE CIME DEL GIRO TORNANO PULITE.
-        Cancellata la relazione, le cime toccate restavano con la DATA di
-        quell'uscita (il 16 dicembre su Pizzo Tre Vescovi e Monte Pizzo
-        Acuto) e con i legami appesi: la loro spunta mostrava una data che
-        non apparteneva piu' a nessuna relazione, e il diario ripiegava
-        sulla relazione di un'altra uscita della stessa cima.
-        Qui si azzerano data, legami e le voci del giro su tutte le cime
-        che portavano questa relazione.  La cima PRINCIPALE resta fra
-        quelle fatte, con la sua data: è l'uscita che hai raccontato.
-        Le spunte delle cime collegate, che esistevano solo per quel
-        giro, non hanno piu' niente da dire e si tolgono.  */
+    /*  LE SPUNTE TORNANO ALLA RELAZIONE PRECEDENTE, SE C'E'.
+        Cancellata la relazione, ogni cima coinvolta non va azzerata:
+        va GUARDATA.  Se un'altra relazione la riguarda ancora, la cima
+        tiene la data e il legame di quella; se non ne resta nessuna,
+        perde data e legami.
+        Prima si azzerava sempre: su Cappello del Prete, dove la
+        relazione cancellata era l'unica, la data del 24 ottobre
+        spariva invece di tornare.  E le cime del giro venivano
+        cancellate del tutto, anche se appartenevano a un'altra uscita.
+        La regola e' quella che l'utente ha chiesto: la data della
+        spunta e' quella della relazione che la riguarda, e se non ce
+        n'e' nessuna non c'e' nessuna data.  */
     try {
       const altre = Array.isArray(r0.cime_collegate)
         ? r0.cime_collegate.map(Number).filter(Boolean) : [];
+      const coinvolte = [Number(r0.cima_id), ...altre].filter(Boolean);
 
-      /*  le cime del giro (tranne la principale): riga togliuta  */
-      if (altre.length) {
-        await DB.from("spunte")
-          .delete()
-          .eq("user_id", io)
-          .in("cima_id", altre);
+      /*  per ogni cima coinvolta: c'e' ancora una relazione che la riguarda?  */
+      for (const cima of coinvolte) {
+        const { data: resta } = await DB.from("relazioni")
+          .select("id, cima_id, fatta_il, cime_collegate")
+          .eq("autore", io)
+          .or("cima_id.eq." + cima + ",cime_collegate.cs.[" + cima + "]")
+          .order("fatta_il", { ascending: false });
+
+        if (resta && resta.length) {
+          /*  c'e' un'altra relazione: si tiene quella piu' recente  */
+          const r = resta[0];
+          await DB.from("spunte")
+            .update({
+              fatta_il: r.fatta_il || null,
+              relazione_di: Number(r.cima_id),
+              relazione_id: Number(r.id),
+              cime_collegate: cima === Number(r.cima_id) ? (r.cime_collegate || null) : null
+            })
+            .eq("user_id", io)
+            .eq("cima_id", cima);
+        } else if (cima === Number(r0.cima_id)) {
+          /*  la cima principale, senza altre relazioni: resta fatta, senza data  */
+          await DB.from("spunte")
+            .update({ fatta_il: null, relazione_di: null, relazione_id: null,
+                      cime_collegate: null })
+            .eq("user_id", io)
+            .eq("cima_id", cima);
+        } else {
+          /*  cima del giro, senza altre relazioni: la spunta non ha piu'
+              niente da dire e si toglie  */
+          await DB.from("spunte")
+            .delete()
+            .eq("user_id", io)
+            .eq("cima_id", cima);
+        }
       }
-
-      /*  la principale: resta fatta, senza data ne' legame  */
-      await DB.from("spunte")
-        .update({ fatta_il: null, relazione_di: null, relazione_id: null,
-                  cime_collegate: null })
-        .eq("user_id", io)
-        .eq("cima_id", Number(r0.cima_id));
     } catch (e) { /* la relazione e' cancellata: le spunte si sistemano dopo */ }
 
     alert("Relazione eliminata. La cima resta fra quelle fatte.");
