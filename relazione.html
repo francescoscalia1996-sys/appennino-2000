@@ -969,24 +969,17 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  LE VOCI NON SI STAMPANO DUE VOLTE.
-        Da questo blocco arrivavano in fondo le stesse voci di viabilita'
-        in minuscolo e senza campo ("parcheggio: ...", "acqua: ..."),
-        dopo che erano gia' state mostrate coi loro campi modificabili.
-        E' la ripetizione che si vedeva nella relazione del Monte Priora
-        e in quella del Marsicano.  */
-
+    /*  LE VOCI NON SI STAMPANO DUE VOLTE (vedi la nota sopra).  */
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
     /*  I NUMERI SEMPRE A CASELLA.
-        Prima si sceglieva: se esisteva il testo vecchio si stampava il
-        suo elenco, e le caselle non comparivano.  Adesso si stampano le
-        caselle con quello che c'e' nelle statistiche, e quello che manca
-        si recupera dalle voci del testo vecchio ("chilometri: 18,84",
-        "tipo di percorso: Traversata"...).  Cosi' i riquadri tornano e
-        nessun dato va perso.  */
+        Nella relazione del Monte Marsicano le statistiche sono vuote: i
+        numeri stanno solo nel testo vecchio, e la sezione non compariva
+        affatto.  Qui si stampano sempre le caselle, prendendo i valori
+        dalle statistiche e, per quelli che mancano, dalle voci del testo
+        vecchio ("chilometri: 18,84", "tipo di percorso: Traversata"...).  */
     const stN = Object.assign({}, r.statistiche || {});
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
       const daTesto = (eti) => {
@@ -997,19 +990,18 @@ async function disegnaRelazione(r) {
         return null;
       };
       const lacune = [
-        ["km",              ["chilometri", "km"]],
-        ["tipo_percorso",   ["tipo di percorso"]],
-        ["esposizione",     ["esposizione"]],
-        ["versante",        ["versante"]],
-        ["difficolta",      ["difficolta'?", "difficolt\u00e0"]],
-        ["quota_partenza",  ["quota di partenza"]],
-        ["tempo",           ["tempo di percorrenza", "tempo"]]
+        ["km",             ["chilometri", "km"]],
+        ["tipo_percorso",  ["tipo di percorso"]],
+        ["esposizione",    ["esposizione"]],
+        ["versante",       ["versante"]],
+        ["difficolta",     ["difficolta'?", "difficolt\\u00e0"]],
+        ["quota_partenza", ["quota di partenza"]],
+        ["tempo",          ["tempo di percorrenza", "tempo"]]
       ];
       lacune.forEach(function (c) {
         if (stN[c[0]]) return;
         for (const e of c[1]) { const v = daTesto(e); if (v) { stN[c[0]] = v; break; } }
       });
-      /*  il dislivello: "dislivello positivo (D+): 1419"  */
       if (!stN.dislivello) {
         const piu  = daTesto("dislivello positivo \\(D\\+\\)") || daTesto("dislivello positivo");
         const meno = daTesto("dislivello negativo \\(D-\\)") || daTesto("dislivello negativo");
