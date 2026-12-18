@@ -4424,8 +4424,10 @@ const ALTITUDO = {
         const d = Number(x && x.relazione_di);
         return (d && d !== Number(c.id)) ? d : Number(c.id);
       };
-      const capo = principaleDi(sp);
-      const spCapo = spunte.get(capo) || null;
+      /*  se la cima ha il suo legame, la data e' quella della SUA relazione  */
+      const idRelMia = Number(sp && sp.relazione_id) || null;
+      const capo = idRelMia ? Number(c.id) : principaleDi(sp);
+      const spCapo = spunte.get(capo) || sp;
       /*  LA DATA E' QUELLA DELLA RELAZIONE, SU OGNI CIMA DEL GIRO.
           Sulla cima principale la data stava nella riga della SPUNTA, e
           portava il 17 dicembre dell'uscita di prova: la relazione dice
@@ -5451,11 +5453,18 @@ async function mostraElencoRelazioni() {
     }
   } catch (e) { /* se il legame non c'e', resta la cima aperta */ }
 
-  const { data, error } = await DB.from("relazioni")
+  /*  SE QUESTA CIMA HA IL SUO LEGAME, L'ELENCO MOSTRA LA SUA RELAZIONE.
+      Prima l'elenco risaliva sempre alla cima principale del giro e
+      mostrava tutto quello che quella cima ha: sul Pizzo Berro compariva
+      anche la relazione del 16 dicembre, che al Berro non appartiene —
+      il Berro era nell'uscita del 7.  Con "relazione_id" si mostra la
+      relazione sua; il criterio vecchio resta per le righe senza legame.  */
+  const idRelElenco = Number((spunte.get(apri) || {}).relazione_id) || null;
+  let q1 = DB.from("relazioni")
     .select("id, cima_id, fatta_il, nome_via, relazione, invernale, trail, scritto_il")
-    .eq("cima_id", principale)
-    .eq("autore", utente.id)
-    .order("fatta_il", { ascending: false });
+    .eq("autore", utente.id);
+  q1 = idRelElenco ? q1.eq("id", idRelElenco) : q1.eq("cima_id", principale);
+  const { data, error } = await q1.order("fatta_il", { ascending: false });
 
   if (error) {
     lista.innerHTML = '<p class="aiuto-data" style="margin:0">Non riesco a leggere le relazioni: ' +
