@@ -2534,7 +2534,7 @@ async function caricaSpunte() {
     .select("cima_id, fatta_il, note, condizioni, invernale, trail, scialpinismo," +
             "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
             "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate," +
-            "relazione_di")
+            "relazione_di, relazione_id")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
@@ -2545,7 +2545,15 @@ async function caricaSpunte() {
     condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
     materiale: r.materiale, statistiche: r.statistiche,
     cime_collegate: r.cime_collegate,
-    relazione_di: r.relazione_di
+    relazione_di: r.relazione_di,
+    /*  IL LEGAME ALLA RELAZIONE.
+        Senza questo campo la pagina non sa a QUALE relazione appartiene
+        la cima: il diario cercava di leggerlo ("miaId.relazione_id") ma
+        la colonna non veniva mai chiesta al database, quindi arrivava
+        sempre vuota e si ricadeva sul criterio vecchio — quello che punta
+        alla cima.  E' il motivo per cui il Pizzo Berro mostrava la
+        relazione del 16 dicembre invece della sua, del 7.  */
+    relazione_id: r.relazione_id
   }]));
 }
 
@@ -3067,24 +3075,6 @@ function apriDiario(cimaId) {
           sulla cima aperta, non trovava nulla e usciva: e' per questo
           che aprendo il diario di Cima di Colle Angelo le cime del giro
           non comparivano.  */
-      if (!rel) {
-        /*  PRIMA SI PROVA IL LEGAME ALLA RELAZIONE (relazione_id).
-            Il legame vecchio puntava alla CIMA: con due relazioni sulla
-            stessa cima il diario ne trovava due e mostrava la piu'
-            recente — per questo il Pizzo Berro mostrava quella del 16
-            dicembre invece della sua, del 7.  "relazione_id" dice a
-            QUALE relazione appartiene la cima: se c'e', si prende quella
-            per identificativo.  Se e' vuoto (righe vecchie) si ripiega
-            sul criterio di prima, che punta alla cima.  */
-        const miaId = spunte.get(Number(cimaId)) || {};
-        const idRel = Number(miaId.relazione_id) || null;
-        if (idRel) {
-          const ris3 = await DB.from("relazioni")
-            .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
-          if (!ris3.error && ris3.data) rel = ris3.data;
-        }
-      }
-
       if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
