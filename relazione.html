@@ -832,9 +832,21 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    if (vecchioDiviso && vecchioDiviso.tecnica.length)
-      tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
-        "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    /*  DAL TESTO VECCHIO NON SI STAMPA IL MATERIALE.
+        Nella colonna "condizioni" delle relazioni scritte prima stanno
+        attaccate tutte le voci del diario, materiale compreso:
+        "attrezzatura invernale: scarponi alpinismo, ramponi, piccozza...",
+        "piccozza: Una".  "dividiVecchio" le classifica come tecniche
+        perche' l'etichetta comincia cosi', e finivano nella sezione
+        "I tratti tecnici" — dove non appartengono: il materiale ha la
+        sua sezione.  Qui si scartano.  */
+    const èMateriale = /^\s*(attrezzatura|scarpette|casco|imbrago|longe|corde|mezzecorde|cordini|rinvii|moschettoni|friend|nut|chiodi|piccozza|viti|ramponi|scarponi|sci|pelli|bastoncini|artva|pala|sonda|zaino|occhiali|maschera|secchiello|discensore|sacchetto|magnesite)\b/i;
+    if (vecchioDiviso && vecchioDiviso.tecnica.length) {
+      const rimaste = vecchioDiviso.tecnica.filter(x => !èMateriale.test(String(x)));
+      if (rimaste.length)
+        tec += "<ul class='voci'>" + rimaste.map(x =>
+          "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    }
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
 
     /* ------------------------------------------------ il materiale  */
@@ -969,17 +981,16 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  LE VOCI NON SI STAMPANO DUE VOLTE (vedi la nota sopra).  */
+    /*  LE VOCI NON SI STAMPANO DUE VOLTE (vedi la nota poco sopra).  */
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
     /*  I NUMERI SEMPRE A CASELLA.
-        Nella relazione del Monte Marsicano le statistiche sono vuote: i
-        numeri stanno solo nel testo vecchio, e la sezione non compariva
-        affatto.  Qui si stampano sempre le caselle, prendendo i valori
-        dalle statistiche e, per quelli che mancano, dalle voci del testo
-        vecchio ("chilometri: 18,84", "tipo di percorso: Traversata"...).  */
+        Nella relazione del Marsicano le statistiche sono vuote: i numeri
+        stanno solo nel testo vecchio, e la sezione non compariva.  Qui le
+        caselle si stampano sempre, prendendo i valori dalle statistiche e,
+        per quelli che mancano, dalle voci del testo vecchio.  */
     const stN = Object.assign({}, r.statistiche || {});
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
       const daTesto = (eti) => {
@@ -989,16 +1000,11 @@ async function disegnaRelazione(r) {
         }
         return null;
       };
-      const lacune = [
-        ["km",             ["chilometri", "km"]],
-        ["tipo_percorso",  ["tipo di percorso"]],
-        ["esposizione",    ["esposizione"]],
-        ["versante",       ["versante"]],
-        ["difficolta",     ["difficolta'?", "difficolt\\u00e0"]],
-        ["quota_partenza", ["quota di partenza"]],
-        ["tempo",          ["tempo di percorrenza", "tempo"]]
-      ];
-      lacune.forEach(function (c) {
+      [["km",["chilometri","km"]],["tipo_percorso",["tipo di percorso"]],
+       ["esposizione",["esposizione"]],["versante",["versante"]],
+       ["difficolta",["difficolta'?","difficolt\\u00e0"]],
+       ["quota_partenza",["quota di partenza"]],
+       ["tempo",["tempo di percorrenza","tempo"]]].forEach(function (c) {
         if (stN[c[0]]) return;
         for (const e of c[1]) { const v = daTesto(e); if (v) { stN[c[0]] = v; break; } }
       });
