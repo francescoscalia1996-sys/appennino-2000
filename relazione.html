@@ -809,7 +809,16 @@ async function disegnaRelazione(r) {
 
     /* ------------------------------------------------ i tratti tecnici  */
     const te = r.tecnica || {};
-    let tec = listaVoci(te.scelte);
+    /*  I TRATTI TECNICI NON PRENDONO "te.scelte".
+        Quell'elenco raccoglie TUTTE le voci spuntate nel blocco dei
+        tratti tecnici del diario, e li' dentro ci finisce anche
+        l'attrezzatura (scarponi, ramponi, piccozza, occhiali): per
+        questo sotto "I tratti tecnici" compariva "attrezzatura
+        invernale: scarponi alpinismo, ramponi, piccozza..." anche in
+        una relazione dove non si era compilato niente di tecnico.
+        Si parte da vuoto: la sezione si riempie solo con i campi
+        tecnici veri, che sono quelli qui sotto.  */
+    let tec = "";
     if (te.tiri)   tec += "<p><b>Tiri:</b> " + esc(te.tiri) + "</p>";
     if (te.calate) tec += "<p><b>Calate:</b> " + esc(te.calate) + "</p>";
     if (te.cenge)  tec += "<p><b>Cenge o traversi:</b> " + esc(te.cenge) + "</p>";
@@ -960,77 +969,18 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  LE NOTE DELLE RELAZIONI VECCHIE, SENZA DOPPIONI.
-        "dividiVecchio" mette in "note" ogni pezzo che comincia con
-        "parcheggio:", "sentiero chiuso:", "acqua:", "rifugi:" — le stesse
-        voci che qui sopra sono gia' state mostrate col titoletto e il tic.
-        Stampándole di nuovo qui, comparivano due volte: una bella in alto
-        e una grezza in fondo ("parcheggio: ...", "acqua: ...").
-        Adesso si mostra solo quello che NON e' gia' comparso sopra.  */
-    if (vecchioDiviso && vecchioDiviso.note.length) {
-      /*  I NOMI SONO SCRITTI IN DUE MODI DIVERSI.
-          Le voci in alto hanno i titoli lunghi ("Fonti che erogano acqua",
-          "Rifugi o bivacchi"), il testo vecchio ha le forme brevi
-          ("acqua", "rifugi", "parcheggio").  Si riducono a una forma
-          sola, cosi' il confronto li riconosce e non li ripete.
-          Questa funzione va definita QUI, prima di essere usata: messa
-          piu' sotto, la pagina si fermava con "Cannot access 'chiave'
-          before initialization".  */
-      const chiave = (s) => String(s || "").toLowerCase().trim()
-        .replace(/^fonti che erogano\s+(acqua)?$/, "acqua")
-        .replace(/^acqua presente$/, "acqua")
-        .replace(/^sorgenti?$/, "acqua")
-        .replace(/^rifugi o bivacchi$/, "rifugi")
-        .replace(/^rifugio o bivacco$/, "rifugi")
-        .replace(/^bivacchi?$/, "rifugi")
-        .replace(/^valanghe o frane sul percorso$/, "valanghe o frane")
-        .replace(/^cornicioni di neve$/, "cornicioni")
-        .replace(/^sentiero chiuso.*$/, "sentiero chiuso")
-        .replace(/^parcheggio.*$/, "parcheggio")
-        .replace(/\s+/g, " ");
-
-      const giaViste = new Set();
-      (typeof vociNota !== "undefined" ? vociNota : []).forEach(v => {
-        giaViste.add(chiave(v.tic));
-      });
-      /*  e anche le voci del campo singolo (condizioni_scelte)  */
-      (typeof vociCond !== "undefined" ? vociCond : []).forEach(v => {
-        giaViste.add(chiave(v.tic));
-      });
-      /*  IL PARCHEGGIO NON SI RIPETE.
-          La voce "Parcheggio" e' gia' mostrata sopra col suo tic, presa
-          da "note_condizioni"; qui in fondo ricompariva in forma grezza
-          ("parcheggio: Da Pescasseroli si puo' imboccare...").  Si tiene
-          fuori dalla lista: la voce buona resta, questa sparisce.  */
-      const rimaste = vecchioDiviso.note.filter(x => {
-        const m = String(x).match(/^\s*([^:]+)\s*:/);
-        const nome = m ? m[1] : "";
-        const k = chiave(nome);
-        if (k === "parcheggio") return false;
-        return !giaViste.has(k);
-      });
-      if (rimaste.length)
-        cond += "<ul class='voci'>" + rimaste.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
-    }
+    /*  le note delle relazioni vecchie  */
+    if (vecchioDiviso && vecchioDiviso.note.length)
+      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    /*  LE CASELLE DEI NUMERI, NON L'ELENCO.
-        Quando la relazione ha i suoi numeri nelle statistiche si usano
-        QUELLI, disegnati a casella come sempre.  Il vecchio ramo che
-        stampa l'elenco con i tic serve solo alle relazioni che non hanno
-        numeri propri: prima vinceva lui ogni volta che esisteva il testo
-        vecchio, ed e' il motivo per cui i numeri comparivano a elenco.  */
-    const haNumeri = !!(r.statistiche && Object.keys(r.statistiche).some(k => {
-      const v = r.statistiche[k];
-      return v !== null && v !== undefined && String(v).trim() !== "";
-    }));
-    if (haNumeri) {
-      h += numeri(r.statistiche);
-    } else if (vecchioDiviso && vecchioDiviso.numeri.length) {
+    if (vecchioDiviso && vecchioDiviso.numeri.length) {
       h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
         vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
+    } else {
+      h += numeri(r.statistiche);
     }
 
     /*  in fondo, la traccia del percorso se c'e'  */
@@ -1478,7 +1428,7 @@ async function eliminaRelazione(rel) {
       "Tutti i dati di questa relazione (racconto, via, materiale, numeri, " +
       "condizioni) verranno eliminati DEFINITIVAMENTE.\n\n" +
       "Non si potranno recuperare, nemmeno togliendo e rimettendo la spunta. " +
-      "La cima resta fra quelle che hai fatto, senza la data dell'uscita.")) return;
+      "La cima resta fra quelle che hai fatto.")) return;
 
   try {
     const { data: sess } = await DB.auth.getSession();
@@ -2301,6 +2251,5 @@ async function eliminaRelazione(rel) {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
