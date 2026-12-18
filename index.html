@@ -3052,13 +3052,31 @@ function apriDiario(cimaId) {
       if (!utente) return;
       /*  PRIMA LA RELAZIONE DI QUESTA CIMA.  */
       let rel = null;
-      const ris = await DB.from("relazioni")
-        .select("*")
-        .eq("cima_id", Number(cimaId))
-        .eq("autore", utente.id)
-        .order("scritto_il", { ascending: false })
-        .limit(1);
-      if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
+
+      /*  PRIMA DI TUTTO IL LEGAME ALLA RELAZIONE (relazione_id).
+          Deve venire per primo: il criterio vecchio, risalendo alla cima
+          principale, con due relazioni sulla stessa cima ne prende la
+          piu' recente — e allora il diario del Pizzo Berro mostrava
+          quella del 16 dicembre invece della sua, del 7.  Messo dopo,
+          questo controllo non partiva mai, perche' "rel" era gia' pieno.
+          La colonna ora arriva alla pagina (e' nella select delle
+          spunte), e dice a QUALE relazione appartiene la cima.  */
+      const idRel = Number((spunte.get(Number(cimaId)) || {}).relazione_id) || null;
+      if (idRel) {
+        const ris0 = await DB.from("relazioni")
+          .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
+        if (!ris0.error && ris0.data) rel = ris0.data;
+      }
+
+      if (!rel) {
+        const ris = await DB.from("relazioni")
+          .select("*")
+          .eq("cima_id", Number(cimaId))
+          .eq("autore", utente.id)
+          .order("scritto_il", { ascending: false })
+          .limit(1);
+        if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
+      }
 
       /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
           DEL GIRO A CUI APPARTIENE.
@@ -3096,23 +3114,6 @@ function apriDiario(cimaId) {
           ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
           ogni cima mostra la sua relazione, e se non ne ha una si parte
           da un diario pulito.  */
-      /*  PRIMA SI PROVA IL LEGAME ALLA RELAZIONE, NON ALLA CIMA.
-          Il legame vecchio ("relazione_di") punta alla CIMA che porta il
-          giro: con due relazioni sulla stessa cima il diario ne trovava
-          due e prendeva la piu' recente — per questo il diario del Pizzo
-          Berro mostrava quella del 16 dicembre invece della sua, del 7.
-          "relazione_id" dice a QUALE relazione appartiene la cima: se
-          c'e', si prende quella per identificativo e non si sceglie piu'.
-          Se e' vuoto (righe vecchie) resta il criterio di prima.  */
-      if (!rel) {
-        const idRel = Number((spunte.get(Number(cimaId)) || {}).relazione_id) || null;
-        if (idRel) {
-          const ris3 = await DB.from("relazioni")
-            .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
-          if (!ris3.error && ris3.data) rel = ris3.data;
-        }
-      }
-
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
