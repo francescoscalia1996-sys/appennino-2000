@@ -99,6 +99,20 @@
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
                    margin:.2rem 0 2rem; line-height:1.5; }
+  /*  ALPINISTICHE E VIETATE, CON GLI STESSI COLORI DELLA HOME.
+      Nelle "Cime restanti ad entrambi" il tipo della cima non si vedeva:
+      un'alpinistica e una vietata sembravano cime normali.  Ora ognuna
+      porta la sua pastiglia — rosa per le alpinistiche, marrone chiaro
+      per le riserve integrali — come nell'elenco della home.  */
+  .cima-com.alpinistica { background:#f3d3d3; border-left:4px solid #8e1b1b;
+                          border-radius:6px; }
+  .cima-com.vietata     { background:#e8d3c2; border-left:4px solid #7a5230;
+                          border-radius:6px; }
+  .cima-com .tipo-com   { font-size:.72rem; font-weight:700; color:#5c3d22;
+                          margin-left:.4rem; white-space:nowrap; }
+  .cima-com.alpinistica .tipo-com { color:#8e1b1b; }
+  .cima-com.vietata .tipo-com     { color:#5c3d22; }
+
 </style>
 </head>
 <body>
@@ -383,8 +397,20 @@ async function bloccoComuniHTML(soprannome, suo) {
               " <span style='color:#8a8578;font-weight:600'>" + cime.length + "</span></h4>" +
               "<div id='" + idCat + "'>";
       cime.forEach(c => {
-        html += "<div style='padding:.18rem 0;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
-                esc(c.nome) + "</div>";
+        /*  IL TIPO DELLA CIMA: la funzione "cime_comuni" restituisce
+            "sezione" (normale, alpinistiche, vietate).  Prima si usava
+            solo il nome, e alpinistiche e vietate si confondevano con le
+            cime normali.  */
+        const sez = String(c.sezione || "normale").toLowerCase();
+        const clsT = sez === "alpinistiche" ? " alpinistica"
+                   : sez === "vietate" ? " vietata" : "";
+        const etichetta = sez === "alpinistiche" ? "alpinistica"
+                        : sez === "vietate" ? "riserva integrale" : "";
+        html += "<div class='cima-com" + clsT + "' " +
+                  "style='padding:.18rem 0 .18rem .5rem;border-bottom:1px solid #efe9de;font-size:.88rem'>" +
+                esc(c.nome) +
+                (etichetta ? "<span class='tipo-com'>" + etichetta + "</span>" : "") +
+                "</div>";
       });
       html += "</div>";
     });
@@ -745,6 +771,7 @@ document.getElementById("cerca-utenti").oninput = e => disegna(e.target.value);
   <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
