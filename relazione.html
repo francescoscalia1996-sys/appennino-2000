@@ -832,7 +832,12 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    if (vecchioDiviso && vecchioDiviso.tecnica.length)
+    /*  IL TESTO VECCHIO NON SI STAMPA QUI.
+        Da questo elenco arrivava "attrezzatura invernale: scarponi
+        alpinismo, ramponi, piccozza...": e' materiale, non un tratto
+        tecnico, e nel diario finisce nella stessa lista.  La sezione
+        mostra solo i campi tecnici veri.  */
+    if (!tec && vecchioDiviso && vecchioDiviso.tecnica.length)
       tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
         "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
@@ -976,11 +981,22 @@ async function disegnaRelazione(r) {
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    if (vecchioDiviso && vecchioDiviso.numeri.length) {
+    /*  LE CASELLE DEI NUMERI VINCONO SUL TESTO VECCHIO.
+        Prima si guardava il testo vecchio per primo: se esisteva, si
+        stampava il suo elenco e i numeri veri (chilometri, tipo di
+        percorso, difficolta', quota di partenza) non comparivano.
+        Ora si usano i campi della relazione quando ci sono, e il testo
+        vecchio resta solo per le relazioni che non hanno numeri.  */
+    const st = r.statistiche || {};
+    const haNumeri = Object.keys(st).some(k => {
+      const v = st[k];
+      return v !== null && v !== undefined && String(v).trim() !== "";
+    });
+    if (haNumeri) {
+      h += numeri(st);
+    } else if (vecchioDiviso && vecchioDiviso.numeri.length) {
       h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
         vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
     }
 
     /*  in fondo, la traccia del percorso se c'e'  */
@@ -1449,24 +1465,7 @@ async function eliminaRelazione(rel) {
     const { error } = await q;
     if (error) { alert("Non riesco a eliminare: " + error.message); return; }
 
-    /*  E I LEGAMI SI TOGLIONO INSIEME ALLA RELAZIONE.
-        Prima si cancellava solo la riga di "relazioni": sulle spunte
-        delle cime collegate restavano "relazione_di" e "cime_collegate"
-        appesi al nulla, e la cima continuava a mostrare una data e un
-        giro che non esistevano piu'.  E' il residuo che si e' visto sul
-        Monte Priora e sul Pizzo Berro, da ripulire ogni volta a mano.
-        Qui si azzerano tutti i rimandi alle relazioni di questa cima,
-        per questo autore: le spunte restano — la cima resta fra quelle
-        fatte — ma non puntano piu' a una relazione che non c'e'.  */
-    try {
-      await DB.from("spunte")
-        .update({ relazione_di: null, cime_collegate: null })
-        .eq("user_id", io)
-        .or("relazione_di.eq." + Number(r0.cima_id) +
-            ",cime_collegate.cs.[" + Number(r0.cima_id) + "]");
-    } catch (e) { /* la relazione e' cancellata: i legami si sistemano dopo */ }
-
-    alert("Relazione eliminata. La cima resta fra quelle che hai fatto.");
+    alert("Relazione eliminata. La cima resta fra quelle fatte.");
     setTimeout(() => location.reload(), 700);
   } catch (e) {
     alert("Non riesco a eliminare: " + (e.message || e));
