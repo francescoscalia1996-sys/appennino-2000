@@ -2546,13 +2546,6 @@ async function caricaSpunte() {
     materiale: r.materiale, statistiche: r.statistiche,
     cime_collegate: r.cime_collegate,
     relazione_di: r.relazione_di,
-    /*  IL LEGAME ALLA RELAZIONE.
-        Senza questo campo la pagina non sa a QUALE relazione appartiene
-        la cima: il diario cercava di leggerlo ("miaId.relazione_id") ma
-        la colonna non veniva mai chiesta al database, quindi arrivava
-        sempre vuota e si ricadeva sul criterio vecchio — quello che punta
-        alla cima.  E' il motivo per cui il Pizzo Berro mostrava la
-        relazione del 16 dicembre invece della sua, del 7.  */
     relazione_id: r.relazione_id
   }]));
 }
