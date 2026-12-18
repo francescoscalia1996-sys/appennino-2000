@@ -5316,8 +5316,14 @@ function collegaNuovaRelazione() {
         di prima: la nuova relazione parte da zero.  */
     if (typeof svuotaDiario === "function") svuotaDiario();
 
-    /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
-    document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
+    /*  SI APRE SOLO LA PRIMA SEZIONE, COME ALL'APERTURA DEL DIARIO.
+        Qui c'era: "le sezioni tornano tutte aperte, cosi' si vede il
+        diario vuoto" — e le otto sezioni comparivano una sotto l'altra
+        (1, 2, 3, ... 8).  Si toccava un titolo e la fisarmonica si
+        rimetteva a posto da sola, ma intanto la pagina era diventata
+        lunghissima.  Adesso si richiama la fisarmonica, che apre solo
+        la prima e chiude le altre.  */
+    if (typeof window.preparaFisarmonica === "function") window.preparaFisarmonica();
 
     const av = document.getElementById("d-esito-xlsx");
     if (av) av.textContent = "Foglio nuovo per un'altra uscita su questa cima. Le relazioni di prima restano salvate e le trovi in \u201cTutte le relazioni\u201d: salvando, questa si aggiunge in coda.";
