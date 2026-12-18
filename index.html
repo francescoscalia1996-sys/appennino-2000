@@ -3096,6 +3096,23 @@ function apriDiario(cimaId) {
           ci si ritrovavano le frasi del giro del Marsicano.  Non va bene:
           ogni cima mostra la sua relazione, e se non ne ha una si parte
           da un diario pulito.  */
+      /*  PRIMA SI PROVA IL LEGAME ALLA RELAZIONE, NON ALLA CIMA.
+          Il legame vecchio ("relazione_di") punta alla CIMA che porta il
+          giro: con due relazioni sulla stessa cima il diario ne trovava
+          due e prendeva la piu' recente — per questo il diario del Pizzo
+          Berro mostrava quella del 16 dicembre invece della sua, del 7.
+          "relazione_id" dice a QUALE relazione appartiene la cima: se
+          c'e', si prende quella per identificativo e non si sceglie piu'.
+          Se e' vuoto (righe vecchie) resta il criterio di prima.  */
+      if (!rel) {
+        const idRel = Number((spunte.get(Number(cimaId)) || {}).relazione_id) || null;
+        if (idRel) {
+          const ris3 = await DB.from("relazioni")
+            .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
+          if (!ris3.error && ris3.data) rel = ris3.data;
+        }
+      }
+
       if (!rel) return;
       if (Number(cimaInModifica) !== Number(cimaId)) return;
       DIARIO_RELAZIONE_ID = Number(rel.id);
