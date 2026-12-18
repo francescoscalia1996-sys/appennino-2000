@@ -4373,6 +4373,18 @@ const ALTITUDO = {
       };
       const capo = principaleDi(sp);
       const spCapo = spunte.get(capo) || null;
+
+      /*  LA RELAZIONE DEL GIRO DEVE ESISTERE DAVVERO.
+          Il racconto non sta nella riga della cima toccata: sta sulla
+          cima principale, che e' indicata da "relazione_di".  Prima qui
+          si guardava soltanto la riga di quella cima, e bastava che
+          portasse una data perche' la data comparisse — anche quando la
+          relazione non c'era piu'.  E' il caso della spunta rimasta
+          orfana: la cima mostrava "17/12/2026" senza che esistesse una
+          relazione a cui appartenere.
+          Qui si controlla la riga della cima principale: se il legame
+          non c'e' (o punta a se' stessa senza relazione), nessuna data.  */
+      const capoHaRelazione = !!capo && capo !== Number(c.id);
       const haRelazione = !!(spCapo && (
         (spCapo.relazione && String(spCapo.relazione).trim()) ||
         (spCapo.nome_via && String(spCapo.nome_via).trim()) ||
