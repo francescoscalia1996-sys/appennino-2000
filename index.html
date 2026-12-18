@@ -3068,6 +3068,24 @@ function apriDiario(cimaId) {
           che aprendo il diario di Cima di Colle Angelo le cime del giro
           non comparivano.  */
       if (!rel) {
+        /*  PRIMA SI PROVA IL LEGAME ALLA RELAZIONE (relazione_id).
+            Il legame vecchio puntava alla CIMA: con due relazioni sulla
+            stessa cima il diario ne trovava due e mostrava la piu'
+            recente — per questo il Pizzo Berro mostrava quella del 16
+            dicembre invece della sua, del 7.  "relazione_id" dice a
+            QUALE relazione appartiene la cima: se c'e', si prende quella
+            per identificativo.  Se e' vuoto (righe vecchie) si ripiega
+            sul criterio di prima, che punta alla cima.  */
+        const miaId = spunte.get(Number(cimaId)) || {};
+        const idRel = Number(miaId.relazione_id) || null;
+        if (idRel) {
+          const ris3 = await DB.from("relazioni")
+            .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
+          if (!ris3.error && ris3.data) rel = ris3.data;
+        }
+      }
+
+      if (!rel) {
         const mia = spunte.get(Number(cimaId)) || {};
         let principale = Number(mia.relazione_di) || null;
         if (!principale || principale === Number(cimaId)) {
