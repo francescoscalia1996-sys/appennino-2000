@@ -4425,6 +4425,13 @@ const ALTITUDO = {
         return (d && d !== Number(c.id)) ? d : Number(c.id);
       };
       /*  se la cima ha il suo legame, la data e' quella della SUA relazione  */
+      /*  SE LA CIMA HA IL SUO LEGAME, LA DATA SI MOSTRA E BASTA.
+          "relazione_id" dice che quella cima appartiene a una relazione:
+          non serve chiedere altro.  Prima si domandava a "haRelazione" se
+          la riga di QUELLA cima portasse racconto, via o condizioni — ma
+          sulle cime collegate quel testo non c'e' (sta sulla principale),
+          e la data veniva soppressa: le cinque del Marsicano, quelle di
+          La Meta e tutte le altre restavano senza data.  */
       const idRelMia = Number(sp && sp.relazione_id) || null;
       const capo = idRelMia ? Number(c.id) : principaleDi(sp);
       const spCapo = spunte.get(capo) || sp;
@@ -4441,7 +4448,9 @@ const ALTITUDO = {
         (spCapo.note_condizioni && String(spCapo.note_condizioni).trim())
       ));
       /*  la data della relazione: quella della cima principale  */
-      const dataGiro = haRelazione ? (spCapo.fatta_il || null) : null;
+      const dataGiro = idRelMia
+        ? ((sp && sp.fatta_il) || null)
+        : (haRelazione ? (spCapo.fatta_il || null) : null);
       /* sotto il nome: la data (se c'e' una relazione), il badge, la nota */
       const pezzi = [];
       if (dataGiro) pezzi.push(dataIT(dataGiro));
@@ -5459,14 +5468,11 @@ async function mostraElencoRelazioni() {
       anche la relazione del 16 dicembre, che al Berro non appartiene —
       il Berro era nell'uscita del 7.  Con "relazione_id" si mostra la
       relazione sua; il criterio vecchio resta per le righe senza legame.  */
-  /*  L'ELENCO MOSTRA TUTTE LE RELAZIONI CHE RIGUARDANO QUESTA CIMA.
-      Prima, se la cima aveva il suo legame ("relazione_id"), si chiedeva
-      SOLO quella relazione: la Priora mostrava una scheda sola, e la
-      relazione del 7 dicembre — dove la Priora c'e' — non compariva.
-      Ora si prendono tutte le relazioni dell'autore su quella cima
-      (dove e' la cima principale) E quelle che la contengono fra le
+  /*  L'ELENCO MOSTRA TUTTE LE RELAZIONI CHE RIGUARDANO QUESTA CIMA:
+      quelle dove e' la cima principale E quelle che la contengono fra le
       "cime_collegate".  Cosi' la Priora ne mostra due, il Berro una,
       Tre Vescovi e Acuto una.  */
+  const idRelElenco = Number((spunte.get(apri) || {}).relazione_id) || null;
   const { data, error } = await DB.from("relazioni")
     .select("id, cima_id, fatta_il, nome_via, relazione, invernale, trail, scritto_il, cime_collegate")
     .eq("autore", utente.id)
