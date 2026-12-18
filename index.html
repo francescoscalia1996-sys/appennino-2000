@@ -4374,28 +4374,34 @@ const ALTITUDO = {
       const capo = principaleDi(sp);
       const spCapo = spunte.get(capo) || null;
 
-      /*  LA RELAZIONE DEL GIRO DEVE ESISTERE DAVVERO.
-          Il racconto non sta nella riga della cima toccata: sta sulla
-          cima principale, che e' indicata da "relazione_di".  Prima qui
-          si guardava soltanto la riga di quella cima, e bastava che
-          portasse una data perche' la data comparisse — anche quando la
-          relazione non c'era piu'.  E' il caso della spunta rimasta
-          orfana: la cima mostrava "17/12/2026" senza che esistesse una
-          relazione a cui appartenere.
-          Qui si controlla la riga della cima principale: se il legame
-          non c'e' (o punta a se' stessa senza relazione), nessuna data.  */
-      const capoHaRelazione = !!capo && capo !== Number(c.id);
+      /*  LA DATA DELLA HOME VIENE DALLA RELAZIONE.
+          Il diario mostra il 7 dicembre (la data della relazione), ma
+          qui nella home restava il 17 dicembre: la data della spunta di
+          quella cima, rimasta dall'uscita di prova.  Le due cose vanno
+          prese dallo stesso posto: la riga della cima principale, che e'
+          quella che porta la relazione.  Se il legame non c'e', nessuna
+          data — la cima resta fra quelle fatte.
+          Prima le righe qui sotto usavano "haRelazione" (nato dal
+          contenuto della riga della cima principale) senza mai
+          controllare che il legame esistesse davvero.  */
       const haRelazione = !!(spCapo && (
         (spCapo.relazione && String(spCapo.relazione).trim()) ||
         (spCapo.nome_via && String(spCapo.nome_via).trim()) ||
         (spCapo.condizioni && String(spCapo.condizioni).trim()) ||
         (spCapo.note_condizioni && String(spCapo.note_condizioni).trim())
       ));
-      /*  la data della relazione: quella della cima principale  */
-      const dataGiro = haRelazione ? (spCapo.fatta_il || null) : null;
+      /*  la data: quella della RELAZIONE, cioe' della cima principale,
+          e solo se quella cima non e' questa  */
+      const dataGiro = (haRelazione && capo !== Number(c.id))
+        ? (spCapo.fatta_il || null)
+        : null;
       /* sotto il nome: la data (se c'e' una relazione), il badge, la nota */
       const pezzi = [];
       if (dataGiro) pezzi.push(dataIT(dataGiro));
+      /*  SULLA CIMA PRINCIPALE LA DATA E' QUELLA DELLA SUA SPUNTA  */
+      if (!dataGiro && sp && sp.fatta_il && sp.relazione) {
+        pezzi.push(dataIT(sp.fatta_il));
+      }
       if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
       if (sp && sp.note) pezzi.push(esc(sp.note));
       const dettaglio = pezzi.length
