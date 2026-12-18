@@ -2745,6 +2745,31 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       La riga principale e' gia' salvata sopra: qui si salvano le
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
+  /*  LE CIME USCITE DALL'ELENCO PERDONO IL LEGAME.
+      Prima il salvataggio aggiungeva e aggiornava soltanto: una cima che
+      era stata nel giro di un'uscita precedente restava con
+      "relazione_di" che puntava a questa cima, e si prendeva la data
+      nuova.  E' quello che e' successo al Pizzo Berro: nella relazione
+      nuova non era stato messo, ma si e' ritrovato con la data nuova.
+      Qui, prima di scrivere, si toglie il legame a tutte le spunte che
+      puntavano a questa cima e che NON sono nell'elenco.  */
+  try {
+    const elencoOra = altreCime.map(Number);
+    const { data: legate } = await DB.from("spunte")
+      .select("cima_id")
+      .eq("user_id", riga.user_id)
+      .eq("relazione_di", Number(cimaId));
+    const daSlegare = (legate || [])
+      .map(x => Number(x.cima_id))
+      .filter(x => x !== Number(cimaId) && !elencoOra.includes(x));
+    if (daSlegare.length) {
+      await DB.from("spunte")
+        .update({ relazione_di: null, cime_collegate: null })
+        .eq("user_id", riga.user_id)
+        .in("cima_id", daSlegare);
+    }
+  } catch (e) { /* se non riesce, le cime restano come sono */ }
+
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
