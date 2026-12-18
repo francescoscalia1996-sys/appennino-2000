@@ -969,24 +969,54 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  IL TESTO VECCHIO NON SI STAMPA PIU' QUI.
-        Da questo blocco arrivavano le stesse voci una seconda volta, in
-        minuscolo e senza campo: "parcheggio: Da Pescasseroli...",
-        "acqua: Fonte Canala...", "sentiero chiuso: ...".  Le voci di
-        viabilita' hanno gia' i loro campi qui sopra, modificabili con la
-        matita: stamparle di nuovo faceva sembrare il parcheggio non
-        editabile ed era la ripetizione che si vedeva nella relazione
-        del Monte Priora e in quella del Monte Marsicano.  */
+    /*  LE VOCI NON SI STAMPANO DUE VOLTE.
+        Da questo blocco arrivavano in fondo le stesse voci di viabilita'
+        in minuscolo e senza campo ("parcheggio: ...", "acqua: ..."),
+        dopo che erano gia' state mostrate coi loro campi modificabili.
+        E' la ripetizione che si vedeva nella relazione del Monte Priora
+        e in quella del Marsicano.  */
+
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
+    /*  I NUMERI SEMPRE A CASELLA.
+        Prima si sceglieva: se esisteva il testo vecchio si stampava il
+        suo elenco, e le caselle non comparivano.  Adesso si stampano le
+        caselle con quello che c'e' nelle statistiche, e quello che manca
+        si recupera dalle voci del testo vecchio ("chilometri: 18,84",
+        "tipo di percorso: Traversata"...).  Cosi' i riquadri tornano e
+        nessun dato va perso.  */
+    const stN = Object.assign({}, r.statistiche || {});
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
-      h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
-        vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
+      const daTesto = (eti) => {
+        for (const x of vecchioDiviso.numeri) {
+          const m = String(x).match(new RegExp("^\\s*" + eti + "\\s*:\\s*(.+)$", "i"));
+          if (m) return m[1].trim();
+        }
+        return null;
+      };
+      const lacune = [
+        ["km",              ["chilometri", "km"]],
+        ["tipo_percorso",   ["tipo di percorso"]],
+        ["esposizione",     ["esposizione"]],
+        ["versante",        ["versante"]],
+        ["difficolta",      ["difficolta'?", "difficolt\u00e0"]],
+        ["quota_partenza",  ["quota di partenza"]],
+        ["tempo",           ["tempo di percorrenza", "tempo"]]
+      ];
+      lacune.forEach(function (c) {
+        if (stN[c[0]]) return;
+        for (const e of c[1]) { const v = daTesto(e); if (v) { stN[c[0]] = v; break; } }
+      });
+      /*  il dislivello: "dislivello positivo (D+): 1419"  */
+      if (!stN.dislivello) {
+        const piu  = daTesto("dislivello positivo \\(D\\+\\)") || daTesto("dislivello positivo");
+        const meno = daTesto("dislivello negativo \\(D-\\)") || daTesto("dislivello negativo");
+        if (piu || meno) stN.dislivello = (piu || "0") + ", " + (meno || "0");
+      }
     }
+    h += numeri(stN);
 
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
