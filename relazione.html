@@ -1449,7 +1449,24 @@ async function eliminaRelazione(rel) {
     const { error } = await q;
     if (error) { alert("Non riesco a eliminare: " + error.message); return; }
 
-    alert("Relazione eliminata. La cima resta fra quelle fatte.");
+    /*  E I LEGAMI SI TOGLIONO INSIEME ALLA RELAZIONE.
+        Prima si cancellava solo la riga di "relazioni": sulle spunte
+        delle cime collegate restavano "relazione_di" e "cime_collegate"
+        appesi al nulla, e la cima continuava a mostrare una data e un
+        giro che non esistevano piu'.  E' il residuo che si e' visto sul
+        Monte Priora e sul Pizzo Berro, da ripulire ogni volta a mano.
+        Qui si azzerano tutti i rimandi alle relazioni di questa cima,
+        per questo autore: le spunte restano — la cima resta fra quelle
+        fatte — ma non puntano piu' a una relazione che non c'e'.  */
+    try {
+      await DB.from("spunte")
+        .update({ relazione_di: null, cime_collegate: null })
+        .eq("user_id", io)
+        .or("relazione_di.eq." + Number(r0.cima_id) +
+            ",cime_collegate.cs.[" + Number(r0.cima_id) + "]");
+    } catch (e) { /* la relazione e' cancellata: i legami si sistemano dopo */ }
+
+    alert("Relazione eliminata. La cima resta fra quelle che hai fatto.");
     setTimeout(() => location.reload(), 700);
   } catch (e) {
     alert("Non riesco a eliminare: " + (e.message || e));
