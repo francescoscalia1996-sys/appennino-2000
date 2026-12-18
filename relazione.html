@@ -832,12 +832,7 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    /*  IL TESTO VECCHIO NON SI STAMPA QUI.
-        Da questo elenco arrivava "attrezzatura invernale: scarponi
-        alpinismo, ramponi, piccozza...": e' materiale, non un tratto
-        tecnico, e nel diario finisce nella stessa lista.  La sezione
-        mostra solo i campi tecnici veri.  */
-    if (!tec && vecchioDiviso && vecchioDiviso.tecnica.length)
+    if (vecchioDiviso && vecchioDiviso.tecnica.length)
       tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
         "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
@@ -974,29 +969,23 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  le note delle relazioni vecchie  */
-    if (vecchioDiviso && vecchioDiviso.note.length)
-      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    /*  IL TESTO VECCHIO NON SI STAMPA PIU' QUI.
+        Da questo blocco arrivavano le stesse voci una seconda volta, in
+        minuscolo e senza campo: "parcheggio: Da Pescasseroli...",
+        "acqua: Fonte Canala...", "sentiero chiuso: ...".  Le voci di
+        viabilita' hanno gia' i loro campi qui sopra, modificabili con la
+        matita: stamparle di nuovo faceva sembrare il parcheggio non
+        editabile ed era la ripetizione che si vedeva nella relazione
+        del Monte Priora e in quella del Monte Marsicano.  */
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    /*  LE CASELLE DEI NUMERI VINCONO SUL TESTO VECCHIO.
-        Prima si guardava il testo vecchio per primo: se esisteva, si
-        stampava il suo elenco e i numeri veri (chilometri, tipo di
-        percorso, difficolta', quota di partenza) non comparivano.
-        Ora si usano i campi della relazione quando ci sono, e il testo
-        vecchio resta solo per le relazioni che non hanno numeri.  */
-    const st = r.statistiche || {};
-    const haNumeri = Object.keys(st).some(k => {
-      const v = st[k];
-      return v !== null && v !== undefined && String(v).trim() !== "";
-    });
-    if (haNumeri) {
-      h += numeri(st);
-    } else if (vecchioDiviso && vecchioDiviso.numeri.length) {
+    if (vecchioDiviso && vecchioDiviso.numeri.length) {
       h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
         vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
+    } else {
+      h += numeri(r.statistiche);
     }
 
     /*  in fondo, la traccia del percorso se c'e'  */
