@@ -202,7 +202,8 @@
 <p class="sotto" style="margin-top:2rem">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <script>
-document.querySelectorAll("section.catena").forEach(function (sec) {
+function agganciaCatene() {
+  document.querySelectorAll("section.catena").forEach(function (sec) {
   var h = sec.querySelector("h2"); if (!h) return;
   h.setAttribute("role","button"); h.setAttribute("tabindex","0");
   h.setAttribute("aria-expanded","true");
@@ -212,7 +213,13 @@ document.querySelectorAll("section.catena").forEach(function (sec) {
   h.addEventListener("keydown", function(e){
     if (e.key==="Enter"||e.key===" "){ e.preventDefault(); apri(sec.classList.contains("chiusa")); }
   });
-});
+  });
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", agganciaCatene);
+} else {
+  agganciaCatene();
+}
 </script>
 <script>
 const ICONE = {
@@ -301,6 +308,6 @@ setTimeout(() => tutte.filter(b => !visibili.includes(b)).forEach(caricaCima), 9
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+
 </body>
 </html>
