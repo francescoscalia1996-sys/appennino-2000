@@ -116,18 +116,20 @@
       Niente piu' regole forzate: ora il piede sta fuori da <main>,
       e bastano le regole normali.  */
   .piede-pagina { display:flex; justify-content:center; align-items:center;
-                  gap:1.4rem; flex-wrap:wrap; margin:.4rem 0 .5rem;
+                  gap:1.4rem; flex-wrap:wrap; margin:1.6rem 0 .3rem;
                   width:100%; text-align:center; }
   .piede-pagina a { text-decoration:none; color:#7a5230;
                     font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 2rem; line-height:1.5;
+                   margin:.2rem 0 .8rem; line-height:1.5;
                    width:100%; }
 
   /*  IL PIEDE RESTA UNA FILA FLEX: "display:block" la annullava,
       e in block la proprieta' "gap" non ha effetto.  */
-  body > footer { width:100%; }
+  body > footer { width:100%; margin:0; }
+  /*  il <footer> centra il testo come nelle altre pagine  */
+  body > footer { text-align:center; }
   main .piede-pagina, #app .piede-pagina,
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
