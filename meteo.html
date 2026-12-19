@@ -19,9 +19,8 @@
   h2 { font-size:1.15rem; margin:1.6rem 0 .7rem; border-bottom:2px solid var(--verde);
 
   /*  LE CATENE DEL METEO: stessa grafica e stesso comportamento della
-      webcam.  Ogni catena e' una <section class="catena"> e si chiude
-      col tocco sul titolo.  All'apertura della pagina sono tutte
-      aperte: quelle che chiudi restano chiuse finche' non le riapri.  */
+      webcam.  Ogni catena si chiude col tocco sul titolo.  All'apertura
+      sono tutte aperte: quelle che chiudi restano chiuse.  */
   .catena { margin:0 0 1.6rem; }
   .catena h2 { cursor:pointer; user-select:none; display:flex;
                align-items:center; gap:.45rem; font-size:1.15rem;
@@ -32,6 +31,10 @@
   .catena.chiusa h2 .freccia-c { transform:rotate(-90deg); }
   .catena.chiusa > *:not(h2) { display:none; }
 
+      display:flex; align-items:center; gap:.5rem;
+      font-size:1.15rem; font-weight:700; color:var(--verde);
+      border-bottom:2px solid var(--verde); padding-bottom:.35rem;
+      margin:0; }
        padding-bottom:.3rem; }
   .elenco { display:flex; flex-direction:column; gap:.5rem; }
   .cima { background:#fff; border:1px solid var(--bordo); border-radius:12px; padding:.7rem .85rem; }
@@ -239,7 +242,6 @@ setTimeout(() => tutte.filter(b => !visibili.includes(b)).forEach(caricaCima), 9
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
 <script>
 document.querySelectorAll("section.catena").forEach(function (sec) {
@@ -254,5 +256,6 @@ document.querySelectorAll("section.catena").forEach(function (sec) {
   });
 });
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
