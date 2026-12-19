@@ -20,8 +20,10 @@
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
   .catena { margin:0 0 1.6rem; }
   /*  LE CATENE SI RICHIUDONO col tocco sul titolo.  */
+  /*  IL TITOLO DELLA CATENA e' marrone come il resto del sito,
+      non nero.  Prima non aveva colore e prendeva il #222 del corpo.  */
   .catena h2 { cursor:pointer; user-select:none; display:flex;
-               align-items:center; gap:.45rem; }
+               align-items:center; gap:.45rem; color:#7a5230; }
   .catena h2 .freccia-c { font-size:.9rem; color:var(--verde);
                           transition:transform .18s ease; display:inline-block; }
   .catena.chiusa h2 .freccia-c { transform:rotate(-90deg); }

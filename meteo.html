@@ -18,6 +18,16 @@
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
   h2 { font-size:1.15rem; margin:1.6rem 0 .7rem; border-bottom:2px solid var(--verde);
 
+  /*  LE CATENE DEL METEO: stesso carattere e stesso colore della webcam.  */
+  .catena h2 { cursor:pointer; user-select:none; display:flex;
+               align-items:center; gap:.45rem; color:#7a5230;
+               font-size:1.15rem; font-weight:700; }
+  .catena h2 .freccia-c { font-size:.9rem; color:#7a5230;
+                          transition:transform .18s ease; display:inline-block; }
+  .catena.chiusa h2 .freccia-c { transform:rotate(-90deg); }
+  .catena.chiusa > *:not(h2) { display:none; }
+  .catena { margin:0 0 1.6rem; }
+
   /*  LE CATENE DEL METEO SI RICHIUDONO DA SOLE.
       Usano <details> e <summary>: apre e chiude il browser, senza
       nessuno script da agganciare.  Cosi' regge anche mentre le
