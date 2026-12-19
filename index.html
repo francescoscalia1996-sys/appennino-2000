@@ -116,24 +116,18 @@
       Niente piu' regole forzate: ora il piede sta fuori da <main>,
       e bastano le regole normali.  */
   .piede-pagina { display:flex; justify-content:center; align-items:center;
-                  gap:1.4rem; flex-wrap:wrap; width:100%; text-align:center;
-                  margin:1.6rem 0 .3rem; }
+                  gap:1.4rem; flex-wrap:wrap; margin:.4rem 0 .5rem;
+                  width:100%; text-align:center; }
   .piede-pagina a { text-decoration:none; color:#7a5230;
                     font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 .8rem; line-height:1.5;
+                   margin:.2rem 0 2rem; line-height:1.5;
                    width:100%; }
 
-  /*  IL PIEDE RESTA UNA FILA FLEX.
-      Qui c'era una riga "display:block" sul piede, aggiunta per
-      centrarlo: ma il piede e' display:flex, e "block" lo annullava.
-      In block la proprieta' "gap" non ha effetto, quindi le voci
-      restavano attaccate, senza lo spazio che hanno nelle altre
-      pagine.  Il centraggio resta, scritto nella regola sotto.  */
-  body > .piede-pagina { display:flex; justify-content:center;
-                         align-items:center; gap:1.4rem; flex-wrap:wrap; }
-  body > .avviso-visite { display:block; }
+  /*  IL PIEDE RESTA UNA FILA FLEX: "display:block" la annullava,
+      e in block la proprieta' "gap" non ha effetto.  */
+  body > footer { width:100%; }
   main .piede-pagina, #app .piede-pagina,
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
@@ -1239,13 +1233,15 @@ setTimeout(function () {
 <!--  IL PIEDE STA FUORI DA <main>: dentro, gli stili generali lo
       tiravano a sinistra e gli cambiavano il colore. Fuori, resta
       centrato come su tutte le altre pagine.  -->
-<div class="piede-pagina">
-  <a href="./aiuto.html">Aiuto</a>
-  <a href="./condizioni.html">Condizioni</a>
-  <a href="./privacy.html">Privacy</a>
-  <a href="./fonti.html">Fonti</a>
-</div>
-<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+<footer>
+  <div class="piede-pagina">
+    <a href="./aiuto.html">Aiuto</a>
+    <a href="./condizioni.html">Condizioni</a>
+    <a href="./privacy.html">Privacy</a>
+    <a href="./fonti.html">Fonti</a>
+  </div>
+  <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
+</footer>
 
 <div id="finestra-segnala" class="velo nascosto">
   <div class="finestra">
