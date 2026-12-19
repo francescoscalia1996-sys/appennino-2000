@@ -125,11 +125,15 @@
                    margin:.2rem 0 .8rem; line-height:1.5;
                    width:100%; }
 
-  /*  il piede non deve mai finire dentro un contenitore che lo
-      tira a sinistra: si centra comunque, in ogni pagina  */
-  body > .piede-pagina,
+  /*  IL PIEDE RESTA UNA FILA FLEX.
+      Qui c'era una riga "display:block" sul piede, aggiunta per
+      centrarlo: ma il piede e' display:flex, e "block" lo annullava.
+      In block la proprieta' "gap" non ha effetto, quindi le voci
+      restavano attaccate, senza lo spazio che hanno nelle altre
+      pagine.  Il centraggio resta, scritto nella regola sotto.  */
+  body > .piede-pagina { display:flex; justify-content:center;
+                         align-items:center; gap:1.4rem; flex-wrap:wrap; }
   body > .avviso-visite { display:block; }
-  body > .piede-pagina { display:flex; justify-content:center; }
   main .piede-pagina, #app .piede-pagina,
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
