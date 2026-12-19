@@ -202,6 +202,19 @@
 <p class="sotto" style="margin-top:2rem">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <script>
+document.querySelectorAll("section.catena").forEach(function (sec) {
+  var h = sec.querySelector("h2"); if (!h) return;
+  h.setAttribute("role","button"); h.setAttribute("tabindex","0");
+  h.setAttribute("aria-expanded","true");
+  function apri(si){ sec.classList.toggle("chiusa", !si);
+                     h.setAttribute("aria-expanded", si?"true":"false"); }
+  h.addEventListener("click", function(){ apri(sec.classList.contains("chiusa")); });
+  h.addEventListener("keydown", function(e){
+    if (e.key==="Enter"||e.key===" "){ e.preventDefault(); apri(sec.classList.contains("chiusa")); }
+  });
+});
+</script>
+<script>
 const ICONE = {
   0:"&#9728;&#65039;", 1:"&#127774;", 2:"&#9925;", 3:"&#9729;&#65039;",
   45:"&#127787;&#65039;", 48:"&#127787;&#65039;", 51:"&#127783;&#65039;",
@@ -289,19 +302,5 @@ setTimeout(() => tutte.filter(b => !visibili.includes(b)).forEach(caricaCima), 9
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
-
-<script>
-document.querySelectorAll("section.catena").forEach(function (sec) {
-  var h = sec.querySelector("h2"); if (!h) return;
-  h.setAttribute("role","button"); h.setAttribute("tabindex","0");
-  h.setAttribute("aria-expanded","true");
-  function apri(si){ sec.classList.toggle("chiusa", !si);
-                     h.setAttribute("aria-expanded", si?"true":"false"); }
-  h.addEventListener("click", function(){ apri(sec.classList.contains("chiusa")); });
-  h.addEventListener("keydown", function(e){
-    if (e.key==="Enter"||e.key===" "){ e.preventDefault(); apri(sec.classList.contains("chiusa")); }
-  });
-});
-</script>
 </body>
 </html>
