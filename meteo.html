@@ -18,17 +18,21 @@
          background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#e6d8c6 52%,#d9c7b1 100%); }
   h2 { font-size:1.15rem; margin:1.6rem 0 .7rem; border-bottom:2px solid var(--verde);
 
-  /*  LE CATENE DEL METEO hanno lo stesso carattere della webcam:
-      stessa dimensione e stesso peso del titolo di quella pagina.
-      Il colore resta quello del sito.  */
-  .catena { margin:0 0 1.6rem; }
-  .catena h2 { cursor:pointer; user-select:none; display:flex;
-               align-items:center; gap:.45rem;
-               font-size:1.15rem; font-weight:700; }
-  .catena h2 .freccia-c { font-size:.9rem; color:var(--verde);
-                          transition:transform .18s ease; display:inline-block; }
-  .catena.chiusa h2 .freccia-c { transform:rotate(-90deg); }
-  .catena.chiusa > *:not(h2) { display:none; }
+  /*  LE CATENE DEL METEO sono <details>: il titolo e' un <summary>.
+      Il carattere e' quello del titolo della webcam (1.15rem, grassetto).
+      Il browser apre e chiude da se': non serve nessun copione.  */
+  details.catena { margin:0 0 1.6rem; }
+  details.catena > summary { list-style:none; cursor:pointer; user-select:none;
+      display:flex; align-items:center; gap:.45rem;
+      font-size:1.15rem; font-weight:700;
+      border-bottom:2px solid var(--verde); padding-bottom:.3rem; }
+  details.catena > summary::-webkit-details-marker { display:none; }
+  details.catena > summary::marker { content:""; }
+  details.catena > summary .freccia-c { display:inline-block;
+      font-size:.9rem; color:var(--verde); transition:transform .18s ease; }
+  details.catena[open] > summary .freccia-c { transform:rotate(0deg); }
+  details.catena:not([open]) > summary .freccia-c { transform:rotate(-90deg); }
+
 
   /*  LE CATENE DEL METEO SI RICHIUDONO DA SOLE.
       Usano <details> e <summary>: apre e chiude il browser, senza
