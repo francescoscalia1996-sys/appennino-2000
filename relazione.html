@@ -337,6 +337,33 @@
       specifica di ".nascosto", quindi da sola la classe non bastava e il
       pulsante restava a schermo sulle relazioni degli altri.  */
   .nav-riga .nav-modifica.nascosto { display:none !important; }
+  /*  LA FINESTRELLA DELLA SEGNALAZIONE.
+      Una maschera scura con un riquadro bianco: la tendina dei motivi.
+      Prima la segnalazione usava la finestrella grigia del browser, che
+      non lasciava scegliere niente.  */
+  .velo-segnala { position:fixed; inset:0; background:rgba(30,24,18,.55);
+                  display:flex; align-items:center; justify-content:center;
+                  padding:1rem; z-index:60; }
+  .velo-segnala.nascosto { display:none; }
+  .riquadro-segnala { background:var(--carta,#fff); border:1px solid var(--bordo,#ddd8cc);
+                  border-radius:16px; padding:1.1rem 1.2rem; width:100%; max-width:420px;
+                  box-shadow:0 8px 30px rgba(40,30,20,.25); }
+  .riquadro-segnala h3 { margin:0 0 .3rem; font-size:1.1rem; color:#7a5230; }
+  .riquadro-segnala p { margin:0 0 .8rem; font-size:.9rem; color:#6a6459; }
+  .riquadro-segnala label { display:flex; align-items:center; gap:.5rem;
+                  padding:.45rem .1rem; font-size:.95rem; cursor:pointer; }
+  .riquadro-segnala select { width:100%; box-sizing:border-box; font:inherit;
+                  padding:.5rem; border:1px solid #ddd8cc; border-radius:10px;
+                  background:#fff; }
+  .riquadro-segnala .riga { display:flex; gap:.6rem; margin-top:.9rem; justify-content:flex-end; }
+  .riquadro-segnala button { font:inherit; font-size:.92rem; font-weight:600; cursor:pointer;
+                  padding:.45rem .9rem; border-radius:12px; border:1px solid #c9b79b;
+                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
+                  color:#4a3524; }
+  .riquadro-segnala button.principale { background:#7a5230; border-color:#5c3d20; color:#fff; }
+  /* il nome di chi commenta: collegamento se il profilo e' pubblico */
+  .commento .chi-link { color:inherit; text-decoration:none; }
+  .commento .chi-link:hover { text-decoration:underline; color:#7a5230; }
 </style>
 </head>
 <body>
@@ -1076,15 +1103,60 @@ async function cancellaCommento(id) {
   if (error) { alert("Non riesco a cancellare: " + error.message); return; }
   ricaricaCommenti();
 }
-async function segnalaCommento(id) {
-  if (!confirm("Vuoi segnalare questo commento?\n\n" +
-      "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
+/*  ================================================================
+    SEGNALARE UN COMMENTO, SCEGLIENDO IL MOTIVO.
+    Prima c'era solo una domanda secca ("Vuoi segnalare?") e il motivo
+    non veniva chiesto: chi cura l'app si trovava la segnalazione senza
+    sapere perche'.  Adesso si apre una finestrella con l'elenco dei
+    motivi, e quello scelto si scrive nel database insieme alla
+    segnalazione.
+    ================================================================ */
+const MOTIVI_SEGNALAZIONE = [
+  "Insulto o offesa",
+  "Contenuto non attinente",
+  "Pubblicita' o spam",
+  "Dato personale di altri",
+  "Altro"
+];
 
+function tendinaSegnala(id) {
+  const velo = document.createElement("div");
+  velo.className = "velo-segnala";
+
+  const opzioni = MOTIVI_SEGNALAZIONE
+    .map(m => "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
+
+  velo.innerHTML =
+    "<div class='riquadro-segnala'>" +
+      "<h3>Segnala questo commento</h3>" +
+      "<p>Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.</p>" +
+      "<label for='motivo-segnala'>Motivo della segnalazione</label>" +
+      "<select id='motivo-segnala'>" + opzioni + "</select>" +
+      "<div class='riga'>" +
+        "<button type='button' class='annulla'>Annulla</button>" +
+        "<button type='button' class='principale conferma'>Invia la segnalazione</button>" +
+      "</div>" +
+    "</div>";
+
+  document.body.appendChild(velo);
+
+  const chiudi = () => velo.remove();
+  velo.querySelector(".annulla").onclick = chiudi;
+  velo.addEventListener("click", e => { if (e.target === velo) chiudi(); });
+
+  velo.querySelector(".conferma").onclick = async () => {
+    const motivo = velo.querySelector("#motivo-segnala").value;
+    chiudi();
+    await inviaSegnalazione(id, motivo);
+  };
+}
+
+async function inviaSegnalazione(id, motivo) {
   /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
       Quella tocca SOLO i campi della segnalazione: cosi' nessuno
       puo' approfittarne per riscrivere il testo di un commento
       che non e' suo.  */
-  const { error } = await DB.rpc("segnala_commento", { p_id: id });
+  const { error } = await DB.rpc("segnala_commento", { p_id: id, p_motivo: motivo || null });
   if (error) {
     alert("Non riesco a segnalare: " + error.message);
     return;
@@ -1092,6 +1164,8 @@ async function segnalaCommento(id) {
   alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
   ricaricaCommenti();
 }
+
+function segnalaCommento(id) { tendinaSegnala(id); }
 
 /*  LE FUNZIONI DI SUPPORTO DEI COMMENTI, FUORI DAL DISEGNO.
     Erano dentro disegnaRelazione: da fuori non esistevano, e la
