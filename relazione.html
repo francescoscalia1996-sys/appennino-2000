@@ -1205,6 +1205,16 @@ function daQuanto(v) {
 
 
 
+/*  GLI ELENCHI DEI NOMI, al livello della pagina.
+    SOPRANNOMI: id -> soprannome.  PUBBLICI: id -> true se il profilo
+    e' pubblico.  Servono sia a chi legge i commenti, sia a
+    nomeCommento(), che decide se il nome e' cliccabile.
+    Prima erano dichiarati DENTRO caricaCommenti: da fuori non
+    esistevano, e la lettura dei commenti si fermava con
+    PUBBLICI is not defined.  */
+const SOPRANNOMI = {};
+const PUBBLICI = {};
+
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
@@ -1262,8 +1272,8 @@ async function caricaCommenti(r, sessione) {
     if (error) throw error;
 
     const chi = {};
-    const SOPRANNOMI = {};   /* id -> soprannome, per chi non si trova */
-    const PUBBLICI = {};     /* id -> true se il profilo e' pubblico */
+    /*  (SOPRANNOMI e PUBBLICI sono dichiarati FUORI da questa funzione:
+        servono anche a nomeCommento, che sta al livello della pagina)  */
     window.__SOPRANNOMI_COMMENTI = SOPRANNOMI;
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
