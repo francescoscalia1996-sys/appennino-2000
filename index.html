@@ -2373,11 +2373,28 @@ async function mostraNotifiche() {
         const riga = document.createElement("div");
         riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
+        /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
+            Prima ce n'era una sola ("ha pubblicato la relazione di"):
+            ogni avviso veniva raccontato cosi', anche un commento, e
+            la tendina sembrava non accorgersi di niente.  Adesso ogni
+            tipo ha la sua frase, e il commento dice anche che aspetta
+            una risposta.  */
         const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
+        const tipo = String(n.tipo || "relazione");
+        let frase;
+        if (tipo === "commento") {
+          frase = esc(chi) + " ha commentato la tua relazione di <b>" +
+                  esc(n.nome_cima) + "</b>";
+        } else if (tipo === "risposta") {
+          frase = esc(chi) + " ti ha risposto nel commento su <b>" +
+                  esc(n.nome_cima) + "</b>";
+        } else {
+          frase = esc(chi) + " ha pubblicato la relazione di <b>" +
+                  esc(n.nome_cima) + "</b>";
+        }
         const testo = document.createElement("span");
         testo.className = "chi";
-        testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") +
-          esc(chi) + " ha pubblicato la relazione di <b>" + esc(n.nome_cima) + "</b>";
+        testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
         riga.appendChild(testo);
 
         const apri = document.createElement("button");
@@ -2524,7 +2541,17 @@ async function controllaRichieste() {
     const { data, error } = await DB.from("amicizie")
       .select("id").eq("riceve", utente.id).eq("stato", "in_attesa");
     if (error) throw error;
-    const n = (data || []).length;
+    /*  NEL CONTEGGIO ENTRA ANCHE QUELLO CHE NON SI E' ANCORA VISTO.
+        Prima il pallino contava solo le richieste di amicizia: un
+        commento ricevuto non lo faceva comparire, e la campanella
+        restava muta anche quando c'era qualcosa da leggere.  */
+    let avvisiNonLetti = 0;
+    try {
+      const { data: nn } = await DB.from("notifiche")
+        .select("id").eq("a_chi", utente.id).eq("letta", false);
+      avvisiNonLetti = (nn || []).length;
+    } catch (e) { /* senza il conteggio: restano le richieste */ }
+    const n = (data || []).length + avvisiNonLetti;
     if (n > 0) {
       pallino.textContent = n;
       pallino.classList.remove("nascosto");
