@@ -1371,6 +1371,44 @@ async function caricaCommenti(r, sessione) {
     COMMENTI_RIGHE = data || [];
     const ctx = { io: io, sonoAutore: sonoAutore };
 
+
+    const radici = (data || []).filter(c => !c.risposta_a);
+    const risposte = (data || []).filter(c => c.risposta_a);
+
+    if (!radici.length && !risposte.length) {
+      elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
+        "commento. " + (sonoAutore
+          ? "Chi legge la tua relazione puo' chiederti qualcosa."
+          : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
+    } else {
+      /*  DUE RISPOSTE, POI LA TENDINA.
+          Con molte risposte la pagina si allungava troppo.  Adesso se
+          ne mostrano due, e sotto compare
+          "Visualizza tutte le N risposte": toccandolo si aprono tutte,
+          e il pulsante diventa "Nascondi le risposte".
+          Se le risposte sono due o una, il pulsante non serve.  */
+      elenco.innerHTML = radici.map(c => {
+        const sue = risposte.filter(x => x.risposta_a === c.id);
+        if (!sue.length) return schedaCommento(c, ctx);
+
+        const visibili = sue.slice(0, 2);
+        const nascoste = sue.slice(2);
+        let h = schedaCommento(c, ctx) +
+          "<div class='risposta'>" +
+            visibili.map(x => schedaCommento(x, ctx)).join("") +
+            nascoste.map(x => schedaCommento(x, ctx)
+              .replace("<div class='commento", "<div class='commento nascosto-risposta")
+            ).join("") +
+          "</div>";
+
+        if (nascoste.length) {
+          h += "<button type='button' class='tutte-risposte' data-altre='" + c.id + "'>" +
+               "Visualizza tutte le " + sue.length + " risposte</button>";
+        }
+        return h;
+      }).join("");
+    }
+
     /*  ============================================================
         IL RIQUADRO DELLE SEGNALAZIONI: solo per chi cura l'app.
         Si mostrano i commenti segnalati di questa relazione, con
@@ -1417,43 +1455,6 @@ async function caricaCommenti(r, sessione) {
         }
       }
     } catch (e) { /* senza riquadro la pagina resta com'e' */ }
-
-    const radici = (data || []).filter(c => !c.risposta_a);
-    const risposte = (data || []).filter(c => c.risposta_a);
-
-    if (!radici.length && !risposte.length) {
-      elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
-        "commento. " + (sonoAutore
-          ? "Chi legge la tua relazione puo' chiederti qualcosa."
-          : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
-    } else {
-      /*  DUE RISPOSTE, POI LA TENDINA.
-          Con molte risposte la pagina si allungava troppo.  Adesso se
-          ne mostrano due, e sotto compare
-          "Visualizza tutte le N risposte": toccandolo si aprono tutte,
-          e il pulsante diventa "Nascondi le risposte".
-          Se le risposte sono due o una, il pulsante non serve.  */
-      elenco.innerHTML = radici.map(c => {
-        const sue = risposte.filter(x => x.risposta_a === c.id);
-        if (!sue.length) return schedaCommento(c, ctx);
-
-        const visibili = sue.slice(0, 2);
-        const nascoste = sue.slice(2);
-        let h = schedaCommento(c, ctx) +
-          "<div class='risposta'>" +
-            visibili.map(x => schedaCommento(x, ctx)).join("") +
-            nascoste.map(x => schedaCommento(x, ctx)
-              .replace("<div class='commento", "<div class='commento nascosto-risposta")
-            ).join("") +
-          "</div>";
-
-        if (nascoste.length) {
-          h += "<button type='button' class='tutte-risposte' data-altre='" + c.id + "'>" +
-               "Visualizza tutte le " + sue.length + " risposte</button>";
-        }
-        return h;
-      }).join("");
-    }
 
     if (scrivi) {
       /*  LA CASELLA C'E' SEMPRE, anche sulla propria relazione:
