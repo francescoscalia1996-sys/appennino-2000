@@ -67,8 +67,15 @@
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
-  /*  accanto al nome: nessun margine sopra, perche' la riga e' alta quanto l'h1 */
-  .amicizia-blocco { margin:0; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  .amicizia-blocco { margin:0; position:relative; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  /*  LA TENDINA DI "AMICI": si apre col pulsante, come su Facebook  */
+  .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
+    min-width:12rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
+  .amicizia-blocco .tendina.nascosto { display:none; }
+  .amicizia-blocco .tendina button { width:100%; text-align:left; border:0; background:none;
+    padding:.5rem .6rem; font:inherit; font-size:.9rem; color:#a33; cursor:pointer; border-radius:8px; }
+  .amicizia-blocco .tendina button:hover { background:#fbeaea; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
                             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef;
                             color:#2f6b3c; cursor:pointer; }
@@ -135,9 +142,7 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <!--  L'AMICIZIA ACCANTO AL NOME, come su Facebook.
-            Il blocco stava sotto il nome, in fondo alla testata: qui
-            sta sulla stessa riga, e va a capo da solo sul telefono.  -->
+      <!--  L'AMICIZIA ACCANTO AL NOME, come su Facebook.  -->
       <div id="blocco-amicizia" class="amicizia-blocco nascosto">
         <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
         <span id="amicizia-nota" class="amicizia-nota"></span>
@@ -219,20 +224,28 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     }
 
     if (stato === "amici") {
+      /*  "AMICI" COL MENU CHE SI APRE.
+          Prima c'erano due pulsanti affiancati ("Amici" e "Rimuovi
+          dagli amici"): il secondo entra nella tendina, come su Facebook.
+          Il pulsante resta attivo apposta: e' lui che apre il menu.  */
       bottone.textContent = "\u2713 Amici";
-      bottone.classList.add("amico");
-      bottone.disabled = true;
+      bottone.className = "amico";
+      bottone.disabled = false;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
-      /* accanto, il pulsante rosso per troncare l'amicizia */
-      if (!document.getElementById("btn-rimuovi")) {
+      let tendina = document.getElementById("tendina-amici");
+      if (!tendina) {
+        tendina = document.createElement("div");
+        tendina.id = "tendina-amici";
+        tendina.className = "tendina nascosto";
         const togli = document.createElement("button");
         togli.type = "button";
         togli.id = "btn-rimuovi";
-        togli.className = "rimuovi";
         togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => togliAmico(DB2);
-        blocco.appendChild(togli);
+        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(DB2); };
+        tendina.appendChild(togli);
+        blocco.appendChild(tendina);
       }
+      bottone.onclick = () => tendina.classList.toggle("nascosto");
     } else if (stato === "in_attesa_inviata") {
       bottone.textContent = "Annulla richiesta";
       bottone.classList.add("annulla");
