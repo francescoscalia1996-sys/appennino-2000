@@ -1382,7 +1382,20 @@ async function caricaCommenti(r, sessione) {
       const riq = document.querySelector(".segnalati[data-autore='" + chi + "']");
       if (riq) {
         const segnalati = (data || []).filter(c => c.segnalato);
-        const eAdmin = String(io) === AMMINISTRATORE;
+
+        /*  CHI SONO, LETTO ADESSO.
+            Prima si confrontava con "io": ma a questo punto del copione
+            quella variabile puo' essere vuota, e il riquadro restava
+            senza contenuto.  Qui l'identificativo si legge dalla
+            sessione, nel momento in cui serve.  */
+        let ioAdesso = io;
+        if (!ioAdesso) {
+          try {
+            const { data: ss } = await DB.auth.getSession();
+            ioAdesso = ss && ss.session ? ss.session.user.id : null;
+          } catch (e) { ioAdesso = null; }
+        }
+        const eAdmin = String(ioAdesso) === AMMINISTRATORE;
         if (eAdmin && segnalati.length) {
           riq.innerHTML = "<h3>&#9873; Commenti segnalati (" + segnalati.length + ")</h3>" +
             segnalati.map(c =>
