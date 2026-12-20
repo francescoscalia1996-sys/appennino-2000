@@ -352,6 +352,9 @@
   .riquadro-segnala p { margin:0 0 .8rem; font-size:.9rem; color:#6a6459; }
   .riquadro-segnala label { display:flex; align-items:center; gap:.5rem;
                   padding:.45rem .1rem; font-size:.95rem; cursor:pointer; }
+  .riquadro-segnala textarea { width:100%; box-sizing:border-box; font:inherit;
+                  padding:.5rem; border:1px solid #ddd8cc; border-radius:10px;
+                  background:#fff; resize:vertical; }
   .riquadro-segnala select { width:100%; box-sizing:border-box; font:inherit;
                   padding:.5rem; border:1px solid #ddd8cc; border-radius:10px;
                   background:#fff; }
@@ -1132,6 +1135,9 @@ function tendinaSegnala(id) {
       "<p>Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.</p>" +
       "<label for='motivo-segnala'>Motivo della segnalazione</label>" +
       "<select id='motivo-segnala'>" + opzioni + "</select>" +
+      "<label for='spiega-segnala' style='margin-top:.7rem'>Spiega in breve (facoltativo)</label>" +
+      "<textarea id='spiega-segnala' rows='3' maxlength='400' " +
+        "placeholder='Per esempio: offende una persona per come cammina, non c''entra con la cima...'></textarea>" +
       "<div class='riga'>" +
         "<button type='button' class='annulla'>Annulla</button>" +
         "<button type='button' class='principale conferma'>Invia la segnalazione</button>" +
@@ -1146,8 +1152,12 @@ function tendinaSegnala(id) {
 
   velo.querySelector(".conferma").onclick = async () => {
     const motivo = velo.querySelector("#motivo-segnala").value;
+    const spiega = (velo.querySelector("#spiega-segnala").value || "").trim();
     chiudi();
-    await inviaSegnalazione(id, motivo);
+    /*  il motivo e la spiegazione si uniscono: nel database c'e' un
+        campo solo, e nell'email devono arrivare tutti e due  */
+    const testo = spiega ? (motivo + " — " + spiega) : motivo;
+    await inviaSegnalazione(id, testo);
   };
 }
 
