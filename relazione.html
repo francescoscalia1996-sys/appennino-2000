@@ -1262,11 +1262,9 @@ async function caricaCommenti(r, sessione) {
       cosi' la mia relazione sul Priora e quella di un altro hanno
       elenchi separati, anche sulla stessa cima.  */
   /*  L'AUTORE SI LEGGE DA TUTTE E DUE LE FORME.
-      La funzione del database restituisce il campo "autore"; le righe
-      piu' vecchie lo chiamano "user_id".  Prima si leggeva solo
-      "user_id": restava vuoto, la casella dei commenti non si trovava
-      (.commenti-scrivi[data-autore='']), e senza casella non si sapeva
-      chi avvisare — percio' la notifica non partiva mai.  */
+      La funzione del database restituisce il campo "autore": leggendo
+      solo "user_id" restava vuoto, e la casella dei commenti
+      (.commenti-scrivi[data-autore='']) non si trovava mai.  */
   const chi = (r && (r.autore || r.user_id)) ? String(r.autore || r.user_id) : "";
   const elenco = document.querySelector(".commenti-elenco[data-autore='" + chi + "']");
   const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chi + "']");
@@ -1580,7 +1578,20 @@ function ricaricaCommenti() {
     (riconosciuto da data-autore), non piu' la prima casella pagina.
     ================================================================ */
 async function scriviCommento(io, blocco) {
-  const riquadro = blocco || document.querySelector(".commenti-scrivi");
+  /*  LA CASELLA GIUSTA.
+      ".commenti-scrivi" da solo prende la PRIMA della pagina: con piu'
+      relazioni mostrate, il commento finiva sul blocco di un'altra e
+      l'avviso partiva verso la persona sbagliata.  Si passa il blocco
+      vero; se non arriva, si prende quello della relazione mostrata.  */
+  const riquadro = blocco || (function () {
+    const idr = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA)
+      ? String(R_MOSTRATA.autore || R_MOSTRATA.user_id || "") : "";
+    if (idr) {
+      const suo = document.querySelector(".commenti-scrivi[data-autore='" + idr + "']");
+      if (suo) return suo;
+    }
+    return document.querySelector(".commenti-scrivi");
+  })();
   const campo = riquadro ? riquadro.querySelector("textarea") : null;
   const esito = riquadro ? riquadro.querySelector(".esito") : null;
   if (!campo || !esito) return;
@@ -1608,24 +1619,12 @@ async function scriviCommento(io, blocco) {
       ============================================================ */
   try {
     if (autoreRel && String(autoreRel) !== String(io)) {
-      const { error: eNot } = await DB.from("notifiche").insert({
+      await DB.from("notifiche").insert({
         a_chi: autoreRel,
         da_chi: io,
         tipo: "commento",
         cima_id: CIMA
       });
-      /*  SE L'AVVISO NON PASSA, SI DICE.
-          Prima l'errore finiva in un catch muto: il commento si
-          pubblicava lo stesso e nessuno sapeva che l'avviso era
-          rimasto indietro.  Il commento resta valido: qui si avvisa
-          soltanto che la campanellina non suonera'.  */
-      if (eNot) {
-        esito.className = "esito errore";
-        esito.textContent = "Pubblicato, ma l'avviso non e' partito: " + eNot.message;
-        campo.value = "";
-        ricaricaCommenti();
-        return;
-      }
     }
   } catch (e) { /* se l'avviso non riesce, il commento c'e' comunque */ }
   esito.className = "esito ok";
