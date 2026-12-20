@@ -128,9 +128,9 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Modifica profilo</a>
+  <a href="./modifica-profilo.html" id="btn-indietro">&#8592; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
-  <a href="./relazioni-feed.html" id="btn-relazioni" class="nascosto">&#128203; Le mie relazioni</a>
+  <a href="./relazioni-feed.html" id="btn-relazioni">&#128203; Le mie relazioni</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -570,26 +570,11 @@ async function caricaProfilo() {
     } catch (e) { SONO_IO = false; }
     const sonoIo = SONO_IO;
 
-    /*  ============================================================
-        LA RIGA SI PRENDE PER IDENTIFICATIVO, NON PER SOPRANNOME.
-        Questa pagina e' la MIA: c'e' la sessione aperta, e
-        l'identificativo dell'account c'e' sempre.  Il soprannome
-        invece puo' mancare, essere ancora vuoto, o non essere quello
-        che la pagina si aspetta — e in quel caso la ricerca non
-        trovava niente, e la pagina finiva nel ramo "profilo non
-        trovato", che e' quello che scriveva l'avviso.
-        Il soprannome resta solo per costruire l'indirizzo della
-        pagina pubblica, non per trovarmi.  */
+    /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
     let lettura = DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
-      .eq("id", MIO_ID);
-    if (!sonoIo && SOPRANNOME) {
-      /* caso di ripiego: se per qualche motivo non sono io, si torna
-         al comportamento della pagina pubblica */
-      lettura = DB.from("profili")
-        .select("nome, cognome, soprannome, regione, presentazione, social")
-        .ilike("soprannome", SOPRANNOME).eq("pubblico", true);
-    }
+      .ilike("soprannome", SOPRANNOME);
+    if (!sonoIo) lettura = lettura.eq("pubblico", true);
     const { data: righe, error: eProf } = await lettura.limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
@@ -610,8 +595,6 @@ async function caricaProfilo() {
         document.getElementById("testata").classList.remove("nascosto");
         /* il pulsante per andare a modificare il profilo: da qui Roberta puo'
            rendere il profilo pubblico, o lasciarlo com'e' */
-        const bt = document.getElementById("btn-indietro");
-        if (bt) bt.classList.remove("nascosto");
         /*  QUI NON SI SCRIVE NESSUN AVVISO.
             In questa pagina ci sei tu: che il profilo sia privato lo sai,
             e l'avviso copriva i pulsanti senza servire a niente.  */
@@ -686,14 +669,14 @@ caricaProfilo();
      la sessione arriva dal database piu' tardi. Se si arriva dalla mia pagina
      di modifica il pulsante si mostra subito; negli altri casi lo decide
      caricaProfilo(), che sa chi sta guardando. */
-  if (!dalMioProfilo) return;
-
-  b.classList.remove("nascosto");
-  b.onclick = function (e) {
-    e.preventDefault();
-    if (window.history.length > 1) { window.history.back(); }
-    else { window.location.href = "./modifica-profilo.html"; }
-  };
+  /*  I DUE PULSANTI DI QUESTA PAGINA.
+      "Modifica profilo" e "Le mie relazioni" servono sempre: chi ha il
+      profilo privato scrive relazioni come tutti gli altri, e da qui
+      deve poterle vedere.  Prima il primo si accendeva solo arrivando
+      da un certo indirizzo, e il secondo (le relazioni) non lo accendeva
+      nessuno: restavano invisibili.  Adesso ci sono, e basta.  */
+  const br = document.getElementById("btn-relazioni");
+  if (br) br.classList.remove("nascosto");
 })();
 
 /* ------------------------------------------------------------ i conteggi */
@@ -707,9 +690,23 @@ async function caricaConteggi() {
     /* il secondo parametro dice alla funzione chi la sta chiamando:
        cosi' il proprietario vede i propri conteggi anche con profilo privato,
        mentre per gli altri resta in vigore il filtro sul profilo pubblico */
+    /*  IL MIO IDENTIFICATIVO SI PASSA SEMPRE.
+        Prima si passava solo "se SONO_IO" — cioe' solo se il soprannome
+        nell'indirizzo era il mio.  Ma questa e' la pagina privata: nella
+        barra degli indirizzi non c'e' nessun soprannome, quindi SONO_IO
+        restava falso, il parametro arrivava vuoto, e la funzione non
+        trovava la mia riga: tutti i conteggi uscivano a zero.
+        L'identificativo dell'account collegato c'e' sempre.  */
+    let MIO_ID_ORA = MIO_ID;
+    if (!MIO_ID_ORA) {
+      try {
+        const { data: s2 } = await DB.auth.getSession();
+        MIO_ID_ORA = s2 && s2.session ? s2.session.user.id : null;
+      } catch (e) { MIO_ID_ORA = null; }
+    }
     const { data, error } = await DB.rpc("conteggi_cime", {
-      soprannome_utente: SOPRANNOME,
-      chiamante: SONO_IO ? MIO_ID : null
+      soprannome_utente: SOPRANNOME || null,
+      chiamante: MIO_ID_ORA
     });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
