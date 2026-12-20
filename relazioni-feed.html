@@ -280,14 +280,26 @@ async function leggiRelazioni(io, quale) {
 
   if (quale === "mie") righe = righe.filter(r => String(r.user_id) === String(io));
 
-  /*  LE RELAZIONI DI UNA PERSONA.
-      Si tiene solo chi ha quel soprannome.  Si prova con l'elenco dei
-      nomi gia' letto dalla tabella "profili"; se l'autore non e' in
-      quell'elenco, la riga non e' sua.  */
+  /*  ============================================================
+      LE RELAZIONI DI UNA PERSONA.
+      Si chiede al database L'IDENTIFICATIVO di quel soprannome, e si
+      tengono solo le righe di quell'autore.  Il confronto si fa fra
+      identificativi, non fra nomi.
+      Prima si cercava il soprannome dentro l'elenco dei nomi gia'
+      letti: se l'autore non era in quell'elenco, la sua relazione
+      spariva (Andrea), e se il filtro non trovava nessuno lasciava
+      passare tutto (Francesco).
+      ============================================================ */
   if (quale === "autore" && AUTORE) {
-    const suoi = Object.keys(nomi).filter(id =>
-      String((nomi[id] && nomi[id].soprannome) || "").toLowerCase() === AUTORE);
-    righe = righe.filter(r => suoi.includes(String(r.user_id)));
+    let idAutore = null;
+    try {
+      const { data: chi } = await DB.from("profili")
+        .select("id").ilike("soprannome", AUTORE).maybeSingle();
+      idAutore = (chi && chi.id) || null;
+    } catch (e) { idAutore = null; }
+    righe = idAutore
+      ? righe.filter(r => String(r.user_id) === String(idAutore))
+      : [];        /* nessun profilo con quel soprannome: nessuna relazione */
   }
 
   /*  i nomi di chi ha scritto.
