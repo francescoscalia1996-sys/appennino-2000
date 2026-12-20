@@ -428,6 +428,30 @@ async function carica() {
   disegnaSocial();
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
+
+  /*  ============================================================
+      IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
+      Prima puntava sempre a profilo-pubblico.html.  Adesso guarda
+      due cose lette dal database — "pubblico" e il soprannome — e
+      manda alla pagina giusta.
+      STA QUI, FUORI dal blocco "if (data)": se il profilo non ha
+      ancora i dati (per esempio una registrazione vecchia, senza
+      cognome ne' soprannome), il pulsante deve funzionare lo stesso
+      — prima restava quello di partenza, ed e' per questo che non
+      apriva il profilo privato.  */
+  {
+    const btn = document.getElementById("torna-al-profilo");
+    const pub = !!(data && data.pubblico);
+    const sop = ((data && data.soprannome) || "").trim();
+    if (btn) {
+      if (pub && sop) {
+        btn.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
+      } else {
+        btn.href = "./profilo-privato.html";
+      }
+    }
+  }
+
   if (data) {
     $("nome").value = data.nome || "";
     if ($("cognome")) $("cognome").value = data.cognome || "";
@@ -435,25 +459,6 @@ async function carica() {
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
-
-    /*  ============================================================
-        IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
-        Prima puntava sempre a profilo-pubblico.html: se il profilo
-        era privato, quella pagina non mostrava niente.  Adesso si
-        guarda il campo "pubblico" e si manda alla pagina giusta:
-        quella pubblica se lo e' (col soprannome nell'indirizzo),
-        la pagina privata se non lo e'.  */
-    try {
-      const btn = document.getElementById("torna-al-profilo");
-      const sop = (data.soprannome || "").trim();
-      if (btn) {
-        if (data.pubblico && sop) {
-          btn.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
-        } else {
-          btn.href = "./profilo-privato.html";
-        }
-      }
-    } catch (e) { /* se non riesce, il pulsante resta com'e' */ }
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
     /*  dal valore booleano: spuntata SOLO se e' vero  */
