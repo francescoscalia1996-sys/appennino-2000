@@ -157,8 +157,18 @@
   .commento .chi .quando { font-weight:400; color:var(--tenue); font-size:.8rem; }
   .commento .detto { font-size:.95rem; line-height:1.6; color:#2e2b26;
     margin:.25rem 0 0; white-space:pre-wrap; }
-  .commento .risposta { margin:.5rem 0 0 .9rem; padding-left:.8rem;
+  /*  LE RISPOSTE RIENTRANO A DESTRA.
+      Il commento principale resta a sinistra; le risposte si staccano
+      con un rientro e una riga verticale, come in Instagram.  */
+  .commento .risposta { margin:.55rem 0 .2rem 1.4rem; padding-left:.9rem;
     border-left:3px solid #ece5d9; }
+  .commento .risposta .commento { margin:0 0 .5rem; }
+  /* il pulsante della tendina: discreto, come i link delle azioni */
+  .commento .tutte-risposte { display:inline-block; margin:.1rem 0 .4rem 1.4rem;
+    font:inherit; font-size:.82rem; font-weight:600; color:#6a6459;
+    background:none; border:0; padding:.1rem 0; cursor:pointer; }
+  .commento .tutte-risposte:hover { text-decoration:underline; color:#7a5230; }
+  .commento .risposta.nascosta { display:none; }
   .commento .azioni { display:flex; gap:.6rem; flex-wrap:wrap; margin:.35rem 0 0; }
   .commento .azioni button { font:inherit; font-size:.8rem; font-weight:600;
     cursor:pointer; padding:.2rem .5rem; border-radius:12px; color:#6a6459;
@@ -1229,11 +1239,31 @@ async function caricaCommenti(r, sessione) {
           ? "Chi legge la tua relazione puo' chiederti qualcosa."
           : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
     } else {
+      /*  DUE RISPOSTE, POI LA TENDINA.
+          Con molte risposte la pagina si allungava troppo.  Adesso se
+          ne mostrano due, e sotto compare
+          "Visualizza tutte le N risposte": toccandolo si aprono tutte,
+          e il pulsante diventa "Nascondi le risposte".
+          Se le risposte sono due o una, il pulsante non serve.  */
       elenco.innerHTML = radici.map(c => {
         const sue = risposte.filter(x => x.risposta_a === c.id);
         if (!sue.length) return schedaCommento(c, ctx);
-        return schedaCommento(c, ctx) +
-          "<div class='risposta'>" + sue.map(x => schedaCommento(x, ctx)).join("") + "</div>";
+
+        const visibili = sue.slice(0, 2);
+        const nascoste = sue.slice(2);
+        let h = schedaCommento(c, ctx) +
+          "<div class='risposta'>" +
+            visibili.map(x => schedaCommento(x, ctx)).join("") +
+            nascoste.map(x => schedaCommento(x, ctx)
+              .replace("<div class='commento", "<div class='commento nascosto-risposta")
+            ).join("") +
+          "</div>";
+
+        if (nascoste.length) {
+          h += "<button type='button' class='tutte-risposte' data-altre='" + c.id + "'>" +
+               "Visualizza tutte le " + sue.length + " risposte</button>";
+        }
+        return h;
       }).join("");
     }
 
