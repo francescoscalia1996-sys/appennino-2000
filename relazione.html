@@ -1025,37 +1025,6 @@ async function disegnaRelazione(r) {
     Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
     risponde.  Si corregge entro 15 minuti, e lo decide il database.
     ================================================================ */
-const MINUTI_CORREZIONE = 15;
-
-function escLungo(s) {
-  return esc(s).replace(/\n/g, "<br>");
-}
-
-function minutiDa(quando) {
-  if (!quando) return 99999;
-  return (Date.now() - new Date(quando).getTime()) / 60000;
-}
-
-function daQuanto(v) {
-  const m = minutiDa(v);
-  if (m < 1) return "adesso";
-  if (m < 60) {
-    const n = Math.round(m);
-    return n + (n === 1 ? " minuto fa" : " minuti fa");
-  }
-  const ore = m / 60;
-  if (ore < 24) {
-    const n = Math.round(ore);
-    return n + (n === 1 ? " ora fa" : " ore fa");
-  }
-  const gg = ore / 24;
-  if (gg < 30) {
-    const n = Math.round(gg);
-    return n + (n === 1 ? " giorno fa" : " giorni fa");
-  }
-  return dataIT(v);
-}
-
 async function correggiCommento(id, vecchioTesto) {
   const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
     vecchioTesto || "");
@@ -1106,6 +1075,44 @@ async function segnalaCommento(id) {
         a parte.  Qui si mette solo il loro posto.  */
       return h;
 }
+
+/*  LE FUNZIONI DI SUPPORTO DEI COMMENTI, FUORI DAL DISEGNO.
+    Erano dentro disegnaRelazione: da fuori non esistevano, e la
+    lettura dei commenti si fermava con
+        minutiDa is not defined
+    mostrando il commento pubblicato come se non ci fosse.  */
+const MINUTI_CORREZIONE = 15;
+
+function escLungo(s) {
+  return esc(s).replace(/\n/g, "<br>");
+}
+
+function minutiDa(quando) {
+  if (!quando) return 99999;
+  return (Date.now() - new Date(quando).getTime()) / 60000;
+}
+
+function daQuanto(v) {
+  const m = minutiDa(v);
+  if (m < 1) return "adesso";
+  if (m < 60) {
+    const n = Math.round(m);
+    return n + (n === 1 ? " minuto fa" : " minuti fa");
+  }
+  const ore = m / 60;
+  if (ore < 24) {
+    const n = Math.round(ore);
+    return n + (n === 1 ? " ora fa" : " ore fa");
+  }
+  const gg = ore / 24;
+  if (gg < 30) {
+    const n = Math.round(gg);
+    return n + (n === 1 ? " giorno fa" : " giorni fa");
+  }
+  return dataIT(v);
+}
+
+
 
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
