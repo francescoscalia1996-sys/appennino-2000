@@ -571,6 +571,35 @@ $("salva").onclick = async () => {
     mostraAvvisoPrivato();
   }
 
+  /*  ============================================================
+      DOPO IL SALVATAGGIO SI RILEGGE IL PROFILO.
+      Non bastava aggiornare il pulsante: la casella "Rendi pubblico"
+      restava quella che avevi a schermo, non quella scritta sul
+      database.  Per vederla giusta bisognava RICARICARE la pagina —
+      ed e' quello che succedeva.
+      Adesso, appena salvato, si rilegge la riga e si ridisegnano i
+      campi con quello che c'e' davvero.  Cosi' la spunta e' subito
+      quella giusta, senza ricaricare niente.  */
+  try {
+    const { data: fresco } = await DB.from("profili")
+      .select("pubblico, soprannome, nome, cognome, regione, presentazione, mostra_vietate")
+      .eq("id", utente.id).maybeSingle();
+    if (fresco) {
+      $("pubblico").checked = !!fresco.pubblico;
+      $("mostra-vietate").checked = (fresco.mostra_vietate === true);
+      if (fresco.nome != null) $("nome").value = fresco.nome || "";
+      if ($("cognome") && fresco.cognome != null) $("cognome").value = fresco.cognome || "";
+      if (fresco.soprannome != null) $("soprannome").value = fresco.soprannome || "";
+      if (fresco.regione != null) $("regione").value = fresco.regione || "";
+      if (fresco.presentazione != null) $("presentazione").value = fresco.presentazione || "";
+      const av2 = $("avviso-privato");
+      if (av2) {
+        if (fresco.pubblico) av2.classList.add("nascosto");
+        else av2.classList.remove("nascosto");
+      }
+    }
+  } catch (e) { /* se la rilettura non riesce, resta quello a schermo */ }
+
   /* la conferma compare SOLO in basso, non in alto */
   testoConferma("Profilo salvato. La tua pagina è aggiornata.");
 };
