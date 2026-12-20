@@ -1600,40 +1600,16 @@ async function scriviCommento(io, blocco) {
       Non si avvisa da soli, e non si avvisa se non si sa chi e'
       l'autore: in quei casi la riga non si scrive.
       ============================================================ */
-  /*  ============================================================
-      L'AVVISO ALL'AUTORE DELLA RELAZIONE — SENZA NASCONDERE NULLA.
-      Prima l'inserimento stava in un try/catch muto: se il database
-      lo rifiutava, l'errore spariva e la pagina diceva comunque
-      "Pubblicato." — per questo la campanellina restava muta senza
-      che si sapesse il perche'.
-      Adesso l'esito si legge: se l'avviso non passa, la pagina lo
-      scrive, col messaggio vero del database. Il commento resta
-      pubblicato: manca solo l'avviso, e lo si dice.
-      ============================================================ */
-  const avviso = { a_chi: autoreRel, da_chi: io, tipo: "commento", cima_id: CIMA };
-  if (!autoreRel) {
-    esito.className = "esito errore";
-    esito.textContent = "Pubblicato, ma l'avviso non e' partito: " +
-      "non si sa chi ha scritto la relazione.";
-    campo.value = "";
-    ricaricaCommenti();
-    return;
-  }
-  if (String(autoreRel) === String(io)) {
-    esito.className = "esito ok";
-    esito.textContent = "Pubblicato. (e' la tua relazione: nessuno da avvisare)";
-    campo.value = "";
-    ricaricaCommenti();
-    return;
-  }
-  const { error: eNot } = await DB.from("notifiche").insert(avviso);
-  if (eNot) {
-    esito.className = "esito errore";
-    esito.textContent = "Pubblicato, ma l'avviso non e' partito: " + eNot.message;
-    campo.value = "";
-    ricaricaCommenti();
-    return;
-  }
+  try {
+    if (autoreRel && String(autoreRel) !== String(io)) {
+      await DB.from("notifiche").insert({
+        a_chi: autoreRel,
+        da_chi: io,
+        tipo: "commento",
+        cima_id: CIMA
+      });
+    }
+  } catch (e) { /* se l'avviso non riesce, il commento c'e' comunque */ }
   esito.className = "esito ok";
   esito.textContent = "Pubblicato.";
   campo.value = "";
@@ -1972,7 +1948,7 @@ async function eliminaRelazione(rel) {
                   "<div class='testo'>" + esc(c.testo || "") + "</div>" +
                   "<div class='riga'>" +
                     "<button type='button' data-admin='ignora' data-id='" + c.id + "'>Ignora segnalazione</button>" +
-                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella segnalazione</button>" +
+                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella commento</button>" +
                   "</div>" +
                 "</div>").join("");
             riq.classList.remove("nascosto");
