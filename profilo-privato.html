@@ -570,11 +570,26 @@ async function caricaProfilo() {
     } catch (e) { SONO_IO = false; }
     const sonoIo = SONO_IO;
 
-    /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
+    /*  ============================================================
+        LA RIGA SI PRENDE PER IDENTIFICATIVO, NON PER SOPRANNOME.
+        Questa pagina e' la MIA: c'e' la sessione aperta, e
+        l'identificativo dell'account c'e' sempre.  Il soprannome
+        invece puo' mancare, essere ancora vuoto, o non essere quello
+        che la pagina si aspetta — e in quel caso la ricerca non
+        trovava niente, e la pagina finiva nel ramo "profilo non
+        trovato", che e' quello che scriveva l'avviso.
+        Il soprannome resta solo per costruire l'indirizzo della
+        pagina pubblica, non per trovarmi.  */
     let lettura = DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
-      .ilike("soprannome", SOPRANNOME);
-    if (!sonoIo) lettura = lettura.eq("pubblico", true);
+      .eq("id", MIO_ID);
+    if (!sonoIo && SOPRANNOME) {
+      /* caso di ripiego: se per qualche motivo non sono io, si torna
+         al comportamento della pagina pubblica */
+      lettura = DB.from("profili")
+        .select("nome, cognome, soprannome, regione, presentazione, social")
+        .ilike("soprannome", SOPRANNOME).eq("pubblico", true);
+    }
     const { data: righe, error: eProf } = await lettura.limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
