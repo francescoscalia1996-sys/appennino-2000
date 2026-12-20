@@ -376,7 +376,16 @@ async function annulla(DB2) {
   if (!ba) return;
   try {
     const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: sess } = await DB3.auth.getSession();
+    /*  Care a riga: SI ASPETTA LA SESSIONE (seconda lettura).
+        Anche questa leggeva la sessione una volta sola: se la risposta
+        arrivava vuota, la funzione usciva e il blocco dell'amicizia
+        restava nascosto.  E' la stessa correzione fatta piu' sopra.  */
+    let sess = null;
+    for (let tent = 0; tent < 4; tent++) {
+      const { data: s } = await DB3.auth.getSession();
+      if (s && s.session) { sess = s; break; }
+      await new Promise(ok => setTimeout(ok, 400));
+    }
     if (!sess || !sess.session) return;
     /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
        Il pulsante si mostra quando la pagina e' il MIO profilo. */
