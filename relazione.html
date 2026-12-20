@@ -1409,61 +1409,6 @@ async function caricaCommenti(r, sessione) {
       }).join("");
     }
 
-    /*  ============================================================
-        IL RIQUADRO DELLE SEGNALAZIONI: solo per chi cura l'app.
-        Si mostrano i commenti segnalati di questa relazione, con
-        due scelte: "Ignora segnalazione" (il commento resta, e la
-        segnalazione sparisce) e "Cancella segnalazione" (il commento
-        viene tolto).
-        ============================================================ */
-    try {
-      const riq = document.querySelector(".segnalati[data-autore='" + chi + "']");
-      if (riq) {
-        /*  ============================================================
-            I SEGNALATI SI LEGGONO DAI COMMENTI DISEGNATI.
-            Prima si filtrava la lista letta dal database: ma quando
-            questo blocco gira, quella lista puo' non essere ancora
-            arrivata, e il riquadro restava vuoto (scritti: [0]).
-            I commenti a schermo ci sono di sicuro — la scritta
-            "segnalato" si vede — e da li' si prendono i dati.
-            ============================================================ */
-        const disegnati = [...document.querySelectorAll(".commenti-elenco[data-autore='" + chi + "'] .commento")];
-        const segnalati = disegnati.filter(el => el.textContent.indexOf("segnalato") !== -1)
-          .map(el => ({
-            id: Number(el.dataset.commento),
-            testo: (el.querySelector(".detto") || {}).textContent || "",
-            motivo_segnalazione: (el.dataset.motivo || "")
-          }));
-
-        let ioAdesso = io;
-        if (!ioAdesso) {
-          try {
-            const { data: ss } = await DB.auth.getSession();
-            ioAdesso = ss && ss.session ? ss.session.user.id : null;
-          } catch (e) { ioAdesso = null; }
-        }
-        const eAdmin = String(ioAdesso) === AMMINISTRATORE;
-        if (eAdmin && segnalati.length) {
-          riq.innerHTML = "<h3>&#9873; Commenti segnalati (" + segnalati.length + ")</h3>" +
-            segnalati.map(c =>
-              "<div class='una' data-commento='" + c.id + "'>" +
-                "<span class='motivo'>" + esc(c.motivo_segnalazione || "motivo non indicato") + "</span>" +
-                "<div class='testo'>" + esc(c.testo) + "</div>" +
-                "<div class='riga'>" +
-                  "<button type='button' data-admin='ignora' data-id='" + c.id + "'>Ignora segnalazione</button>" +
-                  "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella segnalazione</button>" +
-                "</div>" +
-              "</div>").join("");
-          riq.classList.remove("nascosto");
-          riq.querySelectorAll("[data-admin]").forEach(b => {
-            b.onclick = () => azioneSegnalazione(b.dataset.admin, Number(b.dataset.id));
-          });
-        } else {
-          riq.classList.add("nascosto");
-          riq.innerHTML = "";
-        }
-      }
-    } catch (e) { /* senza riquadro la pagina resta com'e' */ }
 
     if (scrivi) {
       /*  LA CASELLA C'E' SEMPRE, anche sulla propria relazione:
@@ -1962,6 +1907,56 @@ async function eliminaRelazione(rel) {
     }
 
     foglio.innerHTML = h;
+
+    /*  ============================================================
+        IL RIQUADRO DELLE SEGNALAZIONI (solo per chi cura l'app).
+        Si riempie ADESSO, dopo che la pagina e' disegnata, e legge i
+        commenti segnalati DIRETTAMENTE dal database: cosi' non dipende
+        da quali dati la pagina ha in mano in questo momento — che era
+        la ragione per cui restava vuoto (scritti: [0]).
+        ============================================================ */
+    try {
+      const riq = document.querySelector(".segnalati[data-autore='" + chi + "']");
+      if (riq) {
+        let ioAdesso = null;
+        try {
+          const { data: ss } = await DB.auth.getSession();
+          ioAdesso = ss && ss.session ? ss.session.user.id : null;
+        } catch (e) { ioAdesso = null; }
+
+        const eAdmin = String(ioAdesso) === AMMINISTRATORE;
+        if (eAdmin) {
+          const { data: seg } = await DB.from("commenti")
+            .select("id, testo, motivo_segnalazione")
+            .eq("segnalato", true)
+            .eq("relazione_autore", chi)
+            .order("creato_il", { ascending: true });
+
+          if (seg && seg.length) {
+            riq.innerHTML = "<h3>&#9873; Commenti segnalati (" + seg.length + ")</h3>" +
+              seg.map(c =>
+                "<div class='una' data-commento='" + c.id + "'>" +
+                  "<span class='motivo'>" + esc(c.motivo_segnalazione || "motivo non indicato") + "</span>" +
+                  "<div class='testo'>" + esc(c.testo || "") + "</div>" +
+                  "<div class='riga'>" +
+                    "<button type='button' data-admin='ignora' data-id='" + c.id + "'>Ignora segnalazione</button>" +
+                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella segnalazione</button>" +
+                  "</div>" +
+                "</div>").join("");
+            riq.classList.remove("nascosto");
+            riq.querySelectorAll("[data-admin]").forEach(b => {
+              b.onclick = () => azioneSegnalazione(b.dataset.admin, Number(b.dataset.id));
+            });
+          } else {
+            riq.classList.add("nascosto");
+            riq.innerHTML = "";
+          }
+        } else {
+          riq.classList.add("nascosto");
+          riq.innerHTML = "";
+        }
+      }
+    } catch (e) { /* senza riquadro la pagina resta com'e' */ }
     foglio.classList.remove("nascosto");
     nascondiAttesa();
 
