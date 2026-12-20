@@ -47,6 +47,18 @@
     letter-spacing:0; text-transform:none; }
   .elenco li { display:flex; justify-content:space-between; gap:.8rem;
                padding:.45rem .2rem; border-bottom:1px solid var(--bordo); font-size:.93rem; }
+  /* le cime con un vincolo si riconoscono dal colore del nome:
+     rosso = alpinistiche, marrone scuro = riserva integrale o vietate */
+  .elenco li.alp  { background:#fbecea; border-bottom-color:#eccfcb; }
+  .elenco li.viet { background:#f6efe6; border-bottom-color:#e3d5c2; }
+  .elenco li.alp  > span { color:#b3261e; font-weight:600; }
+  .elenco li.viet > span { color:#5c3d22; font-weight:600; }
+  /* la catena e' comprimibile: si clicca sul titolo e l'elenco si chiude */
+  .elenco .catena h4 { cursor:pointer; user-select:none; }
+  .elenco .catena h4 .freccia { display:inline-block; transition:transform .15s ease;
+    margin-right:.35rem; color:#8a8578; font-weight:400; }
+  .elenco .catena.chiusa h4 .freccia { transform:rotate(-90deg); }
+  .elenco .catena.chiusa ul { display:none; }
   .elenco .q { color:#666; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .barra-testo { font-size:.85rem; color:#666; }
   .social { display:flex; gap:.55rem; flex-wrap:wrap; }
@@ -67,16 +79,7 @@
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
-  /*  Carepulsanti: il blocco sta nella riga del nome, col menu a tendina.  */
-  .amicizia-blocco { margin:0; position:relative; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-  .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
-    min-width:13rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-    box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
-  .amicizia-blocco .tendina.nascosto { display:none; }
-  .amicizia-blocco .tendina button { width:100%; text-align:left; border:0; background:none;
-    padding:.55rem .6rem; font:inherit; font-size:.9rem; font-weight:600; color:#a33;
-    cursor:pointer; border-radius:8px; }
-  .amicizia-blocco .tendina button:hover { background:#fbeaea; }
+  .amicizia-blocco { margin:.9rem 0 .2rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
                             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef;
                             color:#2f6b3c; cursor:pointer; }
@@ -125,8 +128,12 @@
 
 <div class="navigazione">
   <a href="./index.html">&#8962; Torna alla Home</a>
-  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Torna al mio profilo</a>
+  <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
+  <!--  LE RELAZIONI DI CHI GUARDI.
+        Sei tu -> "Le mie relazioni"; un altro -> "Le sue relazioni".
+        La destinazione la decide il copione, che sa chi sta guardando.  -->
+  <a href="./relazioni-feed.html?filtro=mie" id="btn-relazioni" class="nascosto">&#128203; Le relazioni</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -143,11 +150,6 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <!--  Carepulsanti: l'amicizia sta accanto al nome, come su Facebook.  -->
-      <div id="blocco-amicizia" class="amicizia-blocco nascosto">
-        <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
-        <span id="amicizia-nota" class="amicizia-nota"></span>
-      </div>
       <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
     </div>
     <div id="regione" class="regione nascosto">
@@ -158,15 +160,19 @@
     </div>
     <p id="presentazione" class="presentazione nascosto"></p>
   </div>
+  <div id="blocco-amicizia" class="amicizia-blocco nascosto">
+    <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
+    <span id="amicizia-nota" class="amicizia-nota"></span>
+  </div>
 </header>
 
 <div id="sezione-cime" class="nascosto">
 <h2>Le mie cime</h2>
 <div id="numeri" class="numeri">
   <div class="numero"><b id="n-totali">—</b><span>Cime totali</span></div>
-  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte</span>
+  <div class="numero"><b id="n-fatte">—</b><span>Cime fatte senza vincoli</span>
     <button type="button" class="consulta" data-elenco="fatte">Vedi</button></div>
-  <div class="numero"><b id="n-mancanti">—</b><span>Restanti</span>
+  <div class="numero"><b id="n-mancanti">—</b><span>Restanti senza vincoli</span>
     <button type="button" class="consulta" data-elenco="mancanti">Vedi</button></div>
   <div class="numero"><b id="n-alp">—</b><span>Alpinistiche</span>
     <button type="button" class="consulta" data-elenco="alp">Vedi</button></div>
@@ -204,16 +210,11 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   if (!blocco || !SOPRANNOME) return;
 
   try {
-    /*  Carepulsanti: SI ASPETTA LA SESSIONE.  */
-    let sess = null;
-    for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await window.DB.auth.getSession();
-      if (s && s.session) { sess = s; break; }
-      await new Promise(ok => setTimeout(ok, 400));
-    }
-    if (!sess || !sess.session) return;
+    const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB2.auth.getSession();
+    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
 
-    const { data: stato, error } = await window.DB.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
+    const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
     /* se la lettura fallisce, NON resto senza pulsante: mostro comunque
        "Aggiungi agli amici", che e' il caso piu' comune. Meglio un pulsante
@@ -225,41 +226,36 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     if (error || !stato) {
       /* dubbio: si mostra "Aggiungi agli amici" e si lascia provare */
       bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(window.DB);
+      bottone.onclick = () => chiedi(DB2);
       return;
     }
 
     if (stato === "amici") {
-      /*  Carepulsanti: "Amici" col menu che si apre, come su Facebook.  */
       bottone.textContent = "\u2713 Amici";
-      bottone.className = "amico";
-      bottone.disabled = false;
+      bottone.classList.add("amico");
+      bottone.disabled = true;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
-      let tendina = document.getElementById("tendina-amici");
-      if (!tendina) {
-        tendina = document.createElement("div");
-        tendina.id = "tendina-amici";
-        tendina.className = "tendina nascosto";
+      /* accanto, il pulsante rosso per troncare l'amicizia */
+      if (!document.getElementById("btn-rimuovi")) {
         const togli = document.createElement("button");
         togli.type = "button";
         togli.id = "btn-rimuovi";
+        togli.className = "rimuovi";
         togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(window.DB); };
-        tendina.appendChild(togli);
-        blocco.appendChild(tendina);
+        togli.onclick = () => togliAmico(DB2);
+        blocco.appendChild(togli);
       }
-      bottone.onclick = () => tendina.classList.toggle("nascosto");
     } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Annulla richiesta d'amicizia";
+      bottone.textContent = "Annulla richiesta";
       bottone.classList.add("annulla");
       bottone.disabled = false;
-      bottone.onclick = () => annulla(window.DB);
+      bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
     } else if (stato === "in_attesa_ricevuta") {
       /* ti ha scritto lui: due pulsanti, accetta o rifiuta */
       bottone.textContent = "Accetta";
       bottone.className = "accetta";
-      bottone.onclick = () => rispondi(window.DB, "accettata");
+      bottone.onclick = () => rispondi(DB2, "accettata");
       /* il secondo pulsante, "Rifiuta", accanto al primo */
       if (!document.getElementById("btn-rifiuta")) {
         const no = document.createElement("button");
@@ -267,28 +263,28 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
         no.id = "btn-rifiuta";
         no.className = "rifiuta";
         no.textContent = "Rifiuta";
-        no.onclick = () => rispondi(window.DB, "rifiutata");
+        no.onclick = () => rispondi(DB2, "rifiutata");
         bottone.parentNode.insertBefore(no, bottone.nextSibling);
       }
       nota.textContent = "Ti ha inviato una richiesta d\'amicizia";
     } else {
       bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(window.DB);
+      bottone.onclick = () => chiedi(DB2);
     }
 
     /* Tronca l'amicizia dal profilo pubblico: si cancellano le righe che ci
    legano, nei due versi. La conferma c'e' perche' non si torna indietro. */
-    async function togliAmico(window.DB) {
+    async function togliAmico(DB2) {
       if (!confirm("Vuoi togliere @" + SOPRANNOME + " dai tuoi amici?")) return;
       const togli = document.getElementById("btn-rimuovi");
       if (togli) { togli.disabled = true; togli.textContent = "Rimuovo..."; }
-      const { data: prof } = await window.DB.from("profili")
+      const { data: prof } = await DB2.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; } return; }
-      const { error: e1 } = await window.DB.from("amicizie").delete()
+      const { error: e1 } = await DB2.from("amicizie").delete()
         .eq("chiede", sess.session.user.id).eq("riceve", altro.id);
-      const { error: e2 } = await window.DB.from("amicizie").delete()
+      const { error: e2 } = await DB2.from("amicizie").delete()
         .eq("chiede", altro.id).eq("riceve", sess.session.user.id);
       if (e1 || e2) {
         if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; }
@@ -300,18 +296,18 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.textContent = "Aggiungi agli amici";
       bottone.className = "";
       bottone.disabled = false;
-      bottone.onclick = () => chiedi(window.DB);
+      bottone.onclick = () => chiedi(DB2);
       nota.textContent = "@" + SOPRANNOME + " non e' piu' fra i tuoi amici.";
     }
 
-async function annulla(window.DB) {
+async function annulla(DB2) {
       bottone.disabled = true;
       bottone.textContent = "Annullo...";
-      const { data: prof } = await window.DB.from("profili")
+      const { data: prof } = await DB2.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { bottone.disabled = false; bottone.textContent = "Annulla richiesta"; return; }
-      const { error: e } = await window.DB.from("amicizie").delete()
+      const { error: e } = await DB2.from("amicizie").delete()
         .eq("chiede", sess.session.user.id).eq("riceve", altro.id).eq("stato", "in_attesa");
       if (e) {
         bottone.disabled = false;
@@ -323,18 +319,18 @@ async function annulla(window.DB) {
       bottone.textContent = "Aggiungi agli amici";
       bottone.className = "";
       bottone.disabled = false;
-      bottone.onclick = () => chiedi(window.DB);
+      bottone.onclick = () => chiedi(DB2);
       nota.textContent = "Richiesta annullata.";
     }
 
-    async function chiedi(window.DB) {
+    async function chiedi(DB2) {
       bottone.disabled = true;
       bottone.textContent = "Invio...";
-      const { data: prof } = await window.DB.from("profili")
+      const { data: prof } = await DB2.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { bottone.textContent = "Aggiungi agli amici"; bottone.disabled = false; return; }
-      const { error: e } = await window.DB.from("amicizie")
+      const { error: e } = await DB2.from("amicizie")
         .insert({ chiede: sess.session.user.id, riceve: altro.id, stato: "in_attesa" });
       if (e) {
         bottone.textContent = "Aggiungi agli amici";
@@ -346,17 +342,17 @@ async function annulla(window.DB) {
       bottone.textContent = "Annulla richiesta";
       bottone.className = "annulla";
       bottone.disabled = false;
-      bottone.onclick = () => annulla(window.DB);
+      bottone.onclick = () => annulla(DB2);
       nota.textContent = "Aspetti che risponda.";
     }
 
-    async function rispondi(window.DB, scelta) {
+    async function rispondi(DB2, scelta) {
       bottone.disabled = true;
-      const { data: riga } = await window.DB.from("amicizie")
+      const { data: riga } = await DB2.from("amicizie")
         .select("id").eq("riceve", sess.session.user.id).eq("stato", "in_attesa");
       const mia = (riga || []).map(r => r.id);
       if (!mia.length) { bottone.disabled = false; return; }
-      const { error: e } = await window.DB.from("amicizie")
+      const { error: e } = await DB2.from("amicizie")
         .update({ stato: scelta, risposto_il: new Date().toISOString() })
         .in("id", mia);
       if (e) { bottone.disabled = false; nota.textContent = "Non riesco a rispondere: " + e.message; return; }
@@ -372,17 +368,12 @@ async function annulla(window.DB) {
   const ba = document.getElementById("btn-amici");
   if (!ba) return;
   try {
-    /*  Carepulsanti: SI ASPETTA LA SESSIONE.  */
-    let sess = null;
-    for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await window.DB.auth.getSession();
-      if (s && s.session) { sess = s; break; }
-      await new Promise(ok => setTimeout(ok, 400));
-    }
+    const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data: sess } = await DB3.auth.getSession();
     if (!sess || !sess.session) return;
     /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
        Il pulsante si mostra quando la pagina e' il MIO profilo. */
-    const { data: mio } = await window.DB.from("profili")
+    const { data: mio } = await DB3.from("profili")
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
     const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
     const sopPagina = (SOPRANNOME || "").toLowerCase();
@@ -423,12 +414,6 @@ const PROFILO = {
   "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
   "noindex": true
 };
-
-/*  Carepulsanti: UN CLIENT SOLO, CREATO SUBITO DOPO PROFILO.
-    Prima ogni funzione ne creava uno suo, sette in tutto: sullo stesso
-    browser si contendono la sessione e qualcuno la legge vuota
-    ("Multiple GoTrueClient instances").  Ora nasce qui, una volta sola.  */
-window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
 
 /* ---------------------------------------------------------------- social */
 const ICONE = {
@@ -474,7 +459,8 @@ if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
 async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
   try {
-    const { data } = await window.DB.from("profili")
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+    const { data } = await DB.from("profili")
       .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
     if (!percorso) return;
@@ -506,6 +492,11 @@ function mostraNonPubblico(motivo) {
     avviso.textContent = motivo || "Questo profilo non esiste oppure non e' stato reso pubblico.";
     avviso.className = "avviso errore";
   }
+  /* se il profilo non e' visibile, i contatori non hanno senso: la sezione
+     delle cime resta chiusa invece di mostrare numeri che non appartengono
+     a un profilo pubblico */
+  const sezione = document.getElementById("sezione-cime");
+  if (sezione) sezione.classList.add("nascosto");
 }
 
 /* toglie la schermata di attesa: la usa anche il caso "profilo non disponibile" */
@@ -536,16 +527,72 @@ function disegnaSocial(elenco) {
 }
 
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
+/* chi sta guardando questa pagina, e con quale account:
+   servono sia per decidere se il profilo si vede, sia per dire alla funzione
+   dei conteggi chi la sta chiamando */
+let MIO_ID = null;      /* l'identificativo dell'utente collegato */
+let SONO_IO = false;    /* true quando la pagina e' il mio profilo */
+
 async function caricaProfilo() {
   try {
-    const { data: righe, error: eProf } = await window.DB.from("profili")
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+
+    /* chi sta guardando? Se l'indirizzo porta il MIO soprannome, il mio profilo
+       lo vedo sempre, pubblico o no: la riga privata resta leggibile a me solo
+       perche' la policy "vedo e modifico il mio" me la concede */
+    try {
+      const { data: sess } = await DB.auth.getSession();
+      if (sess && sess.session) {
+        MIO_ID = sess.session.user.id;
+        const { data: mio } = await DB.from("profili")
+          .select("soprannome").eq("id", MIO_ID).maybeSingle();
+        const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
+        SONO_IO = !!mioSop && mioSop === SOPRANNOME;
+      }
+    } catch (e) { SONO_IO = false; }
+    const sonoIo = SONO_IO;
+
+    /* la query: se sono io, la riga si prende a prescindere dal flag pubblico */
+    let lettura = DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
-      .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
+      .ilike("soprannome", SOPRANNOME);
+    if (!sonoIo) lettura = lettura.eq("pubblico", true);
+    const { data: righe, error: eProf } = await lettura.limit(1);
     if (eProf) throw eProf;
     const data = (righe && righe[0]) || null;
     if (!data) {
+      /* prima di dire che non esiste, si chiede al database se il soprannome
+         e' registrato: cosi' "non esiste" e "non e' pubblico" non sono piu'
+         la stessa frase */
+      let esiste = false;
+      try {
+        const { data: si } = await DB.rpc("soprannome_esiste", { soprannome_utente: SOPRANNOME });
+        esiste = si === true;
+      } catch (e) { esiste = false; }
       $finitoCarica();
-      mostraNonPubblico("Stavo cercando il soprannome \"" + SOPRANNOME + "\" tra i profili pubblici e non l'ho trovato.");
+      if (sonoIo) {
+        /* il mio profilo, anche se privato: vedo il mio nome. Non passo da
+           mostraNonPubblico(), che chiuderebbe la sezione delle mie cime */
+        document.getElementById("nome").textContent = "Il tuo profilo";
+        document.getElementById("testata").classList.remove("nascosto");
+        /* il pulsante per andare a modificare il profilo: da qui Roberta puo'
+           rendere il profilo pubblico, o lasciarlo com'e' */
+        const bt = document.getElementById("btn-indietro");
+        if (bt) bt.classList.remove("nascosto");
+        const avv = document.getElementById("avviso-cime");
+        if (avv) {
+          avv.innerHTML = 'Il tuo profilo non e\' pubblico: gli altri non lo vedono. ' +
+                          'Puoi renderlo visibile da <a href="./modifica-profilo.html">' +
+                          'modifica profilo</a>.';
+          avv.className = "avviso";
+        }
+      } else if (esiste) {
+        document.getElementById("nome").textContent = "Profilo non pubblico";
+        mostraNonPubblico("Il profilo di @" + SOPRANNOME + " esiste, ma non e' pubblico. " +
+                          "Chi lo possiede puo' renderlo visibile dalla pagina di modifica profilo.");
+      } else {
+        mostraNonPubblico("Non esiste nessun profilo con il soprannome \"" + SOPRANNOME + "\".");
+      }
       return;
     }
 
@@ -564,6 +611,36 @@ async function caricaProfilo() {
       document.getElementById("presentazione").classList.remove("nascosto");
     }
     disegnaSocial(data.social);
+
+    /* il profilo si e' letto: se e' il MIO, il pulsante per modificarlo
+       compare qui, dove SONO_IO e' ormai certo — sia che il profilo sia
+       pubblico, sia che sia privato */
+    /*  IL PULSANTE DELLE RELAZIONI C'E' SEMPRE.
+      Sul proprio profilo dice "Le mie relazioni" e porta alle proprie;
+      su quello di un altro dice "Le sue relazioni" e porta alle sue
+      (il feed si apre filtrato per quell'utente).
+      Prima c'era solo nella pagina privata, e sul profilo pubblico non
+      si vedeva mai.  */
+  try {
+    const br = document.getElementById("btn-relazioni");
+    if (br) {
+      const suo = (data && data.soprannome) ? data.soprannome
+                                             : (SOPRANNOME || "");
+      if (sonoIo) {
+        br.textContent = "\uD83D\uDCCB Le mie relazioni";
+        br.href = "./relazioni-feed.html?filtro=mie";
+      } else {
+        br.textContent = "\uD83D\uDCCB Le sue relazioni";
+        br.href = "./relazioni-feed.html?filtro=autore&u=" + encodeURIComponent(suo);
+      }
+      br.classList.remove("nascosto");
+    }
+  } catch (e) { /* se non riesce, il pulsante resta nascosto */ }
+
+  if (sonoIo) {
+      const bt = document.getElementById("btn-indietro");
+      if (bt) bt.classList.remove("nascosto");
+    }
 
     /* i dati sono pronti: adesso si mostra la testata */
     document.getElementById("attesa").classList.add("nascosto");
@@ -598,7 +675,11 @@ caricaProfilo();
     };
   }
 
-  if (!dalMioProfilo) return;   /* profilo di un altro: resta solo "Torna alla Home" */
+  /* Qui si guarda SOLO il referrer: SONO_IO non e' ancora calcolato, perche'
+     la sessione arriva dal database piu' tardi. Se si arriva dalla mia pagina
+     di modifica il pulsante si mostra subito; negli altri casi lo decide
+     caricaProfilo(), che sa chi sta guardando. */
+  if (!dalMioProfilo) return;
 
   b.classList.remove("nascosto");
   b.onclick = function (e) {
@@ -613,16 +694,35 @@ async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
+    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    const { data, error } = await window.DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
+    /* il secondo parametro dice alla funzione chi la sta chiamando:
+       cosi' il proprietario vede i propri conteggi anche con profilo privato,
+       mentre per gli altri resta in vigore il filtro sul profilo pubblico */
+    const { data, error } = await DB.rpc("conteggi_cime", {
+      soprannome_utente: SOPRANNOME,
+      chiamante: SONO_IO ? MIO_ID : null
+    });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("la funzione non ha restituito nessun dato");
 
-    metti("n-fatte",    r.fatte);
+    /*  "Cime fatte senza vincoli": dalle fatte si tolgono quelle con un
+        vincolo, cioe' le alpinistiche e le riserve integrali.
+        217 - 1 - 6 = 210  */
+    metti("n-fatte",    (r.fatte || 0) - (r.alpinistiche || 0) - (r.vietate || 0));
     metti("n-totali",   r.totali);
-    metti("n-mancanti", r.mancanti);
+    /*  "Restanti senza vincoli": dalle 232 (le cime senza vincoli) si
+        tolgono le fatte che stanno dentro le 232, cioe' le normali.
+        Le alpinistiche e le vietate sono fuori da questo insieme.  */
+    /*  "Restanti senza vincoli": la funzione conteggi_cime lo restituisce
+        gia' calcolato (232 senza vincoli meno le 210 fatte = 22).  Il
+        conto a mano che c'era qui dava 47, perche' partiva da tutte le
+        cime invece che dalle sole senza vincoli.  */
+    metti("n-mancanti", r.restanti_senza_vincoli != null
+                          ? r.restanti_senza_vincoli
+                          : (r.totali || 0) - (r.fatte || 0));
     metti("n-alp",      r.alpinistiche);
     metti("n-viet",     r.vietate);
     metti("n-inv",      r.invernali);
@@ -630,7 +730,7 @@ async function caricaConteggi() {
     /* la scelta dell'utente: con la spunta tolta, la casella
        "Riserva integrale" non compare nella sua pagina pubblica */
     try {
-      const { data: pref } = await window.DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
+      const { data: pref } = await DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
       if (pref === false) {
         const casella = document.getElementById("n-viet");
         if (casella && casella.parentElement) casella.parentElement.classList.add("nascosto");
@@ -659,7 +759,8 @@ let cimeProfilo = null;   /* le cime fatte, lette una volta sola */
 
 async function leggiCime() {
   if (cimeProfilo) return cimeProfilo;
-  const { data, error } = await window.DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
+  const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+  const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
   if (error) throw error;
   cimeProfilo = data || [];
   return cimeProfilo;
@@ -692,10 +793,18 @@ function disegnaElenco(titolo, righe) {
   let html = "<h3>" + esc(titolo) + " (" + righe.length + ")</h3>";
   catene.forEach(cat => {
     const cime = perCatena.get(cat).slice().sort((x, y) => y.quota - x.quota);
-    html += "<div class=\"catena\">" +
-              "<h4>" + esc(cat) + " <span class=\"conta\">" + cime.length + "</span></h4><ul>";
+    /* l'intestazione della catena e' cliccabile: chiude e riapre il gruppo */
+    html += "<div class='catena'>" +
+              "<h4 role='button' tabindex='0'><span class='freccia'>&#9662;</span>" +
+              esc(cat) + " <span class='conta'>" + cime.length + "</span></h4><ul>";
     cime.forEach(c => {
-      html += "<li><span>" + esc(c.nome) + "</span><span class=\"q\">" + c.quota + " m</span></li>";
+      /* le cime con un vincolo si colorano: rosso le alpinistiche,
+         marrone scuro quelle in riserva integrale o vietate */
+      const cls = c.sezione === "alpinistiche" ? "alp"
+                : (c.sezione === "vietate" ? "viet" : "");
+      html += "<li" + (cls ? " class='" + cls + "'" : "") + ">" +
+              "<span>" + esc(c.nome) + "</span>" +
+              "<span class='q'>" + c.quota + " m</span></li>";
     });
     html += "</ul></div>";
   });
@@ -703,6 +812,16 @@ function disegnaElenco(titolo, righe) {
   box.innerHTML = html;
   box.classList.remove("nascosto");
   box.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  /* le catene si comprimono: clic (o Invio) sull'intestazione */
+  box.querySelectorAll(".catena h4").forEach(h => {
+    const chiudi = () => {
+      const g = h.parentElement;
+      if (g) g.classList.toggle("chiusa");
+    };
+    h.onclick = chiudi;
+    h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chiudi(); } };
+  });
 }
 
 document.querySelectorAll(".consulta").forEach(b => {
@@ -711,14 +830,18 @@ document.querySelectorAll(".consulta").forEach(b => {
     box.classList.remove("nascosto");
     box.innerHTML = "<p class=\"caricando\">Preparo l'elenco…</p>";
     try {
+      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
       const fatti = new Set(fatte.map(c => c.cima_id));
       const tipo = b.dataset.elenco;
       let righe = [], titolo = "";
 
       if (tipo === "fatte") {
-        titolo = "Cime fatte";
-        righe = fatte.slice();   /* la catena arriva da cime_di */
+        /*  TUTTE le cime fatte, comprese quelle con un vincolo:
+            cime_di non filtra per sezione, quindi l'elenco e' completo.
+            Le alpinistiche e le vietate si riconoscono dal colore.  */
+        titolo = "Cime fatte (comprese alpinistiche e riserve integrali)";
+        righe = fatte.slice();   /* la catena e la sezione arrivano da cime_di */
       } else if (tipo === "alp") {
         titolo = "Cime alpinistiche fatte";
         righe = fatte.filter(c => c.sezione === "alpinistiche");
@@ -729,13 +852,21 @@ document.querySelectorAll(".consulta").forEach(b => {
         titolo = "Cime fatte in invernale";
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
-        /* le restanti: servono tutte le cime, non solo quelle fatte */
-        const { data: tutte, error } = await window.DB.from("cime")
+        /*  LE RESTANTI: tutte le cime non ancora spuntate, 47 in tutto,
+            comprese le alpinistiche e le riserve integrali.  Si colorano
+            come nell'elenco delle fatte, cosi' le due liste si leggono
+            allo stesso modo.  */
+        const { data: tutte, error } = await DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
-        titolo = "Cime che restano da fare";
-        righe = (tutte || []).filter(c => c.sezione === "normale" && !fatti.has(c.id))
-                            .map(c => ({ nome: c.nome, quota: c.quota, gruppo: c.gruppo }));
+        /*  IL CONTEGGIO NEL TITOLO: sono i restanti su TUTTE le cime,
+            comprese le alpinistiche e le riserve integrali.  Cosi' il
+            numero si legge accanto all'elenco e non si confonde con i
+            "restanti senza vincoli" delle caselle in alto.  */
+        righe = (tutte || []).filter(c => !fatti.has(c.id));
+        /*  IL NUMERO NON SI SCRIVE QUI: disegnaElenco lo aggiunge da solo,
+            e scrivendolo anche qui usciva due volte — "(47) (47)".  */
+        titolo = "Cime restanti (comprese alpinistiche e riserve integrali)";
       }
       disegnaElenco(titolo, righe);
     } catch (e) {
@@ -753,6 +884,7 @@ if (document.readyState !== "loading") caricaConteggi();
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 </body>
