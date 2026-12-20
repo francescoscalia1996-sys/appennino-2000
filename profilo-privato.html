@@ -687,9 +687,22 @@ async function caricaConteggi() {
     /* il secondo parametro dice alla funzione chi la sta chiamando:
        cosi' il proprietario vede i propri conteggi anche con profilo privato,
        mentre per gli altri resta in vigore il filtro sul profilo pubblico */
+    /*  L'IDENTIFICATIVO SI PASSA SEMPRE.
+        Prima arrivava solo "se SONO_IO" — cioe' solo se il soprannome
+        nell'indirizzo era il mio.  Nella pagina privata l'indirizzo non
+        porta nessun soprannome, quindi SONO_IO restava falso, il
+        parametro arrivava vuoto e la funzione non trovava la mia riga:
+        tutti i conteggi uscivano a zero.  */
+    let MIO_ID_ORA = MIO_ID;
+    if (!MIO_ID_ORA) {
+      try {
+        const { data: s2 } = await DB.auth.getSession();
+        MIO_ID_ORA = s2 && s2.session ? s2.session.user.id : null;
+      } catch (e) { MIO_ID_ORA = null; }
+    }
     const { data, error } = await DB.rpc("conteggi_cime", {
-      soprannome_utente: SOPRANNOME,
-      chiamante: SONO_IO ? MIO_ID : null
+      soprannome_utente: SOPRANNOME || null,
+      chiamante: MIO_ID_ORA
     });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
