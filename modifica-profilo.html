@@ -533,6 +533,32 @@ $("salva").onclick = async () => {
   const { error } = await DB.from("profili").upsert(riga, { onConflict: "id" });
   $("salva").disabled = false;
   if (error) { avviso("Non salvato: " + error.message, "errore"); return; }
+
+  /*  ============================================================
+      DOPO IL SALVATAGGIO SI AGGIORNA IL PULSANTE "Profilo".
+      Prima la sua destinazione veniva decisa UNA VOLTA SOLA,
+      all'apertura della pagina.  Se rendevi pubblico il profilo e
+      salvavi, il pulsante continuava a puntare alla pagina privata:
+      funzionava solo riaprendo la pagina una seconda volta, perche'
+      allora il valore nuovo veniva riletto.  Adesso si riallinea
+      subito, con quello che hai appena salvato.  */
+  try {
+    const btn = document.getElementById("torna-al-profilo");
+    if (btn) {
+      btn.href = (riga.pubblico && riga.soprannome)
+        ? "./profilo-pubblico.html?u=" + encodeURIComponent(riga.soprannome)
+        : "./profilo-privato.html";
+    }
+  } catch (e) { /* se non riesce, resta la destinazione di prima */ }
+
+  /* e l'avviso "il profilo è privato" si allinea alla scelta appena fatta */
+  if (riga.pubblico) {
+    const av = $("avviso-privato");
+    if (av) av.classList.add("nascosto");
+  } else {
+    mostraAvvisoPrivato();
+  }
+
   /* la conferma compare SOLO in basso, non in alto */
   testoConferma("Profilo salvato. La tua pagina è aggiornata.");
 };
