@@ -140,9 +140,15 @@ const bMie = document.getElementById("s-mie");
     del profilo manda qui con ?filtro=mie: in quel caso la pagina si
     apre direttamente sulla scheda delle proprie relazioni.  */
 let quale = "tutti";
+let AUTORE = "";        /* il soprannome di chi si vuole guardare */
 try {
-  const f = (new URLSearchParams(location.search).get("filtro") || "").toLowerCase();
-  if (f === "mie" || f === "amici" || f === "tutti") quale = f;
+  const q = new URLSearchParams(location.search);
+  const f = (q.get("filtro") || "").toLowerCase();
+  if (f === "mie" || f === "amici" || f === "tutti" || f === "autore") quale = f;
+  /*  ?filtro=autore&u=soprannome  -> solo le relazioni di quella persona.
+      E' quello che manda il pulsante "Le sue relazioni" dal profilo.  */
+  if (quale === "autore") AUTORE = (q.get("u") || "").toLowerCase().trim();
+  if (quale === "autore" && !AUTORE) quale = "tutti";
 } catch (e) { /* senza parametro: resta "tutti" */ }
 
 /*  LE 264 CIME: nome, catena e quota, per le schede.  */
@@ -273,6 +279,16 @@ async function leggiRelazioni(io, quale) {
   }
 
   if (quale === "mie") righe = righe.filter(r => String(r.user_id) === String(io));
+
+  /*  LE RELAZIONI DI UNA PERSONA.
+      Si tiene solo chi ha quel soprannome.  Si prova con l'elenco dei
+      nomi gia' letto dalla tabella "profili"; se l'autore non e' in
+      quell'elenco, la riga non e' sua.  */
+  if (quale === "autore" && AUTORE) {
+    const suoi = Object.keys(nomi).filter(id =>
+      String((nomi[id] && nomi[id].soprannome) || "").toLowerCase() === AUTORE);
+    righe = righe.filter(r => suoi.includes(String(r.user_id)));
+  }
 
   /*  i nomi di chi ha scritto.
       L'AUTORE SI LEGGE DA "autore": la funzione "relazioni_pubbliche"
