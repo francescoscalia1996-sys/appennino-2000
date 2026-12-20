@@ -197,6 +197,14 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
+/*  Care a riga: UN CLIENT SOLO PER TUTTA LA PAGINA.
+    Prima ogni funzione ne creava uno suo, sette in tutto: sullo stesso
+    browser si contendono la sessione e qualcuno la legge vuota — la
+    Console lo diceva: "Multiple GoTrueClient instances detected".
+    Percio' i pulsanti dell'amicizia non comparivano pur essendo
+    collegati.  Ora il client si crea UNA volta e lo usano tutte.  */
+window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+
 (async () => {
   const blocco = document.getElementById("blocco-amicizia");
   const bottone = document.getElementById("btn-amicizia");
@@ -204,19 +212,18 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   if (!blocco || !SOPRANNOME) return;
 
   try {
-    const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     /*  Care a riga: SI ASPETTA LA SESSIONE.
-        Leggendola subito, la risposta arriva vuota e la funzione esce
+        Leggendola subito la risposta arriva vuota e la funzione esce
         prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
     let sess = null;
     for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await DB2.auth.getSession();
+      const { data: s } = await window.DB.auth.getSession();
       if (s && s.session) { sess = s; break; }
       await new Promise(ok => setTimeout(ok, 400));
     }
-    if (!sess || !sess.session) return;        /* davvero non collegato */
+    if (!sess || !sess.session) return;
 
-    const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
+    const { data: stato, error } = await window.DB.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
     /* se la lettura fallisce, NON resto senza pulsante: mostro comunque
        "Aggiungi agli amici", che e' il caso piu' comune. Meglio un pulsante
@@ -228,7 +235,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     if (error || !stato) {
       /* dubbio: si mostra "Aggiungi agli amici" e si lascia provare */
       bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(DB2);
+      bottone.onclick = () => chiedi(window.DB);
       return;
     }
 
@@ -247,7 +254,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
         togli.type = "button";
         togli.id = "btn-rimuovi";
         togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(DB2); };
+        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(window.DB); };
         tendina.appendChild(togli);
         blocco.appendChild(tendina);
       }
@@ -256,13 +263,13 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.textContent = "Annulla richiesta d'amicizia";
       bottone.classList.add("annulla");
       bottone.disabled = false;
-      bottone.onclick = () => annulla(DB2);
+      bottone.onclick = () => annulla(window.DB);
       nota.textContent = "Aspetti che risponda.";
     } else if (stato === "in_attesa_ricevuta") {
       /* ti ha scritto lui: due pulsanti, accetta o rifiuta */
       bottone.textContent = "Accetta";
       bottone.className = "accetta";
-      bottone.onclick = () => rispondi(DB2, "accettata");
+      bottone.onclick = () => rispondi(window.DB, "accettata");
       /* il secondo pulsante, "Rifiuta", accanto al primo */
       if (!document.getElementById("btn-rifiuta")) {
         const no = document.createElement("button");
@@ -270,28 +277,28 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
         no.id = "btn-rifiuta";
         no.className = "rifiuta";
         no.textContent = "Rifiuta";
-        no.onclick = () => rispondi(DB2, "rifiutata");
+        no.onclick = () => rispondi(window.DB, "rifiutata");
         bottone.parentNode.insertBefore(no, bottone.nextSibling);
       }
       nota.textContent = "Ti ha inviato una richiesta d\'amicizia";
     } else {
       bottone.textContent = "Aggiungi agli amici";
-      bottone.onclick = () => chiedi(DB2);
+      bottone.onclick = () => chiedi(window.DB);
     }
 
     /* Tronca l'amicizia dal profilo pubblico: si cancellano le righe che ci
    legano, nei due versi. La conferma c'e' perche' non si torna indietro. */
-    async function togliAmico(DB2) {
+    async function togliAmico(window.DB) {
       if (!confirm("Vuoi togliere @" + SOPRANNOME + " dai tuoi amici?")) return;
       const togli = document.getElementById("btn-rimuovi");
       if (togli) { togli.disabled = true; togli.textContent = "Rimuovo..."; }
-      const { data: prof } = await DB2.from("profili")
+      const { data: prof } = await window.DB.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; } return; }
-      const { error: e1 } = await DB2.from("amicizie").delete()
+      const { error: e1 } = await window.DB.from("amicizie").delete()
         .eq("chiede", sess.session.user.id).eq("riceve", altro.id);
-      const { error: e2 } = await DB2.from("amicizie").delete()
+      const { error: e2 } = await window.DB.from("amicizie").delete()
         .eq("chiede", altro.id).eq("riceve", sess.session.user.id);
       if (e1 || e2) {
         if (togli) { togli.disabled = false; togli.textContent = "Rimuovi dagli amici"; }
@@ -303,18 +310,18 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       bottone.textContent = "Aggiungi agli amici";
       bottone.className = "";
       bottone.disabled = false;
-      bottone.onclick = () => chiedi(DB2);
+      bottone.onclick = () => chiedi(window.DB);
       nota.textContent = "@" + SOPRANNOME + " non e' piu' fra i tuoi amici.";
     }
 
-async function annulla(DB2) {
+async function annulla(window.DB) {
       bottone.disabled = true;
       bottone.textContent = "Annullo...";
-      const { data: prof } = await DB2.from("profili")
+      const { data: prof } = await window.DB.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { bottone.disabled = false; bottone.textContent = "Annulla richiesta"; return; }
-      const { error: e } = await DB2.from("amicizie").delete()
+      const { error: e } = await window.DB.from("amicizie").delete()
         .eq("chiede", sess.session.user.id).eq("riceve", altro.id).eq("stato", "in_attesa");
       if (e) {
         bottone.disabled = false;
@@ -326,18 +333,18 @@ async function annulla(DB2) {
       bottone.textContent = "Aggiungi agli amici";
       bottone.className = "";
       bottone.disabled = false;
-      bottone.onclick = () => chiedi(DB2);
+      bottone.onclick = () => chiedi(window.DB);
       nota.textContent = "Richiesta annullata.";
     }
 
-    async function chiedi(DB2) {
+    async function chiedi(window.DB) {
       bottone.disabled = true;
       bottone.textContent = "Invio...";
-      const { data: prof } = await DB2.from("profili")
+      const { data: prof } = await window.DB.from("profili")
         .select("id").ilike("soprannome", SOPRANNOME).limit(1);
       const altro = prof && prof[0];
       if (!altro) { bottone.textContent = "Aggiungi agli amici"; bottone.disabled = false; return; }
-      const { error: e } = await DB2.from("amicizie")
+      const { error: e } = await window.DB.from("amicizie")
         .insert({ chiede: sess.session.user.id, riceve: altro.id, stato: "in_attesa" });
       if (e) {
         bottone.textContent = "Aggiungi agli amici";
@@ -349,17 +356,17 @@ async function annulla(DB2) {
       bottone.textContent = "Annulla richiesta";
       bottone.className = "annulla";
       bottone.disabled = false;
-      bottone.onclick = () => annulla(DB2);
+      bottone.onclick = () => annulla(window.DB);
       nota.textContent = "Aspetti che risponda.";
     }
 
-    async function rispondi(DB2, scelta) {
+    async function rispondi(window.DB, scelta) {
       bottone.disabled = true;
-      const { data: riga } = await DB2.from("amicizie")
+      const { data: riga } = await window.DB.from("amicizie")
         .select("id").eq("riceve", sess.session.user.id).eq("stato", "in_attesa");
       const mia = (riga || []).map(r => r.id);
       if (!mia.length) { bottone.disabled = false; return; }
-      const { error: e } = await DB2.from("amicizie")
+      const { error: e } = await window.DB.from("amicizie")
         .update({ stato: scelta, risposto_il: new Date().toISOString() })
         .in("id", mia);
       if (e) { bottone.disabled = false; nota.textContent = "Non riesco a rispondere: " + e.message; return; }
@@ -375,21 +382,19 @@ async function annulla(DB2) {
   const ba = document.getElementById("btn-amici");
   if (!ba) return;
   try {
-    const DB3 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    /*  Care a riga: SI ASPETTA LA SESSIONE (seconda lettura).
-        Anche questa leggeva la sessione una volta sola: se la risposta
-        arrivava vuota, la funzione usciva e il blocco dell'amicizia
-        restava nascosto.  E' la stessa correzione fatta piu' sopra.  */
+    /*  Care a riga: SI ASPETTA LA SESSIONE.
+        Leggendola subito la risposta arriva vuota e la funzione esce
+        prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
     let sess = null;
     for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await DB3.auth.getSession();
+      const { data: s } = await window.DB.auth.getSession();
       if (s && s.session) { sess = s; break; }
       await new Promise(ok => setTimeout(ok, 400));
     }
     if (!sess || !sess.session) return;
     /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
        Il pulsante si mostra quando la pagina e' il MIO profilo. */
-    const { data: mio } = await DB3.from("profili")
+    const { data: mio } = await window.DB.from("profili")
       .select("soprannome").eq("id", sess.session.user.id).maybeSingle();
     const mioSop = ((mio && mio.soprannome) || "").toLowerCase();
     const sopPagina = (SOPRANNOME || "").toLowerCase();
@@ -475,8 +480,7 @@ if (PROFILO.presentazione && PROFILO.presentazione.trim()) {
 async function caricaFotoProfilo() {
   const f = document.getElementById("foto");
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data } = await DB.from("profili")
+    const { data } = await window.DB.from("profili")
       .select("foto_path").eq("soprannome", SOPRANNOME).eq("pubblico", true).maybeSingle();
     const percorso = (data && data.foto_path) || "";
     if (!percorso) return;
@@ -540,8 +544,7 @@ function disegnaSocial(elenco) {
 /* i social arrivano dal database, insieme a foto, presentazione e regione */
 async function caricaProfilo() {
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: righe, error: eProf } = await DB.from("profili")
+    const { data: righe, error: eProf } = await window.DB.from("profili")
       .select("nome, cognome, soprannome, regione, presentazione, social")
       .ilike("soprannome", SOPRANNOME).eq("pubblico", true).limit(1);
     if (eProf) throw eProf;
@@ -616,10 +619,9 @@ async function caricaConteggi() {
   const avviso = document.getElementById("avviso-cime");
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
-    const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
     if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
 
-    const { data, error } = await DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
+    const { data, error } = await window.DB.rpc("conteggi_cime", { soprannome_utente: SOPRANNOME });
     if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) throw new Error("la funzione non ha restituito nessun dato");
@@ -634,7 +636,7 @@ async function caricaConteggi() {
     /* la scelta dell'utente: con la spunta tolta, la casella
        "Riserva integrale" non compare nella sua pagina pubblica */
     try {
-      const { data: pref } = await DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
+      const { data: pref } = await window.DB.rpc("mostra_vietate_di", { soprannome_utente: SOPRANNOME });
       if (pref === false) {
         const casella = document.getElementById("n-viet");
         if (casella && casella.parentElement) casella.parentElement.classList.add("nascosto");
@@ -663,8 +665,7 @@ let cimeProfilo = null;   /* le cime fatte, lette una volta sola */
 
 async function leggiCime() {
   if (cimeProfilo) return cimeProfilo;
-  const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-  const { data, error } = await DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
+  const { data, error } = await window.DB.rpc("cime_di", { soprannome_utente: SOPRANNOME });
   if (error) throw error;
   cimeProfilo = data || [];
   return cimeProfilo;
@@ -716,7 +717,6 @@ document.querySelectorAll(".consulta").forEach(b => {
     box.classList.remove("nascosto");
     box.innerHTML = "<p class=\"caricando\">Preparo l'elenco…</p>";
     try {
-      const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
       const fatte = await leggiCime();
       const fatti = new Set(fatte.map(c => c.cima_id));
       const tipo = b.dataset.elenco;
@@ -736,7 +736,7 @@ document.querySelectorAll(".consulta").forEach(b => {
         righe = fatte.filter(c => c.invernale);
       } else if (tipo === "mancanti") {
         /* le restanti: servono tutte le cime, non solo quelle fatte */
-        const { data: tutte, error } = await DB.from("cime")
+        const { data: tutte, error } = await window.DB.from("cime")
           .select("id, nome, quota, sezione, gruppo").order("quota", { ascending: false });
         if (error) throw error;
         titolo = "Cime che restano da fare";
