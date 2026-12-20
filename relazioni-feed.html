@@ -27,8 +27,18 @@
       griglia: ogni pulsante ha la stessa larghezza e la stessa altezza,
       quindi si dispongono in righe ordinate — due per riga sul telefono,
       tre o quattro sullo schermo grande.  */
+  /*  DUE PULSANTI PER RIGA, ORDINATI.
+      Con la larghezza minima grande i pulsanti andavano uno per riga
+      sul telefono.  Adesso la griglia ha SEMPRE due colonne: due
+      pulsanti per riga, allineati e della stessa larghezza, e l'ultimo
+      — se resta solo — occupa mezza riga come gli altri.
+      Sopra i 560px di larghezza le colonne diventano automatiche, cosi'
+      sullo schermo grande stanno anche in fila.  */
   .navigazione { display:grid; gap:.5rem; margin:0 0 1.1rem;
-                 grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+                 grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  @media (min-width:560px) {
+    .navigazione { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  }
   .navigazione a, .navigazione button {
     font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
     padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
