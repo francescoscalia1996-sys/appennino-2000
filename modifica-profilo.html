@@ -156,7 +156,7 @@
         resta a destra.  -->
   <span class="comandi-testa">
     <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-    <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Profilo</a>
+    <a class="link-home" id="torna-al-profilo" href="./profilo-privato.html">&#128100; Profilo</a>
   </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
@@ -429,19 +429,21 @@ async function carica() {
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
 
-  /*  IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
-      Sta QUI, fuori dal blocco "if (data)": se il profilo ha i dati
-      incompleti, il pulsante deve funzionare lo stesso.  */
+  /*  ============================================================
+      IL PULSANTE IN ALTO: sceglie la pagina e non intercetta il clic.
+      Prima il copione faceva e.preventDefault() e provava a tornare
+      indietro con la cronologia: cosi' il clic veniva annullato e la
+      pagina non si apriva mai.  Adesso si decide SOLO la destinazione,
+      e il clic resta libero di navigare.  */
   {
     const btn = document.getElementById("torna-al-profilo");
     const pub = !!(data && data.pubblico);
     const sop = ((data && data.soprannome) || "").trim();
     if (btn) {
-      if (pub && sop) {
-        btn.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
-      } else {
-        btn.href = "./profilo-privato.html";
-      }
+      btn.onclick = null;
+      btn.href = (pub && sop)
+        ? "./profilo-pubblico.html?u=" + encodeURIComponent(sop)
+        : "./profilo-privato.html";
     }
   }
 
@@ -523,11 +525,8 @@ $("salva").onclick = async () => {
     $("salva").disabled = false; return;
   }
 
-  /*  IL COGNOME VA SCRITTO.
-      Prima veniva letto e controllato ("Nome e cognome sono
-      obbligatori") ma NON entrava nella riga da salvare: per questo
-      la tabella restava con cognome = null, e riaprendo il profilo
-      il campo era vuoto.  Adesso si salva insieme al nome.  */
+  /*  IL COGNOME VA SCRITTO: prima veniva letto e controllato,
+      ma non entrava nella riga da salvare.  */
   const riga = {
     id: utente.id,
     nome,
