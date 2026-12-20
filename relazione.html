@@ -1261,7 +1261,13 @@ async function caricaCommenti(r, sessione) {
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
       cosi' la mia relazione sul Priora e quella di un altro hanno
       elenchi separati, anche sulla stessa cima.  */
-  const chi = (r && r.user_id) ? String(r.user_id) : "";
+  /*  L'AUTORE SI LEGGE DA TUTTE E DUE LE FORME.
+      La funzione del database restituisce il campo "autore"; le righe
+      piu' vecchie lo chiamano "user_id".  Prima si leggeva solo
+      "user_id": restava vuoto, la casella dei commenti non si trovava
+      (.commenti-scrivi[data-autore='']), e senza casella non si sapeva
+      chi avvisare — percio' la notifica non partiva mai.  */
+  const chi = (r && (r.autore || r.user_id)) ? String(r.autore || r.user_id) : "";
   const elenco = document.querySelector(".commenti-elenco[data-autore='" + chi + "']");
   const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chi + "']");
   if (!elenco) return;
@@ -1378,8 +1384,8 @@ async function caricaCommenti(r, sessione) {
     if (!radici.length && !risposte.length) {
       elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
         "commento. " + (sonoAutore
-          ? "Chi legge la tua relazione puo' scriverti un commento."
-          : "Scrivi tu il primo commento.") + "</p>";
+          ? "Chi legge la tua relazione puo' chiederti qualcosa."
+          : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
     } else {
       /*  DUE RISPOSTE, POI LA TENDINA.
           Con molte risposte la pagina si allungava troppo.  Adesso se
@@ -1417,7 +1423,7 @@ async function caricaCommenti(r, sessione) {
         scrivi.innerHTML =
           "<div class='scrivi-commento'>" +
             "<textarea id='nuovo-commento' maxlength='2000' " +
-              "placeholder='Scrivi un commento...'></textarea>" +
+              "placeholder='Scrivi la tua domanda a chi ha fatto questa cima: una cosa che dalla relazione non si capisce...'></textarea>" +
             "<div class='riga'>" +
               "<button type='button' id='invia-commento'>Pubblica il commento</button>" +
               "<span class='esito' id='esito-commento'></span>" +
@@ -1602,12 +1608,24 @@ async function scriviCommento(io, blocco) {
       ============================================================ */
   try {
     if (autoreRel && String(autoreRel) !== String(io)) {
-      await DB.from("notifiche").insert({
+      const { error: eNot } = await DB.from("notifiche").insert({
         a_chi: autoreRel,
         da_chi: io,
         tipo: "commento",
         cima_id: CIMA
       });
+      /*  SE L'AVVISO NON PASSA, SI DICE.
+          Prima l'errore finiva in un catch muto: il commento si
+          pubblicava lo stesso e nessuno sapeva che l'avviso era
+          rimasto indietro.  Il commento resta valido: qui si avvisa
+          soltanto che la campanellina non suonera'.  */
+      if (eNot) {
+        esito.className = "esito errore";
+        esito.textContent = "Pubblicato, ma l'avviso non e' partito: " + eNot.message;
+        campo.value = "";
+        ricaricaCommenti();
+        return;
+      }
     }
   } catch (e) { /* se l'avviso non riesce, il commento c'e' comunque */ }
   esito.className = "esito ok";
