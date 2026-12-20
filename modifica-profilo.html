@@ -156,7 +156,7 @@
         resta a destra.  -->
   <span class="comandi-testa">
     <a class="link-home" href="./index.html">&#8962; Torna alla Home</a>
-    <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Torna al mio profilo</a>
+    <a class="link-home" id="torna-al-profilo" href="./profilo-pubblico.html">&#128100; Profilo</a>
   </span>
   <div class="barra-imp">
     <button type="button" id="btn-imp" class="ingranaggio" aria-label="Privacy e sicurezza"
@@ -439,11 +439,10 @@ async function carica() {
     /*  ============================================================
         IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
         Prima puntava sempre a profilo-pubblico.html: se il profilo
-        era privato, quella pagina non mostrava niente (e' scritta
-        per i profili pubblici).  Adesso si guarda il campo "pubblico"
-        e si manda alla pagina giusta: quella pubblica se lo e', la
-        pagina privata se non lo e'.  Il soprannome serve alla pagina
-        pubblica, che lo legge dall'indirizzo (?u=...).  */
+        era privato, quella pagina non mostrava niente.  Adesso si
+        guarda il campo "pubblico" e si manda alla pagina giusta:
+        quella pubblica se lo e' (col soprannome nell'indirizzo),
+        la pagina privata se non lo e'.  */
     try {
       const btn = document.getElementById("torna-al-profilo");
       const sop = (data.soprannome || "").trim();
