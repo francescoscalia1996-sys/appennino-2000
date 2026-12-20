@@ -423,7 +423,13 @@ async function carica() {
   /* si riparte da zero: nessun dato dell'account precedente nei campi */
   social = [];
   ["nome", "cognome", "soprannome", "regione", "presentazione"].forEach(id => { const e = $(id); if (e) e.value = ""; });
-  $("pubblico").checked = false;
+  /*  LA SPUNTA NON SI AZZERA PRIMA DI LEGGERE.
+      Qui c'era:  $("pubblico").checked = false;
+      Serviva a pulire i campi prima di riempirli, ma sulla casella
+      era un danno: se la lettura del profilo non riusciva, o arrivava
+      dopo, la spunta restava vuota — e un profilo PUBBLICO sembrava
+      privato.  La casella si imposta SOLO con quello che arriva dal
+      database, piu' sotto.  */
   $("stato-soprannome").textContent = "";
   disegnaSocial();
 
@@ -448,8 +454,14 @@ async function carica() {
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
-    /* il profilo e' pubblico: l'avviso di prima non serve piu' */
-    if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
+    /*  L'AVVISO SEGUE LA SPUNTA, IN TUTTI E DUE I CASI.
+        Prima si nascondeva quando il profilo era pubblico e non si
+        faceva niente quando era privato: se il valore arrivava
+        diverso da prima, restava a schermo l'avviso sbagliato.  */
+    if ($("avviso-privato")) {
+      if (data.pubblico) $("avviso-privato").classList.add("nascosto");
+      else $("avviso-privato").classList.remove("nascosto");
+    }
     /*  dal valore booleano: spuntata SOLO se e' vero  */
     $("mostra-vietate").checked = (data.mostra_vietate === true);
     social = Array.isArray(data.social) ? data.social : [];
