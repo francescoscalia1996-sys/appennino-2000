@@ -2375,10 +2375,8 @@ async function mostraNotifiche() {
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
-            ogni avviso veniva raccontato cosi', anche un commento, e
-            la tendina sembrava non accorgersi di niente.  Adesso ogni
-            tipo ha la sua frase, e il commento dice anche che aspetta
-            una risposta.  */
+            ogni avviso veniva raccontato cosi', anche un commento, e la
+            tendina sembrava non accorgersi di niente.  */
         const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
         const tipo = String(n.tipo || "relazione");
         let frase;
@@ -2543,8 +2541,7 @@ async function controllaRichieste() {
     if (error) throw error;
     /*  NEL CONTEGGIO ENTRA ANCHE QUELLO CHE NON SI E' ANCORA VISTO.
         Prima il pallino contava solo le richieste di amicizia: un
-        commento ricevuto non lo faceva comparire, e la campanella
-        restava muta anche quando c'era qualcosa da leggere.  */
+        commento ricevuto non lo faceva comparire.  */
     let avvisiNonLetti = 0;
     try {
       const { data: nn } = await DB.from("notifiche")
