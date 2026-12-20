@@ -2362,7 +2362,27 @@ async function mostraNotifiche() {
       novita' del giorno. Ogni riga apre la relazione della cima.
       ================================================================ */
   try {
-    const { data: avvisi } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  SI ASPETTA LA SESSIONE, PRIMA DI CHIEDERE GLI AVVISI.
+        Se la tendina interroga prima che la sessione sia agganciata,
+        auth.uid() e' nullo, la funzione risponde con zero righe e la
+        tendina scrive "Niente di nuovo per ora" — mentre il pallino,
+        che legge piu' tardi, la notifica la conta.  Ecco perche' il
+        pallino diceva 1 e la tendina niente.  */
+    for (let tent = 0; tent < 4; tent++) {
+      const { data: s } = await DB.auth.getSession();
+      if (s && s.session && s.session.user) break;
+      await new Promise(ok => setTimeout(ok, 400));
+    }
+    const { data: avvisi, error: eAvv } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  SE LA FUNZIONE NON RISPONDE, SI DICE: prima l'errore finiva in
+        un catch muto e la tendina mostrava "Niente di nuovo per ora",
+        che era falso.  */
+    if (eAvv) {
+      const riga = document.createElement("p");
+      riga.className = "vuoto piccolo";
+      riga.textContent = "Non riesco a leggere le novita': " + eAvv.message;
+      elenco.appendChild(riga);
+    }
     if (avvisi && avvisi.length) {
       const titolo = document.createElement("p");
       titolo.className = "notifiche-titolo";
