@@ -130,6 +130,10 @@
   <a href="./index.html">&#8962; Torna alla Home</a>
   <a href="./modifica-profilo.html" id="btn-indietro" class="nascosto">&#8592; Modifica profilo</a>
   <a href="./profili.html" id="btn-pubblici" class="nascosto">&#128101; Torna ai profili pubblici</a>
+  <!--  LE RELAZIONI DI CHI GUARDI.
+        Sei tu -> "Le mie relazioni"; un altro -> "Le sue relazioni".
+        La destinazione la decide il copione, che sa chi sta guardando.  -->
+  <a href="./relazioni-feed.html?filtro=mie" id="btn-relazioni" class="nascosto">&#128203; Le relazioni</a>
 </div>
 
 <div id="attesa" class="attesa">
@@ -611,7 +615,29 @@ async function caricaProfilo() {
     /* il profilo si e' letto: se e' il MIO, il pulsante per modificarlo
        compare qui, dove SONO_IO e' ormai certo — sia che il profilo sia
        pubblico, sia che sia privato */
-    if (sonoIo) {
+    /*  IL PULSANTE DELLE RELAZIONI C'E' SEMPRE.
+      Sul proprio profilo dice "Le mie relazioni" e porta alle proprie;
+      su quello di un altro dice "Le sue relazioni" e porta alle sue
+      (il feed si apre filtrato per quell'utente).
+      Prima c'era solo nella pagina privata, e sul profilo pubblico non
+      si vedeva mai.  */
+  try {
+    const br = document.getElementById("btn-relazioni");
+    if (br) {
+      const suo = (data && data.soprannome) ? data.soprannome
+                                             : (SOPRANNOME || "");
+      if (sonoIo) {
+        br.textContent = "\uD83D\uDCCB Le mie relazioni";
+        br.href = "./relazioni-feed.html?filtro=mie";
+      } else {
+        br.textContent = "\uD83D\uDCCB Le sue relazioni";
+        br.href = "./relazioni-feed.html?filtro=autore&u=" + encodeURIComponent(suo);
+      }
+      br.classList.remove("nascosto");
+    }
+  } catch (e) { /* se non riesce, il pulsante resta nascosto */ }
+
+  if (sonoIo) {
       const bt = document.getElementById("btn-indietro");
       if (bt) bt.classList.remove("nascosto");
     }
@@ -861,6 +887,5 @@ if (document.readyState !== "loading") caricaConteggi();
   <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
