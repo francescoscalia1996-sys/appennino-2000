@@ -435,6 +435,26 @@ async function carica() {
     $("regione").value = data.regione || "";
     $("presentazione").value = data.presentazione || "";
     $("pubblico").checked = !!data.pubblico;
+
+    /*  ============================================================
+        IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
+        Prima puntava sempre a profilo-pubblico.html: se il profilo
+        era privato, quella pagina non mostrava niente (e' scritta
+        per i profili pubblici).  Adesso si guarda il campo "pubblico"
+        e si manda alla pagina giusta: quella pubblica se lo e', la
+        pagina privata se non lo e'.  Il soprannome serve alla pagina
+        pubblica, che lo legge dall'indirizzo (?u=...).  */
+    try {
+      const btn = document.getElementById("torna-al-profilo");
+      const sop = (data.soprannome || "").trim();
+      if (btn) {
+        if (data.pubblico && sop) {
+          btn.href = "./profilo-pubblico.html?u=" + encodeURIComponent(sop);
+        } else {
+          btn.href = "./profilo-privato.html";
+        }
+      }
+    } catch (e) { /* se non riesce, il pulsante resta com'e' */ }
     /* il profilo e' pubblico: l'avviso di prima non serve piu' */
     if (data.pubblico && $("avviso-privato")) $("avviso-privato").classList.add("nascosto");
     /*  dal valore booleano: spuntata SOLO se e' vero  */
