@@ -1189,6 +1189,7 @@ async function caricaCommenti(r, sessione) {
 
     const chi = {};
     const SOPRANNOMI = {};   /* id -> soprannome, per chi non si trova */
+    const PUBBLICI = {};     /* id -> true se il profilo e' pubblico */
     window.__SOPRANNOMI_COMMENTI = SOPRANNOMI;
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
@@ -1208,6 +1209,7 @@ async function caricaCommenti(r, sessione) {
         (sop || []).forEach(p => {
           const s = (p.soprannome || "").trim();
           SOPRANNOMI[p.id] = s.toLowerCase();
+          PUBBLICI[p.id] = (p.pubblico === true);   /* pagina pubblica? */
           chi[p.id] = s;        /* nei commenti si mostra il soprannome */
         });
 
@@ -1216,10 +1218,11 @@ async function caricaCommenti(r, sessione) {
         const mancanti = ids.filter(id => !chi[id]);
         if (mancanti.length) {
           const { data: prof } = await DB.from("profili")
-            .select("id, soprannome").in("id", mancanti);
+            .select("id, soprannome, pubblico").in("id", mancanti);
           (prof || []).forEach(p => {
             const s = (p.soprannome || "").trim();
             SOPRANNOMI[p.id] = s.toLowerCase();
+            PUBBLICI[p.id] = (p.pubblico === true);
             chi[p.id] = s;
           });
         }
@@ -1377,6 +1380,19 @@ async function rispondiCommento(idPadre, io2, elenco) {
     fermando il copione.  Qui sono di primo livello, e il pulsante le
     trova comunque.
     ================================================================ */
+/*  IL NOME DI CHI HA COMMENTATO.
+    Se il suo profilo e' pubblico, il nome porta alla sua pagina
+    pubblica; se e' privato resta scritto ma NON e' cliccabile, perche'
+    quella pagina non esiste per gli altri.  */
+function nomeCommento(c) {
+  const sop = (c.chi || "").trim();
+  if (!sop || sop === "un montanaro") return esc(sop || "un montanaro");
+  const aperto = PUBBLICI[c.user_id] === true;
+  if (!aperto) return "<span class='chi-privato'>" + esc(sop) + "</span>";
+  return "<a class='chi-link' href='./profilo-pubblico.html?u=" +
+         encodeURIComponent(SOPRANNOMI[c.user_id] || sop) + "'>" + esc(sop) + "</a>";
+}
+
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
@@ -1400,7 +1416,7 @@ function schedaCommento(c, ctx) {
 
   return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
       "' data-commento='" + c.id + "'>" +
-      "<div class='chi'>" + esc(c.chi) +
+      "<div class='chi'>" + nomeCommento(c) +
         " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
         (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
         (corretto ? " " + corretto : "") +
