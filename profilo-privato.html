@@ -572,13 +572,9 @@ async function caricaProfilo() {
            rendere il profilo pubblico, o lasciarlo com'e' */
         const bt = document.getElementById("btn-indietro");
         if (bt) bt.classList.remove("nascosto");
-        const avv = document.getElementById("avviso-cime");
-        if (avv) {
-          avv.innerHTML = 'Il tuo profilo non e\' pubblico: gli altri non lo vedono. ' +
-                          'Puoi renderlo visibile da <a href="./modifica-profilo.html">' +
-                          'modifica profilo</a>.';
-          avv.className = "avviso";
-        }
+        /*  QUI NON SI SCRIVE NESSUN AVVISO.
+            In questa pagina ci sei tu: che il profilo sia privato lo sai,
+            e l'avviso copriva i pulsanti senza servire a niente.  */
       } else if (esiste) {
         document.getElementById("nome").textContent = "Profilo non pubblico";
         mostraNonPubblico("Il profilo di @" + SOPRANNOME + " esiste, ma non e' pubblico. " +
