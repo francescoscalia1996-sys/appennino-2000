@@ -1287,7 +1287,12 @@ async function rispondiCommento(idPadre, io2, elenco) {
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
-          relazione_autore: (r && r.user_id) ? String(r.user_id) : null
+          /*  L'AUTORE DELLA RELAZIONE si prende dal blocco dei
+              commenti (data-autore), non da "r": dentro questa funzione
+              "r" non esiste, e il copione si fermava con
+              r is not defined — la risposta non veniva pubblicata.  */
+          relazione_autore: (elenco && elenco.dataset && elenco.dataset.autore)
+            ? String(elenco.dataset.autore) : null
         });
         if (error) {
           esito.className = "esito errore";
