@@ -96,6 +96,10 @@
         compare nell'elenco.  Accanto a "Torna alla Home", come richiesto.  -->
   <button type="button" id="btn-importa-feed">&#11014; Importa dati .txt</button>
   <input type="file" id="file-feed" accept=".txt,text/plain" class="nascosto-file">
+  <!--  IL RITORNO AL PROPRIO PROFILO.  La destinazione la decide il
+        copione in basso: pagina pubblica se il profilo e' pubblico,
+        pagina privata se non lo e'.  -->
+  <a class="nav" id="btn-mio-profilo" href="./profilo-privato.html">&#128100; Il mio profilo</a>
 </div>
 
 <h1>Le relazioni</h1>
@@ -528,6 +532,29 @@ scegli(quale);
     if (inp.files && inp.files[0]) importaFeed(inp.files[0]);
     inp.value = "";
   });
+})();
+
+/*  ================================================================
+    IL PULSANTE "Il mio profilo": sceglie da se' dove portare.
+    Si legge dal database il proprio soprannome e il campo "pubblico":
+    pagina pubblica se il profilo e' pubblico, pagina privata se no.
+    Senza questo, il pulsante porterebbe sempre allo stesso posto.
+    ================================================================ */
+(async function scegliProfilo() {
+  const btn = document.getElementById("btn-mio-profilo");
+  if (!btn) return;
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) { btn.href = "./index.html"; return; }
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome, pubblico").eq("id", io).maybeSingle();
+    const sop = ((mio && mio.soprannome) || "").trim();
+    const pub = !!(mio && mio.pubblico === true);
+    btn.href = (pub && sop)
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(sop)
+      : "./profilo-privato.html";
+  } catch (e) { /* senza dati: resta la pagina privata */ }
 })();
 
 /*  la chiamata finale la fa scegli(quale), che imposta anche
