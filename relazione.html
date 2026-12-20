@@ -1025,6 +1025,25 @@ async function disegnaRelazione(r) {
     Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
     risponde.  Si corregge entro 15 minuti, e lo decide il database.
     ================================================================ */
+
+
+
+
+
+
+/*  ================================================================
+    IL DISEGNO DI UNA RELAZIONE
+    ================================================================ */
+
+/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
+        a parte.  Qui si mette solo il loro posto.  */
+      return h;
+}
+
+/*  I PULSANTI DEI COMMENTI, FUORI DAL DISEGNO DELLA RELAZIONE.
+    correggi, cancella e segnala erano dichiarate DENTRO
+    disegnaRelazione: da fuori non esistevano, e i pulsanti
+    davano "correggiCommento is not defined".  */
 async function correggiCommento(id, vecchioTesto) {
   const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
     vecchioTesto || "");
@@ -1042,14 +1061,12 @@ async function correggiCommento(id, vecchioTesto) {
   }
   ricaricaCommenti();
 }
-
 async function cancellaCommento(id) {
   if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
   const { error } = await DB.from("commenti").delete().eq("id", id);
   if (error) { alert("Non riesco a cancellare: " + error.message); return; }
   ricaricaCommenti();
 }
-
 async function segnalaCommento(id) {
   if (!confirm("Vuoi segnalare questo commento?\n\n" +
       "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
@@ -1067,21 +1084,12 @@ async function segnalaCommento(id) {
   ricaricaCommenti();
 }
 
-/*  ================================================================
-    IL DISEGNO DI UNA RELAZIONE
-    ================================================================ */
-
-/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
-        a parte.  Qui si mette solo il loro posto.  */
-      return h;
-}
-
 /*  LE FUNZIONI DI SUPPORTO DEI COMMENTI, FUORI DAL DISEGNO.
     Erano dentro disegnaRelazione: da fuori non esistevano, e la
     lettura dei commenti si fermava con
         minutiDa is not defined
     mostrando il commento pubblicato come se non ci fosse.  */
-const MINUTI_CORREZIONE = 15;
+const MINUTI_CORREZIONE = 1440; /* un giorno: prima 15 minuti, poi un'ora */
 
 function escLungo(s) {
   return esc(s).replace(/\n/g, "<br>");
@@ -1232,11 +1240,20 @@ async function caricaCommenti(r, sessione) {
         if (che === "correggi") correggiCommento(id, riga.testo);
         if (che === "cancella") cancellaCommento(id);
         if (che === "segnala")  segnalaCommento(id);
-        if (che === "rispondi") rispondiCommento(id, io);
+        if (che === "rispondi") rispondiCommento(id, io, elenco);
       };
     });
 
-    async function rispondiCommento(idPadre, io2) {
+
+
+  } catch (e) {
+    elenco.innerHTML = "<p class='avviso-commenti'>Non riesco a leggere i commenti: " +
+      esc(e.message || e) + "</p>";
+  }
+}
+
+/*  RISPOSTA A UN COMMENTO, di primo livello.  */
+async function rispondiCommento(idPadre, io2, elenco) {
       const gia = elenco.querySelector("#risposta-a-" + idPadre);
       if (gia) { gia.remove(); return; }
       const box = document.createElement("div");
@@ -1265,12 +1282,6 @@ async function caricaCommenti(r, sessione) {
       };
     }
 
-  } catch (e) {
-    elenco.innerHTML = "<p class='avviso-commenti'>Non riesco a leggere i commenti: " +
-      esc(e.message || e) + "</p>";
-  }
-}
-
 /*  ================================================================
     LE FUNZIONI DEI COMMENTI, FUORI DAL DISEGNO DELLA RELAZIONE.
     Erano dichiarate DENTRO disegnaRelazione: da fuori non esistevano,
@@ -1287,7 +1298,12 @@ function schedaCommento(c, ctx) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
   if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  if (ctx.sonoAutore && !c.risposta_a)
+  /*  IL PULSANTE "Rispondi" LO VEDE CHIUNQUE.
+      Prima era legato a ctx.sonoAutore, cioe' solo chi ha scritto la
+      relazione: ma a una domanda puo' rispondere anche un terzo -
+      chi era con l'autore, o chi quella via l'ha gia' fatta.
+      Resta il solo vincolo vero: non si risponde a una risposta.  */
+  if (!c.risposta_a)
     azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
   if (!mio)
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
