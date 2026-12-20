@@ -1378,8 +1378,8 @@ async function caricaCommenti(r, sessione) {
     if (!radici.length && !risposte.length) {
       elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
         "commento. " + (sonoAutore
-          ? "Chi legge la tua relazione puo' chiederti qualcosa."
-          : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
+          ? "Chi legge la tua relazione puo' scriverti un commento."
+          : "Scrivi tu il primo commento.") + "</p>";
     } else {
       /*  DUE RISPOSTE, POI LA TENDINA.
           Con molte risposte la pagina si allungava troppo.  Adesso se
@@ -1417,7 +1417,7 @@ async function caricaCommenti(r, sessione) {
         scrivi.innerHTML =
           "<div class='scrivi-commento'>" +
             "<textarea id='nuovo-commento' maxlength='2000' " +
-              "placeholder='Scrivi la tua domanda a chi ha fatto questa cima: una cosa che dalla relazione non si capisce...'></textarea>" +
+              "placeholder='Scrivi un commento...'></textarea>" +
             "<div class='riga'>" +
               "<button type='button' id='invia-commento'>Pubblica il commento</button>" +
               "<span class='esito' id='esito-commento'></span>" +
