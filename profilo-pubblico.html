@@ -68,13 +68,14 @@
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
   .amicizia-blocco { margin:0; position:relative; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-  /*  LA TENDINA DI "AMICI": si apre col pulsante, come su Facebook  */
+  /*  LA TENDINA DI "AMICI": si apre col pulsante, come su Facebook.  */
   .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
-    min-width:12rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    min-width:13rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
   .amicizia-blocco .tendina.nascosto { display:none; }
   .amicizia-blocco .tendina button { width:100%; text-align:left; border:0; background:none;
-    padding:.5rem .6rem; font:inherit; font-size:.9rem; color:#a33; cursor:pointer; border-radius:8px; }
+    padding:.55rem .6rem; font:inherit; font-size:.9rem; font-weight:600; color:#a33;
+    cursor:pointer; border-radius:8px; }
   .amicizia-blocco .tendina button:hover { background:#fbeaea; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
                             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef;
@@ -142,7 +143,6 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <!--  L'AMICIZIA ACCANTO AL NOME, come su Facebook.  -->
       <div id="blocco-amicizia" class="amicizia-blocco nascosto">
         <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
         <span id="amicizia-nota" class="amicizia-nota"></span>
@@ -204,8 +204,16 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 
   try {
     const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    const { data: sess } = await DB2.auth.getSession();
-    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
+    /*  SI ASPETTA LA SESSIONE.
+        Leggendola subito, la risposta arriva "vuota" e la funzione esce
+        prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
+    let sess = null;
+    for (let tent = 0; tent < 4; tent++) {
+      const { data: s } = await DB2.auth.getSession();
+      if (s && s.session) { sess = s; break; }
+      await new Promise(ok => setTimeout(ok, 400));
+    }
+    if (!sess || !sess.session) return;        /* davvero non collegato */
 
     const { data: stato, error } = await DB2.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
@@ -224,10 +232,8 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     }
 
     if (stato === "amici") {
-      /*  "AMICI" COL MENU CHE SI APRE.
-          Prima c'erano due pulsanti affiancati ("Amici" e "Rimuovi
-          dagli amici"): il secondo entra nella tendina, come su Facebook.
-          Il pulsante resta attivo apposta: e' lui che apre il menu.  */
+      /*  "AMICI" COL MENU CHE SI APRE, come su Facebook:
+          "Rimuovi dagli amici" sta dentro la tendina, non fuori.  */
       bottone.textContent = "\u2713 Amici";
       bottone.className = "amico";
       bottone.disabled = false;
@@ -247,7 +253,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
       }
       bottone.onclick = () => tendina.classList.toggle("nascosto");
     } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Annulla richiesta";
+      bottone.textContent = "Annulla richiesta d'amicizia";
       bottone.classList.add("annulla");
       bottone.disabled = false;
       bottone.onclick = () => annulla(DB2);
