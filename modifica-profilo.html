@@ -429,16 +429,9 @@ async function carica() {
 
   const { data } = await DB.from("profili").select("*").eq("id", utente.id).maybeSingle();
 
-  /*  ============================================================
-      IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
-      Prima puntava sempre a profilo-pubblico.html.  Adesso guarda
-      due cose lette dal database — "pubblico" e il soprannome — e
-      manda alla pagina giusta.
-      STA QUI, FUORI dal blocco "if (data)": se il profilo non ha
-      ancora i dati (per esempio una registrazione vecchia, senza
-      cognome ne' soprannome), il pulsante deve funzionare lo stesso
-      — prima restava quello di partenza, ed e' per questo che non
-      apriva il profilo privato.  */
+  /*  IL PULSANTE IN ALTO SCEGLIE DA SE' DOVE PORTARE.
+      Sta QUI, fuori dal blocco "if (data)": se il profilo ha i dati
+      incompleti, il pulsante deve funzionare lo stesso.  */
   {
     const btn = document.getElementById("torna-al-profilo");
     const pub = !!(data && data.pubblico);
@@ -530,9 +523,15 @@ $("salva").onclick = async () => {
     $("salva").disabled = false; return;
   }
 
+  /*  IL COGNOME VA SCRITTO.
+      Prima veniva letto e controllato ("Nome e cognome sono
+      obbligatori") ma NON entrava nella riga da salvare: per questo
+      la tabella restava con cognome = null, e riaprendo il profilo
+      il campo era vuoto.  Adesso si salva insieme al nome.  */
   const riga = {
     id: utente.id,
     nome,
+    cognome,
     soprannome,
     regione: $("regione").value.trim() || null,
     presentazione: $("presentazione").value.trim() || null,
