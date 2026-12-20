@@ -1791,7 +1791,8 @@ let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
 /*  IL PROFILO E' PUBBLICO O PRIVATO: serve per l'avviso sulla relazione.
     Parte da true: finche' non si sa, non si mostra nessun avviso.  */
 let PROFILO_PUBBLICO = true;
-let SOPRANNOME_MIO = "";   /* serve per leggere la preferenza con la funzione */
+let SOPRANNOME_MIO = "";
+  let E_PUBBLICO_MIO = false;   /* true se il mio profilo e' pubblico */   /* serve per leggere la preferenza con la funzione */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -2005,66 +2006,22 @@ $("btn-accedi").onclick = async () => {
 
       /* il soprannome scelto si scrive SUBITO nel profilo: cosi' la sua pagina
          pubblica esiste fin da quando entra, e non deve risceglierlo dopo */
-      /*  ============================================================
-          NOME, COGNOME E SOPRANNOME SI SALVANO SEMPRE.
-          Prima tutto il salvataggio dipendeva dal soprannome
-          (if (idNuovo && sopScelto)): se il soprannome non passava,
-          non si salvava NIENTE — nemmeno nome e cognome, che c'erano.
-          E l'errore finiva in un catch vuoto, quindi la registrazione
-          proseguiva come se fosse andato tutto bene, e il profilo
-          restava vuoto senza che nessuno lo sapesse.
-          Adesso si salva anche senza soprannome, e se la scrittura
-          non riesce si LEGGE l'esito: l'errore non si nasconde piu'.
-          ============================================================ */
       const idNuovo = data.user && data.user.id;
-      if (idNuovo) {
-        const anagrafica = {
-          id: idNuovo,
-          nome: nome || null,
-          cognome: (cognomeScritto || "").trim() || null,
-          pubblico: true,
-          mostra_vietate: true,
-          consenso_privacy_il: new Date().toISOString(),
-          consenso_condizioni_il: new Date().toISOString(),
-          consenso_privacy_ver: "2026-12-04",
-          consenso_condizioni_ver: "2026-12-04"
-        };
-        /* il soprannome si aggiunge solo se c'e': senza, gli altri campi
-           si salvano lo stesso */
-        if (sopScelto) anagrafica.soprannome = sopScelto;
-
-        const { error: errProf } = await DB.from("profili")
-          .upsert(anagrafica, { onConflict: "id" });
-
-        /*  SE NON SI SCRIVE, SI PROVA DI NUOVO SOLO CON I CAMPI ESSENZIALI.
-            Serve a distinguere "manca una colonna" da "la scrittura e'
-            vietata": se il secondo tentativo riesce, il problema era in
-            uno dei campi accessori; se fallisce anche lui, l'errore vero
-            e' quello — e adesso lo si vede e lo si dice.  */
-        let erroreFinale = errProf || null;
-        if (errProf) {
-          const minimo = await DB.from("profili").upsert(
-            { id: idNuovo, nome: nome || null,
-              cognome: (cognomeScritto || "").trim() || null },
-            { onConflict: "id" });
-          if (!minimo.error) erroreFinale = null;
-          else erroreFinale = minimo.error;
-        }
-
-        if (erroreFinale) {
-          /*  SI AVVISA, NON SI TACE.
-              L'account esiste ma il profilo non e' stato scritto: chi si
-              registra deve saperlo, invece di trovarsi il profilo vuoto
-              senza capire perche'.  Il testo dice cosa e' successo e cosa
-              fare, e riporta il motivo vero che ha risposto il database.  */
-          messaggioAccesso(
-            "L'account e' stato creato, ma non sono riuscito a salvare " +
-            "nome, cognome e soprannome nel profilo. Motivo: " +
-            ((erroreFinale && erroreFinale.message) || "non indicato") +
-            ". Scrivili dalla pagina \u00abIl mio profilo\u00bb. " +
-            "Se il problema si ripete, segnalalo dal modulo \u00abSegnala un problema\u00bb.",
-            "errore");
-        }
+      if (idNuovo && sopScelto) {
+        try {
+          await DB.from("profili").upsert({
+            id: idNuovo,
+            nome: nome || null,
+            cognome: (cognomeScritto || "").trim() || null,
+            soprannome: sopScelto,
+            pubblico: true,
+            mostra_vietate: true,
+            consenso_privacy_il: new Date().toISOString(),
+            consenso_condizioni_il: new Date().toISOString(),
+            consenso_privacy_ver: "2026-12-04",
+            consenso_condizioni_ver: "2026-12-04"
+          }, { onConflict: "id" });
+        } catch (e) { /* se non riesce, si sceglie dopo nel profilo */ }
       }
 
       /*  LA PORTA VERA E' QUI.
@@ -2292,14 +2249,24 @@ async function apriMioProfilo() {
       const { data: sess } = await DB.auth.getSession();
       const io = sess && sess.session && sess.session.user;
       if (io) {
+        /*  SI LEGGONO DUE CAMPI, NON UNO.
+            Prima si leggeva solo il soprannome, e il pulsante mandava
+            SEMPRE alla pagina pubblica: per un profilo privato quella
+            pagina e' sbagliata — mostra i conteggi di un profilo
+            pubblico, e con un profilo privato non trova niente.
+            Adesso si legge anche "pubblico" e si sceglie la pagina
+            giusta: quella pubblica se lo e', altrimenti la privata.  */
         const { data: mio } = await DB.from("profili")
-          .select("soprannome").eq("id", io.id).maybeSingle();
+          .select("soprannome, pubblico").eq("id", io.id).maybeSingle();
         SOPRANNOME_MIO = ((mio && mio.soprannome) || "").trim();
+        E_PUBBLICO_MIO = !!(mio && mio.pubblico === true);
       }
     }
-    window.location.href = SOPRANNOME_MIO
-      ? "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO)
-      : "./modifica-profilo.html";
+    if (SOPRANNOME_MIO && E_PUBBLICO_MIO) {
+      window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO);
+    } else {
+      window.location.href = "./profilo-privato.html";
+    }
   } catch (e) {
     window.location.href = "./modifica-profilo.html";
   }
