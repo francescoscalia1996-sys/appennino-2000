@@ -577,25 +577,53 @@ $("salva").onclick = async () => {
 
 /* scheda di viaggio: le cime fatte, dalla piu' alta, in un file di testo */
 
-const vaiAlMioProfilo = () => {
-  const s = pulisciSoprannome($("soprannome").value);
-  /* se il profilo e' privato, la pagina pubblica non esiste per gli altri:
-     prima si avvisa, invece di aprire una pagina vuota che sembra un guasto */
-  if (!$("pubblico").checked) {
-    mostraAvvisoPrivato();
-    return;
+/*  ================================================================
+    UNA SOLA STRADA PER IL PULSANTE "Profilo".
+    Prima ce n'erano tre, e decidevano in modo diverso:
+      - all'apertura, leggendo il database;
+      - dopo il salvataggio, con la casella appena salvata;
+      - al clic, aprendo SEMPRE la pagina pubblica (con l'avviso se
+        il profilo era privato).
+    Cosi' il risultato cambiava a seconda di come ci si arrivava.
+    Adesso la decisione e' una: si rilegge il profilo dal database
+    e si apre la pagina che corrisponde.  Sempre la stessa risposta.
+    ================================================================ */
+async function vaiAlMioProfilo() {
+  const btn = document.getElementById("torna-al-profilo");
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) { window.location.href = "./index.html"; return; }
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome, pubblico").eq("id", io).maybeSingle();
+    const sop = ((mio && mio.soprannome) || "").trim();
+    const pub = !!(mio && mio.pubblico === true);
+    const dest = (pub && sop)
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(sop)
+      : "./profilo-privato.html";
+    if (btn) btn.href = dest;
+    window.location.href = dest;
+  } catch (e) {
+    /* se la lettura non riesce, si usa quello che c'e' a schermo */
+    const sop = pulisciSoprannome($("soprannome").value);
+    const pub = $("pubblico").checked;
+    window.location.href = (pub && sop)
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(sop)
+      : "./profilo-privato.html";
   }
-  if (!s) {
-    mostraAvviso("Scegli un soprannome e salva, poi la tua pagina sarà raggiungibile.", "errore");
-    return;
-  }
-  window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(s);
-};
+}
 
-/*  IL PULSANTE IN ALTO: stessa strada, ma in cima alla pagina.  */
-/*  IL CLIC SUL PULSANTE NON SI BLOCCA PIU'.
-    Qui c'era: bTorna.addEventListener("click", (e) => { e.preventDefault(); ... })
-    Quel blocco annullava il clic e la pagina non si apriva mai.  */
+/*  IL PULSANTE IN ALTO USA LA STESSA STRADA.
+    Il clic viene fermato solo per poter rileggere il profilo prima di
+    andare: senza questo, la destinazione sarebbe quella calcolata
+    all'apertura, che puo' essere vecchia.  */
+const bTorna2 = document.getElementById("torna-al-profilo");
+if (bTorna2) {
+  bTorna2.addEventListener("click", function (e) {
+    e.preventDefault();
+    vaiAlMioProfilo();
+  });
+}
 
 /* l'avviso: si mette sotto i pulsanti, col rimando alla casella da spuntare */
 function mostraAvvisoPrivato() {
