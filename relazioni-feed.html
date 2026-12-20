@@ -21,12 +21,23 @@
          background:var(--sfondo); color:var(--testo);
          max-width:760px; margin:0 auto; padding:1rem .9rem 3rem; }
 
-  .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.1rem; }
-  .navigazione a { font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
+  /*  LA BARRA DEI PULSANTI IN ALTO.
+      Erano una fila libera: andavano a capo a caso, e sul telefono
+      finivano su tre righe di larghezze diverse.  Adesso sono una
+      griglia: ogni pulsante ha la stessa larghezza e la stessa altezza,
+      quindi si dispongono in righe ordinate — due per riga sul telefono,
+      tre o quattro sullo schermo grande.  */
+  .navigazione { display:grid; gap:.5rem; margin:0 0 1.1rem;
+                 grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  .navigazione a, .navigazione button {
+    font-size:.88rem; text-decoration:none; color:#4a3524; font-weight:600;
     padding:.45rem .9rem; border-radius:20px; border:1px solid #c9b79b;
     background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
-    box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95); }
-  .navigazione a:hover { filter:brightness(1.04); }
+    box-shadow:0 2px 3px rgba(60,40,20,.16), inset 0 1px 0 rgba(255,255,255,.95);
+    display:flex; align-items:center; justify-content:center; gap:.4rem;
+    text-align:center; cursor:pointer; min-height:2.4rem; }
+  .navigazione a:hover, .navigazione button:hover { filter:brightness(1.04); }
+  .nascosto-file { display:none; }
 
   h1 { font-size:1.5rem; margin:.2rem 0 .3rem; letter-spacing:-.015em; }
   .sotto { color:var(--tenue); font-size:.92rem; margin:0 0 1.1rem; line-height:1.5; }
@@ -587,6 +598,7 @@ scegli(quale);
 /*  la chiamata finale la fa scegli(quale), che imposta anche
     la scheda attiva: qui non si ricarica una seconda volta  */
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
