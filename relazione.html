@@ -922,7 +922,7 @@ async function disegnaRelazione(r) {
           const { data: righeGiro } = await DB.from("spunte")
             .select("cima_id, condizioni_scelte, note_condizioni")
             .in("cima_id", altre)
-            .eq("user_id", r.user_id);
+            .eq("user_id", r.autore || r.user_id);
           const conDati = (righeGiro || []).find(x =>
             (x.condizioni_scelte && Object.keys(x.condizioni_scelte).length)
             || x.note_condizioni);
@@ -1261,10 +1261,6 @@ async function caricaCommenti(r, sessione) {
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
       cosi' la mia relazione sul Priora e quella di un altro hanno
       elenchi separati, anche sulla stessa cima.  */
-  /*  L'AUTORE SI LEGGE DA TUTTE E DUE LE FORME.
-      La funzione del database restituisce il campo "autore": leggendo
-      solo "user_id" restava vuoto, e la casella dei commenti
-      (.commenti-scrivi[data-autore='']) non si trovava mai.  */
   const chi = (r && (r.autore || r.user_id)) ? String(r.autore || r.user_id) : "";
   const elenco = document.querySelector(".commenti-elenco[data-autore='" + chi + "']");
   const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chi + "']");
@@ -1301,13 +1297,14 @@ async function caricaCommenti(r, sessione) {
         ("@" + (mp.soprannome || ""));
     } catch (e) { /* resta "tu" */ }
 
-    const sonoAutore = !!(r && r.user_id && String(r.user_id) === String(io));
+    const sonoAutore = !!(r && (r.autore || r.user_id) &&
+      String(r.autore || r.user_id) === String(io));
 
     /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA CIMA.
         Si cercano per cima E per autore della relazione: cosi' la mia
         relazione sul Priora e quella di un altro, sulla stessa cima,
         hanno elenchi separati.  */
-    const autoreRel = (r && r.user_id) ? String(r.user_id) : null;
+    const autoreRel = (r && (r.autore || r.user_id)) ? String(r.autore || r.user_id) : null;
     let q = DB.from("commenti")
       .select("id, cima_id, user_id, testo, creato_il, modificato_il, risposta_a, segnalato, motivo_segnalazione")
       .eq("cima_id", CIMA)
@@ -1578,20 +1575,7 @@ function ricaricaCommenti() {
     (riconosciuto da data-autore), non piu' la prima casella pagina.
     ================================================================ */
 async function scriviCommento(io, blocco) {
-  /*  LA CASELLA GIUSTA.
-      ".commenti-scrivi" da solo prende la PRIMA della pagina: con piu'
-      relazioni mostrate, il commento finiva sul blocco di un'altra e
-      l'avviso partiva verso la persona sbagliata.  Si passa il blocco
-      vero; se non arriva, si prende quello della relazione mostrata.  */
-  const riquadro = blocco || (function () {
-    const idr = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA)
-      ? String(R_MOSTRATA.autore || R_MOSTRATA.user_id || "") : "";
-    if (idr) {
-      const suo = document.querySelector(".commenti-scrivi[data-autore='" + idr + "']");
-      if (suo) return suo;
-    }
-    return document.querySelector(".commenti-scrivi");
-  })();
+  const riquadro = blocco || document.querySelector(".commenti-scrivi");
   const campo = riquadro ? riquadro.querySelector("textarea") : null;
   const esito = riquadro ? riquadro.querySelector(".esito") : null;
   if (!campo || !esito) return;
@@ -1907,7 +1891,7 @@ async function eliminaRelazione(rel) {
     if (R_MOSTRATA) R_MOSTRATA.__id = R_MOSTRATA.id_relazione || R_MOSTRATA.id || null;
 
     for (const r of (scelta ? [scelta] : [])) {
-      const chi = esc(String(r.user_id || ""));
+      const chi = esc(String(r.autore || r.user_id || ""));
       h += "<div class='rel-singola' data-autore='" + chi + "'>";
       h += await disegnaRelazione(r);
       h += "<section class='blocco' id='blocco-commenti-" + chi + "'>" +
