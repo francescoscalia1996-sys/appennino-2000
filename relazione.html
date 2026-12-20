@@ -1277,6 +1277,23 @@ async function rispondiCommento(idPadre, io2, elenco) {
           esito.textContent = "Non salvato: " + error.message;
           return;
         }
+
+        /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
+            Si cerca l'autore del commento a cui si risponde: e' lui
+            che deve sapere di aver ricevuto una risposta.  */
+        try {
+          const padre = (COMMENTI_RIGHE || []).find(x => x.id === idPadre);
+          const aChi = padre ? padre.user_id : null;
+          if (aChi && String(aChi) !== String(io2)) {
+            await DB.from("notifiche").insert({
+              a_chi: aChi,
+              da_chi: io2,
+              tipo: "risposta",
+              cima_id: CIMA
+            });
+          }
+        } catch (e) { /* se l'avviso non riesce, la risposta c'e' comunque */ }
+
         ricaricaCommenti();
       };
     }
@@ -1360,6 +1377,25 @@ async function scriviCommento(io, blocco) {
     esito.textContent = "Non pubblicato: " + error.message;
     return;
   }
+
+  /*  ============================================================
+      L'AVVISO ALL'AUTORE DELLA RELAZIONE.
+      Chi ha scritto la relazione riceve un avviso nella campanellina
+      ("Amici e novita'"): e' quello che gli fa sapere che qualcuno ha
+      commentato la sua uscita.
+      Non si avvisa da soli, e non si avvisa se non si sa chi e'
+      l'autore: in quei casi la riga non si scrive.
+      ============================================================ */
+  try {
+    if (autoreRel && String(autoreRel) !== String(io)) {
+      await DB.from("notifiche").insert({
+        a_chi: autoreRel,
+        da_chi: io,
+        tipo: "commento",
+        cima_id: CIMA
+      });
+    }
+  } catch (e) { /* se l'avviso non riesce, il commento c'e' comunque */ }
   esito.className = "esito ok";
   esito.textContent = "Pubblicato.";
   campo.value = "";
