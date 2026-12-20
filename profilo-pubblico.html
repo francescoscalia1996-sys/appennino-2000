@@ -84,6 +84,16 @@
   .amicizia-blocco button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .amicizia-blocco button.rifiuta:hover { background:#f6dede; }
   .amicizia-nota { font-size:.85rem; color:#6a6459; }
+  /*  Care a riga: la tendina di "Amici", come su Facebook.  */
+  .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
+    min-width:13rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
+  .amicizia-blocco .tendina.nascosto { display:none; }
+  .amicizia-blocco .tendina button { width:100%; text-align:left; border:0; background:none;
+    padding:.55rem .6rem; font:inherit; font-size:.9rem; font-weight:600; color:#a33;
+    cursor:pointer; border-radius:8px; }
+  .amicizia-blocco .tendina button:hover { background:#fbeaea; }
+  .amicizia-blocco { position:relative; }
   .navigazione { display:flex; gap:.5rem; flex-wrap:wrap; margin:0 0 1.2rem; }
   .nome-riga { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .nome-riga h1 { margin:0; }
@@ -187,6 +197,26 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
+/*  ===========================================================================
+    Care a riga: LA CONFIGURAZIONE E IL CLIENT, IN CIMA AL COPIONE.
+    Prima PROFILO stava a meta' file e il client si creava alla riga 436,
+    mentre la funzione dell'amicizia gira alla 197: la usava quando ancora
+    non esisteva, restava undefined, e i pulsanti non comparivano.
+    Ora stanno qui, e ogni funzione li trova gia' pronti.
+    =========================================================================== */
+const PROFILO = {
+  "nome": "",
+  "regione": "",
+  "presentazione": "",
+  "foto_url": "",
+  "social": [],
+  "supabase_url": "https://apuuedwmbmvryeogxroz.supabase.co",
+  "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
+  "noindex": true
+};
+
+window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
+
 (async () => {
   const blocco = document.getElementById("blocco-amicizia");
   const bottone = document.getElementById("btn-amicizia");
@@ -194,8 +224,14 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
   if (!blocco || !SOPRANNOME) return;
 
   try {
-    const { data: sess } = await window.DB.auth.getSession();
-    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
+    /*  Care a riga: SI ASPETTA LA SESSIONE.  */
+    let sess = null;
+    for (let tent = 0; tent < 4; tent++) {
+      const { data: s } = await window.DB.auth.getSession();
+      if (s && s.session) { sess = s; break; }
+      await new Promise(ok => setTimeout(ok, 400));
+    }
+    if (!sess || !sess.session) return;        /* davvero non collegato */
 
     const { data: stato, error } = await window.DB.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
@@ -214,22 +250,27 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     }
 
     if (stato === "amici") {
+      /*  Care a riga: "Amici" col menu che si apre, come su Facebook.  */
       bottone.textContent = "\u2713 Amici";
-      bottone.classList.add("amico");
-      bottone.disabled = true;
+      bottone.className = "amico";
+      bottone.disabled = false;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
-      /* accanto, il pulsante rosso per troncare l'amicizia */
-      if (!document.getElementById("btn-rimuovi")) {
+      let tendina = document.getElementById("tendina-amici");
+      if (!tendina) {
+        tendina = document.createElement("div");
+        tendina.id = "tendina-amici";
+        tendina.className = "tendina nascosto";
         const togli = document.createElement("button");
         togli.type = "button";
         togli.id = "btn-rimuovi";
-        togli.className = "rimuovi";
         togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => togliAmico(window.DB);
-        blocco.appendChild(togli);
+        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(window.DB); };
+        tendina.appendChild(togli);
+        blocco.appendChild(tendina);
       }
+      bottone.onclick = () => tendina.classList.toggle("nascosto");
     } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Annulla richiesta";
+      bottone.textContent = "Annulla richiesta d'amicizia";
       bottone.classList.add("annulla");
       bottone.disabled = false;
       bottone.onclick = () => annulla(window.DB);
@@ -386,16 +427,7 @@ async function annulla(window.DB) {
 /* il soprannome arriva dall'indirizzo: profilo-pubblico.html?u=francescoscalia */
 const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
 
-const PROFILO = {
-  "nome": "",
-  "regione": "",
-  "presentazione": "",
-  "foto_url": "",
-  "social": [],
-  "supabase_url": "https://apuuedwmbmvryeogxroz.supabase.co",
-  "supabase_anon": "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a",
-  "noindex": true
-};
+
 
 /* ---------------------------------------------------------------- social */
 const ICONE = {
@@ -433,7 +465,6 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&
     creato PRIMA che PROFILO esistesse, quindi era undefined e la
     pagina si fermava con "Cannot read properties of undefined".
     Qui il client nasce una volta sola, quando la configurazione c'e'.  */
-window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
 
 /* ------------------------------------------------------- dati facoltativi */
 document.getElementById("nome").textContent = PROFILO.nome;
