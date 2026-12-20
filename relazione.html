@@ -1178,12 +1178,19 @@ async function caricaCommenti(r, sessione) {
     if (error) throw error;
 
     const chi = {};
+    const SOPRANNOMI = {};   /* id -> soprannome, per chi non si trova */
+    window.__SOPRANNOMI_COMMENTI = SOPRANNOMI;
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
+        /*  SI CHIEDE ANCHE IL SOPRANNOME, che c'e' sempre.
+            Il nome si trova solo per i profili pubblici: per un profilo
+            privato la lettura non lo restituisce, e senza soprannome
+            restava "un montanaro".  */
         const { data: prof } = await DB.from("profili")
-          .select("id, soprannome, nome, cognome").in("id", ids);
+          .select("id, soprannome, nome, cognome, pubblico").in("id", ids);
         (prof || []).forEach(p => {
+          SOPRANNOMI[p.id] = (p.soprannome || "").toLowerCase();
           chi[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
             ("@" + (p.soprannome || ""));
         });
@@ -1191,7 +1198,17 @@ async function caricaCommenti(r, sessione) {
     }
 
     (data || []).forEach(c => {
-      c.chi = chi[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
+      /*  IL RIPIEGO E' IL SOPRANNOME, NON "un montanaro".
+          Chi ha il profilo privato non si trova nella lettura dei nomi:
+          ma il soprannome c'e' sempre (e' obbligatorio), e identifica
+          la persona senza mostrare nome e cognome.  */
+      if (chi[c.user_id]) { c.chi = chi[c.user_id]; c.mio_nome = true; }
+      else if (c.user_id === io) { c.chi = mioNome; c.mio_nome = true; }
+      else {
+        const sop = SOPRANNOMI[c.user_id] || "";
+        c.chi = sop ? ("@" + sop) : "un montanaro";
+        c.mio_nome = false;
+      }
     });
 
     COMMENTI_RIGHE = data || [];
