@@ -1056,78 +1056,6 @@ function daQuanto(v) {
   return dataIT(v);
 }
 
-function schedaCommento(c, ctx) {
-  const mio = c.user_id === ctx.io;
-
-  let azioni = "";
-  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
-    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
-  if (mio)
-    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  if (ctx.sonoAutore && !c.risposta_a)
-    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
-  if (!mio)
-    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
-
-  const corretto = c.modificato_il
-    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
-
-  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
-      "' data-commento='" + c.id + "'>" +
-      "<div class='chi'>" + esc(c.chi) +
-        " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
-        (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
-        (corretto ? " " + corretto : "") +
-      "</div>" +
-      "<p class='detto'>" + escLungo(c.testo) + "</p>" +
-      (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
-    "</div>";
-}
-
-let COMMENTI_RIGHE = [];
-
-function ricaricaCommenti() {
-  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
-      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
-  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
-  tutte.forEach(r => caricaCommenti(r, null));
-}
-
-/*  ================================================================
-    PUBBLICARE UN COMMENTO.
-    Questa funzione sta FUORI dal blocco che disegna i commenti.
-    Prima era dichiarata dentro: da fuori non era raggiungibile, e il
-    pulsante "Pubblica il commento" dava
-        scriviCommento is not defined
-    fermando il copione — ed e' il motivo per cui la casella non si
-    poteva ne' scrivere ne' pubblicare.
-    Ora prende il testo dal blocco giusto: ogni relazione ha il suo
-    (riconosciuto da data-autore), non piu' la prima casella pagina.
-    ================================================================ */
-async function scriviCommento(io, blocco) {
-  const riquadro = blocco || document.querySelector(".commenti-scrivi");
-  const campo = riquadro ? riquadro.querySelector("textarea") : null;
-  const esito = riquadro ? riquadro.querySelector(".esito") : null;
-  if (!campo || !esito) return;
-
-  const autoreRel = riquadro ? (riquadro.dataset.autore || null) : null;
-  const testo = (campo.value || "").trim();
-  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
-
-  const { error } = await DB.from("commenti")
-    .insert({ cima_id: CIMA, user_id: io, testo: testo,
-              relazione_autore: autoreRel });
-  if (error) {
-    esito.className = "esito errore";
-    esito.textContent = "Non pubblicato: " + error.message;
-    return;
-  }
-  esito.className = "esito ok";
-  esito.textContent = "Pubblicato.";
-  campo.value = "";
-  ricaricaCommenti();
-}
-
 async function correggiCommento(id, vecchioTesto) {
   const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
     vecchioTesto || "");
@@ -1335,6 +1263,88 @@ async function caricaCommenti(r, sessione) {
       esc(e.message || e) + "</p>";
   }
 }
+
+/*  ================================================================
+    LE FUNZIONI DEI COMMENTI, FUORI DAL DISEGNO DELLA RELAZIONE.
+    Erano dichiarate DENTRO disegnaRelazione: da fuori non esistevano,
+    e il pulsante "Pubblica il commento" dava
+        scriviCommento is not defined
+    fermando il copione.  Qui sono di primo livello, e il pulsante le
+    trova comunque.
+    ================================================================ */
+function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+  if (mio)
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  if (ctx.sonoAutore && !c.risposta_a)
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+  if (!mio)
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
+      "' data-commento='" + c.id + "'>" +
+      "<div class='chi'>" + esc(c.chi) +
+        " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
+        (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
+        (corretto ? " " + corretto : "") +
+      "</div>" +
+      "<p class='detto'>" + escLungo(c.testo) + "</p>" +
+      (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
+    "</div>";
+}
+
+let COMMENTI_RIGHE = [];
+
+function ricaricaCommenti() {
+  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
+      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
+  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
+  tutte.forEach(r => caricaCommenti(r, null));
+}
+
+/*  ================================================================
+    PUBBLICARE UN COMMENTO.
+    Questa funzione sta FUORI dal blocco che disegna i commenti.
+    Prima era dichiarata dentro: da fuori non era raggiungibile, e il
+    pulsante "Pubblica il commento" dava
+        scriviCommento is not defined
+    fermando il copione — ed e' il motivo per cui la casella non si
+    poteva ne' scrivere ne' pubblicare.
+    Ora prende il testo dal blocco giusto: ogni relazione ha il suo
+    (riconosciuto da data-autore), non piu' la prima casella pagina.
+    ================================================================ */
+async function scriviCommento(io, blocco) {
+  const riquadro = blocco || document.querySelector(".commenti-scrivi");
+  const campo = riquadro ? riquadro.querySelector("textarea") : null;
+  const esito = riquadro ? riquadro.querySelector(".esito") : null;
+  if (!campo || !esito) return;
+
+  const autoreRel = riquadro ? (riquadro.dataset.autore || null) : null;
+  const testo = (campo.value || "").trim();
+  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+
+  const { error } = await DB.from("commenti")
+    .insert({ cima_id: CIMA, user_id: io, testo: testo,
+              relazione_autore: autoreRel });
+  if (error) {
+    esito.className = "esito errore";
+    esito.textContent = "Non pubblicato: " + error.message;
+    return;
+  }
+  esito.className = "esito ok";
+  esito.textContent = "Pubblicato.";
+  campo.value = "";
+  ricaricaCommenti();
+}
+
+
 
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
 
