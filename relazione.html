@@ -1193,23 +1193,36 @@ async function caricaCommenti(r, sessione) {
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
-        /*  SI CHIEDE ANCHE IL SOPRANNOME, che c'e' sempre.
-            Il nome si trova solo per i profili pubblici: per un profilo
-            privato la lettura non lo restituisce, e senza soprannome
-            restava "un montanaro".  */
-        const { data: prof } = await DB.from("profili")
-          .select("id, soprannome, nome, cognome").in("id", ids);
-        (prof || []).forEach(p => {
-          const sop = (p.soprannome || "").trim();
-          SOPRANNOMI[p.id] = sop.toLowerCase();
-          /*  NEI COMMENTI SI MOSTRA SEMPRE IL SOPRANNOME.
-              Prima si preferiva nome e cognome, e solo in mancanza il
-              soprannome: cosi' un profilo pubblico mostrava "Mario
-              Rossi", e uno privato "un montanaro".  Il soprannome c'e'
-              sempre (e' obbligatorio), identifica la persona ed e'
-              l'indirizzo della sua pagina: qui basta quello.  */
-          chi[p.id] = sop ? ("@" + sop) : "";
+        /*  ============================================================
+            I SOPRANNOMI SI CHIEDONO ALLA FUNZIONE, NON ALLA TABELLA.
+            Prima: DB.from("profili").select("id, soprannome, ...").in(...)
+            Quella lettura NON restituisce i profili privati — le regole
+            della tabella lasciano leggere solo i pubblici.  Cosi' chi
+            commenta con il profilo privato restava senza nome, e il
+            ripiego scriveva "un montanaro".
+            La funzione soprannomi_di restituisce SOLO id e soprannome,
+            anche per i profili privati: il soprannome e' l'indirizzo
+            della pagina, non un dato riservato.
+            ============================================================ */
+        const { data: sop } = await DB.rpc("soprannomi_di", { ids: ids });
+        (sop || []).forEach(p => {
+          const s = (p.soprannome || "").trim();
+          SOPRANNOMI[p.id] = s.toLowerCase();
+          chi[p.id] = s;        /* nei commenti si mostra il soprannome */
         });
+
+        /*  e per chi resta fuori (profili pubblici, se la funzione non
+            risponde) si prova ancora la lettura diretta  */
+        const mancanti = ids.filter(id => !chi[id]);
+        if (mancanti.length) {
+          const { data: prof } = await DB.from("profili")
+            .select("id, soprannome").in("id", mancanti);
+          (prof || []).forEach(p => {
+            const s = (p.soprannome || "").trim();
+            SOPRANNOMI[p.id] = s.toLowerCase();
+            chi[p.id] = s;
+          });
+        }
       } catch (e) { /* senza nomi */ }
     }
 
@@ -1222,7 +1235,7 @@ async function caricaCommenti(r, sessione) {
       else if (c.user_id === io) { c.chi = mioNome; c.mio_nome = true; }
       else {
         const sop = SOPRANNOMI[c.user_id] || "";
-        c.chi = sop ? ("@" + sop) : "un montanaro";
+        c.chi = sop || "un montanaro";
         c.mio_nome = false;
       }
     });
