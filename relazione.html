@@ -1916,8 +1916,16 @@ async function eliminaRelazione(rel) {
         la ragione per cui restava vuoto (scritti: [0]).
         ============================================================ */
     try {
-      const riq = document.querySelector(".segnalati[data-autore='" + chi + "']");
+      /*  IL RIQUADRO SI CERCA SENZA L'AUTORE.
+          "chi" e' dichiarata DENTRO il ciclo che disegna la relazione
+          (const chi = ...): fuori da li' non esiste, e la ricerca
+          ".segnalati[data-autore='...']" non trovava niente — ed e' la
+          ragione per cui il riquadro restava vuoto.
+          Qui si prende il primo riquadro della pagina, che e' quello
+          della relazione mostrata.  */
+      const riq = document.querySelector(".segnalati");
       if (riq) {
+        const chiRiq = riq.dataset.autore || "";
         let ioAdesso = null;
         try {
           const { data: ss } = await DB.auth.getSession();
@@ -1929,7 +1937,7 @@ async function eliminaRelazione(rel) {
           const { data: seg } = await DB.from("commenti")
             .select("id, testo, motivo_segnalazione")
             .eq("segnalato", true)
-            .eq("relazione_autore", chi)
+            .eq("relazione_autore", chiRiq)
             .order("creato_il", { ascending: true });
 
           if (seg && seg.length) {
@@ -1940,7 +1948,7 @@ async function eliminaRelazione(rel) {
                   "<div class='testo'>" + esc(c.testo || "") + "</div>" +
                   "<div class='riga'>" +
                     "<button type='button' data-admin='ignora' data-id='" + c.id + "'>Ignora segnalazione</button>" +
-                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella commento</button>" +
+                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella segnalazione</button>" +
                   "</div>" +
                 "</div>").join("");
             riq.classList.remove("nascosto");
