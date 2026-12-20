@@ -67,16 +67,7 @@
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
-  /*  Care a riga: il blocco sta nella riga del nome, non sotto la testata.  */
-  .amicizia-blocco { margin:0; position:relative; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-  .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
-    min-width:13rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-    box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
-  .amicizia-blocco .tendina.nascosto { display:none; }
-  .amicizia-blocco .tendina button { width:100%; text-align:left; border:0; background:none;
-    padding:.55rem .6rem; font:inherit; font-size:.9rem; font-weight:600; color:#a33;
-    cursor:pointer; border-radius:8px; }
-  .amicizia-blocco .tendina button:hover { background:#fbeaea; }
+  .amicizia-blocco { margin:.9rem 0 .2rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
   .amicizia-blocco button { padding:.5rem 1rem; font-family:inherit; font-size:.9rem; font-weight:600;
                             border:1px solid #9dc0a3; border-radius:20px; background:#eef7ef;
                             color:#2f6b3c; cursor:pointer; }
@@ -143,11 +134,6 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
-      <!--  Care a riga: l'amicizia sta accanto al nome, come su Facebook.  -->
-      <div id="blocco-amicizia" class="amicizia-blocco nascosto">
-        <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
-        <span id="amicizia-nota" class="amicizia-nota"></span>
-      </div>
       <a href="./amici.html" id="btn-amici" class="amici nascosto">&#128101; Amici</a>
     </div>
     <div id="regione" class="regione nascosto">
@@ -157,6 +143,10 @@
       <span id="regione-testo"></span>
     </div>
     <p id="presentazione" class="presentazione nascosto"></p>
+  </div>
+  <div id="blocco-amicizia" class="amicizia-blocco nascosto">
+    <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
+    <span id="amicizia-nota" class="amicizia-nota"></span>
   </div>
 </header>
 
@@ -197,14 +187,6 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
    L'amicizia, dal profilo pubblico.
    Il pulsante compare solo a chi e' collegato, e mai sul proprio profilo.
    =========================================================================== */
-/*  Care a riga: UN CLIENT SOLO PER TUTTA LA PAGINA.
-    Prima ogni funzione ne creava uno suo, sette in tutto: sullo stesso
-    browser si contendono la sessione e qualcuno la legge vuota — la
-    Console lo diceva: "Multiple GoTrueClient instances detected".
-    Percio' i pulsanti dell'amicizia non comparivano pur essendo
-    collegati.  Ora il client si crea UNA volta e lo usano tutte.  */
-window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-
 (async () => {
   const blocco = document.getElementById("blocco-amicizia");
   const bottone = document.getElementById("btn-amicizia");
@@ -212,16 +194,8 @@ window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_
   if (!blocco || !SOPRANNOME) return;
 
   try {
-    /*  Care a riga: SI ASPETTA LA SESSIONE.
-        Leggendola subito la risposta arriva vuota e la funzione esce
-        prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
-    let sess = null;
-    for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await window.DB.auth.getSession();
-      if (s && s.session) { sess = s; break; }
-      await new Promise(ok => setTimeout(ok, 400));
-    }
-    if (!sess || !sess.session) return;
+    const { data: sess } = await window.DB.auth.getSession();
+    if (!sess || !sess.session) return;        /* non collegato: nessun pulsante */
 
     const { data: stato, error } = await window.DB.rpc("stato_amicizia", { soprannome_utente: SOPRANNOME });
 
@@ -240,27 +214,22 @@ window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_
     }
 
     if (stato === "amici") {
-      /*  Care a riga: "Amici" col menu che si apre, come su Facebook.  */
       bottone.textContent = "\u2713 Amici";
-      bottone.className = "amico";
-      bottone.disabled = false;
+      bottone.classList.add("amico");
+      bottone.disabled = true;
       nota.textContent = "Siete amici: le sue cime sono visibili.";
-      let tendina = document.getElementById("tendina-amici");
-      if (!tendina) {
-        tendina = document.createElement("div");
-        tendina.id = "tendina-amici";
-        tendina.className = "tendina nascosto";
+      /* accanto, il pulsante rosso per troncare l'amicizia */
+      if (!document.getElementById("btn-rimuovi")) {
         const togli = document.createElement("button");
         togli.type = "button";
         togli.id = "btn-rimuovi";
+        togli.className = "rimuovi";
         togli.textContent = "Rimuovi dagli amici";
-        togli.onclick = () => { tendina.classList.add("nascosto"); togliAmico(window.DB); };
-        tendina.appendChild(togli);
-        blocco.appendChild(tendina);
+        togli.onclick = () => togliAmico(window.DB);
+        blocco.appendChild(togli);
       }
-      bottone.onclick = () => tendina.classList.toggle("nascosto");
     } else if (stato === "in_attesa_inviata") {
-      bottone.textContent = "Annulla richiesta d'amicizia";
+      bottone.textContent = "Annulla richiesta";
       bottone.classList.add("annulla");
       bottone.disabled = false;
       bottone.onclick = () => annulla(window.DB);
@@ -382,15 +351,7 @@ async function annulla(window.DB) {
   const ba = document.getElementById("btn-amici");
   if (!ba) return;
   try {
-    /*  Care a riga: SI ASPETTA LA SESSIONE.
-        Leggendola subito la risposta arriva vuota e la funzione esce
-        prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
-    let sess = null;
-    for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await window.DB.auth.getSession();
-      if (s && s.session) { sess = s; break; }
-      await new Promise(ok => setTimeout(ok, 400));
-    }
+    const { data: sess } = await window.DB.auth.getSession();
     if (!sess || !sess.session) return;
     /* il mio soprannome: se l'indirizzo non lo porta, basta sapere chi sono.
        Il pulsante si mostra quando la pagina e' il MIO profilo. */
@@ -464,6 +425,15 @@ const NOMI = { instagram:"Instagram", facebook:"Facebook", strava:"Strava", yout
                telegram:"Telegram", whatsapp:"WhatsApp", altro:"Link" };
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/*  Care a riga: UN CLIENT SOLO, CREATO DOPO LA CONFIGURAZIONE.
+    Prima ogni funzione creava il suo client, sette in tutto: sullo
+    stesso browser si contendono la sessione e qualcuno la legge vuota
+    ("Multiple GoTrueClient instances").  E quello che restava veniva
+    creato PRIMA che PROFILO esistesse, quindi era undefined e la
+    pagina si fermava con "Cannot read properties of undefined".
+    Qui il client nasce una volta sola, quando la configurazione c'e'.  */
+window.DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
 
 /* ------------------------------------------------------- dati facoltativi */
 document.getElementById("nome").textContent = PROFILO.nome;
