@@ -1093,17 +1093,25 @@ function ricaricaCommenti() {
   tutte.forEach(r => caricaCommenti(r, null));
 }
 
-async function scriviCommento(io) {
-  /*  IL CAMPO DI QUESTA RELAZIONE.  Ogni relazione ha il suo blocco,
-      riconosciuto da data-autore: si cerca quello, senza dipendere da
-      una variabile esterna alla funzione.  */
-  const campo = document.querySelector(".commenti-scrivi textarea");
-  const esito = campo && campo.closest(".commenti-scrivi")
-    ? campo.closest(".commenti-scrivi").querySelector(".esito") : null;
-  /*  a quale relazione appartiene questo campo  */
-  const blocco = campo ? campo.closest(".commenti-scrivi") : null;
-  const autoreRel = blocco ? (blocco.dataset.autore || null) : null;
-  const testo = (campo && campo.value || "").trim();
+/*  ================================================================
+    PUBBLICARE UN COMMENTO.
+    Questa funzione sta FUORI dal blocco che disegna i commenti.
+    Prima era dichiarata dentro: da fuori non era raggiungibile, e il
+    pulsante "Pubblica il commento" dava
+        scriviCommento is not defined
+    fermando il copione — ed e' il motivo per cui la casella non si
+    poteva ne' scrivere ne' pubblicare.
+    Ora prende il testo dal blocco giusto: ogni relazione ha il suo
+    (riconosciuto da data-autore), non piu' la prima casella pagina.
+    ================================================================ */
+async function scriviCommento(io, blocco) {
+  const riquadro = blocco || document.querySelector(".commenti-scrivi");
+  const campo = riquadro ? riquadro.querySelector("textarea") : null;
+  const esito = riquadro ? riquadro.querySelector(".esito") : null;
+  if (!campo || !esito) return;
+
+  const autoreRel = riquadro ? (riquadro.dataset.autore || null) : null;
+  const testo = (campo.value || "").trim();
   if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
 
   const { error } = await DB.from("commenti")
@@ -1277,7 +1285,7 @@ async function caricaCommenti(r, sessione) {
               "<span class='esito' id='esito-commento'></span>" +
             "</div>" +
           "</div>";
-        document.getElementById("invia-commento").onclick = () => scriviCommento(io);
+        document.getElementById("invia-commento").onclick = () => scriviCommento(io, scrivi);
       }
     }
 
