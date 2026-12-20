@@ -1045,7 +1045,7 @@ async function disegnaRelazione(r) {
     disegnaRelazione: da fuori non esistevano, e i pulsanti
     davano "correggiCommento is not defined".  */
 async function correggiCommento(id, vecchioTesto) {
-  const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
+  const nuovo = prompt("Correggi il commento (hai un giorno di tempo):",
     vecchioTesto || "");
   if (nuovo === null) return;
   const testo = nuovo.trim();
@@ -1055,8 +1055,7 @@ async function correggiCommento(id, vecchioTesto) {
     .update({ testo: testo, modificato_il: new Date().toISOString() })
     .eq("id", id);
   if (error) {
-    alert("Non riesco a correggere: sono passati piu' di 15 minuti, " +
-      "oppure il commento non e' tuo.\n\n" + error.message);
+    alert("Non riesco a correggere.\n\n" + error.message);
     return;
   }
   ricaricaCommenti();
