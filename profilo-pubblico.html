@@ -67,8 +67,8 @@
                     animation:gira .8s linear infinite; }
   @keyframes gira { to { transform:rotate(360deg); } }
   .caricando { color:#777; font-size:.92rem; }
+  /*  Care a riga: il blocco sta nella riga del nome, non sotto la testata.  */
   .amicizia-blocco { margin:0; position:relative; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-  /*  LA TENDINA DI "AMICI": si apre col pulsante, come su Facebook.  */
   .amicizia-blocco .tendina { position:absolute; top:calc(100% + 6px); left:0; z-index:30;
     min-width:13rem; padding:.3rem; background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 6px 18px rgba(40,40,30,.18); display:flex; flex-direction:column; }
@@ -143,6 +143,7 @@
   <div>
     <div class="nome-riga">
       <h1 id="nome"></h1>
+      <!--  Care a riga: l'amicizia sta accanto al nome, come su Facebook.  -->
       <div id="blocco-amicizia" class="amicizia-blocco nascosto">
         <button type="button" id="btn-amicizia">Aggiungi agli amici</button>
         <span id="amicizia-nota" class="amicizia-nota"></span>
@@ -204,8 +205,8 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
 
   try {
     const DB2 = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    /*  SI ASPETTA LA SESSIONE.
-        Leggendola subito, la risposta arriva "vuota" e la funzione esce
+    /*  Care a riga: SI ASPETTA LA SESSIONE.
+        Leggendola subito, la risposta arriva vuota e la funzione esce
         prima di mostrare i pulsanti.  Si prova, si aspetta, si riprova.  */
     let sess = null;
     for (let tent = 0; tent < 4; tent++) {
@@ -232,8 +233,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload();
     }
 
     if (stato === "amici") {
-      /*  "AMICI" COL MENU CHE SI APRE, come su Facebook:
-          "Rimuovi dagli amici" sta dentro la tendina, non fuori.  */
+      /*  Care a riga: "Amici" col menu che si apre, come su Facebook.  */
       bottone.textContent = "\u2713 Amici";
       bottone.className = "amico";
       bottone.disabled = false;
