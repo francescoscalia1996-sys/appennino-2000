@@ -394,8 +394,28 @@ async function annulla(DB2) {
    Le spunte restano private: questa pagina non puo' leggerle.
    =========================================================================== */
 
-/* il soprannome arriva dall'indirizzo: profilo-pubblico.html?u=francescoscalia */
-const SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
+/*  IL SOPRANNOME.
+    Nella pagina pubblica arriva dall'indirizzo (?u=francescoscalia), perche'
+    li' si puo' guardare il profilo di chiunque.
+    Questa pagina invece e' la MIA: la apro dal mio account, e nella barra
+    degli indirizzi non c'e' nessun soprannome.  Quindi la variabile non si
+    fissa qui: resta vuota e, se serve, si riempie dalla sessione — altrimenti
+    la pagina si ferma dicendo "Profilo non indicato nell'indirizzo".  */
+let SOPRANNOME = (new URLSearchParams(location.search).get("u") || "").toLowerCase().trim();
+
+/* se l'indirizzo non lo porta, lo si prende dall'account collegato */
+async function trovaMioSoprannome(DB) {
+  if (SOPRANNOME) return SOPRANNOME;
+  try {
+    const { data: sess } = await DB.auth.getSession();
+    const io = sess && sess.session ? sess.session.user.id : null;
+    if (!io) return "";
+    const { data: mio } = await DB.from("profili")
+      .select("soprannome").eq("id", io).maybeSingle();
+    SOPRANNOME = ((mio && mio.soprannome) || "").toLowerCase().trim();
+  } catch (e) { /* resta vuoto: la pagina lo dira' */ }
+  return SOPRANNOME;
+}
 
 const PROFILO = {
   "nome": "",
@@ -530,6 +550,11 @@ async function caricaProfilo() {
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
 
+    /*  PRIMA DI TUTTO: DI CHI E' QUESTO PROFILO.
+        Se l'indirizzo non porta il soprannome, si chiede alla sessione.
+        Senza questo passo la pagina si fermava subito.  */
+    await trovaMioSoprannome(DB);
+
     /* chi sta guardando? Se l'indirizzo porta il MIO soprannome, il mio profilo
        lo vedo sempre, pubblico o no: la riga privata resta leggibile a me solo
        perche' la policy "vedo e modifico il mio" me la concede */
@@ -662,7 +687,7 @@ async function caricaConteggi() {
   const metti = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   try {
     const DB = window.supabase.createClient(PROFILO.supabase_url, PROFILO.supabase_anon);
-    if (!SOPRANNOME) { avviso.textContent = "Profilo non indicato nell'indirizzo."; return; }
+    await trovaMioSoprannome(DB);
 
     /* il secondo parametro dice alla funzione chi la sta chiamando:
        cosi' il proprietario vede i propri conteggi anche con profilo privato,
