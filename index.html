@@ -4954,7 +4954,18 @@ async function avvia() {
       "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
     return;
   }
-  const { data } = await DB.auth.getSession();
+  /*  Careaccesso: SI ASPETTA LA SESSIONE, PRIMA DI DIRE "NON SEI DENTRO".
+      Leggendola subito — come si arriva da index.html?acceso=1, cioe'
+      appena dopo l'accesso — la risposta e' ancora vuota: la pagina
+      mostrava il modulo di accesso con "Ciao, <nome>" gia' scritto
+      sopra, e la tendina chiedeva le notifiche con auth.uid() nullo,
+      ricevendo zero righe.  Si prova, si aspetta, si riprova.  */
+  let data = null;
+  for (let tent = 0; tent < 5; tent++) {
+    const { data: s } = await DB.auth.getSession();
+    if (s && s.session) { data = s; break; }
+    await new Promise(ok => setTimeout(ok, 300));
+  }
   if (data && data.session) {
     /* gia' dentro, ma con l'indirizzo non ancora confermato:
        si riporta alla conferma invece di lasciarlo navigare */
