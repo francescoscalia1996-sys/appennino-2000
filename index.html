@@ -920,7 +920,7 @@
 <!-- ==================================================================== -->
 <script>
   const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
 
   /* ------------------------------------------------------------------------
      Annota QUESTA visita. Una sola per apertura: senza il controllo su
@@ -4954,17 +4954,7 @@ async function avvia() {
       "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
     return;
   }
-  /*  Careaccesso: SI ASPETTA LA SESSIONE.
-      Arrivando da index.html?acceso=1 (subito dopo l'accesso con email e
-      password) la risposta e' ancora vuota: la pagina mostrava il modulo
-      con "Ciao, <nome>" gia' scritto sopra, e la tendina chiedeva le
-      notifiche con auth.uid() nullo, ricevendo zero righe.  */
-  let data = null;
-  for (let tent = 0; tent < 5; tent++) {
-    const { data: s } = await DB.auth.getSession();
-    if (s && s.session) { data = s; break; }
-    await new Promise(ok => setTimeout(ok, 300));
-  }
+  const { data } = await DB.auth.getSession();
   if (data && data.session) {
     /* gia' dentro, ma con l'indirizzo non ancora confermato:
        si riporta alla conferma invece di lasciarlo navigare */
@@ -4987,37 +4977,10 @@ async function avvia() {
     $("caricamento").classList.add("nascosto");
     $("schermata-accesso").classList.remove("nascosto");
   }
-  /*  Careaccesso: OGNI CAMBIO DI STATO RIMETTE A POSTO LA SCHERMATA.
-      Con email e password Supabase manda SIGNED_OUT e poi SIGNED_IN: la
-      vecchia condizione "&& !utente" poteva risultare falsa proprio nel
-      momento buono, cosi' entra() non veniva chiamata e il modulo di
-      accesso restava aperto sotto il saluto.  Con Google non succede,
-      perche' la sessione e' gia' pronta al ritorno.  */
   DB.auth.onAuthStateChange((evento, sessione) => {
-    if ((evento === "SIGNED_IN" || evento === "TOKEN_REFRESHED" || evento === "INITIAL_SESSION")
-        && sessione && sessione.user) {
-      entra(sessione.user);
-      return;
-    }
-    if (evento === "SIGNED_OUT") {
-      utente = null;
-      const acc = document.getElementById("schermata-accesso");
-      if (acc) acc.classList.remove("nascosto");
-    }
+    if (evento === "SIGNED_IN" && sessione && !utente) entra(sessione.user);
+    if (evento === "SIGNED_OUT") { utente = null; }
   });
-
-  /*  E SE IL CAMBIO DI STATO NON ARRIVA, SI RIPROVA DA SOLI.  */
-  let attesa = 0;
-  const ripesca = setInterval(async () => {
-    attesa += 1;
-    const { data: s } = await DB.auth.getSession();
-    if (s && s.session && s.session.user) {
-      clearInterval(ripesca);
-      entra(s.session.user);
-    } else if (attesa > 10) {
-      clearInterval(ripesca);
-    }
-  }, 700);
 }
 
 /* ====================== ricerca utenti pubblici (semplice) =================
