@@ -5006,9 +5006,7 @@ async function avvia() {
     }
   });
 
-  /*  E SE IL CAMBIO DI STATO NON ARRIVA, SI RIPROVA DA SOLI.
-      Meglio una verifica in piu' che un modulo di accesso che resta li'
-      davanti a chi e' gia' dentro.  */
+  /*  E SE IL CAMBIO DI STATO NON ARRIVA, SI RIPROVA DA SOLI.  */
   let attesa = 0;
   const ripesca = setInterval(async () => {
     attesa += 1;
