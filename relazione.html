@@ -1118,6 +1118,10 @@ async function cancellaCommento(id) {
   if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
   const { error } = await DB.from("commenti").delete().eq("id", id);
   if (error) { alert("Non riesco a cancellare: " + error.message); return; }
+  /*  Carecampanella: SE NE VA ANCHE L'AVVISO.
+      Prima l'avviso restava in notifiche e il pallino rosso continuava
+      a contare un commento che non c'era piu'.  */
+  try { await DB.from("notifiche").delete().eq("commento_id", id); } catch (e) {}
   ricaricaCommenti();
 }
 /*  ================================================================
@@ -1583,9 +1587,11 @@ async function scriviCommento(io, blocco) {
   const testo = (campo.value || "").trim();
   if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
 
-  const { error } = await DB.from("commenti")
+  const { data: nuovo, error } = await DB.from("commenti")
     .insert({ cima_id: CIMA, user_id: io, testo: testo,
-              relazione_autore: autoreRel });
+              relazione_autore: autoreRel })
+    .select("id").single();
+  const nuovoId = nuovo ? nuovo.id : null;
   if (error) {
     esito.className = "esito errore";
     esito.textContent = "Non pubblicato: " + error.message;
@@ -1600,13 +1606,18 @@ async function scriviCommento(io, blocco) {
       Non si avvisa da soli, e non si avvisa se non si sa chi e'
       l'autore: in quei casi la riga non si scrive.
       ============================================================ */
+  /*  L'AVVISO PORTA CON SE' L'IDENTIFICATIVO DEL COMMENTO.
+      Cosi' cancellando il commento si puo' togliere anche il suo
+      avviso: prima restava in notifiche e il pallino continuava a
+      contarlo.  "nuovoId" e' la riga appena scritta in commenti.  */
   try {
     if (autoreRel && String(autoreRel) !== String(io)) {
       await DB.from("notifiche").insert({
         a_chi: autoreRel,
         da_chi: io,
         tipo: "commento",
-        cima_id: CIMA
+        cima_id: CIMA,
+        commento_id: nuovoId
       });
     }
   } catch (e) { /* se l'avviso non riesce, il commento c'e' comunque */ }
