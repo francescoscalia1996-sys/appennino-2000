@@ -2374,6 +2374,17 @@ async function mostraNotifiche() {
       await new Promise(ok => setTimeout(ok, 400));
     }
     const { data: avvisi, error: eAvv } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
+        Prima la notifica si segnava letta SOLO premendo "Vedi": il
+        pallino rosso restava acceso anche dopo averla guardata.  */
+    if (avvisi && avvisi.length) {
+      const daLeggere = avvisi.filter(n => !n.letta).map(n => n.id);
+      if (daLeggere.length) {
+        try { await DB.from("notifiche").update({ letta: true }).in("id", daLeggere); } catch (e) {}
+        avvisi.forEach(n => { n.letta = true; });
+        try { await controllaRichieste(); } catch (e) {}
+      }
+    }
     /*  SE LA FUNZIONE NON RISPONDE, SI DICE: prima l'errore finiva in
         un catch muto e la tendina mostrava "Niente di nuovo per ora",
         che era falso.  */
@@ -2544,8 +2555,12 @@ async function rispondiNotifica(id, scelta) {
   if (error) { avviso("Non salvato: " + traduciErrore(error.message), "errore"); return; }
   avviso(scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.", "ok");
   await controllaRichieste();     /* il pallino e il titolo si aggiornano */
-  await mostraNotifiche();       /* e la tendina si riempie di nuovo */
-  await mostraNotifiche();       /* si chiude, perche' era aperta */
+  /*  Carecampanella: UNA SOLA RIEMPIUTA DELLA TENDINA.
+      Prima mostraNotifiche() era chiamata due volte di fila: la seconda
+      ripuliva l'elenco e lo rifaceva, cancellando quello che la prima
+      aveva appena scritto — ed e' per questo che la riga dell'avviso
+      non si vedeva pur essendoci.  */
+  await mostraNotifiche();
 }
 
 
