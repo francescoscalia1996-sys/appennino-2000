@@ -4954,12 +4954,11 @@ async function avvia() {
       "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
     return;
   }
-  /*  Careaccesso: SI ASPETTA LA SESSIONE, PRIMA DI DIRE "NON SEI DENTRO".
-      Leggendola subito — come si arriva da index.html?acceso=1, cioe'
-      appena dopo l'accesso — la risposta e' ancora vuota: la pagina
-      mostrava il modulo di accesso con "Ciao, <nome>" gia' scritto
-      sopra, e la tendina chiedeva le notifiche con auth.uid() nullo,
-      ricevendo zero righe.  Si prova, si aspetta, si riprova.  */
+  /*  Careaccesso: SI ASPETTA LA SESSIONE.
+      Arrivando da index.html?acceso=1 (subito dopo l'accesso con email e
+      password) la risposta e' ancora vuota: la pagina mostrava il modulo
+      con "Ciao, <nome>" gia' scritto sopra, e la tendina chiedeva le
+      notifiche con auth.uid() nullo, ricevendo zero righe.  */
   let data = null;
   for (let tent = 0; tent < 5; tent++) {
     const { data: s } = await DB.auth.getSession();
@@ -4988,10 +4987,39 @@ async function avvia() {
     $("caricamento").classList.add("nascosto");
     $("schermata-accesso").classList.remove("nascosto");
   }
+  /*  Careaccesso: OGNI CAMBIO DI STATO RIMETTE A POSTO LA SCHERMATA.
+      Con email e password Supabase manda SIGNED_OUT e poi SIGNED_IN: la
+      vecchia condizione "&& !utente" poteva risultare falsa proprio nel
+      momento buono, cosi' entra() non veniva chiamata e il modulo di
+      accesso restava aperto sotto il saluto.  Con Google non succede,
+      perche' la sessione e' gia' pronta al ritorno.  */
   DB.auth.onAuthStateChange((evento, sessione) => {
-    if (evento === "SIGNED_IN" && sessione && !utente) entra(sessione.user);
-    if (evento === "SIGNED_OUT") { utente = null; }
+    if ((evento === "SIGNED_IN" || evento === "TOKEN_REFRESHED" || evento === "INITIAL_SESSION")
+        && sessione && sessione.user) {
+      entra(sessione.user);
+      return;
+    }
+    if (evento === "SIGNED_OUT") {
+      utente = null;
+      const acc = document.getElementById("schermata-accesso");
+      if (acc) acc.classList.remove("nascosto");
+    }
   });
+
+  /*  E SE IL CAMBIO DI STATO NON ARRIVA, SI RIPROVA DA SOLI.
+      Meglio una verifica in piu' che un modulo di accesso che resta li'
+      davanti a chi e' gia' dentro.  */
+  let attesa = 0;
+  const ripesca = setInterval(async () => {
+    attesa += 1;
+    const { data: s } = await DB.auth.getSession();
+    if (s && s.session && s.session.user) {
+      clearInterval(ripesca);
+      entra(s.session.user);
+    } else if (attesa > 10) {
+      clearInterval(ripesca);
+    }
+  }, 700);
 }
 
 /* ====================== ricerca utenti pubblici (semplice) =================
