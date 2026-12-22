@@ -2455,8 +2455,8 @@ async function mostraNotifiche() {
     if (error) throw error;
 
     /*  via il "Carico...": da qui in poi si scrive il vero contenuto  */
-    const carico = elenco.querySelector(".vuoto");
-    if (carico && carico.textContent.indexOf("Carico") === 0) carico.remove();
+    const restoCarico = elenco.querySelector(".vuoto");
+    if (restoCarico && restoCarico.textContent.indexOf("Carico") === 0) restoCarico.remove();
 
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
