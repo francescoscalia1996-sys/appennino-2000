@@ -1587,15 +1587,33 @@ async function scriviCommento(io, blocco) {
   const testo = (campo.value || "").trim();
   if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
 
+  /*  PRIMA SI SALVA, POI SI CONTROLLA, POI SI LEGGE L'ID.
+      Prima "nuovoId" veniva calcolato PRIMA di guardare l'errore, e
+      ".select('id').single()" — quando le regole di lettura non
+      restituiscono la riga — lasciava "nuovo" a null: l'avviso veniva
+      scritto senza commento_id, o non lo trovava piu'.  Al primo
+      commento passava per caso, ai successivi no.  */
+  let nuovoId = null;
   const { data: nuovo, error } = await DB.from("commenti")
     .insert({ cima_id: CIMA, user_id: io, testo: testo,
               relazione_autore: autoreRel })
     .select("id").single();
-  const nuovoId = nuovo ? nuovo.id : null;
   if (error) {
     esito.className = "esito errore";
     esito.textContent = "Non pubblicato: " + error.message;
     return;
+  }
+  nuovoId = nuovo ? nuovo.id : null;
+  /*  se la lettura non ha restituito la riga, si ripesca l'ultimo
+      commento dell'utente su questa cima: cosi' l'avviso non resta
+      orfano nemmeno quando le regole non lasciano leggere  */
+  if (!nuovoId) {
+    try {
+      const { data: ultimo } = await DB.from("commenti")
+        .select("id").eq("cima_id", CIMA).eq("user_id", io)
+        .order("id", { ascending: false }).limit(1);
+      nuovoId = (ultimo && ultimo.length) ? ultimo[0].id : null;
+    } catch (e) { nuovoId = null; }
   }
 
   /*  ============================================================
