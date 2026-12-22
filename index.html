@@ -920,7 +920,7 @@
 <!-- ==================================================================== -->
 <script>
   const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
+  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 
   /* ------------------------------------------------------------------------
      Annota QUESTA visita. Una sola per apertura: senza il controllo su
@@ -2408,17 +2408,7 @@ async function mostraNotifiche() {
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
             ogni avviso veniva raccontato cosi', anche un commento, e la
             tendina sembrava non accorgersi di niente.  */
-        /*  IL NOME DI CHI HA COMMENTATO.
-            Prima si leggeva solo "soprannome" e, quando non arrivava, si
-            scriveva "Un tuo amico" — che non e' un nome e non dice chi
-            ha commentato.  Adesso si prova il soprannome, poi il nome
-            vero; se non c'e' nessuno dei due, si scrive "Un montanaro",
-            come nel resto del sito.  */
-        const chi = (n.soprannome && String(n.soprannome).trim())
-          ? ("@" + String(n.soprannome).trim())
-          : ((n.nome_utente && String(n.nome_utente).trim())
-              ? String(n.nome_utente).trim()
-              : "Un montanaro");
+        const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
         const tipo = String(n.tipo || "relazione");
         let frase;
         if (tipo === "commento") {
@@ -2465,8 +2455,8 @@ async function mostraNotifiche() {
     if (error) throw error;
 
     /*  via il "Carico...": da qui in poi si scrive il vero contenuto  */
-    const carico = elenco.querySelector(".vuoto");
-    if (carico && carico.textContent.indexOf("Carico") === 0) carico.remove();
+    const restoCarico = elenco.querySelector(".vuoto");
+    if (restoCarico && restoCarico.textContent.indexOf("Carico") === 0) restoCarico.remove();
 
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
@@ -2529,9 +2519,13 @@ async function mostraNotifiche() {
     const pulsanteSu = document.getElementById("btn-torna-su");
     if (pulsanteSu) pulsanteSu.classList.remove("nascosto");
     data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
-    /*  NON SI VUOTA L'ELENCO: cancellava anche gli avvisi scritti sopra.  */
-    const restoCarico = elenco.querySelector(".vuoto");
-    if (restoCarico && restoCarico.textContent.indexOf("Carico") === 0) restoCarico.remove();
+    /*  Carecampanella: NON SI VUOTA L'ELENCO.
+        Prima qui c'era "elenco.innerHTML = ''": quella riga cancellava
+        anche gli avvisi appena scritti sopra (i commenti e le risposte),
+        e restavano solo le richieste di amicizia — ecco perche' la
+        tendina mostrava la richiesta di Ilaria e non la notifica.  */
+    const carico = elenco.querySelector(".vuoto");
+    if (carico && carico.textContent.indexOf("Carico") === 0) carico.remove();
     data.forEach(r => {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
