@@ -920,7 +920,7 @@
 <!-- ==================================================================== -->
 <script>
   const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
 
   /* ------------------------------------------------------------------------
      Annota QUESTA visita. Una sola per apertura: senza il controllo su
@@ -2561,6 +2561,8 @@ async function rispondiNotifica(id, scelta) {
   if (error) { avviso("Non salvato: " + traduciErrore(error.message), "errore"); return; }
   avviso(scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.", "ok");
   await controllaRichieste();     /* il pallino e il titolo si aggiornano */
+  /*  LA TENDINA SI RIFA': prima si riempiva una volta sola all'avvio  */
+  await mostraNotifiche();
   /*  Carecampanella: UNA SOLA RIEMPIUTA DELLA TENDINA.
       Prima mostraNotifiche() era chiamata due volte di fila: la seconda
       ripuliva l'elenco e lo rifaceva, cancellando quello che la prima
@@ -4960,7 +4962,13 @@ async function avvia() {
       "Manca la configurazione: apri il file e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> del tuo progetto Supabase.";
     return;
   }
-  const { data } = await DB.auth.getSession();
+  /*  ATTESA DELLA SESSIONE  */
+  let data = null;
+  for (let tent = 0; tent < 5; tent++) {
+    const { data: s } = await DB.auth.getSession();
+    if (s && s.session) { data = s; break; }
+    await new Promise(ok => setTimeout(ok, 300));
+  }
   if (data && data.session) {
     /* gia' dentro, ma con l'indirizzo non ancora confermato:
        si riporta alla conferma invece di lasciarlo navigare */
