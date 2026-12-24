@@ -55,24 +55,21 @@
      E' ancorata al bordo destro e non esce mai, su nessun telefono. */
   /*  STESSA TENDINA DELL'INGRANAGGIO: stesso riquadro, stesse voci.  */
   .contenitore-campanello { position:relative; display:inline-block; }
-  /*  IDENTICA ALLA TENDINA DELL'INGRANAGGIO  */
-  .menu-notifiche { position:absolute; z-index:30; top:calc(100% + 6px); right:0; left:auto;
-    display:flex; flex-direction:column; align-items:stretch;
-    flex:none; min-width:15rem; width:auto; max-width:calc(100vw - 2rem);
-    background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.6rem;
-    text-align:left; box-sizing:border-box; }
+  /*  COPIA ESATTA DELLA TENDINA DELL'INGRANAGGIO  */
+  .menu-notifiche { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
+    min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
   /* ogni voce: come le voci dell'ingranaggio */
-  .menu-notifiche button.voce { display:block; width:100%; box-sizing:border-box;
-    text-align:left; border:0; background:none; font:inherit;
-    font-size:.95rem; font-weight:600; color:#3a3a35;
+  .menu-notifiche .voce { display:block; width:100%; text-align:left; border:0;
+    background:none; font:inherit; font-size:.95rem; font-weight:600; color:#3a3a35;
     padding:.55rem .6rem; border-radius:8px; cursor:pointer; line-height:1.35; }
-  .menu-notifiche button.voce:hover { background:#f7f1e8; }
-  .menu-notifiche .scelte { display:flex; gap:.45rem; padding:0 .6rem .5rem; }
-  .menu-notifiche .scelte button.voce { flex:1; text-align:center;
-    border:1px solid #ddd8cc; background:#faf6f0; padding:.45rem .5rem; font-size:.88rem; }
-  .menu-notifiche .scelte button.voce.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
-  .menu-notifiche .scelte button.voce.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .menu-notifiche .voce:hover { background:#f7f1e8; }
+  .menu-notifiche .voce .riga-pulsanti { display:flex; gap:.45rem; margin-top:.5rem; }
+  .menu-notifiche .voce .riga-pulsanti button { flex:1; padding:.4rem .5rem; font-size:.85rem;
+    border:1px solid #ddd8cc; border-radius:8px; background:#faf6f0; cursor:pointer;
+    font-family:inherit; font-weight:600; color:#5c3d20; }
+  .menu-notifiche .voce .riga-pulsanti button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
+  .menu-notifiche .voce .riga-pulsanti button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
@@ -2420,11 +2417,14 @@ async function mostraNotifiche() {
         const tipo = String(n.tipo || "relazione");
         let frase;
         if (tipo === "commento") {
-          frase = esc(chi) + " ha commentato <b>" + esc(n.nome_cima) + "</b>";
+          frase = esc(chi) + " ha commentato la tua relazione di <b>" +
+                  esc(n.nome_cima) + "</b>";
         } else if (tipo === "risposta") {
-          frase = esc(chi) + " ti ha risposto su <b>" + esc(n.nome_cima) + "</b>";
+          frase = esc(chi) + " ti ha risposto nel commento su <b>" +
+                  esc(n.nome_cima) + "</b>";
         } else {
-          frase = esc(chi) + " ha pubblicato <b>" + esc(n.nome_cima) + "</b>";
+          frase = esc(chi) + " ha pubblicato la relazione di <b>" +
+                  esc(n.nome_cima) + "</b>";
         }
         const testo = document.createElement("span");
         testo.className = "chi";
@@ -2540,7 +2540,7 @@ async function mostraNotifiche() {
       const nome = document.createElement("span");
       nome.className = "chi";
       /* la frase intera, col nome di chi l'ha mandata */
-      nome.textContent = chi + " ti chiede l'amicizia";
+      nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
       riga.appendChild(nome);
 
       const si = document.createElement("button");
