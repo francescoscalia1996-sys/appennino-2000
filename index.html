@@ -53,15 +53,13 @@
   .barra { position:relative; }
   /* la tendina si adatta SEMPRE allo schermo: niente larghezza fissa.
      E' ancorata al bordo destro e non esce mai, su nessun telefono. */
-  /*  STESSA TENDINA DELL'INGRANAGGIO: stesso riquadro, stesse voci.  */
-  .contenitore-campanello { position:relative; display:inline-block; }
   .menu-notifiche { position:absolute; z-index:30; top:calc(100% + 6px); right:0; left:auto;
-    flex:none; min-width:15rem; width:auto; max-width:calc(100vw - 2rem);
+    /* non partecipa alla riga della barra: cosi' non la spinge e non ci finisce dentro */
+    flex:none; min-width:15rem;
+    width:auto; max-width:calc(100vw - 2rem);
     background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.6rem;
-    text-align:left; box-sizing:border-box; }
-    /*  NIENTE REGOLE MIE: valgono quelle dell'ingranaggio.  */
-  .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
+    text-align:left; box-sizing:border-box; overflow-wrap:anywhere; word-break:break-word; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
   .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35;
@@ -1075,8 +1073,7 @@ setTimeout(function () {
   <div class="barra" style="position:relative">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
-      <div class="contenitore-campanello">
-      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e novita'" aria-expanded="false"
+      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e richieste"
               title="Amici e richieste di amicizia">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a3524"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1085,11 +1082,6 @@ setTimeout(function () {
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
-      <!--  LA TENDINA STA FUORI DAL PULSANTE  -->
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
-        <div id="notifiche-elenco"></div>
-      </div>
-      </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -1223,6 +1215,13 @@ setTimeout(function () {
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
   </div>
+
+  <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
+       La campanella porta qui, sotto l'ultima catena. -->
+  <section id="sezione-richieste" class="richieste-app">
+    <h2 class="titolo-richieste">&#128276; Amici e novita'</h2>
+    <div id="notifiche-elenco"></div>
+  </section>
 
   <p class="riga-collegamenti">
     <button type="button" id="btn-torna-su"
@@ -2147,13 +2146,18 @@ $("btn-torna-su").onclick = (e) => {
 
 $("btn-campanello").onclick = (e) => {
   e.stopPropagation();
-  /*  IL CAMPANELLO APRE LA SUA TENDINA, come l'ingranaggio.  */
-  const menu = document.getElementById("menu-notifiche");
-  if (!menu) return;
-  const eraAperto = !menu.classList.contains("nascosto");
-  menu.classList.toggle("nascosto", eraAperto);
-  $("btn-campanello").setAttribute("aria-expanded", eraAperto ? "false" : "true");
-  if (!eraAperto) Promise.resolve(mostraNotifiche());
+  /* il campanello non apre piu' una tendina: porta IN FONDO alla pagina,
+     dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
+     l'altezza della pagina e' quella definitiva e lo scorrimento arriva
+     davvero in fondo, senza fermarsi a meta'. */
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(() => {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+    }, 120);
+  });
 };
 
 const btnImp = $("btn-ingranaggio");
@@ -2369,7 +2373,37 @@ async function mostraNotifiche() {
       if (s && s.session && s.session.user) break;
       await new Promise(ok => setTimeout(ok, 400));
     }
-    const { data: avvisi, error: eAvv } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  GLI AVVISI SI LEGGONO COME LE RICHIESTE: dalla tabella.  */
+    const { data: righeN, error: eAvv } = await DB.from("notifiche")
+      .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
+      .eq("a_chi", utente.id)
+      .order("creata_il", { ascending: false })
+      .limit(50);
+    let avvisi = [];
+    if (righeN && righeN.length) {
+      const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
+      const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
+      const cimeN = {}, chiN = {};
+      try {
+        const { data: cc } = await DB.from("cime").select("id, nome, quota").in("id", idCime);
+        (cc || []).forEach(c => { cimeN[c.id] = c; });
+      } catch (e) {}
+      try {
+        const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
+        (nn || []).forEach(x => {
+          const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
+          chiN[x.id] = a ? (b ? (a + " " + b) : a) : (x.soprannome || "");
+        });
+      } catch (e) {}
+      avvisi = righeN.map(x => ({
+        id: x.id, tipo: x.tipo, letta: x.letta, cima_id: x.cima_id,
+        commento_id: x.commento_id,
+        nome_cima: (cimeN[x.cima_id] || {}).nome || "",
+        quota: (cimeN[x.cima_id] || {}).quota || null,
+        soprannome: null,
+        nome_utente: chiN[x.da_chi] || null
+      }));
+    }
     /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
         Prima la notifica si segnava letta SOLO premendo "Vedi": il
         pallino rosso restava acceso anche dopo averla guardata.  */
@@ -2397,15 +2431,18 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        const riga = document.createElement("button");
-        riga.type = "button";
-        riga.className = "voce" + (n.letta ? "" : " nuova");
+        const riga = document.createElement("div");
+        riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
             ogni avviso veniva raccontato cosi', anche un commento, e la
             tendina sembrava non accorgersi di niente.  */
-        const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
+        const chi = (n.soprannome && String(n.soprannome).trim())
+          ? ("@" + String(n.soprannome).trim())
+          : ((n.nome_utente && String(n.nome_utente).trim())
+              ? String(n.nome_utente).trim()
+              : "Un montanaro");
         const tipo = String(n.tipo || "relazione");
         let frase;
         if (tipo === "commento") {
@@ -2423,11 +2460,16 @@ async function mostraNotifiche() {
         testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
         riga.appendChild(testo);
 
-        /*  la voce si clicca tutta: niente pulsante "Vedi"  */
-        riga.onclick = async () => {
+        const apri = document.createElement("button");
+        apri.type = "button";
+        apri.className = "accetta";
+        apri.textContent = "Vedi";
+        apri.onclick = async () => {
+          /*  segnarla letta e aprire la relazione  */
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
           window.location.href = "./relazione.html?cima=" + n.cima_id;
         };
+        riga.appendChild(apri);
 
         elenco.appendChild(riga);
       });
@@ -2457,6 +2499,7 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
+      if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
         "<p class='vuoto piccolo'>Qui arrivano due cose: le <b>richieste di amicizia</b> " +
@@ -2530,13 +2573,32 @@ async function mostraNotifiche() {
       nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
       riga.appendChild(nome);
 
-      /*  via i pulsanti dentro la voce: si clicca la voce stessa  */
-      riga.onclick = () => rispondiNotifica(r.id, "accettata");
+      const si = document.createElement("button");
+      si.type = "button"; si.className = "accetta"; si.textContent = "Accetta";
+      si.onclick = () => rispondiNotifica(r.id, "accettata");
+      riga.appendChild(si);
+
+      const no = document.createElement("button");
+      no.type = "button"; no.className = "rifiuta"; no.textContent = "Rifiuta";
+      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
+      riga.appendChild(no);
 
       elenco.appendChild(riga);
     });
   } catch (e) {
-    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    /*  L'ERRORE DELLE RICHIESTE NON CANCELLA GLI AVVISI.
+        Questo catch riscriveva l'elenco da zero: la riga del commento,
+        gia' disegnata sopra, spariva un istante dopo — ed e' quello che
+        si vedeva accettando una richiesta.  Se ci sono avvisi, si
+        aggiunge solo l'avviso d'errore in fondo.  */
+    if (avvisi && avvisi.length) {
+      const not = document.createElement("p");
+      not.className = "vuoto piccolo";
+      not.textContent = "Non riesco a leggere le richieste.";
+      elenco.appendChild(not);
+    } else {
+      elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    }
   }
 }
 
