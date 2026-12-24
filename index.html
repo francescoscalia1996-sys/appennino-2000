@@ -72,6 +72,14 @@
   .menu-notifiche .voce .riga-pulsanti button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
   .menu-notifiche .voce .riga-pulsanti button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
+  .menu-notifiche .voce { display:block; width:100%; text-align:left; border:0;
+    background:none; font:inherit; font-size:.95rem; font-weight:600; color:#3a3a35;
+    padding:.55rem .6rem; border-radius:8px; cursor:pointer; line-height:1.35; }
+  .menu-notifiche .voce:hover { background:#f7f1e8; }
+  .menu-notifiche .scelte { display:flex; gap:.45rem; padding:.1rem .6rem .45rem; }
+  .menu-notifiche .scelte .voce { flex:1; text-align:center; border:1px solid #ddd8cc; }
+  .menu-notifiche .scelte .voce.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
+  .menu-notifiche .scelte .voce.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
   .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35;
@@ -1073,9 +1081,6 @@ setTimeout(function () {
   <p id="avviso-consenso" class="avviso-consenso nascosto"></p>
 
   <button id="btn-accedi" class="principale">Entra</button>
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
-        <div id="notifiche-elenco"></div>
-      </div>
 
   <button type="button" id="btn-dimenticata" class="collegamento">Password dimenticata?</button>
   <button id="btn-google">Continua con Google</button>
@@ -1099,6 +1104,9 @@ setTimeout(function () {
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
       <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
+      <div id="menu-notifiche" class="menu-notifiche nascosto">
+        <div id="notifiche-elenco"></div>
+      </div>
       </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
@@ -2407,8 +2415,13 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        const riga = document.createElement("div");
-        riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
+        /*  VOCE UNICA, COME NELL'INGRANAGGIO: nessun pulsante dentro.
+            Prima la voce era un div con dentro un pulsante "Vedi":
+            quella struttura annidata impediva alla tendina di stare
+            al suo posto.  Ora la voce e' un pulsante e basta.  */
+        const riga = document.createElement("button");
+        riga.type = "button";
+        riga.className = "voce" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
@@ -2427,21 +2440,12 @@ async function mostraNotifiche() {
           frase = esc(chi) + " ha pubblicato la relazione di <b>" +
                   esc(n.nome_cima) + "</b>";
         }
-        const testo = document.createElement("span");
-        testo.className = "chi";
-        testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
-        riga.appendChild(testo);
-
-        const apri = document.createElement("button");
-        apri.type = "button";
-        apri.className = "accetta";
-        apri.textContent = "Vedi";
-        apri.onclick = async () => {
-          /*  segnarla letta e aprire la relazione  */
+        riga.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
+        /*  si apre la relazione cliccando la voce  */
+        riga.onclick = async () => {
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
           window.location.href = "./relazione.html?cima=" + n.cima_id;
         };
-        riga.appendChild(apri);
 
         elenco.appendChild(riga);
       });
@@ -2535,26 +2539,25 @@ async function mostraNotifiche() {
     data.forEach(r => {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
-      const riga = document.createElement("div");
-      riga.className = "notifica";
-
-      const nome = document.createElement("span");
-      nome.className = "chi";
-      /* la frase intera, col nome di chi l'ha mandata */
-      nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
-      riga.appendChild(nome);
-
-      const si = document.createElement("button");
-      si.type = "button"; si.className = "accetta"; si.textContent = "Accetta";
-      si.onclick = () => rispondiNotifica(r.id, "accettata");
-      riga.appendChild(si);
-
-      const no = document.createElement("button");
-      no.type = "button"; no.className = "rifiuta"; no.textContent = "Rifiuta";
-      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
-      riga.appendChild(no);
-
+      /*  la frase e' una voce come le altre  */
+      const riga = document.createElement("button");
+      riga.type = "button";
+      riga.className = "voce";
+      riga.textContent = chi + " ti ha mandato una richiesta di amicizia";
       elenco.appendChild(riga);
+
+      /*  ACCETTA / RIFIUTA: voci a se', sotto, non dentro la voce  */
+      const scelte = document.createElement("div");
+      scelte.className = "scelte";
+      const si = document.createElement("button");
+      si.type = "button"; si.className = "voce accetta"; si.textContent = "Accetta";
+      si.onclick = () => rispondiNotifica(r.id, "accettata");
+      scelte.appendChild(si);
+      const no = document.createElement("button");
+      no.type = "button"; no.className = "voce rifiuta"; no.textContent = "Rifiuta";
+      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
+      scelte.appendChild(no);
+      elenco.appendChild(scelte);
     });
   } catch (e) {
     elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
