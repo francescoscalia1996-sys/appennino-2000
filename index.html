@@ -60,17 +60,7 @@
     background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.6rem;
     text-align:left; box-sizing:border-box; }
-  /* ogni voce: come le voci dell'ingranaggio */
-  .menu-notifiche .voce { display:block; width:100%; text-align:left; border:0;
-    background:none; font:inherit; font-size:.95rem; font-weight:600; color:#3a3a35;
-    padding:.55rem .6rem; border-radius:8px; cursor:pointer; line-height:1.35; }
-  .menu-notifiche .voce:hover { background:#f7f1e8; }
-  .menu-notifiche .voce .riga-pulsanti { display:flex; gap:.45rem; margin-top:.5rem; }
-  .menu-notifiche .voce .riga-pulsanti button { flex:1; padding:.4rem .5rem; font-size:.85rem;
-    border:1px solid #ddd8cc; border-radius:8px; background:#faf6f0; cursor:pointer;
-    font-family:inherit; font-weight:600; color:#5c3d20; }
-  .menu-notifiche .voce .riga-pulsanti button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
-  .menu-notifiche .voce .riga-pulsanti button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+    /*  NIENTE REGOLE MIE: valgono quelle dell'ingranaggio.  */
   .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
@@ -1095,8 +1085,7 @@ setTimeout(function () {
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
-      <!--  LA TENDINA STA FUORI DAL PULSANTE: dentro un <button> il
-            browser non la posiziona, e finiva al centro della pagina.  -->
+      <!--  LA TENDINA STA FUORI DAL PULSANTE  -->
       <div id="menu-notifiche" class="menu-notifiche nascosto">
         <div id="notifiche-elenco"></div>
       </div>
@@ -2408,8 +2397,9 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        const riga = document.createElement("div");
-        riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
+        const riga = document.createElement("button");
+        riga.type = "button";
+        riga.className = "voce" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
@@ -2433,16 +2423,11 @@ async function mostraNotifiche() {
         testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
         riga.appendChild(testo);
 
-        const apri = document.createElement("button");
-        apri.type = "button";
-        apri.className = "accetta";
-        apri.textContent = "Vedi";
-        apri.onclick = async () => {
-          /*  segnarla letta e aprire la relazione  */
+        /*  la voce si clicca tutta: niente pulsante "Vedi"  */
+        riga.onclick = async () => {
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
           window.location.href = "./relazione.html?cima=" + n.cima_id;
         };
-        riga.appendChild(apri);
 
         elenco.appendChild(riga);
       });
@@ -2545,15 +2530,20 @@ async function mostraNotifiche() {
       nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
       riga.appendChild(nome);
 
+      /*  niente pulsanti dentro la voce: si clicca la voce  */
+      const miei = document.createElement("div");
+      miei.className = "scelte";
       const si = document.createElement("button");
-      si.type = "button"; si.className = "accetta"; si.textContent = "Accetta";
+      si.type = "button"; si.className = "voce accetta"; si.textContent = "Accetta";
       si.onclick = () => rispondiNotifica(r.id, "accettata");
-      riga.appendChild(si);
-
+      miei.appendChild(si);
       const no = document.createElement("button");
-      no.type = "button"; no.className = "rifiuta"; no.textContent = "Rifiuta";
+      no.type = "button"; no.className = "voce rifiuta"; no.textContent = "Rifiuta";
       no.onclick = () => rispondiNotifica(r.id, "rifiutata");
-      riga.appendChild(no);
+      miei.appendChild(no);
+      elenco.appendChild(riga);
+      elenco.appendChild(miei);
+      return;
 
       elenco.appendChild(riga);
     });
