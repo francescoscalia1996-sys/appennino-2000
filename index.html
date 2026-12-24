@@ -55,7 +55,6 @@
      E' ancorata al bordo destro e non esce mai, su nessun telefono. */
   /*  STESSA TENDINA DELL'INGRANAGGIO: stesso riquadro, stesse voci.  */
   .contenitore-campanello { position:relative; display:inline-block; }
-  /*  COPIA ESATTA DELLA TENDINA DELL'INGRANAGGIO  */
   .menu-notifiche { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
     min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
@@ -71,6 +70,17 @@
   .menu-notifiche .voce .riga-pulsanti button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
   .menu-notifiche .voce .riga-pulsanti button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
   .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
+  /*  COPIA DELLA REGOLA DELL'INGRANAGGIO: vale per OGNI pulsante
+      dentro la tendina delle notifiche, qualunque classe porti.  */
+  .menu-notifiche button { display:block; width:100%; text-align:left; border:0;
+    background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:.92rem; color:#3a3a35; }
+  .menu-notifiche button:hover { background:#f7f1e8; }
+  .menu-notifiche .scelte { display:flex; gap:.45rem; padding:.1rem .5rem .4rem; }
+  .menu-notifiche .scelte button { width:auto; flex:1; text-align:center;
+    border:1px solid #ddd8cc; background:#faf6f0; }
+  .menu-notifiche .scelte button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
+  .menu-notifiche .scelte button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
   .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35;
@@ -2406,7 +2416,8 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        const riga = document.createElement("div");
+        const riga = document.createElement("button");
+        riga.type = "button";
         riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
@@ -2534,7 +2545,8 @@ async function mostraNotifiche() {
     data.forEach(r => {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
-      const riga = document.createElement("div");
+      const riga = document.createElement("button");
+      riga.type = "button";
       riga.className = "notifica";
 
       const nome = document.createElement("span");
