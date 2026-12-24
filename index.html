@@ -2150,13 +2150,32 @@ $("btn-campanello").onclick = (e) => {
      dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
-  Promise.resolve(mostraNotifiche()).then(() => {
+  /*  SI SCORRE DOPO CHE L'ELENCO E' DAVVERO PRONTO.
+      La tendina viene svuotata e ricostruita: se si scorre subito,
+      l'altezza della pagina cambia dopo e lo scorrimento si ferma a
+      meta' (o non parte).  Si aspetta, si scorre, e se l'altezza e'
+      cambiata si riscorre.  */
+  const vaiInFondo = () => {
+    const fondo = () => Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    const uno = fondo();
+    window.scrollTo({ top: uno, left: 0, behavior: "smooth" });
+    document.documentElement.scrollTop = uno;
+    document.body.scrollTop = uno;
     setTimeout(() => {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth"
-      });
-    }, 120);
+      const due = fondo();
+      if (due > uno + 4) window.scrollTo({ top: due, left: 0, behavior: "smooth" });
+    }, 400);
+    setTimeout(() => {
+      const tre = fondo();
+      window.scrollTo({ top: tre, left: 0, behavior: "smooth" });
+    }, 900);
+  };
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(vaiInFondo, 150);
+    setTimeout(vaiInFondo, 700);
   });
 };
 
