@@ -2373,11 +2373,7 @@ async function mostraNotifiche() {
       if (s && s.session && s.session.user) break;
       await new Promise(ok => setTimeout(ok, 400));
     }
-    /*  GLI AVVISI SI LEGGONO COME LE RICHIESTE DI AMICIZIA:
-        direttamente dalla tabella, una riga per notifica, filtrando
-        con il proprio identificativo.  La funzione "mie_notifiche"
-        risponde [] da questa pagina, e la riga del commento compariva
-        solo quando c'era anche una richiesta di amicizia.  */
+    /*  GLI AVVISI SI LEGGONO COME LE RICHIESTE: dalla tabella.  */
     const { data: righeN, error: eAvv } = await DB.from("notifiche")
       .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
       .eq("a_chi", utente.id)
@@ -2503,11 +2499,6 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
-      /*  GLI AVVISI NON SI CANCELLANO.
-          Questo ramo scatta quando non ci sono richieste di amicizia
-          in attesa: riscriveva l'elenco da zero e portava via la riga
-          del commento appena disegnata — ecco perche' la notifica si
-          vedeva solo insieme a una richiesta.  */
       if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
@@ -2595,7 +2586,19 @@ async function mostraNotifiche() {
       elenco.appendChild(riga);
     });
   } catch (e) {
-    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    /*  L'ERRORE DELLE RICHIESTE NON CANCELLA GLI AVVISI.
+        Questo catch riscriveva l'elenco da zero: la riga del commento,
+        gia' disegnata sopra, spariva un istante dopo — ed e' quello che
+        si vedeva accettando una richiesta.  Se ci sono avvisi, si
+        aggiunge solo l'avviso d'errore in fondo.  */
+    if (avvisi && avvisi.length) {
+      const not = document.createElement("p");
+      not.className = "vuoto piccolo";
+      not.textContent = "Non riesco a leggere le richieste.";
+      elenco.appendChild(not);
+    } else {
+      elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    }
   }
 }
 
