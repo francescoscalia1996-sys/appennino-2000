@@ -58,7 +58,7 @@
   .menu-notifiche { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
     min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
     box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
-    /*  NIENTE REGOLE MIE: valgono quelle dell'ingranaggio, qui sotto.  */
+    /*  NIENTE REGOLE MIE: valgono quelle dell'ingranaggio.  */
   .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
   /*  COPIA DELLA REGOLA DELL'INGRANAGGIO: vale per OGNI pulsante
       dentro la tendina delle notifiche, qualunque classe porti.  */
@@ -2408,7 +2408,7 @@ async function mostraNotifiche() {
       avvisi.forEach(n => {
         const riga = document.createElement("button");
         riga.type = "button";
-        riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
+        riga.className = "voce" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
@@ -2537,7 +2537,7 @@ async function mostraNotifiche() {
       const chi = (r._nome || "").trim() || "Un montanaro";
       const riga = document.createElement("button");
       riga.type = "button";
-      riga.className = "notifica";
+      riga.className = "voce";
 
       const nome = document.createElement("span");
       nome.className = "chi";
