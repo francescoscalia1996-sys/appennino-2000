@@ -1084,21 +1084,6 @@ setTimeout(function () {
   <div class="barra" style="position:relative">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
-      <div class="contenitore-campanello">
-      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e novita'" aria-expanded="false"
-              title="Amici e richieste di amicizia">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a3524"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
-        </svg>
-        <span id="pallino-amici" class="pallino-amici nascosto"></span>
-      </button>
-      <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
-        <div id="notifiche-elenco"></div>
-      </div>
-      </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -1114,6 +1099,22 @@ setTimeout(function () {
         <button type="button" id="m-segnala" title="Scrivi cosa non funziona o cosa vorresti migliorare: la segnalazione arriva a chi cura l'app">&#128172; Segnala un problema</button>
         <button type="button" id="m-esci" title="Chiudi la sessione su questo dispositivo">Esci</button>
       </div>
+      <div class="contenitore-campanello">
+      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e novita'" aria-expanded="false"
+              title="Amici e richieste di amicizia">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a3524"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+        <span id="pallino-amici" class="pallino-amici nascosto"></span>
+      </button>
+      <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
+      <div id="menu-notifiche" class="menu-notifiche nascosto">
+        <div id="notifiche-elenco"></div>
+      </div>
+      </div>
+      
     </span>
   </div>
 
