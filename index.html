@@ -2373,7 +2373,42 @@ async function mostraNotifiche() {
       if (s && s.session && s.session.user) break;
       await new Promise(ok => setTimeout(ok, 400));
     }
-    const { data: avvisi, error: eAvv } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  LA TENDINA LEGGE LA TABELLA, NON LA FUNZIONE.
+        La funzione "mie_notifiche" risponde [] dalla pagina (auth.uid()
+        non arriva), mentre la lettura diretta di "notifiche" funziona —
+        e' quella che usa il pallino.  Si legge la tabella e il nome si
+        prende dai profili con la funzione "nomi_di".  */
+    const { data: righeN, error: eAvv } = await DB.from("notifiche")
+      .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
+      .eq("a_chi", utente.id)
+      .order("creata_il", { ascending: false })
+      .limit(20);
+    let avvisi = [];
+    if (righeN && righeN.length) {
+      const idCime = [...new Set(righeN.map(n => n.cima_id).filter(Boolean))];
+      const idChi  = [...new Set(righeN.map(n => n.da_chi).filter(Boolean))];
+      const nomiCime = {}, nomiChi = {};
+      try {
+        const { data: cc } = await DB.from("cime").select("id, nome, quota").in("id", idCime);
+        (cc || []).forEach(c => { nomiCime[c.id] = c; });
+      } catch (e) {}
+      try {
+        const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
+        (nn || []).forEach(x => {
+          nomiChi[x.id] = (x.nome || "").trim()
+            ? (((x.nome||"").trim()) + (x.cognome ? " " + x.cognome.trim() : "")).trim()
+            : (x.soprannome || "");
+        });
+      } catch (e) {}
+      avvisi = righeN.map(n => ({
+        id: n.id, tipo: n.tipo, letta: n.letta, cima_id: n.cima_id,
+        commento_id: n.commento_id,
+        nome_cima: (nomiCime[n.cima_id] || {}).nome || "",
+        quota: (nomiCime[n.cima_id] || {}).quota || null,
+        soprannome: null,
+        nome_utente: nomiChi[n.da_chi] || null
+      }));
+    }
     /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
         Prima la notifica si segnava letta SOLO premendo "Vedi": il
         pallino rosso restava acceso anche dopo averla guardata.  */
