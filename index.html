@@ -2503,6 +2503,12 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
+      /*  SE SOPRA C'ERANO GLI AVVISI, NON SI CANCELLANO.
+          Questo ramo scatta quando non ci sono richieste di amicizia:
+          prima riscriveva l'elenco da zero e cancellava l'avviso del
+          commento appena disegnato — per questo la notifica compariva
+          solo quando c'era anche una richiesta di amicizia.  */
+      if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
         "<p class='vuoto piccolo'>Qui arrivano due cose: le <b>richieste di amicizia</b> " +
