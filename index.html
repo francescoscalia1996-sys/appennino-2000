@@ -2438,7 +2438,15 @@ async function mostraNotifiche() {
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
             ogni avviso veniva raccontato cosi', anche un commento, e la
             tendina sembrava non accorgersi di niente.  */
-        const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
+        /*  IL NOME DI CHI HA SCRITTO: soprannome, poi il nome vero,
+            e solo se mancano entrambi "Un montanaro".  Prima, quando
+            il soprannome non arrivava, si scriveva "Un tuo amico" —
+            che non dice chi ha commentato.  */
+        const chi = (n.soprannome && String(n.soprannome).trim())
+          ? ("@" + String(n.soprannome).trim())
+          : ((n.nome_utente && String(n.nome_utente).trim())
+              ? String(n.nome_utente).trim()
+              : "Un montanaro");
         const tipo = String(n.tipo || "relazione");
         let frase;
         if (tipo === "commento") {
