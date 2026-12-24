@@ -2354,6 +2354,11 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
+  /*  SI RIPARTE PULITI A OGNI CHIAMATA.
+      La tendina viene richiamata due volte (all'avvio e dal campanello):
+      senza questa riga la seconda passata AGGIUNGEVA un secondo titolo
+      e ripeteva le righe — le notifiche sembravano doppie.  */
+  elenco.innerHTML = "";
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   /*  ================================================================
