@@ -2373,16 +2373,19 @@ async function mostraNotifiche() {
       if (s && s.session && s.session.user) break;
       await new Promise(ok => setTimeout(ok, 400));
     }
-    /*  LA TENDINA LEGGE LA TABELLA, NON LA FUNZIONE.  */
+    /*  STESSA MODALITA' DELLE RICHIESTE DI AMICIZIA: si legge la
+        TABELLA con il proprio identificativo, una riga per notifica.
+        La funzione "mie_notifiche" risponde [] da questa pagina, e la
+        notifica compariva solo quando c'era anche una richiesta.  */
     const { data: righeN, error: eAvv } = await DB.from("notifiche")
       .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
       .eq("a_chi", utente.id)
       .order("creata_il", { ascending: false })
-      .limit(20);
+      .limit(50);
     let avvisi = [];
     if (righeN && righeN.length) {
-      const idCime = [...new Set(righeN.map(n => n.cima_id).filter(Boolean))];
-      const idChi  = [...new Set(righeN.map(n => n.da_chi).filter(Boolean))];
+      const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
+      const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
       const cimeN = {}, chiN = {};
       try {
         const { data: cc } = await DB.from("cime").select("id, nome, quota").in("id", idCime);
@@ -2391,17 +2394,17 @@ async function mostraNotifiche() {
       try {
         const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
         (nn || []).forEach(x => {
-          const n1 = (x.nome || "").trim(), c1 = (x.cognome || "").trim();
-          chiN[x.id] = n1 ? (c1 ? (n1 + " " + c1) : n1) : (x.soprannome || "");
+          const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
+          chiN[x.id] = a ? (b ? (a + " " + b) : a) : (x.soprannome || "");
         });
       } catch (e) {}
-      avvisi = righeN.map(n => ({
-        id: n.id, tipo: n.tipo, letta: n.letta, cima_id: n.cima_id,
-        commento_id: n.commento_id,
-        nome_cima: (cimeN[n.cima_id] || {}).nome || "",
-        quota: (cimeN[n.cima_id] || {}).quota || null,
+      avvisi = righeN.map(x => ({
+        id: x.id, tipo: x.tipo, letta: x.letta, cima_id: x.cima_id,
+        commento_id: x.commento_id,
+        nome_cima: (cimeN[x.cima_id] || {}).nome || "",
+        quota: (cimeN[x.cima_id] || {}).quota || null,
         soprannome: null,
-        nome_utente: chiN[n.da_chi] || null
+        nome_utente: chiN[x.da_chi] || null
       }));
     }
     /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
@@ -2438,10 +2441,6 @@ async function mostraNotifiche() {
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
             ogni avviso veniva raccontato cosi', anche un commento, e la
             tendina sembrava non accorgersi di niente.  */
-        /*  IL NOME DI CHI HA SCRITTO: soprannome, poi il nome vero,
-            e solo se mancano entrambi "Un montanaro".  Prima, quando
-            il soprannome non arrivava, si scriveva "Un tuo amico" —
-            che non dice chi ha commentato.  */
         const chi = (n.soprannome && String(n.soprannome).trim())
           ? ("@" + String(n.soprannome).trim())
           : ((n.nome_utente && String(n.nome_utente).trim())
@@ -2503,11 +2502,7 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
-      /*  SE SOPRA C'ERANO GLI AVVISI, NON SI CANCELLANO.
-          Questo ramo scatta quando non ci sono richieste di amicizia:
-          prima riscriveva l'elenco da zero e cancellava l'avviso del
-          commento appena disegnato — per questo la notifica compariva
-          solo quando c'era anche una richiesta di amicizia.  */
+      /*  SE SOPRA C'ERANO GLI AVVISI, NON SI CANCELLANO.  */
       if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
