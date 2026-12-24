@@ -1588,11 +1588,11 @@ async function scriviCommento(io, blocco) {
   if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
 
   /*  NIENTE ".select('id').single()".
-      Quella lettura di ritorno non passa: le regole della tabella
-      filtrano per relazione_autore, e ".single()" pretende una riga.
-      Risultato: "nuovo" restava null, l'avviso veniva scritto SENZA
-      commento_id, e il legame col commento si perdeva — per questo
-      funzionava solo il primo commento di una relazione.  */
+      Quella lettura di ritorno non passa — le regole della tabella
+      filtrano per relazione_autore, e ".single()" pretende una riga:
+      "nuovo" restava null, l'avviso veniva scritto SENZA commento_id
+      e il legame col commento si perdeva.  Per questo funzionava solo
+      il primo commento di ogni relazione.  */
   const { error } = await DB.from("commenti")
     .insert({ cima_id: CIMA, user_id: io, testo: testo,
               relazione_autore: autoreRel });
@@ -1601,9 +1601,10 @@ async function scriviCommento(io, blocco) {
     esito.textContent = "Non pubblicato: " + error.message;
     return;
   }
-  /*  L'ID DEL COMMENTO APPENA SCRITTO: si prende dalla riga piu'
-      recente dell'utente su questa cima.  Non dipende da una lettura
-      di ritorno, quindi non puo' fallire per le regole di accesso.  */
+  /*  L'IDENTIFICATIVO DEL COMMENTO APPENA SCRITTO.
+      Non si chiede alla riga di ritorno (che le regole non lasciano
+      leggere): si prende l'ultimo commento di questo utente su questa
+      cima.  Cosi' ogni commento ha il suo avviso legato.  */
   let nuovoId = null;
   try {
     const { data: ultimo } = await DB.from("commenti")
