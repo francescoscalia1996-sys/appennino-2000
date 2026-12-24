@@ -1095,10 +1095,11 @@ setTimeout(function () {
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
-      <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
+<div id="menu-notifiche" class="menu-notifiche nascosto">
         <div id="notifiche-elenco"></div>
       </div>
+      <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
+      
       </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
@@ -2407,10 +2408,8 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        /*  VOCE COME NELL'INGRANAGGIO: pulsante in colonna.  */
-        const riga = document.createElement("button");
-        riga.type = "button";
-        riga.className = "voce" + (n.letta ? "" : " nuova");
+        const riga = document.createElement("div");
+        riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
@@ -2538,7 +2537,7 @@ async function mostraNotifiche() {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
       const riga = document.createElement("div");
-      riga.className = "voce";
+      riga.className = "notifica";
 
       const nome = document.createElement("span");
       nome.className = "chi";
