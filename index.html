@@ -2530,20 +2530,8 @@ async function mostraNotifiche() {
       nome.textContent = chi + " ti ha mandato una richiesta di amicizia";
       riga.appendChild(nome);
 
-      /*  niente pulsanti dentro la voce: si clicca la voce  */
-      const miei = document.createElement("div");
-      miei.className = "scelte";
-      const si = document.createElement("button");
-      si.type = "button"; si.className = "voce accetta"; si.textContent = "Accetta";
-      si.onclick = () => rispondiNotifica(r.id, "accettata");
-      miei.appendChild(si);
-      const no = document.createElement("button");
-      no.type = "button"; no.className = "voce rifiuta"; no.textContent = "Rifiuta";
-      no.onclick = () => rispondiNotifica(r.id, "rifiutata");
-      miei.appendChild(no);
-      elenco.appendChild(riga);
-      elenco.appendChild(miei);
-      return;
+      /*  via i pulsanti dentro la voce: si clicca la voce stessa  */
+      riga.onclick = () => rispondiNotifica(r.id, "accettata");
 
       elenco.appendChild(riga);
     });
