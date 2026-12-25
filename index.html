@@ -882,6 +882,19 @@
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
     text-decoration:none; white-space:nowrap; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
+
+  /*  SCHERMO STRETTO: margini, righe allineate, "Vedi" accanto al testo  */
+  @media (max-width:640px) {
+    .richieste-app { margin:.9rem .6rem .6rem; padding:.8rem .7rem .7rem; }
+    .titolo-richieste { font-size:1.05rem; }
+    .richieste-app #notifiche-elenco { gap:.5rem; }
+    .notifica { font-size:.88rem; padding:.5rem .1rem; }
+    .notifica { display:flex; align-items:center; gap:.5rem; flex-wrap:nowrap; }
+    .notifica .chi { flex:1 1 auto; min-width:0; }
+    .notifica button { flex:0 0 auto; }
+    .notifica .pulsanti-notifica { display:flex; gap:.5rem; }
+    .notifica .pulsanti-notifica button { flex:1 1 auto; }
+  }
 </style>
 </head>
 <body>
@@ -2368,10 +2381,9 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  /*  "avvisi" esiste da subito: prima era dichiarata piu' sotto, e il
-      catch delle richieste la nominava prima che esistesse — il copione
-      si fermava con "avvisi is not defined" e il campanello non apriva
-      piu' niente.  Si riparte anche puliti, per non vedere doppio.  */
+  /*  "avvisi" esiste da subito: il ramo delle richieste la nominava
+      prima che fosse dichiarata, e il copione si fermava con
+      "avvisi is not defined" — il campanello non apriva piu' niente.  */
   let avvisi = [];
   elenco.innerHTML = "";
 
