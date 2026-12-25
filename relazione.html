@@ -424,7 +424,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const foglio = document.getElementById("foglio");
@@ -2638,11 +2638,11 @@ async function eliminaRelazione(rel) {
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
 /*  ===========================================================================
-    ARRIVANDO DA "VEDI": si scende al blocco dei commenti.
-    Il campanello apre la relazione con "?cima=...&vai=commenti": qui si
-    legge quel "vai" e si scorre fino all'elenco dei commenti, invece di
-    lasciare la pagina in cima.  Si prova due volte, perche' la relazione
-    si disegna dopo il caricamento.
+    ARRIVANDO DA "VEDI" (non dal campanello): si scende ai commenti.
+    Solo quando l'indirizzo porta "vai=commenti" — cioe' premendo "Vedi"
+    nella tendina.  Aprendo la relazione dal menu o dal feed, la pagina
+    resta in cima come sempre.  Si prova due volte: la relazione si
+    disegna dopo il caricamento.
     =========================================================================== */
 try {
   const vaiDove = new URLSearchParams(location.search).get("vai");
