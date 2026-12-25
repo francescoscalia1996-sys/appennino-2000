@@ -2151,9 +2151,8 @@ $("btn-campanello").onclick = (e) => {
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
   /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.
-      Prima partiva una volta sola, 120 ms dopo il clic: se l'elenco
-      finiva di riempirsi dopo, la pagina si allungava e lo scorrimento
-      si fermava a meta' — il campanello sembrava non portare in fondo.  */
+      Prima lo scorrimento partiva 120 ms dopo il clic, quando l'elenco
+      era ancora vuoto: arrivava a meta' pagina e si fermava li'.  */
   const inFondo = () => {
     const alto = () => Math.max(
       document.documentElement.scrollHeight,
@@ -2166,14 +2165,14 @@ $("btn-campanello").onclick = (e) => {
     setTimeout(() => {
       const b = alto();
       if (b > a + 4) window.scrollTo({ top: b, left: 0, behavior: "smooth" });
-    }, 400);
+    }, 450);
     setTimeout(() => {
       window.scrollTo({ top: alto(), left: 0, behavior: "smooth" });
-    }, 900);
+    }, 1000);
   };
   Promise.resolve(mostraNotifiche()).then(() => {
-    setTimeout(inFondo, 120);
-    setTimeout(inFondo, 600);
+    setTimeout(inFondo, 150);
+    setTimeout(inFondo, 700);
   });
 };
 
@@ -2371,6 +2370,9 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
+  /*  SI RIPARTE PULITI: senza questa riga la seconda passata AGGIUNGEVA
+      un secondo "C'e' qualcosa di nuovo" e ripeteva le righe.  */
+  elenco.innerHTML = "";
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   /*  ================================================================
