@@ -2368,11 +2368,6 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  /*  SI RIPARTE PULITI, e "avvisi" esiste da subito: prima la variabile
-      era dichiarata piu' sotto, e il catch la nominava prima che
-      esistesse — il copione si fermava con "avvisi is not defined".  */
-  let avvisi = [];
-  elenco.innerHTML = "";
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   /*  ================================================================
@@ -2398,6 +2393,7 @@ async function mostraNotifiche() {
       .eq("a_chi", utente.id)
       .order("creata_il", { ascending: false })
       .limit(50);
+    let avvisi = [];
     if (righeN && righeN.length) {
       const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
       const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
@@ -2483,9 +2479,12 @@ async function mostraNotifiche() {
         apri.className = "accetta";
         apri.textContent = "Vedi";
         apri.onclick = async () => {
-          /*  segnarla letta e aprire la relazione  */
+          /*  VEDI: riga via, pallino aggiornato, e si apre sui commenti  */
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
-          window.location.href = "./relazione.html?cima=" + n.cima_id;
+          riga.remove();
+          try { await controllaRichieste(); } catch (e) {}
+          if (!elenco.querySelectorAll(".notifica").length) mostraNotifiche();
+          window.location.href = "./relazione.html?cima=" + n.cima_id + "&vai=commenti";
         };
         riga.appendChild(apri);
 
