@@ -30,7 +30,7 @@
            margin-bottom:.35rem; flex-wrap:nowrap; }
   /* il saluto si accorcia da solo, cosi' i pulsanti restano a destra anche sul telefono */
   .chi { font-size:1.15rem; color:#8a8578; min-width:0; flex:1;
-         overflow:hidden; text-overflow:clip; white-space:nowrap; }
+         overflow:hidden; text-overflow:clip; white-space:normal; }
   .chi b { color:#3a3a35; font-weight:600; font-size:1.22rem; }
   .barra .comandi { display:flex; gap:.45rem; flex-wrap:nowrap; position:relative; flex:none; }
 
@@ -53,40 +53,17 @@
   .barra { position:relative; }
   /* la tendina si adatta SEMPRE allo schermo: niente larghezza fissa.
      E' ancorata al bordo destro e non esce mai, su nessun telefono. */
-  /*  STESSA TENDINA DELL'INGRANAGGIO: stesso riquadro, stesse voci.  */
-  .contenitore-campanello { position:relative; display:inline-block; }
-  .menu-notifiche { position:absolute; right:0; top:calc(100% + 6px); z-index:1200;
-    min-width:min(235px, 86vw); background:#fff; border:1px solid #ddd8cc; border-radius:12px;
-    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.4rem; text-align:left; }
-  /* ogni voce: come le voci dell'ingranaggio */
-  .menu-notifiche .voce { display:block; width:100%; text-align:left; border:0;
-    background:none; font:inherit; font-size:.95rem; font-weight:600; color:#3a3a35;
-    padding:.55rem .6rem; border-radius:8px; cursor:pointer; line-height:1.35; }
-  .menu-notifiche .voce:hover { background:#f7f1e8; }
-  .menu-notifiche .voce .riga-pulsanti { display:flex; gap:.45rem; margin-top:.5rem; }
-  .menu-notifiche .voce .riga-pulsanti button { flex:1; padding:.4rem .5rem; font-size:.85rem;
-    border:1px solid #ddd8cc; border-radius:8px; background:#faf6f0; cursor:pointer;
-    font-family:inherit; font-weight:600; color:#5c3d20; }
-  .menu-notifiche .voce .riga-pulsanti button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
-  .menu-notifiche .voce .riga-pulsanti button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
-  .menu-notifiche .vuoto { margin:.15rem 0; font-size:.9rem; color:#6a6459; }
-  /*  COPIA DELLA REGOLA DELL'INGRANAGGIO: vale per OGNI pulsante
-      dentro la tendina delle notifiche, qualunque classe porti.  */
-  .menu-notifiche button { display:block; width:100%; text-align:left; border:0;
-    background:transparent; padding:.62rem .7rem; border-radius:8px; cursor:pointer;
-    font-family:inherit; font-size:.92rem; color:#3a3a35; }
-  .menu-notifiche button:hover { background:#f7f1e8; }
-  .menu-notifiche .scelte { display:flex; gap:.45rem; padding:.1rem .5rem .4rem; }
-  .menu-notifiche .scelte button { width:auto; flex:1; text-align:center;
-    border:1px solid #ddd8cc; background:#faf6f0; }
-  .menu-notifiche .scelte button.accetta { background:#eef7ef; border-color:#9dc0a3; color:#2f6b3c; }
-  .menu-notifiche .scelte button.rifiuta { background:#fbeaea; border-color:#d49a9a; color:#a33; }
+  .menu-notifiche { position:absolute; z-index:30; top:calc(100% + 6px); right:0; left:auto;
+    /* non partecipa alla riga della barra: cosi' non la spinge e non ci finisce dentro */
+    flex:none; min-width:15rem;
+    width:auto; max-width:calc(100vw - 2rem);
+    background:#fff; border:1px solid #ddd8cc; border-radius:12px;
+    box-shadow:0 8px 22px rgba(60,40,20,.22); padding:.6rem;
+    text-align:left; box-sizing:border-box; overflow-wrap:anywhere; word-break:break-word; }
 
   /* le righe delle richieste: il nome puo' accorciarsi, i pulsanti no */
-  .notifica .chi { min-width:0; max-width:100%; flex:1 1 auto;
-    white-space:normal !important; overflow:visible !important;
-    text-overflow:clip !important; overflow-wrap:anywhere; word-break:break-word;
-    line-height:1.35; }
+  .notifica .chi { white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+                   word-break:break-word; max-width:100%; }
   /* le richieste: il riquadro non supera mai lo schermo */
   .richieste-app { max-width:100%; box-sizing:border-box; }
   .richieste-app #notifiche-elenco { display:flex; flex-direction:column; gap:.6rem; }
@@ -165,10 +142,7 @@
   .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
     padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
-  .notifica .chi { min-width:0; max-width:100%; flex:1 1 auto;
-    white-space:normal !important; overflow:visible !important;
-    text-overflow:clip !important; overflow-wrap:anywhere; word-break:break-word;
-    line-height:1.35; }
+  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:clip; white-space:normal; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
     border-radius:14px; cursor:pointer; }
   .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
@@ -265,9 +239,9 @@
                       background:#f9f6f2; border:1px solid #ece4da;
                       border-radius:22px; padding:.5rem 1.05rem;
                       color:#55524a; font-size:.98rem; line-height:1.3;
-                      white-space:nowrap; }
+                      white-space:normal; }
   .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums;
-                 font-weight:700; font-size:1.05em; white-space:nowrap; }
+                 font-weight:700; font-size:1.05em; white-space:normal; }
   /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
   /*  SUL TELEFONO: due per riga, con la larghezza minima che
       lascia respiro al testo  */
@@ -299,7 +273,7 @@
     .gruppi table { width:auto !important; min-width:0; table-layout:fixed; }
     .gruppi th.col-catena, .gruppi td:first-child { width:118px; }
     .gruppi th.num, .gruppi td.num { width:64px; }
-    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:nowrap; }
+    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:normal; }
     .gruppi th { font-size:.6rem; letter-spacing:.02em; line-height:1.15;
                  white-space:normal; }
   }
@@ -412,8 +386,8 @@
   .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
   .nota-alpinistiche { color:var(--rosso); }
   .nota-vietate { color:var(--verde); }
-  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:normal; }
+  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:normal; cursor:pointer; }
   .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
   .nota-cima:hover { background:#f0e9e0; }
   .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
@@ -521,7 +495,7 @@
   .scheda-utente .dati b { display:block; font-size:1rem; }
   .scheda-utente .dati span { font-size:.84rem; color:#8a8578; }
   .scheda-utente .comandi-utente { display:flex; flex-direction:column; gap:.35rem; flex:none; }
-  .scheda-utente .comandi-utente button { white-space:nowrap; }
+  .scheda-utente .comandi-utente button { white-space:normal; }
   .scheda-utente .num { text-align:right; flex:none; }
   .scheda-utente .num b { display:block; font-size:1.35rem; color:var(--verde); font-variant-numeric:tabular-nums; }
   .scheda-utente .num span { font-size:.75rem; color:#8a8578; }
@@ -570,10 +544,10 @@
   .gruppi th { text-align:left; font-weight:700; color:#6b675e; font-size:.72rem;
                text-transform:uppercase; letter-spacing:.06em;
                padding:.7rem .9rem; background:#faf8f4;
-               border-bottom:1px solid #e6e0d4; white-space:nowrap; }
+               border-bottom:1px solid #e6e0d4; white-space:normal; }
   .gruppi th.col-catena { width:28%; }
   .gruppi td { padding:.6rem .9rem; border-bottom:1px solid #efece4;
-               font-size:.94rem; white-space:nowrap; }
+               font-size:.94rem; white-space:normal; }
   /* ogni riga ha il suo bordo: le ultime due della tabella no, per non raddoppiare */
   .gruppi tbody tr:nth-child(even) td { background:#fcfbf8; }
   .gruppi tbody tr:last-child td { border-bottom:1px solid #e6e0d4; }
@@ -604,7 +578,7 @@
   @media (max-width:640px) {
     /*  (le misure del telefono stanno nella regola piu' in alto)  */
     .gruppi table { font-size:.8rem; }
-    .gruppi th, .gruppi td { white-space:nowrap; }
+    .gruppi th, .gruppi td { white-space:normal; }
     .gruppi th { text-align:left; }
     .gruppi th.num, .gruppi td.num { text-align:right; }
     .gruppi td { font-size:.84rem; }
@@ -747,7 +721,7 @@
   .c-cima { font-weight:600; color:#3a2a18; flex:none; }
   .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
   .c-testo { flex:1; min-width:0; color:#333; }
-  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
+  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:normal; }
   /*  LE STATISTICHE DEL PERCORSO: un campo per riga, etichetta sopra.
       Sono caselle-e-campo, non semplici caselle da spuntare.  */
   #d-statistiche, #d-statistiche-extra { display:flex; flex-direction:column; gap:.4rem; }
@@ -776,7 +750,7 @@
   /*  la tendina delle unita' non si stringe mai: deve restare leggibile  */
   .stat-con-unita .unita-select { flex:0 0 auto; }
   .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
-    color:#7a5230; white-space:nowrap; }
+    color:#7a5230; white-space:normal; }
   .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
     font-weight:600; color:#4a3524; padding:.35rem .5rem; border:1px solid #ddd6c8;
     border-radius:8px; background:#fff; }
@@ -906,7 +880,7 @@
 
   /*  LA VOCE DELLA CATENA SU ALTITUDOMAP: piccola, dentro il titolo  */
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
-    text-decoration:none; white-space:nowrap; margin-left:.3rem; }
+    text-decoration:none; white-space:normal; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
 
   /*  SMARTPHONE: la frase della notifica sta tutta, su piu' righe  */
@@ -915,12 +889,11 @@
     .titolo-richieste { font-size:1.05rem; }
     .notifica { display:flex !important; flex-direction:column !important;
       align-items:stretch !important; gap:.5rem; padding:.55rem 0; font-size:.92rem; }
-    .notifica *, .notifica span, .notifica b, .notifica div {
+    .notifica span, .notifica b, .notifica .chi {
       white-space:normal !important; overflow:visible !important;
       text-overflow:clip !important; overflow-wrap:anywhere !important;
-      word-break:break-word !important; max-width:100% !important;
-      flex:0 0 auto !important; }
-    .notifica button { width:100% !important; flex:0 0 auto !important; padding:.45rem .6rem; }
+      word-break:break-word !important; max-width:100% !important; }
+    .notifica button { width:100% !important; padding:.45rem .6rem; }
   }
 </style>
 </head>
@@ -1113,8 +1086,7 @@ setTimeout(function () {
   <div class="barra" style="position:relative">
     <span class="chi">Ciao, <b id="nome-utente">escursionista</b></span>
     <span class="comandi">
-      <div class="contenitore-campanello">
-      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e novita'" aria-expanded="false"
+      <button id="btn-campanello" class="mini ingranaggio" aria-label="Amici e richieste"
               title="Amici e richieste di amicizia">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a3524"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1123,11 +1095,6 @@ setTimeout(function () {
         </svg>
         <span id="pallino-amici" class="pallino-amici nascosto"></span>
       </button>
-      <!--  LE NOTIFICHE: STESSA TENDINA DELL'INGRANAGGIO  -->
-      <div id="menu-notifiche" class="menu-notifiche nascosto">
-        <div id="notifiche-elenco"></div>
-      </div>
-      </div>
       <button id="btn-ingranaggio" class="mini ingranaggio" aria-label="Impostazioni"
               title="Impostazioni" aria-expanded="false">
         <img src="icona-ingranaggio.png" alt="" width="34" height="34">
@@ -1261,6 +1228,13 @@ setTimeout(function () {
   <p id="avviso" class="avviso"></p>
   <div id="lista"></div>
   </div>
+
+  <!-- in fondo alla pagina: le richieste di amicizia e il pulsante per risalire.
+       La campanella porta qui, sotto l'ultima catena. -->
+  <section id="sezione-richieste" class="richieste-app">
+    <h2 class="titolo-richieste">&#128276; Amici e novita'</h2>
+    <div id="notifiche-elenco"></div>
+  </section>
 
   <p class="riga-collegamenti">
     <button type="button" id="btn-torna-su"
@@ -2185,13 +2159,32 @@ $("btn-torna-su").onclick = (e) => {
 
 $("btn-campanello").onclick = (e) => {
   e.stopPropagation();
-  /*  IL CAMPANELLO APRE LA SUA TENDINA, come l'ingranaggio.  */
-  const menu = document.getElementById("menu-notifiche");
-  if (!menu) return;
-  const eraAperto = !menu.classList.contains("nascosto");
-  menu.classList.toggle("nascosto", eraAperto);
-  $("btn-campanello").setAttribute("aria-expanded", eraAperto ? "false" : "true");
-  if (!eraAperto) Promise.resolve(mostraNotifiche());
+  /* il campanello non apre piu' una tendina: porta IN FONDO alla pagina,
+     dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
+     l'altezza della pagina e' quella definitiva e lo scorrimento arriva
+     davvero in fondo, senza fermarsi a meta'. */
+  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.  */
+  const inFondo = () => {
+    const alto = () => Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    const a = alto();
+    window.scrollTo({ top: a, left: 0, behavior: "smooth" });
+    document.documentElement.scrollTop = a;
+    if (document.body) document.body.scrollTop = a;
+    setTimeout(() => {
+      const b = alto();
+      if (b > a + 4) window.scrollTo({ top: b, left: 0, behavior: "smooth" });
+    }, 450);
+    setTimeout(() => {
+      window.scrollTo({ top: alto(), left: 0, behavior: "smooth" });
+    }, 1000);
+  };
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(inFondo, 150);
+    setTimeout(inFondo, 700);
+  });
 };
 
 const btnImp = $("btn-ingranaggio");
@@ -2388,7 +2381,8 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
+  let avvisi = [];
+  elenco.innerHTML = "";
 
   /*  ================================================================
       GLI AVVISI: "un tuo amico ha pubblicato una relazione".
@@ -2407,7 +2401,37 @@ async function mostraNotifiche() {
       if (s && s.session && s.session.user) break;
       await new Promise(ok => setTimeout(ok, 400));
     }
-    const { data: avvisi, error: eAvv } = await DB.rpc("mie_notifiche", { p_quante: 20 });
+    /*  GLI AVVISI SI LEGGONO COME LE RICHIESTE: dalla tabella.  */
+    const { data: righeN, error: eAvv } = await DB.from("notifiche")
+      .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
+      .eq("a_chi", utente.id)
+      .order("creata_il", { ascending: false })
+      .limit(50);
+    let avvisi = [];
+    if (righeN && righeN.length) {
+      const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
+      const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
+      const cimeN = {}, chiN = {};
+      try {
+        const { data: cc } = await DB.from("cime").select("id, nome, quota").in("id", idCime);
+        (cc || []).forEach(c => { cimeN[c.id] = c; });
+      } catch (e) {}
+      try {
+        const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
+        (nn || []).forEach(x => {
+          const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
+          chiN[x.id] = a ? (b ? (a + " " + b) : a) : (x.soprannome || "");
+        });
+      } catch (e) {}
+      avvisi = righeN.map(x => ({
+        id: x.id, tipo: x.tipo, letta: x.letta, cima_id: x.cima_id,
+        commento_id: x.commento_id,
+        nome_cima: (cimeN[x.cima_id] || {}).nome || "",
+        quota: (cimeN[x.cima_id] || {}).quota || null,
+        soprannome: null,
+        nome_utente: chiN[x.da_chi] || null
+      }));
+    }
     /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
         Prima la notifica si segnava letta SOLO premendo "Vedi": il
         pallino rosso restava acceso anche dopo averla guardata.  */
@@ -2435,15 +2459,18 @@ async function mostraNotifiche() {
       elenco.appendChild(titolo);
 
       avvisi.forEach(n => {
-        const riga = document.createElement("button");
-        riga.type = "button";
+        const riga = document.createElement("div");
         riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
         /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
             Prima ce n'era una sola ("ha pubblicato la relazione di"):
             ogni avviso veniva raccontato cosi', anche un commento, e la
             tendina sembrava non accorgersi di niente.  */
-        const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
+        const chi = (n.soprannome && String(n.soprannome).trim())
+          ? ("@" + String(n.soprannome).trim())
+          : ((n.nome_utente && String(n.nome_utente).trim())
+              ? String(n.nome_utente).trim()
+              : "Un montanaro");
         const tipo = String(n.tipo || "relazione");
         let frase;
         if (tipo === "commento") {
@@ -2466,9 +2493,12 @@ async function mostraNotifiche() {
         apri.className = "accetta";
         apri.textContent = "Vedi";
         apri.onclick = async () => {
-          /*  segnarla letta e aprire la relazione  */
+          /*  VEDI: riga via, pallino aggiornato, e si apre sui commenti  */
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
-          window.location.href = "./relazione.html?cima=" + n.cima_id;
+          riga.remove();
+          try { await controllaRichieste(); } catch (e) {}
+          if (!elenco.querySelectorAll(".notifica").length) mostraNotifiche();
+          window.location.href = "./relazione.html?cima=" + n.cima_id + "&vai=commenti";
         };
         riga.appendChild(apri);
 
@@ -2500,6 +2530,7 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
+      if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
         "<p class='vuoto piccolo'>Qui arrivano due cose: le <b>richieste di amicizia</b> " +
@@ -2564,8 +2595,7 @@ async function mostraNotifiche() {
     data.forEach(r => {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
-      const riga = document.createElement("button");
-      riga.type = "button";
+      const riga = document.createElement("div");
       riga.className = "notifica";
 
       const nome = document.createElement("span");
@@ -2587,7 +2617,19 @@ async function mostraNotifiche() {
       elenco.appendChild(riga);
     });
   } catch (e) {
-    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    /*  L'ERRORE DELLE RICHIESTE NON CANCELLA GLI AVVISI.
+        Questo catch riscriveva l'elenco da zero: la riga del commento,
+        gia' disegnata sopra, spariva un istante dopo — ed e' quello che
+        si vedeva accettando una richiesta.  Se ci sono avvisi, si
+        aggiunge solo l'avviso d'errore in fondo.  */
+    if (avvisi && avvisi.length) {
+      const not = document.createElement("p");
+      not.className = "vuoto piccolo";
+      not.textContent = "Non riesco a leggere le richieste.";
+      elenco.appendChild(not);
+    } else {
+      elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
+    }
   }
 }
 
