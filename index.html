@@ -2150,9 +2150,7 @@ $("btn-campanello").onclick = (e) => {
      dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
-  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.
-      Prima lo scorrimento partiva 120 ms dopo il clic, quando l'elenco
-      era ancora vuoto: arrivava a meta' pagina e si fermava li'.  */
+  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.  */
   const inFondo = () => {
     const alto = () => Math.max(
       document.documentElement.scrollHeight,
@@ -2370,8 +2368,10 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  /*  SI RIPARTE PULITI: senza questa riga la seconda passata AGGIUNGEVA
-      un secondo "C'e' qualcosa di nuovo" e ripeteva le righe.  */
+  /*  SI RIPARTE PULITI, e "avvisi" esiste da subito: prima la variabile
+      era dichiarata piu' sotto, e il catch la nominava prima che
+      esistesse — il copione si fermava con "avvisi is not defined".  */
+  let avvisi = [];
   elenco.innerHTML = "";
   elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
@@ -2398,7 +2398,6 @@ async function mostraNotifiche() {
       .eq("a_chi", utente.id)
       .order("creata_il", { ascending: false })
       .limit(50);
-    let avvisi = [];
     if (righeN && righeN.length) {
       const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
       const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
