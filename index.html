@@ -2150,11 +2150,10 @@ $("btn-campanello").onclick = (e) => {
      dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
-  /*  SI SCORRE DOPO CHE L'ELENCO E' PRONTO, E SI RIPROVA.
-      Prima lo scorrimento partiva una volta sola, 120 ms dopo: se
-      l'elenco finiva di riempirsi dopo, la pagina si allungava e lo
-      scorrimento si fermava a meta' — il campanello sembrava non
-      portare in fondo.  */
+  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.
+      Prima partiva una volta sola, 120 ms dopo il clic: se l'elenco
+      finiva di riempirsi dopo, la pagina si allungava e lo scorrimento
+      si fermava a meta' — il campanello sembrava non portare in fondo.  */
   const inFondo = () => {
     const alto = () => Math.max(
       document.documentElement.scrollHeight,
