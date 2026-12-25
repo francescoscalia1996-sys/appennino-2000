@@ -882,22 +882,6 @@
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
     text-decoration:none; white-space:nowrap; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
-
-  /*  SU SCHERMO STRETTO (telefono).  */
-  @media (max-width:640px) {
-    .richieste-app { margin:.9rem .6rem .6rem; padding:.8rem .7rem .7rem; }
-    .titolo-richieste { font-size:1.05rem; }
-    .richieste-app #notifiche-elenco { gap:.5rem; }
-    .notifica { font-size:.88rem; padding:.5rem .1rem; }
-    /*  il nome e il pulsante restano sulla stessa riga, e il pulsante
-        non va a capo da solo  */
-    .notifica .riga-notifica { display:flex; align-items:center; gap:.5rem;
-      flex-wrap:nowrap; }
-    .notifica .riga-notifica .chi { flex:1 1 auto; min-width:0; }
-    .notifica .riga-notifica button { flex:0 0 auto; }
-    .notifica .scelte { display:flex; gap:.5rem; }
-    .notifica .scelte button { flex:1 1 auto; }
-  }
 </style>
 </head>
 <body>
@@ -2384,7 +2368,12 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
+  /*  "avvisi" esiste da subito: prima era dichiarata piu' sotto, e il
+      catch delle richieste la nominava prima che esistesse — il copione
+      si fermava con "avvisi is not defined" e il campanello non apriva
+      piu' niente.  Si riparte anche puliti, per non vedere doppio.  */
+  let avvisi = [];
+  elenco.innerHTML = "";
 
   /*  ================================================================
       GLI AVVISI: "un tuo amico ha pubblicato una relazione".
@@ -2409,7 +2398,6 @@ async function mostraNotifiche() {
       .eq("a_chi", utente.id)
       .order("creata_il", { ascending: false })
       .limit(50);
-    let avvisi = [];
     if (righeN && righeN.length) {
       const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
       const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
