@@ -30,7 +30,7 @@
            margin-bottom:.35rem; flex-wrap:nowrap; }
   /* il saluto si accorcia da solo, cosi' i pulsanti restano a destra anche sul telefono */
   .chi { font-size:1.15rem; color:#8a8578; min-width:0; flex:1;
-         overflow:hidden; text-overflow:clip; white-space:normal; }
+         overflow:hidden; text-overflow:clip; white-space:nowrap; }
   .chi b { color:#3a3a35; font-weight:600; font-size:1.22rem; }
   .barra .comandi { display:flex; gap:.45rem; flex-wrap:nowrap; position:relative; flex:none; }
 
@@ -142,7 +142,10 @@
   .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
     padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
-  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:clip; white-space:normal; }
+  .notifica .chi { min-width:0; max-width:100%; flex:1 1 auto;
+                   white-space:normal !important; overflow:visible !important;
+                   text-overflow:clip !important; overflow-wrap:anywhere;
+                   word-break:break-word; line-height:1.35; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
     border-radius:14px; cursor:pointer; }
   .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
@@ -239,9 +242,9 @@
                       background:#f9f6f2; border:1px solid #ece4da;
                       border-radius:22px; padding:.5rem 1.05rem;
                       color:#55524a; font-size:.98rem; line-height:1.3;
-                      white-space:normal; }
+                      white-space:nowrap; }
   .stat-riga b { color:var(--verde); font-variant-numeric:tabular-nums;
-                 font-weight:700; font-size:1.05em; white-space:normal; }
+                 font-weight:700; font-size:1.05em; white-space:nowrap; }
   /*  SUL TELEFONO: tre per riga, non sei schiacciate  */
   /*  SUL TELEFONO: due per riga, con la larghezza minima che
       lascia respiro al testo  */
@@ -273,7 +276,7 @@
     .gruppi table { width:auto !important; min-width:0; table-layout:fixed; }
     .gruppi th.col-catena, .gruppi td:first-child { width:118px; }
     .gruppi th.num, .gruppi td.num { width:64px; }
-    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:normal; }
+    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:nowrap; }
     .gruppi th { font-size:.6rem; letter-spacing:.02em; line-height:1.15;
                  white-space:normal; }
   }
@@ -386,8 +389,8 @@
   .note-catena p { font-size:.85rem; margin:.15rem 0; line-height:1.35; }
   .nota-alpinistiche { color:var(--rosso); }
   .nota-vietate { color:var(--verde); }
-  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:normal; }
-  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:normal; cursor:pointer; }
+  .quota { margin-left:auto; color:#000; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .data-fatta { font-size:.78rem; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
   .nota-cima { border:0; background:transparent; padding:.1rem .25rem; font-size:.95rem; line-height:1; cursor:pointer; border-radius:6px; }
   .nota-cima:hover { background:#f0e9e0; }
   .dettaglio-uscita { display:block; font-size:.78rem; color:#777; font-weight:400; margin-top:.15rem; }
@@ -495,7 +498,7 @@
   .scheda-utente .dati b { display:block; font-size:1rem; }
   .scheda-utente .dati span { font-size:.84rem; color:#8a8578; }
   .scheda-utente .comandi-utente { display:flex; flex-direction:column; gap:.35rem; flex:none; }
-  .scheda-utente .comandi-utente button { white-space:normal; }
+  .scheda-utente .comandi-utente button { white-space:nowrap; }
   .scheda-utente .num { text-align:right; flex:none; }
   .scheda-utente .num b { display:block; font-size:1.35rem; color:var(--verde); font-variant-numeric:tabular-nums; }
   .scheda-utente .num span { font-size:.75rem; color:#8a8578; }
@@ -544,10 +547,10 @@
   .gruppi th { text-align:left; font-weight:700; color:#6b675e; font-size:.72rem;
                text-transform:uppercase; letter-spacing:.06em;
                padding:.7rem .9rem; background:#faf8f4;
-               border-bottom:1px solid #e6e0d4; white-space:normal; }
+               border-bottom:1px solid #e6e0d4; white-space:nowrap; }
   .gruppi th.col-catena { width:28%; }
   .gruppi td { padding:.6rem .9rem; border-bottom:1px solid #efece4;
-               font-size:.94rem; white-space:normal; }
+               font-size:.94rem; white-space:nowrap; }
   /* ogni riga ha il suo bordo: le ultime due della tabella no, per non raddoppiare */
   .gruppi tbody tr:nth-child(even) td { background:#fcfbf8; }
   .gruppi tbody tr:last-child td { border-bottom:1px solid #e6e0d4; }
@@ -578,7 +581,7 @@
   @media (max-width:640px) {
     /*  (le misure del telefono stanno nella regola piu' in alto)  */
     .gruppi table { font-size:.8rem; }
-    .gruppi th, .gruppi td { white-space:normal; }
+    .gruppi th, .gruppi td { white-space:nowrap; }
     .gruppi th { text-align:left; }
     .gruppi th.num, .gruppi td.num { text-align:right; }
     .gruppi td { font-size:.84rem; }
@@ -721,7 +724,7 @@
   .c-cima { font-weight:600; color:#3a2a18; flex:none; }
   .c-catena { color:#8a8578; font-size:.78rem; flex:none; }
   .c-testo { flex:1; min-width:0; color:#333; }
-  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:normal; }
+  .c-quando { color:#8a8578; font-size:.78rem; flex:none; white-space:nowrap; }
   /*  LE STATISTICHE DEL PERCORSO: un campo per riga, etichetta sopra.
       Sono caselle-e-campo, non semplici caselle da spuntare.  */
   #d-statistiche, #d-statistiche-extra { display:flex; flex-direction:column; gap:.4rem; }
@@ -750,7 +753,7 @@
   /*  la tendina delle unita' non si stringe mai: deve restare leggibile  */
   .stat-con-unita .unita-select { flex:0 0 auto; }
   .stat-con-unita .unita { flex:none; font-size:.88rem; font-weight:700;
-    color:#7a5230; white-space:normal; }
+    color:#7a5230; white-space:nowrap; }
   .stat-con-unita .unita-select { flex:none; font:inherit; font-size:.88rem;
     font-weight:600; color:#4a3524; padding:.35rem .5rem; border:1px solid #ddd6c8;
     border-radius:8px; background:#fff; }
@@ -880,8 +883,21 @@
 
   /*  LA VOCE DELLA CATENA SU ALTITUDOMAP: piccola, dentro il titolo  */
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
-    text-decoration:none; white-space:normal; margin-left:.3rem; }
+    text-decoration:none; white-space:nowrap; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
+
+  /*  SCHERMO STRETTO: margini, righe allineate, "Vedi" accanto al testo  */
+  @media (max-width:640px) {
+    .richieste-app { margin:.9rem .6rem .6rem; padding:.8rem .7rem .7rem; }
+    .titolo-richieste { font-size:1.05rem; }
+    .richieste-app #notifiche-elenco { gap:.5rem; }
+    .notifica { font-size:.88rem; padding:.5rem .1rem; }
+    .notifica { display:flex; align-items:center; gap:.5rem; flex-wrap:nowrap; }
+    .notifica .chi { flex:1 1 auto; min-width:0; }
+    .notifica button { flex:0 0 auto; }
+    .notifica .pulsanti-notifica { display:flex; gap:.5rem; }
+    .notifica .pulsanti-notifica button { flex:1 1 auto; }
+  }
 
   /*  SMARTPHONE: la frase della notifica sta tutta, su piu' righe  */
   @media (max-width:640px) {
@@ -2381,6 +2397,9 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
+  /*  "avvisi" esiste da subito: il ramo delle richieste la nominava
+      prima che fosse dichiarata, e il copione si fermava con
+      "avvisi is not defined" — il campanello non apriva piu' niente.  */
   let avvisi = [];
   elenco.innerHTML = "";
 
@@ -2407,7 +2426,6 @@ async function mostraNotifiche() {
       .eq("a_chi", utente.id)
       .order("creata_il", { ascending: false })
       .limit(50);
-    let avvisi = [];
     if (righeN && righeN.length) {
       const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
       const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
@@ -2477,7 +2495,7 @@ async function mostraNotifiche() {
           frase = esc(chi) + " ha commentato la tua relazione di <b>" +
                   esc(n.nome_cima) + "</b>";
         } else if (tipo === "risposta") {
-          frase = esc(chi) + " ti ha risposto nel commento su <b>" +
+          frase = esc(chi) + " ti ha risposto su <b>" +
                   esc(n.nome_cima) + "</b>";
         } else {
           frase = esc(chi) + " ha pubblicato la relazione di <b>" +
