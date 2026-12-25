@@ -882,6 +882,22 @@
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
     text-decoration:none; white-space:nowrap; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
+
+  /*  SU SCHERMO STRETTO (telefono).  */
+  @media (max-width:640px) {
+    .richieste-app { margin:.9rem .6rem .6rem; padding:.8rem .7rem .7rem; }
+    .titolo-richieste { font-size:1.05rem; }
+    .richieste-app #notifiche-elenco { gap:.5rem; }
+    .notifica { font-size:.88rem; padding:.5rem .1rem; }
+    /*  il nome e il pulsante restano sulla stessa riga, e il pulsante
+        non va a capo da solo  */
+    .notifica .riga-notifica { display:flex; align-items:center; gap:.5rem;
+      flex-wrap:nowrap; }
+    .notifica .riga-notifica .chi { flex:1 1 auto; min-width:0; }
+    .notifica .riga-notifica button { flex:0 0 auto; }
+    .notifica .scelte { display:flex; gap:.5rem; }
+    .notifica .scelte button { flex:1 1 auto; }
+  }
 </style>
 </head>
 <body>
