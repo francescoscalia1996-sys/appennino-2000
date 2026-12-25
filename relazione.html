@@ -2638,22 +2638,38 @@ async function eliminaRelazione(rel) {
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
 /*  ===========================================================================
-    ARRIVANDO DA "VEDI" (non dal campanello): si scende ai commenti.
-    Solo quando l'indirizzo porta "vai=commenti" — cioe' premendo "Vedi"
-    nella tendina.  Aprendo la relazione dal menu o dal feed, la pagina
-    resta in cima come sempre.  Si prova due volte: la relazione si
-    disegna dopo il caricamento.
+    ARRIVANDO DA "VEDI": si scende alla sezione dei commenti.
+    Solo con "vai=commenti" nell'indirizzo, cioe' premendo "Vedi" nella
+    tendina.  Si prova PIU' VOLTE e si riprova finche' la pagina ha
+    finito di disegnarsi: la relazione cresce dopo il caricamento, e una
+    sola prova arrivava quando i commenti non c'erano ancora.
     =========================================================================== */
 try {
   const vaiDove = new URLSearchParams(location.search).get("vai");
   if (vaiDove === "commenti") {
+    let tentativi = 0;
     const scendiAiCommenti = () => {
-      const blocco = document.querySelector(".commenti-elenco") ||
-                     document.querySelector(".commenti-scrivi");
-      if (blocco) blocco.scrollIntoView({ behavior: "smooth", block: "start" });
+      tentativi++;
+      /*  si cerca la sezione dei commenti in tutti i modi possibili  */
+      const blocco =
+        document.getElementById("sezione-commenti") ||
+        document.querySelector(".commenti-elenco") ||
+        document.querySelector(".commenti-scrivi") ||
+        document.querySelector("section.blocco:last-of-type");
+      if (blocco) {
+        blocco.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      /*  e in ogni caso si va in fondo al documento, dove stanno i commenti  */
+      const alto = Math.max(
+        document.documentElement.scrollHeight,
+        document.body ? document.body.scrollHeight : 0
+      );
+      window.scrollTo({ top: alto, left: 0, behavior: "smooth" });
+      document.documentElement.scrollTop = alto;
+      if (document.body) document.body.scrollTop = alto;
+      if (tentativi < 6) setTimeout(scendiAiCommenti, 900);
     };
     setTimeout(scendiAiCommenti, 500);
-    setTimeout(scendiAiCommenti, 1300);
   }
 } catch (e) { /* se non c'e' l'ancora, la pagina resta in cima */ }
 </script>
