@@ -2637,41 +2637,27 @@ async function eliminaRelazione(rel) {
 }());
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
-/*  ===========================================================================
-    ARRIVANDO DA "VEDI": si scende alla sezione dei commenti.
-    Solo con "vai=commenti" nell'indirizzo, cioe' premendo "Vedi" nella
-    tendina.  Si prova PIU' VOLTE e si riprova finche' la pagina ha
-    finito di disegnarsi: la relazione cresce dopo il caricamento, e una
-    sola prova arrivava quando i commenti non c'erano ancora.
-    =========================================================================== */
+/*  ARRIVANDO DA "VEDI": si scende alla sezione dei commenti.
+    Scatta SOLO se l'indirizzo porta "vai=commenti".  Si riprova finche'
+    la pagina ha finito di disegnarsi.  */
 try {
-  const vaiDove = new URLSearchParams(location.search).get("vai");
-  if (vaiDove === "commenti") {
-    let tentativi = 0;
-    const scendiAiCommenti = () => {
-      tentativi++;
-      /*  si cerca la sezione dei commenti in tutti i modi possibili  */
-      const blocco =
-        document.getElementById("sezione-commenti") ||
-        document.querySelector(".commenti-elenco") ||
-        document.querySelector(".commenti-scrivi") ||
-        document.querySelector("section.blocco:last-of-type");
-      if (blocco) {
-        blocco.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      /*  e in ogni caso si va in fondo al documento, dove stanno i commenti  */
-      const alto = Math.max(
-        document.documentElement.scrollHeight,
-        document.body ? document.body.scrollHeight : 0
-      );
+  if (new URLSearchParams(location.search).get("vai") === "commenti") {
+    let n = 0;
+    const scendi = () => {
+      n++;
+      const b = document.querySelector(".commenti-elenco") ||
+                document.querySelector(".commenti-scrivi");
+      if (b) b.scrollIntoView({ behavior: "smooth", block: "start" });
+      const alto = Math.max(document.documentElement.scrollHeight,
+        document.body ? document.body.scrollHeight : 0);
       window.scrollTo({ top: alto, left: 0, behavior: "smooth" });
       document.documentElement.scrollTop = alto;
       if (document.body) document.body.scrollTop = alto;
-      if (tentativi < 6) setTimeout(scendiAiCommenti, 900);
+      if (n < 6) setTimeout(scendi, 900);
     };
-    setTimeout(scendiAiCommenti, 500);
+    setTimeout(scendi, 500);
   }
-} catch (e) { /* se non c'e' l'ancora, la pagina resta in cima */ }
+} catch (e) {}
 </script>
 
 
