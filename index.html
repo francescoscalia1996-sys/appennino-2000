@@ -142,7 +142,10 @@
   .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
     padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
-  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /*  il testo non si tronca MAI: va a capo quante volte serve, cosi'
+      il nome della cima e il resto della frase restano leggibili.  */
+  .notifica .chi { flex:1 1 auto; min-width:0; white-space:normal;
+    overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.35; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
     border-radius:14px; cursor:pointer; }
   .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
@@ -889,9 +892,14 @@
     .titolo-richieste { font-size:1.05rem; }
     .richieste-app #notifiche-elenco { gap:.5rem; }
     .notifica { font-size:.88rem; padding:.5rem .1rem; }
-    .notifica { display:flex; align-items:center; gap:.5rem; flex-wrap:nowrap; }
-    .notifica .chi { flex:1 1 auto; min-width:0; }
-    .notifica button { flex:0 0 auto; }
+    /*  SCHERMO STRETTO: la riga va A CAPO.
+        Prima stava su una riga sola (flex-wrap:nowrap) e il testo si
+        troncava con i puntini, nascondendo il nome della cima.  */
+    .notifica { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    /*  il testo prende tutta la larghezza e va a capo: niente puntini,
+        niente tagli. Il pulsante va sotto, su una riga sua.  */
+    .notifica .chi { flex:1 1 100%; min-width:0; }
+    .notifica button { flex:0 0 auto; margin-left:auto; }
     .notifica .pulsanti-notifica { display:flex; gap:.5rem; }
     .notifica .pulsanti-notifica button { flex:1 1 auto; }
   }
@@ -2479,7 +2487,7 @@ async function mostraNotifiche() {
           frase = esc(chi) + " ha commentato la tua relazione di <b>" +
                   esc(n.nome_cima) + "</b>";
         } else if (tipo === "risposta") {
-          frase = esc(chi) + " ti ha risposto su <b>" +
+          frase = esc(chi) + " ti ha risposto nel commento su <b>" +
                   esc(n.nome_cima) + "</b>";
         } else {
           frase = esc(chi) + " ha pubblicato la relazione di <b>" +
@@ -5824,6 +5832,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
