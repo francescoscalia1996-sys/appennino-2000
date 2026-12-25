@@ -2150,13 +2150,27 @@ $("btn-campanello").onclick = (e) => {
      dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
-  Promise.resolve(mostraNotifiche()).then(() => {
+  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.  */
+  const inFondo = () => {
+    const alto = () => Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    const a = alto();
+    window.scrollTo({ top: a, left: 0, behavior: "smooth" });
+    document.documentElement.scrollTop = a;
+    if (document.body) document.body.scrollTop = a;
     setTimeout(() => {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth"
-      });
-    }, 120);
+      const b = alto();
+      if (b > a + 4) window.scrollTo({ top: b, left: 0, behavior: "smooth" });
+    }, 450);
+    setTimeout(() => {
+      window.scrollTo({ top: alto(), left: 0, behavior: "smooth" });
+    }, 1000);
+  };
+  Promise.resolve(mostraNotifiche()).then(() => {
+    setTimeout(inFondo, 150);
+    setTimeout(inFondo, 700);
   });
 };
 
@@ -2465,8 +2479,12 @@ async function mostraNotifiche() {
         apri.className = "accetta";
         apri.textContent = "Vedi";
         apri.onclick = async () => {
-          /*  segnarla letta e aprire la relazione  */
+          /*  CLICCANDO "VEDI": la riga sparisce, il pallino si aggiorna,
+              e la relazione si apre SCENDENDO ai commenti.  */
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
+          riga.remove();
+          try { await controllaRichieste(); } catch (e) {}
+          if (!elenco.querySelectorAll(".notifica").length) mostraNotifiche();
           window.location.href = "./relazione.html?cima=" + n.cima_id + "&vai=commenti";
         };
         riga.appendChild(apri);
