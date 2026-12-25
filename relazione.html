@@ -2636,7 +2636,27 @@ async function eliminaRelazione(rel) {
   }
 }());
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
+/*  ===========================================================================
+    ARRIVANDO DA "VEDI": si scende al blocco dei commenti.
+    Il campanello apre la relazione con "?cima=...&vai=commenti": qui si
+    legge quel "vai" e si scorre fino all'elenco dei commenti, invece di
+    lasciare la pagina in cima.  Si prova due volte, perche' la relazione
+    si disegna dopo il caricamento.
+    =========================================================================== */
+try {
+  const vaiDove = new URLSearchParams(location.search).get("vai");
+  if (vaiDove === "commenti") {
+    const scendiAiCommenti = () => {
+      const blocco = document.querySelector(".commenti-elenco") ||
+                     document.querySelector(".commenti-scrivi");
+      if (blocco) blocco.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    setTimeout(scendiAiCommenti, 500);
+    setTimeout(scendiAiCommenti, 1300);
+  }
+} catch (e) { /* se non c'e' l'ancora, la pagina resta in cima */ }
+</script>
 
 
 </body>
