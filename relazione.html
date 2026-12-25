@@ -2638,8 +2638,8 @@ async function eliminaRelazione(rel) {
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
 /*  ARRIVANDO DA "VEDI": si scende alla sezione dei commenti.
-    Scatta SOLO se l'indirizzo porta "vai=commenti".  Si riprova finche'
-    la pagina ha finito di disegnarsi.  */
+    Scatta solo con "vai=commenti" nell'indirizzo.  Si riprova, perche'
+    la relazione si disegna dopo il caricamento.  */
 try {
   if (new URLSearchParams(location.search).get("vai") === "commenti") {
     let n = 0;
