@@ -142,7 +142,9 @@
   .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
     padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
-  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .notifica .chi { min-width:0; white-space:normal; overflow:visible;
+                   text-overflow:clip; overflow-wrap:anywhere;
+                   word-break:break-word; max-width:100%; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
     border-radius:14px; cursor:pointer; }
   .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
@@ -894,6 +896,20 @@
     .notifica button { flex:0 0 auto; }
     .notifica .pulsanti-notifica { display:flex; gap:.5rem; }
     .notifica .pulsanti-notifica button { flex:1 1 auto; }
+  }
+
+  /*  SMARTPHONE: la frase della notifica sta tutta, su piu' righe  */
+  @media (max-width:640px) {
+    .richieste-app { margin:.9rem .5rem .6rem; padding:.8rem .6rem .7rem; }
+    .titolo-richieste { font-size:1.05rem; }
+    .notifica { display:flex; flex-direction:column; align-items:stretch;
+      gap:.5rem; padding:.55rem 0; font-size:.92rem; }
+    .notifica .chi, .notifica span, .notifica b {
+      white-space:normal; overflow:visible; text-overflow:clip;
+      overflow-wrap:anywhere; word-break:break-word; max-width:100%; flex:0 0 auto; }
+    .notifica button { width:100%; flex:0 0 auto; padding:.45rem .6rem; }
+    .notifica .pulsanti-notifica { display:flex; gap:.5rem; width:100%; }
+    .notifica .pulsanti-notifica button { flex:1 1 0; width:auto; }
   }
 </style>
 </head>
@@ -2421,27 +2437,10 @@ async function mostraNotifiche() {
       try {
         const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
         (nn || []).forEach(x => {
-          /*  si accettano TUTTE le forme che la funzione puo' mandare:
-              nome+cognome, oppure il nome intero, oppure il soprannome  */
           const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
-          const intero = (x.nome_utente || x.nome_completo || "").trim();
-          chiN[x.id] = a ? (b ? (a + " " + b) : a)
-                     : (intero || (x.soprannome || "").trim());
+          chiN[x.id] = a ? (b ? (a + " " + b) : a) : (x.soprannome || "");
         });
       } catch (e) {}
-      /*  SE LA FUNZIONE NON HA DATO NESSUN NOME, si leggono i profili
-          direttamente: cosi' la riga porta nome e cognome.  */
-      if (idChi.some(id => !chiN[id])) {
-        try {
-          const { data: pp } = await DB.from("profili")
-            .select("id, nome, cognome, soprannome").in("id", idChi);
-          (pp || []).forEach(x => {
-            const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
-            if (!chiN[x.id] && a) chiN[x.id] = b ? (a + " " + b) : a;
-            if (!chiN[x.id] && x.soprannome) chiN[x.id] = x.soprannome;
-          });
-        } catch (e) {}
-      }
       avvisi = righeN.map(x => ({
         id: x.id, tipo: x.tipo, letta: x.letta, cima_id: x.cima_id,
         commento_id: x.commento_id,
