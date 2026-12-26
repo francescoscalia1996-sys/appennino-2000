@@ -391,6 +391,12 @@
     .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
   }
 
+  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO  */
+  .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
+                         padding-left:.7rem; background:#fbf8f1; }
+  .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
+                   margin:.15rem 0 .3rem; font-style:italic; }
+
   /*  LA CASELLA DELLA RISPOSTA, dentro la riga a cui appartiene  */
   .commento > .risposta-casella { margin:.5rem 0 .2rem; }
   .commento > .risposta-casella textarea { width:100%; min-height:3.2rem;
@@ -401,7 +407,10 @@
   .commento > .risposta-casella button.invia-risposta {
     background:var(--verde); color:#fff; border:0; border-radius:999px;
     padding:.45rem 1rem; font:inherit; cursor:pointer; }
-  .commento > .risposta-casella .esito { font-size:.85rem; }
+
+  @media (max-width:640px) {
+    .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
+  }
 </style>
 </head>
 <body>
@@ -1452,6 +1461,9 @@ async function caricaCommenti(r, sessione) {
       }
     }
 
+    /*  I PULSANTI SI RICOLLEGANO A OGNI DISEGNO DELLA LISTA:
+        altrimenti, dopo un salvataggio, i pulsanti nuovi restano
+        senza clic e la pagina non da' nessun errore.  */
     elenco.querySelectorAll("[data-fai]").forEach(b => {
       b.onclick = () => {
         const id = Number(b.dataset.id);
@@ -1474,11 +1486,7 @@ async function caricaCommenti(r, sessione) {
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
 function rispondiCommento(idPadre, io2, elenco) {
-      /*  LA CASELLA COMPARE DENTRO LA RIGA SU CUI SI E' PREMUTO.
-          Si cerca sempre la riga: se la si trova, la casella si
-          disegna li' dentro.  Prima la funzione usciva a vuoto quando
-          credeva di aver gia' aperto il riquadro, e il clic non
-          produceva piu' nulla.  */
+      /*  LA CASELLA COMPARE DENTRO LA RIGA SU CUI SI E' PREMUTO.  */
       const riga = elenco.querySelector("[data-commento='" + idPadre + "']");
       if (!riga) { return; }
 
@@ -1577,6 +1585,8 @@ function schedaCommento(c, ctx) {
         (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
         (corretto ? " " + corretto : "") +
       "</div>" +
+      (padre ? "<span class='in-risposta-a'>in risposta a " +
+               esc(padre.chi || "un montanaro") + "</span>" : "") +
       (padre ? "<span class='in-risposta-a'>in risposta a " +
                esc(padre.chi || "un montanaro") + "</span>" : "") +
       "<p class='detto'>" + escLungo(c.testo) + "</p>" +
