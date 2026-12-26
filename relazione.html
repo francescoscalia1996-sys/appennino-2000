@@ -390,6 +390,18 @@
   @media (max-width:640px) {
     .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
   }
+
+  /*  LA CASELLA DELLA RISPOSTA, dentro la riga a cui appartiene  */
+  .commento > .risposta-casella { margin:.5rem 0 .2rem; }
+  .commento > .risposta-casella textarea { width:100%; min-height:3.2rem;
+    font:inherit; padding:.5rem .6rem; border:1px solid var(--bordo);
+    border-radius:8px; background:#fff; }
+  .commento > .risposta-casella .riga { display:flex; gap:.5rem;
+    align-items:center; margin-top:.4rem; }
+  .commento > .risposta-casella button.invia-risposta {
+    background:var(--verde); color:#fff; border:0; border-radius:999px;
+    padding:.45rem 1rem; font:inherit; cursor:pointer; }
+  .commento > .risposta-casella .esito { font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -1440,24 +1452,17 @@ async function caricaCommenti(r, sessione) {
       }
     }
 
-    /*  I PULSANTI SI COLLEGANO A OGNI DISEGNO DELLA LISTA.
-        Se il collegamento si mette una volta sola, dopo un salvataggio
-        i pulsanti nuovi restano senza: il clic non fa nulla e la
-        pagina non da' nessun errore.  Qui si ricollegano sempre.  */
-    function collegaPulsanti() {
-      elenco.querySelectorAll("[data-fai]").forEach(b => {
-        b.onclick = () => {
-          const id = Number(b.dataset.id);
-          const che = b.dataset.fai;
-          const riga = (data || []).find(x => x.id === id) || {};
-          if (che === "correggi") correggiCommento(id, riga.testo);
-          if (che === "cancella") cancellaCommento(id);
-          if (che === "segnala")  segnalaCommento(id);
-          if (che === "rispondi") rispondiCommento(id, io, elenco);
-        };
-      });
-    }
-    collegaPulsanti();
+    elenco.querySelectorAll("[data-fai]").forEach(b => {
+      b.onclick = () => {
+        const id = Number(b.dataset.id);
+        const che = b.dataset.fai;
+        const riga = (data || []).find(x => x.id === id) || {};
+        if (che === "correggi") correggiCommento(id, riga.testo);
+        if (che === "cancella") cancellaCommento(id);
+        if (che === "segnala")  segnalaCommento(id);
+        if (che === "rispondi") rispondiCommento(id, io, elenco);
+      };
+    });
 
 
 
