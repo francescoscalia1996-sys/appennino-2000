@@ -1451,6 +1451,9 @@ async function caricaCommenti(r, sessione) {
         if (che === "correggi") correggiCommento(id, riga.testo);
         if (che === "cancella") cancellaCommento(id);
         if (che === "segnala")  segnalaCommento(id);
+        /*  IL PADRE E' LA RIGA SU CUI SI E' PREMUTO, non il commento
+            della relazione: premendo "Rispondi" sotto una RISPOSTA si
+            risponde a quella risposta, e la successione si vede.  */
         if (che === "rispondi") rispondiCommento(id, io, elenco);
       };
     });
@@ -1473,13 +1476,19 @@ async function rispondiCommento(idPadre, io2, elenco) {
       box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
         "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
+      /*  ATTACCATO ALLA RIGA SU CUI SI E' PREMUTO: cosi' il riquadro
+          si apre sotto quella risposta, rientrato con lei.  */
       const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
-      if (dove) dove.appendChild(box); else elenco.appendChild(box);
+      if (dove) { dove.appendChild(box); } else { elenco.appendChild(box); }
 
       box.querySelector("button").onclick = async () => {
         const t = box.querySelector("textarea").value.trim();
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+        /*  IL PADRE=IDPADRE: la riga su cui si e' premuto "Rispondi".
+            Se e' un commento, si risponde al commento; se e' una
+            risposta, si risponde a quella risposta - ed e' cosi' che
+            la discussione va avanti a botta e risposta.  */
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
           /*  L'AUTORE DELLA RELAZIONE si prende dal blocco dei
@@ -1504,6 +1513,7 @@ async function rispondiCommento(idPadre, io2, elenco) {
             giusto e al destinatario giusto.  Scriverlo anche qui
             faceva nascere DUE avvisi per una risposta sola.  */
 
+        box.remove();
         ricaricaCommenti();
       };
     }
