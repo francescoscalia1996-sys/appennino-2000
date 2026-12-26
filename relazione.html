@@ -1440,17 +1440,24 @@ async function caricaCommenti(r, sessione) {
       }
     }
 
-    elenco.querySelectorAll("[data-fai]").forEach(b => {
-      b.onclick = () => {
-        const id = Number(b.dataset.id);
-        const che = b.dataset.fai;
-        const riga = (data || []).find(x => x.id === id) || {};
-        if (che === "correggi") correggiCommento(id, riga.testo);
-        if (che === "cancella") cancellaCommento(id);
-        if (che === "segnala")  segnalaCommento(id);
-        if (che === "rispondi") rispondiCommento(id, io, elenco);
-      };
-    });
+    /*  I PULSANTI SI COLLEGANO A OGNI DISEGNO DELLA LISTA.
+        Se il collegamento si mette una volta sola, dopo un salvataggio
+        i pulsanti nuovi restano senza: il clic non fa nulla e la
+        pagina non da' nessun errore.  Qui si ricollegano sempre.  */
+    function collegaPulsanti() {
+      elenco.querySelectorAll("[data-fai]").forEach(b => {
+        b.onclick = () => {
+          const id = Number(b.dataset.id);
+          const che = b.dataset.fai;
+          const riga = (data || []).find(x => x.id === id) || {};
+          if (che === "correggi") correggiCommento(id, riga.testo);
+          if (che === "cancella") cancellaCommento(id);
+          if (che === "segnala")  segnalaCommento(id);
+          if (che === "rispondi") rispondiCommento(id, io, elenco);
+        };
+      });
+    }
+    collegaPulsanti();
 
 
 
@@ -1461,32 +1468,32 @@ async function caricaCommenti(r, sessione) {
 }
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
-async function rispondiCommento(idPadre, io2, elenco) {
-      const gia = elenco.querySelector("#risposta-a-" + idPadre);
-      if (gia) {
-        if (gia.style.display !== "none") { gia.style.display = "none"; return; }
-        gia.style.display = "";
-        gia.querySelector("textarea").focus();
-        return;
-      }
-      const box = document.createElement("div");
-      box.className = "scrivi-commento";
-      box.id = "risposta-a-" + idPadre;
-      box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
-        "<div class='riga'><button type='button'>Invia la risposta</button>" +
-        "<span class='esito'></span></div>";
+function rispondiCommento(idPadre, io2, elenco) {
+      /*  LA CASELLA COMPARE DENTRO LA RIGA SU CUI SI E' PREMUTO.
+          Si cerca sempre la riga: se la si trova, la casella si
+          disegna li' dentro.  Prima la funzione usciva a vuoto quando
+          credeva di aver gia' aperto il riquadro, e il clic non
+          produceva piu' nulla.  */
       const riga = elenco.querySelector("[data-commento='" + idPadre + "']");
-      if (riga && riga.parentNode) {
-        riga.parentNode.insertBefore(box, riga.nextSibling);
-      } else if (riga) {
-        riga.appendChild(box);
-      } else {
-        elenco.appendChild(box);
-      }
+      if (!riga) { return; }
+
+      /*  se la casella e' gia' aperta su QUESTA riga, si chiude  */
+      const gia = riga.querySelector(":scope > .risposta-casella");
+      if (gia) { gia.remove(); return; }
+
+      /*  se era aperta su un'altra riga, si chiude quella  */
+      elenco.querySelectorAll(".risposta-casella").forEach(x => x.remove());
+
+      const box = document.createElement("div");
+      box.className = "scrivi-commento risposta-casella";
+      box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
+        "<div class='riga'><button type='button' class='invia-risposta'>Invia la risposta</button>" +
+        "<span class='esito'></span></div>";
+      riga.appendChild(box);
       const area = box.querySelector("textarea");
       if (area) area.focus();
 
-      box.querySelector("button").onclick = async () => {
+      box.querySelector("button.invia-risposta").onclick = async () => {
         const t = box.querySelector("textarea").value.trim();
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
