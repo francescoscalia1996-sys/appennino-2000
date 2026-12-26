@@ -1462,9 +1462,8 @@ async function caricaCommenti(r, sessione) {
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
 async function rispondiCommento(idPadre, io2, elenco) {
-      /*  IL RIQUADRO SI SVUOTA E SI NASCONDE, NON SI TOGLIE.
-          Togliendolo, il pulsante che l'ha aperto restava senza il suo
-          riquadro: dal secondo clic in poi non succedeva piu' niente.  */
+      /*  IL RIQUADRO SI NASCONDE E SI RIMOSTRA, NON SI TOGLIE.
+          Togliendolo, il secondo clic non trovava piu' nulla.  */
       const gia = elenco.querySelector("#risposta-a-" + idPadre);
       if (gia) {
         if (gia.style.display !== "none") { gia.style.display = "none"; return; }
@@ -1501,10 +1500,7 @@ async function rispondiCommento(idPadre, io2, elenco) {
         /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
             Si cerca l'autore del commento a cui si risponde: e' lui
             che deve sapere di aver ricevuto una risposta.  */
-        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.
-            La funzione "avvisa_commento()" scatta da sola e scrive
-            l'avviso, col tipo e il destinatario giusti.  Scriverlo
-            anche qui faceva nascere DUE avvisi per una risposta.  */
+        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.  */
 
         ricaricaCommenti();
       };
@@ -1534,10 +1530,9 @@ function nomeCommento(c) {
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
-  /*  I PULSANTI SOTTO UN COMMENTO O UNA RISPOSTA.
-      Sul PROPRIO: Correggi e Cancella, e nessun "Segnala".
-      Su quello degli ALTRI: "Rispondi" e "Segnala", anche sotto una
-      risposta, per proseguire la discussione.  */
+  /*  Sul PROPRIO: Correggi e Cancella, e nessun "Segnala".
+      Su quello degli ALTRI: "Rispondi" e "Segnala", risposta compresa,
+      per proseguire la discussione.  */
   let azioni = "";
   if (mio) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
