@@ -382,10 +382,7 @@
                color:#4a3524; }
   .segnalati button.cancella { background:#8e1b1b; border-color:#6f1414; color:#fff; }
 
-  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO.
-      Una risposta e' tale perche' nel database ha "risposta_a"
-      valorizzato: da li' sappiamo chi e' il padre, e il rientro resta
-      anche dopo un ricaricamento.  */
+  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO.  */
   .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
                          padding-left:.7rem; background:#fbf8f1; }
   .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
@@ -1451,9 +1448,6 @@ async function caricaCommenti(r, sessione) {
         if (che === "correggi") correggiCommento(id, riga.testo);
         if (che === "cancella") cancellaCommento(id);
         if (che === "segnala")  segnalaCommento(id);
-        /*  IL PADRE E' LA RIGA SU CUI SI E' PREMUTO, non il commento
-            della relazione: premendo "Rispondi" sotto una RISPOSTA si
-            risponde a quella risposta, e la successione si vede.  */
         if (che === "rispondi") rispondiCommento(id, io, elenco);
       };
     });
@@ -1468,27 +1462,27 @@ async function caricaCommenti(r, sessione) {
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
 async function rispondiCommento(idPadre, io2, elenco) {
+      /*  IL RIQUADRO SI SVUOTA E SI NASCONDE, NON SI TOGLIE.
+          Togliendolo, il pulsante che l'ha aperto restava senza il suo
+          riquadro: dal secondo clic in poi non succedeva piu' niente.  */
       const gia = elenco.querySelector("#risposta-a-" + idPadre);
-      if (gia) { gia.remove(); return; }
+      if (gia) {
+        if (gia.style.display !== "none") { gia.style.display = "none"; return; }
+        gia.style.display = ""; return;
+      }
       const box = document.createElement("div");
       box.className = "scrivi-commento";
       box.id = "risposta-a-" + idPadre;
       box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
         "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
-      /*  ATTACCATO ALLA RIGA SU CUI SI E' PREMUTO: cosi' il riquadro
-          si apre sotto quella risposta, rientrato con lei.  */
       const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
-      if (dove) { dove.appendChild(box); } else { elenco.appendChild(box); }
+      if (dove) dove.appendChild(box); else elenco.appendChild(box);
 
       box.querySelector("button").onclick = async () => {
         const t = box.querySelector("textarea").value.trim();
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
-        /*  IL PADRE=IDPADRE: la riga su cui si e' premuto "Rispondi".
-            Se e' un commento, si risponde al commento; se e' una
-            risposta, si risponde a quella risposta - ed e' cosi' che
-            la discussione va avanti a botta e risposta.  */
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
           /*  L'AUTORE DELLA RELAZIONE si prende dal blocco dei
@@ -1508,12 +1502,10 @@ async function rispondiCommento(idPadre, io2, elenco) {
             Si cerca l'autore del commento a cui si risponde: e' lui
             che deve sapere di aver ricevuto una risposta.  */
         /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.
-            La funzione "avvisa_commento()" scatta da sola dopo
-            l'inserimento del commento e scrive l'avviso, col tipo
-            giusto e al destinatario giusto.  Scriverlo anche qui
-            faceva nascere DUE avvisi per una risposta sola.  */
+            La funzione "avvisa_commento()" scatta da sola e scrive
+            l'avviso, col tipo e il destinatario giusti.  Scriverlo
+            anche qui faceva nascere DUE avvisi per una risposta.  */
 
-        box.remove();
         ricaricaCommenti();
       };
     }
@@ -1543,8 +1535,7 @@ function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
   /*  I PULSANTI SOTTO UN COMMENTO O UNA RISPOSTA.
-      Sul PROPRIO (commento o risposta): Correggi e Cancella, e nessun
-      "Segnala" - non ci si segnala da soli.
+      Sul PROPRIO: Correggi e Cancella, e nessun "Segnala".
       Su quello degli ALTRI: "Rispondi" e "Segnala", anche sotto una
       risposta, per proseguire la discussione.  */
   let azioni = "";
