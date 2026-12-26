@@ -1462,9 +1462,6 @@ async function caricaCommenti(r, sessione) {
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
 async function rispondiCommento(idPadre, io2, elenco) {
-      /*  SE C'E' GIA', SI NASCONDE E SI RIMOSTRA.
-          Togliendolo (remove), il pulsante non lo ritrovava piu':
-          dal secondo clic in poi non succedeva nulla.  */
       const gia = elenco.querySelector("#risposta-a-" + idPadre);
       if (gia) {
         if (gia.style.display !== "none") { gia.style.display = "none"; return; }
@@ -1478,9 +1475,6 @@ async function rispondiCommento(idPadre, io2, elenco) {
       box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
         "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
-      /*  SUBITO SOTTO LA RIGA SU CUI SI E' PREMUTO, non in fondo al
-          blocco: attaccandolo in fondo, il riquadro finiva sotto la
-          risposta di Ila e fuori dallo schermo.  */
       const riga = elenco.querySelector("[data-commento='" + idPadre + "']");
       if (riga && riga.parentNode) {
         riga.parentNode.insertBefore(box, riga.nextSibling);
@@ -1496,9 +1490,6 @@ async function rispondiCommento(idPadre, io2, elenco) {
         const t = box.querySelector("textarea").value.trim();
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
-        /*  IL PADRE E' LA RIGA SU CUI SI E' PREMUTO: se e' un
-            commento si risponde al commento, se e' una risposta si
-            risponde a quella risposta.  */
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
           /*  L'AUTORE DELLA RELAZIONE si prende dal blocco dei
@@ -1517,9 +1508,7 @@ async function rispondiCommento(idPadre, io2, elenco) {
         /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
             Si cerca l'autore del commento a cui si risponde: e' lui
             che deve sapere di aver ricevuto una risposta.  */
-        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA:
-            scriverlo anche qui faceva nascere due avvisi per una
-            risposta sola.  */
+        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.  */
 
         ricaricaCommenti();
       };
@@ -1550,8 +1539,7 @@ function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
   /*  Sul PROPRIO: Correggi e Cancella, e nessun "Segnala".
-      Su quello degli ALTRI: "Rispondi" e "Segnala", risposta compresa,
-      per proseguire la discussione.  */
+      Su quello degli ALTRI: "Rispondi" e "Segnala", risposta compresa.  */
   let azioni = "";
   if (mio) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
@@ -1564,7 +1552,6 @@ function schedaCommento(c, ctx) {
   const corretto = c.modificato_il
     ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
 
-  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
   const padre = c.risposta_a
     ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
     : null;
