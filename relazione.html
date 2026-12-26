@@ -1470,7 +1470,16 @@ async function rispondiCommento(idPadre, io2, elenco) {
       const box = document.createElement("div");
       box.className = "scrivi-commento";
       box.id = "risposta-a-" + idPadre;
-      box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
+        let rispondoA = null, rispondoNome = "";
+      let padreRiga = null;
+      const trovaRiga = elenco.querySelector("[data-commento='" + idPadre + "']");
+      if (trovaRiga) {
+        const idP = trovaRiga.dataset.rispostaA || trovaRiga.dataset.commento;
+        const cRiga = (COMMENTI_RIGHE || []).find(x => String(x.id) === String(idP));
+        rispondoA = cRiga ? cRiga.id : null;
+        rispondoNome = cRiga ? (cRiga.chi || "un montanaro") : "";
+      }
+                cima_id: CIMA, user_id: io2, testo: t, risposta_a: (rispondoA || idPadre),
         "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
       const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
@@ -1554,6 +1563,86 @@ function schedaCommento(c, ctx) {
     ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
     : null;
 
+ function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio) {
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  } else {
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
+  const padre = c.risposta_a
+    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
+    : null;
+
+ function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio) {
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  } else {
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
+  const padre = c.risposta_a
+    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
+    : null;
+
+ function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio) {
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  } else {
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
+  const padre = c.risposta_a
+    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
+    : null;
+
+function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
+
+  let azioni = "";
+  if (mio) {
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  } else {
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
+
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
+  const padre = c.risposta_a
+    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
+    : null;
+
   return "<div class='commento" + (c.risposta_a ? " e-risposta" : "") +
       (c.segnalato ? " segnalato" : "") +
       "' data-commento='" + c.id + "'" +
@@ -1568,6 +1657,14 @@ function schedaCommento(c, ctx) {
       "<p class='detto'>" + escLungo(c.testo) + "</p>" +
       (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
     "</div>";
+}
+
+}
+
+}
+
+}
+
 }
 
 let COMMENTI_RIGHE = [];
