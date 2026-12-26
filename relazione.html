@@ -381,6 +381,18 @@
                background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
                color:#4a3524; }
   .segnalati button.cancella { background:#8e1b1b; border-color:#6f1414; color:#fff; }
+
+  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO.
+      Una risposta e' tale perche' nel database ha "risposta_a"
+      valorizzato: da li' sappiamo chi e' il padre, e il rientro resta
+      anche dopo un ricaricamento.  */
+  .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
+                         padding-left:.7rem; background:#fbf8f1; }
+  .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
+                   margin:.15rem 0 .3rem; font-style:italic; }
+  @media (max-width:640px) {
+    .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
+  }
 </style>
 </head>
 <body>
@@ -1453,37 +1465,16 @@ async function caricaCommenti(r, sessione) {
 
 /*  RISPOSTA A UN COMMENTO, di primo livello.  */
 async function rispondiCommento(idPadre, io2, elenco) {
-      /*  SE IL RIQUADRO C'E' GIA', SI NASCONDE E SI RIMOSTRA.
-          Togliendolo (remove), il pulsante che l'aveva aperto non lo
-          ritrovava piu': dal secondo clic in poi non succedeva nulla.  */
       const gia = elenco.querySelector("#risposta-a-" + idPadre);
-      if (gia) {
-        if (gia.style.display !== "none") { gia.style.display = "none"; return; }
-        gia.style.display = "";
-        gia.querySelector("textarea").focus();
-        return;
-      }
+      if (gia) { gia.remove(); return; }
       const box = document.createElement("div");
       box.className = "scrivi-commento";
       box.id = "risposta-a-" + idPadre;
       box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
         "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
-      /*  SUBITO SOTTO LA RIGA SU CUI SI E' PREMUTO.
-          Attaccandolo in fondo al blocco, il riquadro finiva sotto la
-          risposta di Ila e fuori dallo schermo: sembrava che il
-          pulsante non facesse nulla.  Ora si inserisce dopo la riga
-          esatta, rientrato con lei.  */
-      const riga = elenco.querySelector("[data-commento='" + idPadre + "']");
-      if (riga && riga.parentNode) {
-        riga.parentNode.insertBefore(box, riga.nextSibling);
-      } else if (riga) {
-        riga.appendChild(box);
-      } else {
-        elenco.appendChild(box);
-      }
-      const area = box.querySelector("textarea");
-      if (area) area.focus();
+      const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
+      if (dove) dove.appendChild(box); else elenco.appendChild(box);
 
       box.querySelector("button").onclick = async () => {
         const t = box.querySelector("textarea").value.trim();
@@ -1507,18 +1498,11 @@ async function rispondiCommento(idPadre, io2, elenco) {
         /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
             Si cerca l'autore del commento a cui si risponde: e' lui
             che deve sapere di aver ricevuto una risposta.  */
-        try {
-          const padre = (COMMENTI_RIGHE || []).find(x => x.id === idPadre);
-          const aChi = padre ? padre.user_id : null;
-          if (aChi && String(aChi) !== String(io2)) {
-            await DB.from("notifiche").insert({
-              a_chi: aChi,
-              da_chi: io2,
-              tipo: "risposta",
-              cima_id: CIMA
-            });
-          }
-        } catch (e) { /* se l'avviso non riesce, la risposta c'e' comunque */ }
+        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.
+            La funzione "avvisa_commento()" scatta da sola dopo
+            l'inserimento del commento e scrive l'avviso, col tipo
+            giusto e al destinatario giusto.  Scriverlo anche qui
+            faceva nascere DUE avvisi per una risposta sola.  */
 
         ricaricaCommenti();
       };
@@ -1548,31 +1532,39 @@ function nomeCommento(c) {
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
+  /*  I PULSANTI SOTTO UN COMMENTO O UNA RISPOSTA.
+      Sul PROPRIO (commento o risposta): Correggi e Cancella, e nessun
+      "Segnala" - non ci si segnala da soli.
+      Su quello degli ALTRI: "Rispondi" e "Segnala", anche sotto una
+      risposta, per proseguire la discussione.  */
   let azioni = "";
-  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+  if (mio) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
-  if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  /*  IL PULSANTE "Rispondi" LO VEDE CHIUNQUE.
-      Prima era legato a ctx.sonoAutore, cioe' solo chi ha scritto la
-      relazione: ma a una domanda puo' rispondere anche un terzo -
-      chi era con l'autore, o chi quella via l'ha gia' fatta.
-      Resta il solo vincolo vero: non si risponde a una risposta.  */
-  if (!c.risposta_a)
+  } else {
     azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
-  if (!mio)
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
 
   const corretto = c.modificato_il
     ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
 
-  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
-      "' data-commento='" + c.id + "'>" +
+  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
+  const padre = c.risposta_a
+    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
+    : null;
+
+  return "<div class='commento" + (c.risposta_a ? " e-risposta" : "") +
+      (c.segnalato ? " segnalato" : "") +
+      "' data-commento='" + c.id + "'" +
+      (c.risposta_a ? " data-risposta-a='" + c.risposta_a + "'" : "") + ">" +
       "<div class='chi'>" + nomeCommento(c) +
         " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
         (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
         (corretto ? " " + corretto : "") +
       "</div>" +
+      (padre ? "<span class='in-risposta-a'>in risposta a " +
+               esc(padre.chi || "un montanaro") + "</span>" : "") +
       "<p class='detto'>" + escLungo(c.testo) + "</p>" +
       (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
     "</div>";
