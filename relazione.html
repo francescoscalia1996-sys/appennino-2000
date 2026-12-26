@@ -1486,12 +1486,11 @@ async function rispondiCommento(idPadre, io2, elenco) {
         /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.
             La funzione "avvisa_commento()" scatta da sola dopo
             l'inserimento del commento e scrive l'avviso, col tipo
-            giusto e al destinatario giusto (chi aveva scritto il
-            commento a cui si risponde).
+            giusto (risposta) e al destinatario giusto (chi aveva
+            scritto il commento a cui si risponde).
             Qui lo scrivevamo ANCHE NOI: per ogni risposta nascevano
             due avvisi, il pallino diceva 2 e nella tendina comparivano
-            due righe per una risposta sola.  Ora la scrittura sta in
-            un posto solo.  */
+            due righe per una risposta sola.  */
 
         ricaricaCommenti();
       };
@@ -1521,20 +1520,21 @@ function nomeCommento(c) {
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
+  /*  I PULSANTI SOTTO UN COMMENTO O UNA RISPOSTA.
+      Sul PROPRIO (commento o risposta): Correggi e Cancella, e basta.
+      Nessun "Segnala": non ci si segnala da soli.
+      Su quello degli ALTRI: Segnala, e "Rispondi" solo se e' un
+      commento - a una risposta non si risponde, e al proprio commento
+      nemmeno.  */
   let azioni = "";
-  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+  if (mio) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
-  if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  /*  IL PULSANTE "Rispondi" LO VEDE CHIUNQUE.
-      Prima era legato a ctx.sonoAutore, cioe' solo chi ha scritto la
-      relazione: ma a una domanda puo' rispondere anche un terzo -
-      chi era con l'autore, o chi quella via l'ha gia' fatta.
-      Resta il solo vincolo vero: non si risponde a una risposta.  */
-  if (!c.risposta_a)
-    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
-  if (!mio)
+  } else {
+    if (!c.risposta_a)
+      azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
 
   const corretto = c.modificato_il
     ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
