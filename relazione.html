@@ -381,20 +381,6 @@
                background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
                color:#4a3524; }
   .segnalati button.cancella { background:#8e1b1b; border-color:#6f1414; color:#fff; }
-
-  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO.
-      Una risposta e' tale perche' nel database ha "risposta_a"
-      valorizzato: da li' sappiamo chi e' il padre, e il rientro resta
-      anche dopo un ricaricamento.  */
-  .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
-                         padding-left:.7rem; background:#fbf8f1; }
-  .commento.e-risposta .detto { margin-top:.15rem; }
-  .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
-                   margin:.15rem 0 .3rem; font-style:italic; }
-  .rispondi-a { display:block; font-size:.85rem; color:#5d4a2a; margin:.2rem 0 .35rem; font-weight:600; }
-  @media (max-width:640px) {
-    .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
-  }
 </style>
 </head>
 <body>
@@ -1500,18 +1486,7 @@ async function rispondiCommento(idPadre, io2, elenco) {
         /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
             Si cerca l'autore del commento a cui si risponde: e' lui
             che deve sapere di aver ricevuto una risposta.  */
-        try {
-          const padre = (COMMENTI_RIGHE || []).find(x => x.id === idPadre);
-          const aChi = padre ? padre.user_id : null;
-          if (aChi && String(aChi) !== String(io2)) {
-            await DB.from("notifiche").insert({
-              a_chi: aChi,
-              da_chi: io2,
-              tipo: "risposta",
-              cima_id: CIMA
-            });
-          }
-        } catch (e) { /* se l'avviso non riesce, la risposta c'e' comunque */ }
+        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.  */
 
         ricaricaCommenti();
       };
@@ -1541,40 +1516,32 @@ function nomeCommento(c) {
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
+  /*  I PULSANTI SOTTO UN COMMENTO O UNA RISPOSTA.
+      Sul PROPRIO: Correggi e Cancella, e nessun "Segnala" - non ci si
+      segnala da soli.
+      Su quello degli ALTRI: "Rispondi" e "Segnala".
+      "Rispondi" sta anche sotto una RISPOSTA, per proseguire la
+      discussione: si risponde a chi ha risposto.  L'unico posto dove
+      non compare e' sotto cio' che e' tuo: li' non ha senso.  */
   let azioni = "";
-  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+  if (mio) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
-  if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  /*  IL PULSANTE "Rispondi" LO VEDE CHIUNQUE.
-      Prima era legato a ctx.sonoAutore, cioe' solo chi ha scritto la
-      relazione: ma a una domanda puo' rispondere anche un terzo -
-      chi era con l'autore, o chi quella via l'ha gia' fatta.
-      Resta il solo vincolo vero: non si risponde a una risposta.  */
-  if (!c.risposta_a)
+  } else {
     azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
-  if (!mio)
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  }
 
   const corretto = c.modificato_il
     ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
 
-  /*  CHI E' IL PADRE: lo dice "risposta_a", non l'ordine a schermo  */
-  const padre = c.risposta_a
-    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
-    : null;
-
-  return "<div class='commento" + (c.risposta_a ? " e-risposta" : "") +
-      (c.segnalato ? " segnalato" : "") +
-      "' data-commento='" + c.id + "'" +
-      (c.risposta_a ? " data-risposta-a='" + c.risposta_a + "'" : "") + ">" +
+  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
+      "' data-commento='" + c.id + "'>" +
       "<div class='chi'>" + nomeCommento(c) +
         " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
         (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
         (corretto ? " " + corretto : "") +
       "</div>" +
-      (padre ? "<span class='in-risposta-a'>in risposta a " +
-               esc(padre.chi || "un montanaro") + "</span>" : "") +
       "<p class='detto'>" + escLungo(c.testo) + "</p>" +
       (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
     "</div>";
