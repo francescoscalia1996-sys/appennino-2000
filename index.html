@@ -2860,7 +2860,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       Prima si salvava solo se il campo del racconto non era vuoto:
       bastava lasciarlo vuoto e la relazione spariva dalla spunta
       senza entrare qui.  */
-  let esitoRelazione = "salvata";
+  let esitoRelazione = (window.esitoRelazione = "vuota");
   try {
     const racconto = (riga.relazione || "").trim();
     const nomeViaT = (riga.nome_via || "").trim();
@@ -4247,6 +4247,10 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
         "Chiudi": cosi' si vede che il salvataggio e' andato a buon fine.
         Prima si chiudeva di colpo, e restava il dubbio.
         ================================================================ */
+    /*  QUALE MESSAGGIO: se il salvataggio non ha scritto nessuna
+        relazione (niente racconto, niente via, niente data) non si
+        puo' dire "Relazione salvata": si dice che la cima e' segnata.  */
+    const conRelazione = (window.esitoRelazione === "salvata");
     const av = $("esito-salvataggio");
     if (av) {
       /*  ERA GIA' NEL DIARIO?  Se si', questo salvataggio e' un
@@ -4254,10 +4258,13 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
       const ceraGia = !!(cimaInModifica != null && spunte.has(cimaInModifica));
 
       av.className = "avviso-salvato";
-      av.innerHTML = (ceraGia
-          ? "&#10004; Relazione aggiornata. Le modifiche sono nel tuo diario."
-          : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
-            "nella pagina della relazione.") +
+      av.innerHTML = (!conRelazione
+          ? "&#10004; Cima segnata nel diario. Nessuna relazione scritta: " +
+            "per averla, aggiungi il racconto o la data."
+          : (ceraGia
+              ? "&#10004; Relazione aggiornata. Le modifiche sono nel tuo diario."
+              : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
+                "nella pagina della relazione.")) +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
       av.classList.remove("nascosto");
       /*  I PULSANTI RESTANO: la barra con Annulla / Salva / Localizza
