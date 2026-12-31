@@ -2842,28 +2842,32 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       L'elenco delle cime toccate NON contiene la principale: e'
       gia' lei, e ci finirebbe due volte.
       ============================================================ */
-  /*  LA CIMA PRINCIPALE DEL GIRO NON CAMBIA QUANDO SI SALVA DA UNA
-      CIMA COLLEGATA.
-      Prima qui si scriveva "relazione_di = cimaId": cosi' QUALUNQUE
-      cima si aprisse diventava la principale del giro.  Modificando
-      la relazione dal Marsicano la principale del Corno Grande
-      scivolava su un'altra cima.
-      Adesso la principale si conserva: se questa riga aveva gia' una
-      principale (diversa da se' stessa) si tiene quella; se non c'e'
-      (relazione nuova) la principale e' questa cima.  */
-  const spuntaGia = spunte.get(Number(cimaId)) || {};
-  const principaleGia = Number(spuntaGia.relazione_di) || null;
-  const principale = (principaleGia && principaleGia !== Number(cimaId))
-    ? principaleGia : Number(cimaId);
-  riga.relazione_di = principale;
-  /*  le altre cime del giro restano legate alla principale, non a
-      questa cima: cosi' il legame del giro non si rompe.  */
-  const altreCime = CIME_TOCCATE.map(Number)
-    .filter(x => x !== Number(cimaId) && x !== principale);
+  riga.relazione_di = Number(cimaId);
+  const altreCime = CIME_TOCCATE.map(Number).filter(x => x !== Number(cimaId));
   riga.cime_collegate = altreCime.length ? altreCime : null;
 
-  const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
-  if (error) throw error;
+  /*  NIENTE "UPSERT": si legge la riga e poi si decide.
+      L'upsert chiede a PostgREST il conflitto su "(user_id, cima_id)", e
+      quella richiesta torna sempre 400 con "42P10 / non c'e' un vincolo
+      unico che corrisponde" - anche col vincolo a posto.  Con due
+      chiamate normali il problema non si pone: se la riga c'e' si
+      aggiorna, se non c'e' si inserisce.  */
+  const { data: giaSpunta, error: errLeggi } = await DB.from("spunte")
+    .select("cima_id")
+    .eq("user_id", riga.user_id)
+    .eq("cima_id", riga.cima_id)
+    .limit(1);
+  if (errLeggi) throw errLeggi;
+  if (giaSpunta && giaSpunta.length) {
+    const { error: eUp } = await DB.from("spunte")
+      .update(riga)
+      .eq("user_id", riga.user_id)
+      .eq("cima_id", riga.cima_id);
+    if (eUp) throw eUp;
+  } else {
+    const { error: eIn } = await DB.from("spunte").insert(riga);
+    if (eIn) throw eIn;
+  }
 
   /*  ============================================================
       IL RACCONTO VA NELLA TABELLA "relazioni".
@@ -2896,8 +2900,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
             giro.  E' quello che si e' visto sulla relazione del 16
             dicembre (riga 102: relazione_di null, mentre la 94 del 7
             dicembre ce l'aveva).  */
-        /*  la principale del giro, non la cima che si sta aprendo  */
-        relazione_di: principale,
+        relazione_di: Number(cimaId),
         fatta_il: riga.fatta_il || null,
         relazione: racconto || null,
         nome_via: riga.nome_via || null,
@@ -2963,7 +2966,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     const { data: legate } = await DB.from("spunte")
       .select("cima_id")
       .eq("user_id", riga.user_id)
-      .eq("relazione_di", principale);
+      .eq("relazione_di", Number(cimaId));
     const daSlegare = (legate || [])
       .map(x => Number(x.cima_id))
       .filter(x => x !== Number(cimaId) && !elencoOra.includes(x));
@@ -2986,11 +2989,24 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       cime_collegate: null,     /* il legame resta sulla principale */
       /*  il legame con la cima che porta la relazione: si usa per
           farla leggere anche da qui  */
-      relazione_di: principale
+      relazione_di: Number(cimaId)
     };
-    const { error: e2 } = await DB.from("spunte")
-      .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
-    if (e2) throw e2;
+    /*  stessa storia: prima si guarda se la riga c'e', poi si scrive  */
+    const { data: giaAltra } = await DB.from("spunte")
+      .select("cima_id")
+      .eq("user_id", rigaAltra.user_id)
+      .eq("cima_id", rigaAltra.cima_id)
+      .limit(1);
+    if (giaAltra && giaAltra.length) {
+      const { error: e2 } = await DB.from("spunte")
+        .update(rigaAltra)
+        .eq("user_id", rigaAltra.user_id)
+        .eq("cima_id", rigaAltra.cima_id);
+      if (e2) throw e2;
+    } else {
+      const { error: e2 } = await DB.from("spunte").insert(rigaAltra);
+      if (e2) throw e2;
+    }
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
