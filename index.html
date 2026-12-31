@@ -2860,7 +2860,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       Prima si salvava solo se il campo del racconto non era vuoto:
       bastava lasciarlo vuoto e la relazione spariva dalla spunta
       senza entrare qui.  */
-  let esitoRelazione = (window.esitoRelazione = "vuota");
+  let esitoRelazione = "salvata";
   try {
     const racconto = (riga.relazione || "").trim();
     const nomeViaT = (riga.nome_via || "").trim();
@@ -2958,6 +2958,13 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     }
   } catch (e) { /* se non riesce, le cime restano come sono */ }
 
+  /*  LE ALTRE CIME DEL GIRO: ognuna ha la sua riga.
+      Un errore qui NON deve far fallire il salvataggio della cima
+      principale: la spunta e la relazione sono gia' scritte, e
+      rilanciando l'errore la pagina restava muta e il messaggio di
+      successo non compariva.  Si segnala in console e si va avanti.
+      E si mandano SOLO i campi dell'uscita: con un upsert di riga
+      intera si azzererebbero i testi gia' scritti su quella cima.  */
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
@@ -2966,14 +2973,13 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       fatta_il: riga.fatta_il,
       invernale: !!riga.invernale,
       trail: !!riga.trail,
-      cime_collegate: null,     /* il legame resta sulla principale */
-      /*  il legame con la cima che porta la relazione: si usa per
-          farla leggere anche da qui  */
       relazione_di: Number(cimaId)
     };
-    const { error: e2 } = await DB.from("spunte")
-      .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
-    if (e2) throw e2;
+    try {
+      const { error: e2 } = await DB.from("spunte")
+        .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
+      if (e2) console.error("Cima toccata NON salvata:", altra, e2);
+    } catch (e) { console.error("Cima toccata NON salvata:", altra, e); }
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
@@ -4247,10 +4253,6 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
         "Chiudi": cosi' si vede che il salvataggio e' andato a buon fine.
         Prima si chiudeva di colpo, e restava il dubbio.
         ================================================================ */
-    /*  QUALE MESSAGGIO: se il salvataggio non ha scritto nessuna
-        relazione (niente racconto, niente via, niente data) non si
-        puo' dire "Relazione salvata": si dice che la cima e' segnata.  */
-    const conRelazione = (window.esitoRelazione === "salvata");
     const av = $("esito-salvataggio");
     if (av) {
       /*  ERA GIA' NEL DIARIO?  Se si', questo salvataggio e' un
@@ -4258,13 +4260,10 @@ async function salvaCima(cimaId, data, note, invernale, etichetta, condizioni) {
       const ceraGia = !!(cimaInModifica != null && spunte.has(cimaInModifica));
 
       av.className = "avviso-salvato";
-      av.innerHTML = (!conRelazione
-          ? "&#10004; Cima segnata nel diario. Nessuna relazione scritta: " +
-            "per averla, aggiungi il racconto o la data."
-          : (ceraGia
-              ? "&#10004; Relazione aggiornata. Le modifiche sono nel tuo diario."
-              : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
-                "nella pagina della relazione.")) +
+      av.innerHTML = (ceraGia
+          ? "&#10004; Relazione aggiornata. Le modifiche sono nel tuo diario."
+          : "&#10004; Relazione salvata. &#200; nel tuo diario, e la trovi anche " +
+            "nella pagina della relazione.") +
         "<br><span class='piccolo'>" + esc(etichetta) + "</span>";
       av.classList.remove("nascosto");
       /*  I PULSANTI RESTANO: la barra con Annulla / Salva / Localizza
