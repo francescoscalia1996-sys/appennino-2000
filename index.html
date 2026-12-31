@@ -2846,28 +2846,8 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   const altreCime = CIME_TOCCATE.map(Number).filter(x => x !== Number(cimaId));
   riga.cime_collegate = altreCime.length ? altreCime : null;
 
-  /*  NIENTE "UPSERT": si legge la riga e poi si decide.
-      L'upsert chiede a PostgREST il conflitto su "(user_id, cima_id)", e
-      quella richiesta torna sempre 400 con "42P10 / non c'e' un vincolo
-      unico che corrisponde" - anche col vincolo a posto.  Con due
-      chiamate normali il problema non si pone: se la riga c'e' si
-      aggiorna, se non c'e' si inserisce.  */
-  const { data: giaSpunta, error: errLeggi } = await DB.from("spunte")
-    .select("cima_id")
-    .eq("user_id", riga.user_id)
-    .eq("cima_id", riga.cima_id)
-    .limit(1);
-  if (errLeggi) throw errLeggi;
-  if (giaSpunta && giaSpunta.length) {
-    const { error: eUp } = await DB.from("spunte")
-      .update(riga)
-      .eq("user_id", riga.user_id)
-      .eq("cima_id", riga.cima_id);
-    if (eUp) throw eUp;
-  } else {
-    const { error: eIn } = await DB.from("spunte").insert(riga);
-    if (eIn) throw eIn;
-  }
+  const { error } = await DB.from("spunte").upsert(riga, { onConflict: '"user_id","cima_id"' });
+  if (error) throw error;
 
   /*  ============================================================
       IL RACCONTO VA NELLA TABELLA "relazioni".
@@ -2991,22 +2971,9 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
           farla leggere anche da qui  */
       relazione_di: Number(cimaId)
     };
-    /*  stessa storia: prima si guarda se la riga c'e', poi si scrive  */
-    const { data: giaAltra } = await DB.from("spunte")
-      .select("cima_id")
-      .eq("user_id", rigaAltra.user_id)
-      .eq("cima_id", rigaAltra.cima_id)
-      .limit(1);
-    if (giaAltra && giaAltra.length) {
-      const { error: e2 } = await DB.from("spunte")
-        .update(rigaAltra)
-        .eq("user_id", rigaAltra.user_id)
-        .eq("cima_id", rigaAltra.cima_id);
-      if (e2) throw e2;
-    } else {
-      const { error: e2 } = await DB.from("spunte").insert(rigaAltra);
-      if (e2) throw e2;
-    }
+    const { error: e2 } = await DB.from("spunte")
+      .upsert(rigaAltra, { onConflict: '"user_id","cima_id"' });
+    if (e2) throw e2;
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
