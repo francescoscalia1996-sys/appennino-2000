@@ -842,6 +842,13 @@ async function disegnaRelazione(r) {
         "corde dry: 60 mt", "viti da ghiaccio: 1/2".  Quella coda non fa
         parte del racconto e si taglia via: si tiene solo il testo scritto
         a mano, cioe' quello che precede la PRIMA etichetta del diario.  */
+    /*  IL RACCONTO VIENE DAL CAMPO "relazione" DELLA RIGA.
+        Nelle relazioni vecchie quel campo contiene anche la coda del
+        diario, attaccata con i trattini: "— rifugi — neve ... — parcheggio:
+        ... — tratti tecnici: ... — chilometri: 10,71 — dislivello ...".
+        Quella coda non e' il racconto: si taglia al primo trattino lungo
+        o alla prima etichetta del diario.  Si tiene solo il testo scritto
+        a mano.  */
     const ETICHETTE = ["via", "tiri", "calate", "cenge o traversi", "tratti tecnici",
       "attrezzatura multitiro", "attrezzatura arrampicata", "attrezzatura invernale",
       "attrezzatura scialpinismo", "corda multitiro", "corda", "friend", "nut",
@@ -851,11 +858,12 @@ async function disegnaRelazione(r) {
       "tipo di percorso", "esposizione", "versante", "tempo", "quota di partenza"];
     const soloRacconto = testo => {
       let t = String(testo || "");
-      /*  prima si toglie il prefisso "via: ..." che il diario mette in testa  */
       t = t.replace(/^\s*via:\s*/i, "");
-      const re = new RegExp("(?:^|[\\n\\s.—])(?:" + ETICHETTE.join("|") +
-        ")\\s*:", "i");
-      const m = t.match(re);
+      /*  il trattino lungo separa il racconto dalla coda del diario  */
+      const k = t.indexOf(" — ");
+      if (k > 20) t = t.slice(0, k);
+      const m = t.match(new RegExp("(?:^|[\\n\\s.])(?:" + ETICHETTE.join("|") +
+        ")\\s*:", "i"));
       if (m && m.index > 20) t = t.slice(0, m.index);
       return t.trim();
     };
