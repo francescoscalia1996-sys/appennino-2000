@@ -648,6 +648,16 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
         tutti e due, cosi' non si perde nessuno dei due nomi  */
+    /*  IL RACCONTO DELL'USCITA: sezione sua, sempre disegnata.
+        Prima stava dentro "La via", che parte solo se c'e' un nome di
+        via o un tipo di percorso: una relazione senza via (Corno
+        Grande) non lo mostrava, pur avendolo salvato.  */
+    const racc = (r.relazione || "").trim();
+    if (racc) {
+      h += "<section class='blocco' id='blocco-racconto'><h2>Il racconto</h2>" +
+           "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p></section>";
+    }
+
     const nomeVia = r.nome_via || r.via_ritorno || "";
     if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
       h += "<section class='blocco'><h2>La via</h2>";
@@ -688,16 +698,6 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
-      /*  IL RACCONTO DELL'USCITA, sempre.
-          Prima stava dentro il blocco "piu' di una cima": su una
-          relazione di una cima sola il testo non compariva mai,
-          pur essendo salvato nel database.  */
-      const racc = (r.relazione || "").trim();
-      if (racc) {
-        h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
-             "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
-      }
-
       if (toccate.length > 1) {
         /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
