@@ -3437,6 +3437,9 @@ function apriDiario(cimaId) {
       mettiV("d-cordini-testo", det3.cordini);
       mettiV("d-cordini-multi-testo", det3.cordini_multi);
       mettiV("d-corde-dry-testo", det3.corde_dry);
+      mettiV("d-cordini-inv-testo", det3.cordini_inv);
+      mettiV("d-moschettoni-inv-testo", det3.moschettoni_inv);
+      mettiV("d-rinvii-inv-testo", det3.rinvii_inv);
       [["d-piccozza","d-piccozza-box","piccozza"],
        ["d-piccozza-scialp","d-piccozza-scialp-box","piccozza_scialp"],
        ["d-viti","d-viti-box","viti"],
@@ -3447,7 +3450,10 @@ function apriDiario(cimaId) {
        ["d-friend","d-friend-box","friend"],
        ["d-nut","d-nut-box","nut"],
        ["d-chiodi","d-chiodi-box","chiodi"],
-       ["d-rinvii","d-rinvii-box","rinvii"]]
+       ["d-rinvii","d-rinvii-box","rinvii"],
+       ["d-cordini-inv","d-cordini-inv-box","cordini_inv"],
+       ["d-moschettoni-inv","d-moschettoni-inv-box","moschettoni_inv"],
+       ["d-rinvii-inv","d-rinvii-inv-box","rinvii_inv"]]
         .forEach(function (c) {
           if (!det3[c[2]]) return;
           const cas = document.getElementById(c[0]);
