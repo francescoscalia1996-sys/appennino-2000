@@ -361,6 +361,7 @@
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
@@ -558,64 +559,22 @@ function materiale(mat) {
     ["invernale",   "Invernale"],
     ["scialpinismo","Scialpinismo"]
   ];
-  /*  IL VALORE SCRITTO NEL BOX (quanti metri, quante viti) VA ACCANTO
-      ALLA SUA VOCE, TRA PARENTESI: niente sezione "Dettagli" a parte.
-      La chiave del dettaglio e' quella della voce, con le stesse
-      parole: "corde dry", "viti ghiaccio", "piccozza".  */
-  const d = mat.dettagli || {};
-  /*  LA MAPPA: ogni voce del materiale ha la SUA chiave di dettaglio.
-      Le chiavi del diario sono abbreviate (viti, corda_multi, corde_dry)
-      e non si leggono dal nome della voce: vanno scritte qui.  */
-  const CHIAVE = {
-    /* arrampicata */
-    "corde": "corda",
-    "mezzecorde": "mezzecorde",
-    "cordini kevlar dyneema": "cordini",
-    "friend": "friend",
-    "nut": "nut",
-    "chiodi": "chiodi",
-    "rinvii moschettoni": "rinvii",
-    /* multitiro */
-    "corde multi": "corda_multi",
-    "mezzecorde multi": "mezzecorde_multi",
-    "cordini kevlar dyneema multi": "cordini_multi",
-    "rinvii moschettoni multi": "rinvii_multi",
-    /* invernale */
-    "piccozza": "piccozza",
-    "viti ghiaccio": "viti",
-    "corde dry": "corde_dry",
-    /* scialpinismo */
-    "piccozza scialp": "piccozza_scialp"
-  };
-
-  /*  il dettaglio puo' essere arrivato con la chiave con gli underscore
-      ("corde_dry") o con gli spazi ("corde dry")  */
-  const detValore = k => {
-    if (!k) return "";
-    const conU = k.replace(/\s+/g, "_");
-    const conS = k.replace(/_/g, " ");
-    return d[k] || d[conU] || d[conS] || "";
-  };
-
-  const detDi = v => {
-    const k = String(v || "").toLowerCase().trim();
-    const chiave = CHIAVE[k] || k;
-    const val = detValore(chiave);
-    if (!val) return "";
-    return "<span class='dopo'> (" + esc(val) + ")</span>";
-  };
-  const vociConDett = voci => voci.map(v =>
-    "<li>" + esc(etichetta(v)) + detDi(v) + "</li>");
   let h = "";
   famiglie.forEach(f => {
     const g = mat[f[0]];
     if (!g) return;
     const voci = (g.voci || []).concat(g.altro ? [g.altro] : []);
     if (!voci.length) return;
-    h += "<h2 style='margin-top:.9rem'>" + esc(f[1]) + "</h2>" +
-      "<ul class='voci'>" + vociConDett(voci).join("") + "</ul>";
+    h += "<h2 style='margin-top:.9rem'>" + esc(f[1]) + "</h2>" + listaVoci(voci);
   });
-  /*  (nessuna sezione separata: i dettagli gia' stanno accanto alla voce)  */
+  const d = mat.dettagli || {};
+  const det = Object.keys(d).filter(k => d[k])
+    .map(k => [etichetta(k.replace(/_/g, " ")), d[k]]);
+  if (det.length) {
+    h += "<h2 style='margin-top:.9rem'>Dettagli</h2><ul class='voci'>" +
+      det.map(c => "<li>" + esc(c[0]) + " <span class='dopo'>" + esc(c[1]) + "</span></li>").join("") +
+      "</ul>";
+  }
   if (!h) return "";
   return "<section class='blocco'><h2>Materiale consigliato</h2>" + h + "</section>";
 }
@@ -676,9 +635,15 @@ async function disegnaRelazione(r) {
     h += "</div></header>";
 
     /* ------------------------------------------------ da dove vengono i dati  */
+    /*  IL TESTO VECCHIO SI DIVIDE SEMPRE, QUANDO C'E'.
+        Prima si divideva solo se NESSUN campo nuovo esisteva ("!nuovo"):
+        una riga che aveva sia "condizioni" sia "relazione" non passava
+        mai di qui, e il vecchio restava a meta' — si vedeva nell'elenco
+        del feed, dove il racconto comincia due volte.
+        Adesso la divisione si fa ogni volta che c'e' del testo vecchio;
+        quello che non si riconosce finisce sotto "Note", come prima.  */
     const vecchio = (r.condizioni || "").trim();
-    const nuovo  = !!(r.relazione || r.statistiche || r.materiale || r.tecnica);
-    const vecchioDiviso = (!nuovo && vecchio) ? dividiVecchio(vecchio) : null;
+    const vecchioDiviso = vecchio ? dividiVecchio(vecchio) : null;
 
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
@@ -723,7 +688,17 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
-      if (true) {
+      /*  IL RACCONTO DELL'USCITA, sempre.
+          Prima stava dentro il blocco "piu' di una cima": su una
+          relazione di una cima sola il testo non compariva mai,
+          pur essendo salvato nel database.  */
+      const racc = (r.relazione || "").trim();
+      if (racc) {
+        h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
+             "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
+      }
+
+      if (toccate.length >= 1) {
         /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
@@ -734,10 +709,6 @@ async function disegnaRelazione(r) {
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
 
-        /*  IL RACCONTO, SOTTO L'ELENCO DELLE CIME.
-            Prima la sezione "La via" non lo mostrava: c'erano la via,
-            il tipo di percorso e le cime, e il racconto restava fuori.
-            Si legge dal campo "relazione" della riga.  */
 
         /*  ============================================================
             I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
@@ -830,52 +801,6 @@ async function disegnaRelazione(r) {
     }
 
     /* ------------------------------------------------ il racconto  */
-    /*  IL RACCONTO SI VEDE SEMPRE, anche quando il giro tocca una cima
-        sola: prima stava dentro il blocco delle cime e spariva.  */
-    /*  IL RACCONTO CHE ARRIVA DAL DATABASE PUO' PORTARSI DIETRO LA CODA
-        DEL VECCHIO CAMPO UNICO: "condizioni" (tratti tecnici, materiale,
-        metri delle corde, "corde dry: 60 mt").  Si tiene solo la parte
-        scritta a mano: e' quella precedente alla prima etichetta nota.  */
-    /*  IL RACCONTO VIENE DAL CAMPO "relazione" DELLA RIGA.
-        Nelle relazioni vecchie quel campo conteneva anche tutto il resto
-        del diario: "via: ...", "tiri:", "attrezzatura invernale: ...",
-        "corde dry: 60 mt", "viti da ghiaccio: 1/2".  Quella coda non fa
-        parte del racconto e si taglia via: si tiene solo il testo scritto
-        a mano, cioe' quello che precede la PRIMA etichetta del diario.  */
-    /*  IL RACCONTO VIENE DAL CAMPO "relazione" DELLA RIGA.
-        Nelle relazioni vecchie quel campo contiene anche la coda del
-        diario, attaccata con i trattini: "— rifugi — neve ... — parcheggio:
-        ... — tratti tecnici: ... — chilometri: 10,71 — dislivello ...".
-        Quella coda non e' il racconto: si taglia al primo trattino lungo
-        o alla prima etichetta del diario.  Si tiene solo il testo scritto
-        a mano.  */
-    const ETICHETTE = ["via", "tiri", "calate", "cenge o traversi", "tratti tecnici",
-      "attrezzatura multitiro", "attrezzatura arrampicata", "attrezzatura invernale",
-      "attrezzatura scialpinismo", "corda multitiro", "corda", "friend", "nut",
-      "chiodi", "piccozza", "viti", "corde dry", "mezze corde", "cordini",
-      "rinvii", "parcheggio", "sentiero chiuso", "valanghe", "cornicioni", "acqua",
-      "rifugi", "guadi", "neve", "dislivello", "chilometri", "difficolta",
-      "tipo di percorso", "esposizione", "versante", "tempo", "quota di partenza"];
-    const soloRacconto = testo => {
-      let t = String(testo || "");
-      t = t.replace(/^\s*via:\s*/i, "");
-      /*  il trattino lungo separa il racconto dalla coda del diario  */
-      const k = t.indexOf(" — ");
-      if (k > 20) t = t.slice(0, k);
-      const m = t.match(new RegExp("(?:^|[\\n\\s.])(?:" + ETICHETTE.join("|") +
-        ")\\s*:", "i"));
-      if (m && m.index > 20) t = t.slice(0, m.index);
-      return t.trim();
-    };
-    const racc = soloRacconto(r.relazione);
-    if (racc) {
-      if (!h.includes("<section class='blocco'><h2>La via</h2>")) {
-        h += "<section class='blocco'><h2>La via</h2>";
-      }
-      h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
-           "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
-    }
-
     /*  LA SEZIONE E' STATA TOLTA.
         Mostrava il campo "relazione" e, quando era vuoto, ripiegava
         su "condizioni": ma quello contiene tutte le voci del diario
@@ -888,12 +813,7 @@ async function disegnaRelazione(r) {
     let tec = listaVoci(te.scelte);
     if (te.tiri)   tec += "<p><b>Tiri:</b> " + esc(te.tiri) + "</p>";
     if (te.calate) tec += "<p><b>Calate:</b> " + esc(te.calate) + "</p>";
-    if (te.cenge) {
-      const giaLista = (te.scelte || []).some(s =>
-        String(s).toLowerCase().includes("ceng"));
-      tec += "<p>" + (giaLista ? "" : "<b>Cenge o traversi:</b> ") +
-             esc(te.cenge) + "</p>";
-    }
+    if (te.cenge)  tec += "<p><b>Cenge o traversi:</b> " + esc(te.cenge) + "</p>";
     if (te.canale) tec += "<p><b>Canale:</b> " + esc(te.canale) + "</p>";
     if (te.protezione && te.protezione.modo)   tec += "<p><b>Canale proteggibile:</b> " + esc(te.protezione.modo) + "</p>";
     if (te.protezione && te.protezione.perche) tec += "<p><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</p>";
@@ -905,30 +825,24 @@ async function disegnaRelazione(r) {
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
     if (vecchioDiviso && vecchioDiviso.tecnica.length) {
-      /*  filtra le voci già presenti nei campi nuovi  */
-      const norm = x => String(x || "").toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
-      const giaViste = new Set();
-      const nuovaTec = [];
-      if (te.scelte) (Array.isArray(te.scelte) ? te.scelte : []).forEach(s => giaViste.add(norm(s)));
-      if (te.cenge) giaViste.add(norm("cenge o traversi " + te.cenge));
-      if (te.tiri) giaViste.add(norm("tiri " + te.tiri));
-      if (te.calate) giaViste.add(norm("calate " + te.calate));
-      if (te.misto) giaViste.add(norm("tratti di misto " + te.misto));
-      if (te.canale) giaViste.add(norm("canale " + te.canale));
-      const vociTec = vecchioDiviso.tecnica.filter(x => {
-        const n = norm(x);
-        if (giaViste.has(n)) return false;
-        if (giaViste.has(n.replace(/^(cenge o traversi|ceng|tiri|calate)\s*:?\s*/i, ""))) return false;
-        return true;
+      /*  LE VOCI VECCHIE SI SCRIVONO SOLO SE IL CAMPO NUOVO NON LE HA.
+          Il confronto si fa sulle parole (non sulla punteggiatura ne'
+          sulle maiuscole), perche' le due copie dello stesso testo
+          differiscono sempre in qualcosa.  */
+      const normS = s => String(s || "").toLowerCase()
+        .replace(/<[^>]+>/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+      const txtTec = normS(tec);
+      const restano = vecchioDiviso.tecnica.filter(x => {
+        const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const txt = normS(m ? m[2] : x);
+        if (!txt) return false;
+        if (txtTec.includes(txt)) return false;
+        return !txtTec.includes(txt.split(" ").slice(0, 8).join(" "));
       });
-      if (vociTec.length)
-        tec += "<ul class='voci'>" + vociTec.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
-    } else if (false) {
-      tec += "<ul class='voci'></ul>";
+      if (restano.length)
+        tec += "<ul class='voci'>" + restano.map(x =>
+          "<li>" + esc(x) + "</li>").join("") + "</ul>";
     }
-    if (false)
-      tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
-        "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
 
     /* ------------------------------------------------ il materiale  */
@@ -1064,18 +978,27 @@ async function disegnaRelazione(r) {
     }
 
     /*  le note delle relazioni vecchie  */
-    if (vecchioDiviso && vecchioDiviso.note.length)
-      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    if (vecchioDiviso && vecchioDiviso.note.length) {
+      const normN = s => String(s || "").toLowerCase()
+        .replace(/<[^>]+>/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+      const txtCond = normN(cond);
+      const restanoNote = vecchioDiviso.note.filter(x => {
+        const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const txt = normN(m ? m[2] : x);
+        if (!txt) return false;
+        if (txtCond.includes(txt)) return false;
+        return !txtCond.includes(txt.split(" ").slice(0, 8).join(" "));
+      });
+      if (restanoNote.length)
+        cond += "<ul class='voci'>" + restanoNote.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    }
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    if (vecchioDiviso && vecchioDiviso.numeri.length) {
-      h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
-        vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
-    }
+    /*  SEMPRE A CASELLE, come le altre relazioni: l'elenco del vecchio
+        testo ("numeri: chilometri...") non si usa piu'.  */
+    h += numeri(r.statistiche);
 
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
@@ -1434,7 +1357,14 @@ function esportaTxtRelazione(rel) {
       ["Tempo", st.tempo || ""],
       ["Difficolta", st.difficolta || ""],
       ["Traccia GPX", r0.gpx || ""],
-      ["Nome traccia", r0.gpx_nome || ""]
+      ["Nome traccia", r0.gpx_nome || ""],
+      /*  LE CIME DEL GIRO: senza queste, un giro esportato e reimportato
+          torna a raccontare una cima sola. Si scrivono come elenco di
+          identificativi separati da virgola, la forma che legge
+          "importaFeed".  */
+      ["Cime toccate", (Array.isArray(r0.cime_collegate)
+        ? r0.cime_collegate.join(", ") : "")],
+      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
     ];
     const testo = righe.map(x => x[0] + " = " +
       (x[1] === null || x[1] === undefined ? "" : String(x[1]))).join("\n") + "\n";
@@ -1477,7 +1407,12 @@ function esportaExcel(rel) {
       ["Avvicinamento con neve", avv.neve || ""],
       ["Avvicinamento con neve fino a", avv.neve_quota || ""],
       ["Note condizioni", r0.note_condizioni || ""],
-      ["Traccia GPX", r0.gpx || ""]
+      ["Traccia GPX", r0.gpx || ""],
+      /*  LE CIME DEL GIRO: le stesse del file .txt, con lo stesso nome.
+          E' quello che permette all'importazione di ricostruire il giro.  */
+      ["Cime toccate", (Array.isArray(r0.cime_collegate)
+        ? r0.cime_collegate.join(", ") : "")],
+      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
     ];
     const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
     const libro = XLSX.utils.book_new();
@@ -1510,7 +1445,7 @@ async function eliminaRelazione(rel) {
       "Tutti i dati di questa relazione (racconto, via, materiale, numeri, " +
       "condizioni) verranno eliminati DEFINITIVAMENTE.\n\n" +
       "Non si potranno recuperare, nemmeno togliendo e rimettendo la spunta. " +
-      "La cima resta fra quelle che hai fatto.")) return;
+      "La cima resta fra quelle che hai fatto, senza la data dell'uscita.")) return;
 
   try {
     const { data: sess } = await DB.auth.getSession();
@@ -1519,7 +1454,13 @@ async function eliminaRelazione(rel) {
 
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
     /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
-    const idr = r0.__id || r0.id_relazione || null;
+    /*  "id_relazione" e' il nome che restituisce "relazione_cima":
+        va cercato per primo, gli altri restano come ripiego.  */
+    const idr = r0.id_relazione || r0.__id || r0.id || null;
+    if (!idr) {
+      alert("Manca l'identificativo di questa relazione: ricarica la pagina e riprova.");
+      return;
+    }
     if (idr) q = q.eq("id", idr);
 
     const { error } = await q;
@@ -1603,9 +1544,21 @@ async function eliminaRelazione(rel) {
         qui se ne mostra UNA, quella indicata con ?di=<autore>.
         Senza indicazione si prende la piu' recente.  Le altre restano
         nel feed, ognuna nella sua pagina.  */
+    /*  QUALE RELAZIONE APRIRE: SI CHIEDE PER IDENTIFICATIVO.
+        Prima si usava solo "?di=<autore>": su una cima con due relazioni
+        dello stesso autore — il Monte Marsicano ne ha due, la 93 del 21
+        novembre e la 98 del 12 dicembre — il confronto trovava la prima
+        e apriva sempre quella. La relazione di novembre non si poteva
+        aprire in nessun modo.
+        Adesso "?r=<identificativo>" sceglie la riga esatta, e "di"
+        resta come ripiego per gli indirizzi vecchi gia' in giro.  */
+    const RIGA = parseInt((new URLSearchParams(location.search).get("r") || ""), 10);
     const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
     let scelta = null;
-    if (DI) {
+    if (RIGA) {
+      scelta = scritte.find(r => Number(r.id_relazione || r.id) === RIGA) || null;
+    }
+    if (!scelta && DI) {
       /*  IL CONFRONTO NON GUARDA MAIUSCOLE NE' SPAZI:
           nell'indirizzo il soprannome puo' arrivare scritto in altro modo.
           Si accetta anche l'identificativo utente, se e' quello che c'e'.  */
@@ -2218,14 +2171,32 @@ async function eliminaRelazione(rel) {
             vedi: le cime che togli restano tolte.  */
         if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
 
-        /*  quale riga aggiornare  */
-        const idr = (r && (r.__id || r.id)) ? Number(r.__id || r.id) : null;
-        let q = DB.from("relazioni").update(aggiorna);
-        if (idr) {
-          q = q.eq("id", idr);
-        } else {
-          q = q.eq("cima_id", CIMA).eq("autore", sess.session.user.id);
+        /*  QUALE RIGA AGGIORNARE.
+            Prima si leggeva "r.__id || r.id": ma "__id" viene riempito su
+            R_MOSTRATA (la relazione scelta a schermo), e "r" e' un'altra
+            variabile — quindi non lo vedeva mai. Il risultato: idr sempre
+            null, e la query ripiegava su cima_id + autore, cioe' "una
+            riga qualsiasi di questa cima". Sul Monte Marsicano, che ha due
+            relazioni (93 del 21 novembre e 98 del 12 dicembre), la matita
+            scriveva sempre sulla piu' recente: la 93 era irraggiungibile.
+            "relazione_cima" restituisce l'identificativo col nome
+            "id_relazione": e' quello il nome da leggere.
+            E senza identificativo non si scrive: si avvisa.  */
+        const riga0 = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA)
+                      ? R_MOSTRATA : r;
+        const idr = (riga0 && (riga0.id_relazione || riga0.__id || riga0.id))
+                    ? Number(riga0.id_relazione || riga0.__id || riga0.id)
+                    : null;
+        if (!idr) {
+          esito.className = "esito errore";
+          esito.textContent = "Non so quale relazione modificare: " +
+            "ricarica la pagina e riprova.";
+          salva.disabled = false;
+          return;
         }
+        let q = DB.from("relazioni").update(aggiorna)
+          .eq("id", idr)
+          .eq("autore", sess.session.user.id);
         /*  SI LEGGE L'ESITO, E SI CONTANO LE RIGHE TOCCATE.
             Prima il messaggio "Salvato" usciva sempre: se il database
             rifiutava la scrittura, o se l'aggiornamento non toccava
@@ -2233,17 +2204,20 @@ async function eliminaRelazione(rel) {
             la pagina diceva lo stesso che era andato tutto bene.
             Adesso si guarda la risposta: l'errore, e quante righe sono
             state scritte.  */
-        let scritte = null;
-        try {
-          const ris = await q.select();
-          if (ris.error) throw ris.error;
-          scritte = Array.isArray(ris.data) ? ris.data.length : null;
-        } catch (e1) {
-          /*  se la select non e' permessa, si riprova senza chiederla  */
-          const { error } = await q;
-          if (error) throw error;
-        }
-        if (scritte === 0) {
+        /*  SI CHIEDE LA RIGA AGGIORNATA IN UNA SOLA CHIAMATA.
+            Prima si costruiva la query e la si eseguiva due volte (con e
+            senza "select"): rieseguire la stessa istanza non e' una
+            seconda possibilita' pulita, e il messaggio "Salvato" usciva
+            anche quando non era stato scritto niente.
+            Adesso la query si costruisce una volta sola e la risposta si
+            guarda davvero: se non torna nessuna riga, si dice.  */
+        const { data: righe, error: errSalva } = await DB.from("relazioni")
+          .update(aggiorna)
+          .eq("id", idr)
+          .eq("autore", sess.session.user.id)
+          .select("id");
+        if (errSalva) throw errSalva;
+        if (!righe || !righe.length) {
           throw new Error("il database non ha aggiornato nessuna riga: " +
             "controlla di essere l'autore di questa relazione");
         }
@@ -2259,6 +2233,19 @@ async function eliminaRelazione(rel) {
               .in("cima_id", altre);
           }
         } catch (e) { /* le cime restano come sono: la relazione e' salvata */ }
+
+        /*  LO SNAPSHOT SI AGGIORNA CON QUELLO CHE E' STATO SCRITTO.
+            "aggiorna" porta solo i campi cambiati; "r" e' la copia letta
+            all'apertura della pagina. Senza questo passaggio, la modifica
+            successiva ripartiva dalla copia vecchia e rimetteva indietro
+            i campi della prima: e' quello che accumulava il testo nelle
+            condizioni (il racconto ripetuto due volte).  */
+        try {
+          Object.assign(riga0, aggiorna);
+          if (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA) {
+            Object.assign(R_MOSTRATA, aggiorna);
+          }
+        } catch (e) { /* la copia resta quella di prima: la scrittura e' andata */ }
 
         esito.className = "esito ok";
         esito.textContent = "Salvato. Il diario e' aggiornato.";
