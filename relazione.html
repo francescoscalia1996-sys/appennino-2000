@@ -827,7 +827,25 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ il racconto  */
     /*  IL RACCONTO SI VEDE SEMPRE, anche quando il giro tocca una cima
         sola: prima stava dentro il blocco delle cime e spariva.  */
-    const racc = (r.relazione || "").trim();
+    /*  IL RACCONTO CHE ARRIVA DAL DATABASE PUO' PORTARSI DIETRO LA CODA
+        DEL VECCHIO CAMPO UNICO: "condizioni" (tratti tecnici, materiale,
+        metri delle corde, "corde dry: 60 mt").  Si tiene solo la parte
+        scritta a mano: e' quella precedente alla prima etichetta nota.  */
+    const TECNICHE = ["tiri", "calate", "cenge o traversi", "tratti tecnici",
+      "attrezzatura multitiro", "attrezzatura arrampicata", "attrezzatura invernale",
+      "attrezzatura scialpinismo", "corda multitiro", "corda", "friend", "nut",
+      "chiodi", "piccozza", "viti", "corde dry", "mezze corde", "cordini",
+      "rinvii", "parcheggio", "sentiero chiuso", "valanghe", "cornicioni", "acqua",
+      "rifugi", "guadi", "neve", "dislivello", "chilometri", "difficolta"];
+    const soloRacconto = testo => {
+      const t = String(testo || "");
+      /*  ogni etichetta puo' arrivare come "parola:" oppure "parola"  */
+      const re = new RegExp("(?:^|[\\n\\s.—])(?:" + TECNICHE.join("|") + ")\\s*:", "i");
+      const m = t.match(re);
+      if (!m) return t.trim();
+      return t.slice(0, m.index).trim();
+    };
+    const racc = soloRacconto(r.relazione);
     if (racc) {
       if (!h.includes("<section class='blocco'><h2>La via</h2>")) {
         h += "<section class='blocco'><h2>La via</h2>";
