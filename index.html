@@ -30,7 +30,7 @@
            margin-bottom:.35rem; flex-wrap:nowrap; }
   /* il saluto si accorcia da solo, cosi' i pulsanti restano a destra anche sul telefono */
   .chi { font-size:1.15rem; color:#8a8578; min-width:0; flex:1;
-         overflow:hidden; text-overflow:clip; white-space:nowrap; }
+         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .chi b { color:#3a3a35; font-weight:600; font-size:1.22rem; }
   .barra .comandi { display:flex; gap:.45rem; flex-wrap:nowrap; position:relative; flex:none; }
 
@@ -116,20 +116,20 @@
       Niente piu' regole forzate: ora il piede sta fuori da <main>,
       e bastano le regole normali.  */
   .piede-pagina { display:flex; justify-content:center; align-items:center;
-                  gap:1.4rem; flex-wrap:wrap; margin:1.6rem 0 .3rem;
+                  gap:1.4rem; flex-wrap:wrap; margin:.4rem 0 .5rem;
                   width:100%; text-align:center; }
   .piede-pagina a { text-decoration:none; color:#7a5230;
                     font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
-                   margin:.2rem 0 .8rem; line-height:1.5;
+                   margin:.2rem 0 2rem; line-height:1.5;
                    width:100%; }
 
-  /*  IL PIEDE RESTA UNA FILA FLEX: "display:block" la annullava,
-      e in block la proprieta' "gap" non ha effetto.  */
-  body > footer { width:100%; margin:0; }
-  /*  il <footer> centra il testo come nelle altre pagine  */
-  body > footer { text-align:center; }
+  /*  il piede non deve mai finire dentro un contenitore che lo
+      tira a sinistra: si centra comunque, in ogni pagina  */
+  body > .piede-pagina,
+  body > .avviso-visite { display:block; }
+  body > .piede-pagina { display:flex; justify-content:center; }
   main .piede-pagina, #app .piede-pagina,
   .accesso .piede-pagina { justify-content:center !important; text-align:center !important; }
   main .avviso-visite, #app .avviso-visite,
@@ -142,10 +142,7 @@
   .notifica { display:flex; flex-direction:column; align-items:stretch; gap:.5rem;
     padding:.55rem .3rem; border-top:1px solid #f2eee4; font-size:.9rem; }
   .notifica:first-child { border-top:0; }
-  .notifica .chi { min-width:0; max-width:100%; flex:1 1 auto;
-                   white-space:normal !important; overflow:visible !important;
-                   text-overflow:clip !important; overflow-wrap:anywhere;
-                   word-break:break-word; line-height:1.35; }
+  .notifica .chi { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .notifica button { padding:.3rem .6rem; font-family:inherit; font-size:.78rem; font-weight:600;
     border-radius:14px; cursor:pointer; }
   .notifica .accetta { border:1px solid #7fae8a; background:#eef7ef; color:#2f6b3c; }
@@ -271,14 +268,12 @@
       della catena si comprimeva e le cifre restavano schiacciate.
       Qui la tabella scorre di lato, con le colonne larghe il giusto.  */
   @media (max-width:640px) {
-    /*  SUL TELEFONO: colonne larghe fisse e tabella che scorre.  */
-    .gruppi { overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
-    .gruppi table { width:auto !important; min-width:0; table-layout:fixed; }
-    .gruppi th.col-catena, .gruppi td:first-child { width:118px; }
-    .gruppi th.num, .gruppi td.num { width:64px; }
-    .gruppi th, .gruppi td { padding:.5rem .45rem; white-space:nowrap; }
-    .gruppi th { font-size:.6rem; letter-spacing:.02em; line-height:1.15;
-                 white-space:normal; }
+    .gruppi { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .gruppi table { min-width:560px; }
+    .gruppi th.col-catena { width:34%; }
+    .gruppi th, .gruppi td { padding:.55rem .7rem; font-size:.86rem; }
+    .gruppi th { font-size:.66rem; letter-spacing:.04em; }
+    .gruppi th.num, .gruppi td.num { width:13%; }
   }
 
   /*  SUL TELEFONO STRETTO: le intestazioni della tabella vanno a
@@ -527,22 +522,10 @@
 
   /* La tabella per catena montuosa: righe delimitate, colonne riconoscibili.
      Sul telefono scorre in orizzontale invece di comprimere le cifre. */
-  /*  LA BARRA DI SCORRIMENTO SOLO SUL TELEFONO.
-      Era "overflow-x:auto" su ogni schermo: da PC compariva una barra
-      che non serve, perche' la tabella ci sta tutta.  Qui resta
-      "visible"; la barra la mette la regola sotto i 640px.  */
   .gruppi { margin:.2rem 0 1.4rem; border:1px solid #e3ddd0; border-radius:14px;
-            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.05);
-            overflow-x:visible; }
+            background:#fff; box-shadow:0 1px 3px rgba(40,40,30,.05); overflow-x:auto; }
   .gruppi table { width:100%; border-collapse:collapse; font-size:.94rem; }
-  /*  DA PC: la tabella sta nella pagina, tutte le colonne visibili,
-      nessuna barra di scorrimento.  */
-  @media (min-width:641px) {
-    .gruppi { overflow-x:visible !important; }
-    .gruppi table { width:100% !important; min-width:0; table-layout:auto; }
-    .gruppi th.col-catena, .gruppi td:first-child { width:24%; }
-    .gruppi th.num, .gruppi td.num { width:11%; white-space:normal; }
-  }
+  @media (min-width:641px) { .gruppi table { min-width:520px; } }
   .gruppi caption { text-align:left; font-weight:700; padding:.7rem .9rem .5rem; font-size:1rem; }
   .gruppi th { text-align:left; font-weight:700; color:#6b675e; font-size:.72rem;
                text-transform:uppercase; letter-spacing:.06em;
@@ -557,12 +540,8 @@
   /* le quattro cifre: colonne uguali, allineate a destra, ognuna col suo spazio */
   /*  LE COLONNE DEI NUMERI: tutte della stessa larghezza, cosi' i numeri
       restano incolonnati e la tabella e' uniforme.  */
-  /*  DA PC LE COLONNE USANO LA LARGHEZZA DELLO SCHERMO.
-      Sotto i 640px hanno invece una larghezza FISSA in pixel, ed e' la
-      regola che fa scorrere la tabella sul telefono (il blocco piu' in
-      basso).  Se la larghezza fissa valesse anche da PC, le colonne a
-      destra uscivano dallo schermo: si vedeva solo "TRAIL RUNNING".  */
-  /*  (le misure da PC stanno nella regola piu' in alto)  */
+  .gruppi { table-layout:fixed; }
+  .gruppi th.num, .gruppi td.num { text-align:right; width:14.4%; }
   /* separatori verticali fra le colonne dei numeri: leggeri, in trasparenza */
   /* una riga verticale fra OGNI colonna: catena | totali | fatte | restanti | invernali */
   .gruppi th, .gruppi td { border-left:1px solid rgba(122,82,48,.14); }
@@ -579,11 +558,14 @@
   .gruppi tfoot td:first-child { text-transform:uppercase; letter-spacing:.03em;
                                  font-size:.82rem; color:#3a3a35; }
   @media (max-width:640px) {
-    /*  (le misure del telefono stanno nella regola piu' in alto)  */
-    .gruppi table { font-size:.8rem; }
-    .gruppi th, .gruppi td { white-space:nowrap; }
-    .gruppi th { text-align:left; }
+    /* la tabella sta tutta nella larghezza del telefono: niente barra orizzontale */
+    .gruppi { overflow-x:visible; }
+    .gruppi table { font-size:.8rem; min-width:0; table-layout:fixed; }
+    .gruppi th, .gruppi td { padding:.5rem .3rem; white-space:normal; }
+    .gruppi th { font-size:.58rem; letter-spacing:0; line-height:1.2; text-align:left; }
     .gruppi th.num, .gruppi td.num { text-align:right; }
+    .gruppi th.col-catena, .gruppi td:first-child { width:26%; }
+    .gruppi th.num, .gruppi td.num { width:14.8%; }
     .gruppi td { font-size:.84rem; }
     .gruppi tfoot td { padding:.55rem .3rem; }
     .gruppi tfoot td:first-child { font-size:.7rem; }
@@ -885,32 +867,6 @@
   .riga-catena h3 .altitudo { font-size:.75rem; font-weight:600; color:#7a5230;
     text-decoration:none; white-space:nowrap; margin-left:.3rem; }
   .riga-catena h3 .altitudo:hover { text-decoration:underline; }
-
-  /*  SCHERMO STRETTO: margini, righe allineate, "Vedi" accanto al testo  */
-  @media (max-width:640px) {
-    .richieste-app { margin:.9rem .6rem .6rem; padding:.8rem .7rem .7rem; }
-    .titolo-richieste { font-size:1.05rem; }
-    .richieste-app #notifiche-elenco { gap:.5rem; }
-    .notifica { font-size:.88rem; padding:.5rem .1rem; }
-    .notifica { display:flex; align-items:center; gap:.5rem; flex-wrap:nowrap; }
-    .notifica .chi { flex:1 1 auto; min-width:0; }
-    .notifica button { flex:0 0 auto; }
-    .notifica .pulsanti-notifica { display:flex; gap:.5rem; }
-    .notifica .pulsanti-notifica button { flex:1 1 auto; }
-  }
-
-  /*  SMARTPHONE: la frase della notifica sta tutta, su piu' righe  */
-  @media (max-width:640px) {
-    .richieste-app { margin:.9rem .5rem .6rem; padding:.8rem .6rem .7rem; }
-    .titolo-richieste { font-size:1.05rem; }
-    .notifica { display:flex !important; flex-direction:column !important;
-      align-items:stretch !important; gap:.5rem; padding:.55rem 0; font-size:.92rem; }
-    .notifica span, .notifica b, .notifica .chi {
-      white-space:normal !important; overflow:visible !important;
-      text-overflow:clip !important; overflow-wrap:anywhere !important;
-      word-break:break-word !important; max-width:100% !important; }
-    .notifica button { width:100% !important; padding:.45rem .6rem; }
-  }
 </style>
 </head>
 <body>
@@ -949,7 +905,7 @@
 <!-- ==================================================================== -->
 <script>
   const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
+  const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 
   /* ------------------------------------------------------------------------
      Annota QUESTA visita. Una sola per apertura: senza il controllo su
@@ -1264,15 +1220,13 @@ setTimeout(function () {
 <!--  IL PIEDE STA FUORI DA <main>: dentro, gli stili generali lo
       tiravano a sinistra e gli cambiavano il colore. Fuori, resta
       centrato come su tutte le altre pagine.  -->
-<footer>
-  <div class="piede-pagina">
-    <a href="./aiuto.html">Aiuto</a>
-    <a href="./condizioni.html">Condizioni</a>
-    <a href="./privacy.html">Privacy</a>
-    <a href="./fonti.html">Fonti</a>
-  </div>
-  <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
-</footer>
+<div class="piede-pagina">
+  <a href="./aiuto.html">Aiuto</a>
+  <a href="./condizioni.html">Condizioni</a>
+  <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
+</div>
+<p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
 <div id="finestra-segnala" class="velo nascosto">
   <div class="finestra">
@@ -1820,8 +1774,7 @@ let mostraVietate = true;   /* scelta dell'utente, arriva dal profilo */
 /*  IL PROFILO E' PUBBLICO O PRIVATO: serve per l'avviso sulla relazione.
     Parte da true: finche' non si sa, non si mostra nessun avviso.  */
 let PROFILO_PUBBLICO = true;
-let SOPRANNOME_MIO = "";
-  let E_PUBBLICO_MIO = false;   /* true se il mio profilo e' pubblico */   /* serve per leggere la preferenza con la funzione */
+let SOPRANNOME_MIO = "";   /* serve per leggere la preferenza con la funzione */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -2179,27 +2132,13 @@ $("btn-campanello").onclick = (e) => {
      dove stanno le richieste. Si aspetta che l'elenco sia riempito, cosi'
      l'altezza della pagina e' quella definitiva e lo scorrimento arriva
      davvero in fondo, senza fermarsi a meta'. */
-  /*  SI SCORRE QUANDO L'ELENCO E' PRONTO, E SI RIPROVA.  */
-  const inFondo = () => {
-    const alto = () => Math.max(
-      document.documentElement.scrollHeight,
-      document.body ? document.body.scrollHeight : 0
-    );
-    const a = alto();
-    window.scrollTo({ top: a, left: 0, behavior: "smooth" });
-    document.documentElement.scrollTop = a;
-    if (document.body) document.body.scrollTop = a;
-    setTimeout(() => {
-      const b = alto();
-      if (b > a + 4) window.scrollTo({ top: b, left: 0, behavior: "smooth" });
-    }, 450);
-    setTimeout(() => {
-      window.scrollTo({ top: alto(), left: 0, behavior: "smooth" });
-    }, 1000);
-  };
   Promise.resolve(mostraNotifiche()).then(() => {
-    setTimeout(inFondo, 150);
-    setTimeout(inFondo, 700);
+    setTimeout(() => {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+    }, 120);
   });
 };
 
@@ -2292,24 +2231,14 @@ async function apriMioProfilo() {
       const { data: sess } = await DB.auth.getSession();
       const io = sess && sess.session && sess.session.user;
       if (io) {
-        /*  SI LEGGONO DUE CAMPI, NON UNO.
-            Prima si leggeva solo il soprannome, e il pulsante mandava
-            SEMPRE alla pagina pubblica: per un profilo privato quella
-            pagina e' sbagliata — mostra i conteggi di un profilo
-            pubblico, e con un profilo privato non trova niente.
-            Adesso si legge anche "pubblico" e si sceglie la pagina
-            giusta: quella pubblica se lo e', altrimenti la privata.  */
         const { data: mio } = await DB.from("profili")
-          .select("soprannome, pubblico").eq("id", io.id).maybeSingle();
+          .select("soprannome").eq("id", io.id).maybeSingle();
         SOPRANNOME_MIO = ((mio && mio.soprannome) || "").trim();
-        E_PUBBLICO_MIO = !!(mio && mio.pubblico === true);
       }
     }
-    if (SOPRANNOME_MIO && E_PUBBLICO_MIO) {
-      window.location.href = "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO);
-    } else {
-      window.location.href = "./profilo-privato.html";
-    }
+    window.location.href = SOPRANNOME_MIO
+      ? "./profilo-pubblico.html?u=" + encodeURIComponent(SOPRANNOME_MIO)
+      : "./modifica-profilo.html";
   } catch (e) {
     window.location.href = "./modifica-profilo.html";
   }
@@ -2397,11 +2326,7 @@ async function mostraNotifiche() {
   /* la sezione e' sempre visibile: qui si riempie soltanto */
   const elenco = document.getElementById("notifiche-elenco");
   if (!elenco) return;
-  /*  "avvisi" esiste da subito: il ramo delle richieste la nominava
-      prima che fosse dichiarata, e il copione si fermava con
-      "avvisi is not defined" — il campanello non apriva piu' niente.  */
-  let avvisi = [];
-  elenco.innerHTML = "";
+  elenco.innerHTML = "<p class='vuoto'>Carico…</p>";
 
   /*  ================================================================
       GLI AVVISI: "un tuo amico ha pubblicato una relazione".
@@ -2409,67 +2334,7 @@ async function mostraNotifiche() {
       novita' del giorno. Ogni riga apre la relazione della cima.
       ================================================================ */
   try {
-    /*  SI ASPETTA LA SESSIONE, PRIMA DI CHIEDERE GLI AVVISI.
-        Se la tendina interroga prima che la sessione sia agganciata,
-        auth.uid() e' nullo, la funzione risponde con zero righe e la
-        tendina scrive "Niente di nuovo per ora" — mentre il pallino,
-        che legge piu' tardi, la notifica la conta.  Ecco perche' il
-        pallino diceva 1 e la tendina niente.  */
-    for (let tent = 0; tent < 4; tent++) {
-      const { data: s } = await DB.auth.getSession();
-      if (s && s.session && s.session.user) break;
-      await new Promise(ok => setTimeout(ok, 400));
-    }
-    /*  GLI AVVISI SI LEGGONO COME LE RICHIESTE: dalla tabella.  */
-    const { data: righeN, error: eAvv } = await DB.from("notifiche")
-      .select("id, tipo, letta, creata_il, cima_id, da_chi, commento_id")
-      .eq("a_chi", utente.id)
-      .order("creata_il", { ascending: false })
-      .limit(50);
-    if (righeN && righeN.length) {
-      const idCime = [...new Set(righeN.map(x => x.cima_id).filter(Boolean))];
-      const idChi  = [...new Set(righeN.map(x => x.da_chi).filter(Boolean))];
-      const cimeN = {}, chiN = {};
-      try {
-        const { data: cc } = await DB.from("cime").select("id, nome, quota").in("id", idCime);
-        (cc || []).forEach(c => { cimeN[c.id] = c; });
-      } catch (e) {}
-      try {
-        const { data: nn } = await DB.rpc("nomi_di", { ids: idChi });
-        (nn || []).forEach(x => {
-          const a = (x.nome || "").trim(), b = (x.cognome || "").trim();
-          chiN[x.id] = a ? (b ? (a + " " + b) : a) : (x.soprannome || "");
-        });
-      } catch (e) {}
-      avvisi = righeN.map(x => ({
-        id: x.id, tipo: x.tipo, letta: x.letta, cima_id: x.cima_id,
-        commento_id: x.commento_id,
-        nome_cima: (cimeN[x.cima_id] || {}).nome || "",
-        quota: (cimeN[x.cima_id] || {}).quota || null,
-        soprannome: null,
-        nome_utente: chiN[x.da_chi] || null
-      }));
-    }
-    /*  Carecampanella: GUARDARE LA TENDINA VALE COME AVER LETTO.
-        Prima la notifica si segnava letta SOLO premendo "Vedi": il
-        pallino rosso restava acceso anche dopo averla guardata.  */
-    if (avvisi && avvisi.length) {
-      const daLeggere = avvisi.filter(n => !n.letta).map(n => n.id);
-      if (daLeggere.length) {
-        try { await DB.from("notifiche").update({ letta: true }).in("id", daLeggere); } catch (e) {}
-        avvisi.forEach(n => { n.letta = true; });
-        try { await controllaRichieste(); } catch (e) {}
-      }
-    }
-    /*  SE LA FUNZIONE NON RISPONDE, SI DICE: prima l'errore finiva in
-        un catch muto e la tendina mostrava "Niente di nuovo per ora",
-        che era falso.  */
-    if (eAvv) {
-      const riga = document.createElement("p");
-      riga.className = "vuoto piccolo";
-      riga.textContent = "Non riesco a leggere le novita': " + eAvv.message;
-      elenco.appendChild(riga);
-    }
+    const { data: avvisi } = await DB.rpc("mie_notifiche", { p_quante: 20 });
     if (avvisi && avvisi.length) {
       const titolo = document.createElement("p");
       titolo.className = "notifiche-titolo";
@@ -2480,34 +2345,11 @@ async function mostraNotifiche() {
         const riga = document.createElement("div");
         riga.className = "notifica avviso" + (n.letta ? "" : " nuova");
 
-        /*  LA FRASE CAMBIA COL TIPO DI AVVISO.
-            Prima ce n'era una sola ("ha pubblicato la relazione di"):
-            ogni avviso veniva raccontato cosi', anche un commento, e la
-            tendina sembrava non accorgersi di niente.  */
-        /*  IL NOME DI CHI HA SCRITTO: si accettano TUTTE le forme che
-            la funzione puo' mandare, e si usa "chi" solo come ultima
-            risorsa.  Senza nome, la riga non veniva disegnata affatto.  */
-        const nomeScritto =
-          (n.nome_utente && String(n.nome_utente).trim()) ||
-          (n.nome_completo && String(n.nome_completo).trim()) ||
-          (n.soprannome && ("@" + String(n.soprannome).trim())) ||
-          "Un montanaro";
-        const chi = nomeScritto;
-        const tipo = String(n.tipo || "relazione");
-        let frase;
-        if (tipo === "commento") {
-          frase = esc(chi) + " ha commentato la tua relazione di <b>" +
-                  esc(n.nome_cima) + "</b>";
-        } else if (tipo === "risposta") {
-          frase = esc(chi) + " ti ha risposto su <b>" +
-                  esc(n.nome_cima) + "</b>";
-        } else {
-          frase = esc(chi) + " ha pubblicato la relazione di <b>" +
-                  esc(n.nome_cima) + "</b>";
-        }
+        const chi = n.soprannome ? ("@" + n.soprannome) : "Un tuo amico";
         const testo = document.createElement("span");
         testo.className = "chi";
-        testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") + frase;
+        testo.innerHTML = (n.letta ? "" : "<span class='pallino-ok'></span>") +
+          esc(chi) + " ha pubblicato la relazione di <b>" + esc(n.nome_cima) + "</b>";
         riga.appendChild(testo);
 
         const apri = document.createElement("button");
@@ -2515,12 +2357,9 @@ async function mostraNotifiche() {
         apri.className = "accetta";
         apri.textContent = "Vedi";
         apri.onclick = async () => {
-          /*  VEDI: riga via, pallino aggiornato, e si apre sui commenti  */
+          /*  segnarla letta e aprire la relazione  */
           try { await DB.from("notifiche").update({ letta: true }).eq("id", n.id); } catch (e) {}
-          riga.remove();
-          try { await controllaRichieste(); } catch (e) {}
-          if (!elenco.querySelectorAll(".notifica").length) mostraNotifiche();
-          window.location.href = "./relazione.html?cima=" + n.cima_id + "&vai=commenti";
+          window.location.href = "./relazione.html?cima=" + n.cima_id;
         };
         riga.appendChild(apri);
 
@@ -2542,8 +2381,8 @@ async function mostraNotifiche() {
     if (error) throw error;
 
     /*  via il "Carico...": da qui in poi si scrive il vero contenuto  */
-    const restoCarico = elenco.querySelector(".vuoto");
-    if (restoCarico && restoCarico.textContent.indexOf("Carico") === 0) restoCarico.remove();
+    const carico = elenco.querySelector(".vuoto");
+    if (carico && carico.textContent.indexOf("Carico") === 0) carico.remove();
 
     if (!data || !data.length) {
       /* la tendina resta aperta anche senza richieste: dice com'e' la
@@ -2552,7 +2391,6 @@ async function mostraNotifiche() {
          quindi si deve poter risalire in ogni caso */
       const rigaSu = document.getElementById("btn-torna-su");
       if (rigaSu) rigaSu.classList.remove("nascosto");
-      if (avvisi && avvisi.length) return;
       elenco.innerHTML =
         "<p class='vuoto'>Niente di nuovo per ora.</p>" +
         "<p class='vuoto piccolo'>Qui arrivano due cose: le <b>richieste di amicizia</b> " +
@@ -2607,13 +2445,7 @@ async function mostraNotifiche() {
     const pulsanteSu = document.getElementById("btn-torna-su");
     if (pulsanteSu) pulsanteSu.classList.remove("nascosto");
     data.forEach(r => { r._nome = nomi[r.chiede] || ""; });
-    /*  Carecampanella: NON SI VUOTA L'ELENCO.
-        Prima qui c'era "elenco.innerHTML = ''": quella riga cancellava
-        anche gli avvisi appena scritti sopra (i commenti e le risposte),
-        e restavano solo le richieste di amicizia — ecco perche' la
-        tendina mostrava la richiesta di Ilaria e non la notifica.  */
-    const carico = elenco.querySelector(".vuoto");
-    if (carico && carico.textContent.indexOf("Carico") === 0) carico.remove();
+    elenco.innerHTML = "";
     data.forEach(r => {
       /* il nome preso dalla lettura fatta sopra */
       const chi = (r._nome || "").trim() || "Un montanaro";
@@ -2639,19 +2471,7 @@ async function mostraNotifiche() {
       elenco.appendChild(riga);
     });
   } catch (e) {
-    /*  L'ERRORE DELLE RICHIESTE NON CANCELLA GLI AVVISI.
-        Questo catch riscriveva l'elenco da zero: la riga del commento,
-        gia' disegnata sopra, spariva un istante dopo — ed e' quello che
-        si vedeva accettando una richiesta.  Se ci sono avvisi, si
-        aggiunge solo l'avviso d'errore in fondo.  */
-    if (avvisi && avvisi.length) {
-      const not = document.createElement("p");
-      not.className = "vuoto piccolo";
-      not.textContent = "Non riesco a leggere le richieste.";
-      elenco.appendChild(not);
-    } else {
-      elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
-    }
+    elenco.innerHTML = "<p class='vuoto'>Non riesco a leggere le richieste.</p>";
   }
 }
 
@@ -2661,12 +2481,8 @@ async function rispondiNotifica(id, scelta) {
   if (error) { avviso("Non salvato: " + traduciErrore(error.message), "errore"); return; }
   avviso(scelta === "accettata" ? "Amicizia accettata." : "Richiesta rifiutata.", "ok");
   await controllaRichieste();     /* il pallino e il titolo si aggiornano */
-  /*  Carecampanella: UNA SOLA RIEMPIUTA DELLA TENDINA.
-      Prima mostraNotifiche() era chiamata due volte di fila: la seconda
-      ripuliva l'elenco e lo rifaceva, cancellando quello che la prima
-      aveva appena scritto — ed e' per questo che la riga dell'avviso
-      non si vedeva pur essendoci.  */
-  await mostraNotifiche();
+  await mostraNotifiche();       /* e la tendina si riempie di nuovo */
+  await mostraNotifiche();       /* si chiude, perche' era aperta */
 }
 
 
@@ -2680,16 +2496,7 @@ async function controllaRichieste() {
     const { data, error } = await DB.from("amicizie")
       .select("id").eq("riceve", utente.id).eq("stato", "in_attesa");
     if (error) throw error;
-    /*  NEL CONTEGGIO ENTRA ANCHE QUELLO CHE NON SI E' ANCORA VISTO.
-        Prima il pallino contava solo le richieste di amicizia: un
-        commento ricevuto non lo faceva comparire.  */
-    let avvisiNonLetti = 0;
-    try {
-      const { data: nn } = await DB.from("notifiche")
-        .select("id").eq("a_chi", utente.id).eq("letta", false);
-      avvisiNonLetti = (nn || []).length;
-    } catch (e) { /* senza il conteggio: restano le richieste */ }
-    const n = (data || []).length + avvisiNonLetti;
+    const n = (data || []).length;
     if (n > 0) {
       pallino.textContent = n;
       pallino.classList.remove("nascosto");
@@ -2711,8 +2518,7 @@ async function caricaSpunte() {
   const { data, error } = await DB.from("spunte")
     .select("cima_id, fatta_il, note, condizioni, invernale, trail, scialpinismo," +
             "relazione, nome_via, note_condizioni, gpx, gpx_nome," +
-            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate," +
-            "relazione_di, relazione_id")
+            "condizioni_scelte, tecnica, materiale, statistiche, cime_collegate")
     .eq("fatta", true);
   if (error) throw error;
   spunte = new Map((data || []).map(r => [r.cima_id, {
@@ -2722,9 +2528,7 @@ async function caricaSpunte() {
     note_condizioni: r.note_condizioni, gpx: r.gpx, gpx_nome: r.gpx_nome,
     condizioni_scelte: r.condizioni_scelte, tecnica: r.tecnica,
     materiale: r.materiale, statistiche: r.statistiche,
-    cime_collegate: r.cime_collegate,
-    relazione_di: r.relazione_di,
-    relazione_id: r.relazione_id
+    cime_collegate: r.cime_collegate
   }]));
 }
 
@@ -2809,6 +2613,11 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     dettagli: {
       corda: testo_uno("d-corda-testo"),
       corda_multi: testo_uno("d-corda-multi-testo"),
+      mezzecorde: testo_uno("d-mezzecorde-testo"),
+      mezzecorde_multi: testo_uno("d-mezzecorde-multi-testo"),
+      cordini: testo_uno("d-cordini-testo"),
+      cordini_multi: testo_uno("d-cordini-multi-testo"),
+      corde_dry: testo_uno("d-corde-dry-testo"),
       friend: testo_uno("d-friend-testo"),
       nut: testo_uno("d-nut-testo"),
       chiodi: testo_uno("d-chiodi-testo"),
@@ -2846,27 +2655,8 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
   const altreCime = CIME_TOCCATE.map(Number).filter(x => x !== Number(cimaId));
   riga.cime_collegate = altreCime.length ? altreCime : null;
 
-  /*  NIENTE UPSERT: prima si legge, poi si scrive.
-      L'upsert chiede a PostgREST il conflitto su (user_id, cima_id) e
-      torna sempre 400 "42P10 - nessun vincolo unico che corrisponde",
-      col vincolo a posto e anche con le virgolette.  Con due chiamate
-      normali il conflitto non si chiede affatto.  */
-  const { data: giaSpunta, error: errLeggi } = await DB.from("spunte")
-    .select("cima_id")
-    .eq("user_id", riga.user_id)
-    .eq("cima_id", riga.cima_id)
-    .limit(1);
-  if (errLeggi) throw errLeggi;
-  if (giaSpunta && giaSpunta.length) {
-    const { error: eUp } = await DB.from("spunte")
-      .update(riga)
-      .eq("user_id", riga.user_id)
-      .eq("cima_id", riga.cima_id);
-    if (eUp) throw eUp;
-  } else {
-    const { error: eIn } = await DB.from("spunte").insert(riga);
-    if (eIn) throw eIn;
-  }
+  const { error } = await DB.from("spunte").upsert(riga, { onConflict: "user_id,cima_id" });
+  if (error) throw error;
 
   /*  ============================================================
       IL RACCONTO VA NELLA TABELLA "relazioni".
@@ -2890,16 +2680,6 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       const rigaRel = {
         autore: utente.id,
         cima_id: Number(cimaId),
-        /*  IL LEGAME A SE' STESSA.
-            "relazione_di" dice qual e' la cima che porta la relazione del
-            giro: sulla relazione principale e' la cima stessa.  Prima
-            quel campo si scriveva solo quando si CORREGGEVA una
-            relazione esistente; creandone una nuova restava null, e la
-            relazione non veniva riconosciuta come principale del suo
-            giro.  E' quello che si e' visto sulla relazione del 16
-            dicembre (riga 102: relazione_di null, mentre la 94 del 7
-            dicembre ce l'aveva).  */
-        relazione_di: Number(cimaId),
         fatta_il: riga.fatta_il || null,
         relazione: racconto || null,
         nome_via: riga.nome_via || null,
@@ -2953,30 +2733,6 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       La riga principale e' gia' salvata sopra: qui si salvano le
       altre, solo con i dati dell'uscita (data, invernale, trail).
       ============================================================ */
-  /*  LE CIME USCITE DALL'ELENCO PERDONO IL LEGAME.
-      Il salvataggio aggiungeva e aggiornava soltanto: una cima rimasta
-      nel giro di un'uscita precedente restava con "relazione_di" che
-      puntava a questa cima e si prendeva la data nuova — e' quello che
-      e' successo al Pizzo Berro nella relazione del 16 dicembre.
-      Qui, prima di scrivere, si toglie il legame alle spunte che
-      puntavano a questa cima e che NON sono nell'elenco.  */
-  try {
-    const elencoOra = altreCime.map(Number);
-    const { data: legate } = await DB.from("spunte")
-      .select("cima_id")
-      .eq("user_id", riga.user_id)
-      .eq("relazione_di", Number(cimaId));
-    const daSlegare = (legate || [])
-      .map(x => Number(x.cima_id))
-      .filter(x => x !== Number(cimaId) && !elencoOra.includes(x));
-    if (daSlegare.length) {
-      await DB.from("spunte")
-        .update({ relazione_di: null, cime_collegate: null })
-        .eq("user_id", riga.user_id)
-        .in("cima_id", daSlegare);
-    }
-  } catch (e) { /* se non riesce, le cime restano come sono */ }
-
   for (const altra of altreCime) {
     const rigaAltra = {
       user_id: riga.user_id,
@@ -2990,22 +2746,9 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
           farla leggere anche da qui  */
       relazione_di: Number(cimaId)
     };
-    /*  stessa cosa per le altre cime del giro  */
-    const { data: giaAltra } = await DB.from("spunte")
-      .select("cima_id")
-      .eq("user_id", rigaAltra.user_id)
-      .eq("cima_id", rigaAltra.cima_id)
-      .limit(1);
-    if (giaAltra && giaAltra.length) {
-      const { error: e2 } = await DB.from("spunte")
-        .update(rigaAltra)
-        .eq("user_id", rigaAltra.user_id)
-        .eq("cima_id", rigaAltra.cima_id);
-      if (e2) throw e2;
-    } else {
-      const { error: e2 } = await DB.from("spunte").insert(rigaAltra);
-      if (e2) throw e2;
-    }
+    const { error: e2 } = await DB.from("spunte")
+      .upsert(rigaAltra, { onConflict: "user_id,cima_id" });
+    if (e2) throw e2;
   }
   const prima = spunte.get(cimaId) || {};
   spunte.set(cimaId, {
@@ -3262,60 +3005,13 @@ function apriDiario(cimaId) {
       if (!utente) return;
       /*  PRIMA LA RELAZIONE DI QUESTA CIMA.  */
       let rel = null;
-
-      /*  PRIMA DI TUTTO IL LEGAME ALLA RELAZIONE (relazione_id).
-          Deve venire per primo: il criterio vecchio, risalendo alla cima
-          principale, con due relazioni sulla stessa cima ne prende la
-          piu' recente — e allora il diario del Pizzo Berro mostrava
-          quella del 16 dicembre invece della sua, del 7.  Messo dopo,
-          questo controllo non partiva mai, perche' "rel" era gia' pieno.
-          La colonna ora arriva alla pagina (e' nella select delle
-          spunte), e dice a QUALE relazione appartiene la cima.  */
-      const idRel = Number((spunte.get(Number(cimaId)) || {}).relazione_id) || null;
-      if (idRel) {
-        const ris0 = await DB.from("relazioni")
-          .select("*").eq("id", idRel).eq("autore", utente.id).maybeSingle();
-        if (!ris0.error && ris0.data) rel = ris0.data;
-      }
-
-      if (!rel) {
-        const ris = await DB.from("relazioni")
-          .select("*")
-          .eq("cima_id", Number(cimaId))
-          .eq("autore", utente.id)
-          .order("scritto_il", { ascending: false })
-          .limit(1);
-        if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
-      }
-
-      /*  SE QUESTA CIMA NON HA UNA RELAZIONE PROPRIA, SI PRENDE QUELLA
-          DEL GIRO A CUI APPARTIENE.
-          Il giro e' uno solo: la relazione sta sulla cima da cui e'
-          scritta, e le cime toccate portano nella loro riga il legame
-          "relazione_di".  Senza questo passaggio la ricerca si fermava
-          sulla cima aperta, non trovava nulla e usciva: e' per questo
-          che aprendo il diario di Cima di Colle Angelo le cime del giro
-          non comparivano.  */
-      if (!rel) {
-        const mia = spunte.get(Number(cimaId)) || {};
-        let principale = Number(mia.relazione_di) || null;
-        if (!principale || principale === Number(cimaId)) {
-          for (const [id, sp2] of spunte.entries()) {
-            const el = Array.isArray(sp2.cime_collegate)
-              ? sp2.cime_collegate.map(Number) : [];
-            if (el.includes(Number(cimaId))) { principale = Number(id); break; }
-          }
-        }
-        if (principale && principale !== Number(cimaId)) {
-          const ris2 = await DB.from("relazioni")
-            .select("*")
-            .eq("cima_id", principale)
-            .eq("autore", utente.id)
-            .order("scritto_il", { ascending: false })
-            .limit(1);
-          if (!ris2.error && ris2.data && ris2.data.length) rel = ris2.data[0];
-        }
-      }
+      const ris = await DB.from("relazioni")
+        .select("*")
+        .eq("cima_id", Number(cimaId))
+        .eq("autore", utente.id)
+        .order("scritto_il", { ascending: false })
+        .limit(1);
+      if (!ris.error && ris.data && ris.data.length) rel = ris.data[0];
 
       /*  E SE NON C'E' UNA RELAZIONE DI QUESTA CIMA, IL DIARIO SI APRE VUOTO.
           Prima, se qui non c'era niente, si andava a prendere la relazione
@@ -3342,28 +3038,13 @@ function apriDiario(cimaId) {
           e il diario sembrava vuoto mentre nella cima principale era
           pieno.  Qui i dati si rimettono dentro, gli stessi che la cima
           principale legge dalla sua spunta.  */
-      /*  LA RELAZIONE VINCE SULLA SPUNTA.
-          La spunta e la relazione sono due cose diverse: sul Monte
-          Marsicano la spunta portava "ewai" e la data 13/12, mentre la
-          relazione della traversata e' quella del 21 novembre.  Prima si
-          riempivano i campi solo se VUOTI ("mettiV"), quindi quello che
-          c'era nella spunta restava, e la relazione non si vedeva mai.
-          Adesso i campi della relazione si SOVRASCRIVONO con i suoi
-          valori: la data del diario e' quella della relazione.  */
-      /*  COPIA, NON RIEMPIMENTO: anche i valori vuoti si scrivono.
-          Prima i campi vuoti della relazione venivano saltati, e restava
-          dentro quello che c'era nella spunta di quella cima: il diario
-          di una cima collegata sembrava "quasi" uguale a quello del
-          Marsicano.  Adesso e' una copia: quello che c'e' nella
-          relazione si vede, quello che non c'e' resta vuoto.  */
       const mettiV = (id, v) => {
         const e = document.getElementById(id);
-        if (!e) return;
-        e.value = (v === null || v === undefined) ? "" : String(v);
+        if (e && !String(e.value || "").trim()) e.value = (v === null || v === undefined) ? "" : v;
       };
-      if ($("d-data")) $("d-data").value = rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "";
+      mettiV("d-data", rel.fatta_il ? String(rel.fatta_il).slice(0, 10) : "");
       mettiV("d-nome-via", rel.nome_via);
-      if ($("d-relazione")) $("d-relazione").value = rel.relazione || "";
+      mettiV("d-relazione", rel.relazione);
       mettiV("d-parcheggio", rel.note_condizioni);
       mettiV("d-gpx", rel.gpx);
       mettiV("d-gpx-nome", rel.gpx_nome);
@@ -3443,17 +3124,10 @@ function apriDiario(cimaId) {
       }
       if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
 
-      /*  LE CIME DEL GIRO: tutte, ESCLUSA LA CIMA DEL DIARIO.
-          Si prende l'elenco della relazione e vi si aggiunge la cima
-          principale (che nell'elenco salvato non c'e'), poi si toglie
-          la cima che si sta aprendo: cosi' aprendo Forcone si vedono le
-          altre quattro, aprendo il Marsicano le altre quattro.
-          La cima del diario non entra mai nell'elenco: se ci entrasse,
-          salvando il giro cambierebbe capofila da sola.  */
+      /*  le cime del giro, cosi' correggendo non si perdono  */
       const legate = Array.isArray(rel.cime_collegate) ? rel.cime_collegate : [];
       const tutte = [Number(rel.cima_id), ...legate.map(Number)]
-        .filter((v, i, a) => v && a.indexOf(v) === i)
-        .filter(v => v !== Number(cimaId));
+        .filter((v, i, a) => v && a.indexOf(v) === i);
       if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
         CIME_TOCCATE.length = 0;
         tutte.forEach(id => CIME_TOCCATE.push(id));
@@ -3531,19 +3205,8 @@ function apriDiario(cimaId) {
         della relazione: li' finisce in "relazioni.relazione".  Prima il
         diario ripescava solo il testo vecchio della spunta, e la frase
         aggiunta con la matita non si ritrovava.  */
-    /*  IL RACCONTO DELLA RELAZIONE SI SCRIVE COSI' COM'E'.
-        La pulizia qui sopra serve per i testi VECCHI delle spunte, dove
-        racconto e note tecniche erano appiccicati in un campo solo.
-        Ma se il racconto arriva da una relazione e' gia' scritto a mano,
-        e le regole che tolgono la "zavorra" tagliano DA LI' IN POI: un
-        racconto che contiene per caso "canale ottimale" o "soggetti a
-        multe" veniva troncato a meta'.  E' il racconto tagliato che si
-        vede aprendo il diario di Monte Forcone.  */
-    if (window.__RACCONTO_RELAZIONE__) {
-      $("d-relazione").value = String(window.__RACCONTO_RELAZIONE__);
-    } else {
-      $("d-relazione").value = r;
-    }
+    if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
+    $("d-relazione").value = r;
 
     /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
         cosi' non si riscrivono a mano a ogni apertura.  */
@@ -3778,8 +3441,20 @@ function apriDiario(cimaId) {
   const matSalv = (esistente && esistente.materiale) || {};
   const dett = matSalv.dettagli || {};
   mettiVal("d-corda-testo", dett.corda);
+  mettiVal("d-corda-multi-testo", dett.corda_multi);
+  mettiVal("d-mezzecorde-testo", dett.mezzecorde);
+  mettiVal("d-mezzecorde-multi-testo", dett.mezzecorde_multi);
+  mettiVal("d-cordini-testo", dett.cordini);
+  mettiVal("d-cordini-multi-testo", dett.cordini_multi);
+  mettiVal("d-corde-dry-testo", dett.corde_dry);
   mettiVal("d-rinvii-testo", dett.rinvii);
+  mettiVal("d-rinvii-multi-testo", dett.rinvii_multi);
+  mettiVal("d-nut-testo", dett.nut);
+  mettiVal("d-chiodi-testo", dett.chiodi);
+  mettiVal("d-friend-testo", dett.friend);
+  mettiVal("d-viti-testo", dett.viti);
   mettiVal("d-piccozza-testo", dett.piccozza);
+  mettiVal("d-piccozza-scialp-testo", dett.piccozza_scialp);
 
   /*  LE VOCI DEL MATERIALE TORNANO SPUNTATE.
       Prima si rileggeva solo la casella della famiglia ("Attrezzatura
@@ -3832,6 +3507,33 @@ function apriDiario(cimaId) {
     if (tPicc && dett.piccozza && !String(tPicc.value || "").trim()) tPicc.value = dett.piccozza;
     if (bPicc) bPicc.classList.toggle("nascosto", !(cPicc && cPicc.checked));
   })();
+
+  /*  GLI ALTRI BOX DEI DETTAGLI: se il valore c'e', la casella si spunta
+      e il riquadro si riapre, cosi' i metri delle corde si rivedono.  */
+  [["d-corda", "d-corda-box", dett.corda],
+   ["d-corda-multi", "d-corda-multi-box", dett.corda_multi],
+   ["d-mezzecorde", "d-mezzecorde-box", dett.mezzecorde],
+   ["d-mezzecorde-multi", "d-mezzecorde-multi-box", dett.mezzecorde_multi],
+   ["d-cordini", "d-cordini-box", dett.cordini],
+   ["d-cordini-multi", "d-cordini-multi-box", dett.cordini_multi],
+   ["d-corde-dry", "d-corde-dry-box", dett.corde_dry],
+   ["d-rinvii", "d-rinvii-box", dett.rinvii],
+   ["d-rinvii-multi", "d-rinvii-multi-box", dett.rinvii_multi],
+   ["d-friend", "d-friend-box", dett.friend],
+   ["d-nut", "d-nut-box", dett.nut],
+   ["d-chiodi", "d-chiodi-box", dett.chiodi],
+   ["d-viti", "d-viti-box", dett.viti],
+   ["d-piccozza-scialp", "d-piccozza-scialp-box", dett.piccozza_scialp]]
+  .forEach(function (x) {
+    const cas = document.getElementById(x[0]);
+    const box = document.getElementById(x[1]);
+    const campo = box ? box.querySelector("input") : null;
+    if (x[2]) {
+      if (cas) cas.checked = true;
+      if (campo && !String(campo.value || "").trim()) campo.value = x[2];
+    }
+    if (box) box.classList.toggle("nascosto", !(cas && cas.checked));
+  });
 
   /*  e i campi delle condizioni, presi da "condizioni_scelte"  */
   const cs = (esistente && esistente.condizioni_scelte) || {};
@@ -4222,6 +3924,11 @@ function condizioniDalDiario() {
   /* i box del materiale (da quanti metri, quanti, ecc.) */
   const matBox = [
     ["d-corda-testo",          "corda"],
+    ["d-mezzecorde-testo",     "mezze corde"],
+    ["d-cordini-testo",        "cordini"],
+    ["d-mezzecorde-multi-testo","mezze corde multitiro"],
+    ["d-cordini-multi-testo",  "cordini multitiro"],
+    ["d-corde-dry-testo",      "corde dry"],
     ["d-corda-multi-testo",    "corda multitiro"],
     ["d-friend-testo",         "friend"],
     ["d-nut-testo",            "nut"],
@@ -4531,9 +4238,8 @@ function render() {
     '<thead><tr><th class="col-catena">Catena montuosa</th>' +
     '<th class="num">Totali</th><th class="num">Fatte</th>' +
     '<th class="num">Restanti</th><th class="num">Invernali</th>' +
-    '<th class="num">Scialpinismo</th>' +
     '<th class="num">Trail running</th></tr></thead><tbody>';
-  let tf = 0, tt = 0, ti = 0, tl = 0, ts = 0;
+  let tf = 0, tt = 0, ti = 0, tl = 0;
   GRUPPI.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it")).forEach(g => {
     const tot = CIME.filter(c => c.g === g.nome);
     const f = tot.filter(c => spunte.has(c.id)).length;
@@ -4543,17 +4249,15 @@ function render() {
     ti += invCat;
     const trailCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).trail).length;
     tl += trailCat;
-    const scialpCat = tot.filter(c => spunte.has(c.id) && spunte.get(c.id).scialpinismo).length;
-    ts += scialpCat;
     html += `<tr${completo ? ' class="completo"' : ''}><td>${esc(g.nome)}</td>` +
             `<td class="num">${tot.length}</td><td class="num">${f}</td>` +
             `<td class="num">${tot.length - f}</td><td class="num">${invCat}</td>` +
-            `<td class="num">${scialpCat}</td><td class="num">${trailCat}</td></tr>`;
+            `<td class="num">${trailCat}</td></tr>`;
   });
   html += `</tbody><tfoot><tr><td>Totale</td>` +
           `<td class="num">${tt}</td><td class="num">${tf}</td>` +
           `<td class="num">${tt - tf}</td><td class="num">${ti}</td>` +
-          `<td class="num">${ts}</td><td class="num">${tl}</td></tr></tfoot></table>`;
+          `<td class="num">${tl}</td></tr></tfoot></table>`;
   $("gruppi").innerHTML = html;
 
 
@@ -4620,50 +4324,9 @@ const ALTITUDO = {
 
     lista.forEach(c => {
       const sp = spunte.get(c.id);
-      /*  LA DATA E' QUELLA DELLA RELAZIONE, E VALE PER TUTTO IL GIRO.
-          Una cima mostra la data se esiste una relazione per il giro a
-          cui appartiene — la sua, o quella della cima principale a cui
-          e' legata.  E la data mostrata e' QUELLA DELLA RELAZIONE, uguale
-          su tutte le cime del giro: prima si leggeva la data della
-          spunta, e le cime dello stesso giro ne mostravano di diverse
-          (13/12 sul Marsicano, 12/12 sulla cima est, 21/11 su Forcone)
-          pur essendo una uscita sola.
-          Se la relazione non c'e', non compare nessuna data: la cima
-          resta fra quelle fatte.  */
-      const principaleDi = (x) => {
-        const d = Number(x && x.relazione_di);
-        return (d && d !== Number(c.id)) ? d : Number(c.id);
-      };
-      /*  se la cima ha il suo legame, la data e' quella della SUA relazione  */
-      /*  SE LA CIMA HA IL SUO LEGAME, LA DATA SI MOSTRA E BASTA.
-          "relazione_id" dice che quella cima appartiene a una relazione:
-          non serve chiedere altro.  Prima si domandava a "haRelazione" se
-          la riga di QUELLA cima portasse racconto, via o condizioni — ma
-          sulle cime collegate quel testo non c'e' (sta sulla principale),
-          e la data veniva soppressa: le cinque del Marsicano, quelle di
-          La Meta e tutte le altre restavano senza data.  */
-      const idRelMia = Number(sp && sp.relazione_id) || null;
-      const capo = idRelMia ? Number(c.id) : principaleDi(sp);
-      const spCapo = spunte.get(capo) || sp;
-      /*  LA DATA E' QUELLA DELLA RELAZIONE, SU OGNI CIMA DEL GIRO.
-          Sulla cima principale la data stava nella riga della SPUNTA, e
-          portava il 17 dicembre dell'uscita di prova: la relazione dice
-          7 dicembre.  Si prende percio' sempre dalla riga della cima
-          principale — che e' quella che porta la relazione — e non dalla
-          spunta della cima aperta.  */
-      const haRelazione = !!(spCapo && (
-        (spCapo.relazione && String(spCapo.relazione).trim()) ||
-        (spCapo.nome_via && String(spCapo.nome_via).trim()) ||
-        (spCapo.condizioni && String(spCapo.condizioni).trim()) ||
-        (spCapo.note_condizioni && String(spCapo.note_condizioni).trim())
-      ));
-      /*  la data della relazione: quella della cima principale  */
-      const dataGiro = idRelMia
-        ? ((sp && sp.fatta_il) || null)
-        : (haRelazione ? (spCapo.fatta_il || null) : null);
-      /* sotto il nome: la data (se c'e' una relazione), il badge, la nota */
+      /* sotto il nome: la data se c'e', il badge invernale, la nota */
       const pezzi = [];
-      if (dataGiro) pezzi.push(dataIT(dataGiro));
+      if (sp && sp.fatta_il) pezzi.push(dataIT(sp.fatta_il));
       if (sp && sp.invernale) pezzi.push('<b class="badge-inv">❄️ invernale</b>');
       if (sp && sp.note) pezzi.push(esc(sp.note));
       const dettaglio = pezzi.length
@@ -4947,7 +4610,7 @@ async function entra(utenteLoggato) {
     const { data: pr0, error: ePr } = await DB.from("profili")
       .select("mostra_vietate, pubblico").eq("id", utente.id).maybeSingle();
     if (!ePr && pr0) {
-      mostraVietate = pr0.mostra_vietate === true;
+      mostraVietate = pr0.mostra_vietate !== false;
       valoreLetto = String(pr0.mostra_vietate) + " (dalla tabella)";
       /*  SE IL PROFILO E' PRIVATO, la relazione va comunque in
           "Tutte le relazioni": chi scrive deve saperlo prima.  */
@@ -5305,7 +4968,7 @@ async function mostraConfronto(u) {
       "<div class='riga-confronto'><span>Cime fatte</span><span class='cifra'>" + (suo.fatte || 0) + "</span><span class='cifra mia'>" + spunte.size + "</span></div>" +
       "<div class='riga-confronto'><span>Restanti</span><span class='cifra'>" + (suo.mancanti || 0) + "</span><span class='cifra mia'>" + (N_NORMALE - mieNormali) + "</span></div>" +
       "<div class='riga-confronto'><span>Alpinistiche</span><span class='cifra'>" + (suo.alpinistiche || 0) + "</span><span class='cifra mia'>" + mieAlp + "</span></div>" +
-      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate === true)
+      ((suo.io_mostro_vietate === true) && (suo.mostra_vietate !== false)
         ? "<div class='riga-confronto'><span>Riserva integrale</span><span class='cifra'>" + (suo.vietate || 0) + "</span><span class='cifra mia'>" + mieViet + "</span></div>"
         : "") +
       "<div class='riga-confronto'><span>Invernale</span><span class='cifra'>" + (suo.invernali || 0) + "</span><span class='cifra mia'>" + mieiInvernali + "</span></div>" +
@@ -5590,14 +5253,8 @@ function collegaNuovaRelazione() {
         di prima: la nuova relazione parte da zero.  */
     if (typeof svuotaDiario === "function") svuotaDiario();
 
-    /*  SI APRE SOLO LA PRIMA SEZIONE, COME ALL'APERTURA DEL DIARIO.
-        Qui c'era: "le sezioni tornano tutte aperte, cosi' si vede il
-        diario vuoto" — e le otto sezioni comparivano una sotto l'altra
-        (1, 2, 3, ... 8).  Si toccava un titolo e la fisarmonica si
-        rimetteva a posto da sola, ma intanto la pagina era diventata
-        lunghissima.  Adesso si richiama la fisarmonica, che apre solo
-        la prima e chiude le altre.  */
-    if (typeof window.preparaFisarmonica === "function") window.preparaFisarmonica();
+    /*  le sezioni tornano tutte aperte, cosi' si vede il diario vuoto  */
+    document.querySelectorAll("#dialog-diario section.sezione").forEach(sec => sec.classList.remove("nascosto"));
 
     const av = document.getElementById("d-esito-xlsx");
     if (av) av.textContent = "Foglio nuovo per un'altra uscita su questa cima. Le relazioni di prima restano salvate e le trovi in \u201cTutte le relazioni\u201d: salvando, questa si aggiunge in coda.";
@@ -5650,43 +5307,10 @@ async function mostraElencoRelazioni() {
     return;
   }
 
-  /*  LE RELAZIONI DEL GIRO, NON SOLO DI QUESTA CIMA.
-      Prima si cercava solo sulla cima aperta: aprendo una cima toccata
-      (Forcone, Colle Angelo) l'elenco restava vuoto anche quando la cima
-      principale ne aveva due.  Qui si risale alla cima che porta le
-      relazioni — quella indicata da "relazione_di" — e si leggono tutte
-      le sue, in ordine dalla piu' recente.  Cosi' l'elenco e' lo stesso
-      da tutte le cime del giro.  */
-  const apri = Number(cimaInModifica);
-  let principale = apri;
-  try {
-    const mia = spunte.get(apri) || {};
-    const d = Number(mia.relazione_di);
-    if (d && d !== apri) principale = d;
-    else {
-      for (const [id, sp2] of spunte.entries()) {
-        const el = Array.isArray(sp2.cime_collegate)
-          ? sp2.cime_collegate.map(Number) : [];
-        if (el.includes(apri)) { principale = Number(id); break; }
-      }
-    }
-  } catch (e) { /* se il legame non c'e', resta la cima aperta */ }
-
-  /*  SE QUESTA CIMA HA IL SUO LEGAME, L'ELENCO MOSTRA LA SUA RELAZIONE.
-      Prima l'elenco risaliva sempre alla cima principale del giro e
-      mostrava tutto quello che quella cima ha: sul Pizzo Berro compariva
-      anche la relazione del 16 dicembre, che al Berro non appartiene —
-      il Berro era nell'uscita del 7.  Con "relazione_id" si mostra la
-      relazione sua; il criterio vecchio resta per le righe senza legame.  */
-  /*  L'ELENCO MOSTRA TUTTE LE RELAZIONI CHE RIGUARDANO QUESTA CIMA:
-      quelle dove e' la cima principale E quelle che la contengono fra le
-      "cime_collegate".  Cosi' la Priora ne mostra due, il Berro una,
-      Tre Vescovi e Acuto una.  */
-  const idRelElenco = Number((spunte.get(apri) || {}).relazione_id) || null;
   const { data, error } = await DB.from("relazioni")
-    .select("id, cima_id, fatta_il, nome_via, relazione, invernale, trail, scritto_il, cime_collegate")
+    .select("id, fatta_il, nome_via, relazione, invernale, trail, scritto_il")
+    .eq("cima_id", Number(cimaInModifica))
     .eq("autore", utente.id)
-    .or("cima_id.eq." + apri + ",cime_collegate.cs.[" + apri + "]")
     .order("fatta_il", { ascending: false });
 
   if (error) {
@@ -5695,10 +5319,7 @@ async function mostraElencoRelazioni() {
     return;
   }
   if (!data || !data.length) {
-    lista.innerHTML = '<p class="aiuto-data" style="margin:0">' +
-      (principale === apri
-        ? 'Su questa cima non hai ancora scritto nessuna relazione.'
-        : 'Su questo giro non hai ancora scritto nessuna relazione.') + '</p>';
+    lista.innerHTML = '<p class="aiuto-data" style="margin:0">Su questa cima non hai ancora scritto nessuna relazione.</p>';
     return;
   }
 
@@ -5757,20 +5378,11 @@ function svuotaDiario() {
     if (c.type === "file") { c.value = ""; return; }
     c.value = "";
   });
-  /*  I RIQUADRI SI CHIUDONO CON LA CLASSE, NON CON "display:none".
-      Prima si chiudevano con "box.style.display = 'none'": ma
-      l'ascoltatore che apre e chiude i riquadri lavora sulla CLASSE
-      "nascosto".  Con lo stile in linea addosso, la casella non riusciva
-      piu' a riaprire il riquadro: restava chiuso per sempre — ed e' il
-      motivo per cui, dopo "Aggiungi un'altra relazione", le caselle si
-      spuntavano ma il campo di testo sotto non compariva.
-      Si chiudono ora con la stessa classe che usa l'ascoltatore,
-      togliendo anche l'eventuale stile in linea rimasto.  */
+  /*  le caselle delle note si richiudono: senza questo restavano
+      aperte e sembrava che ci fosse ancora roba dentro  */
   dlg.querySelectorAll("input[type=checkbox]").forEach(c => {
     const box = document.getElementById(c.id + "-box");
-    if (!box) return;
-    box.classList.add("nascosto");
-    box.style.display = "";
+    if (box) box.style.display = "none";
   });
   if (typeof CIME_TOCCATE !== "undefined" && Array.isArray(CIME_TOCCATE)) {
     CIME_TOCCATE.length = 0;
