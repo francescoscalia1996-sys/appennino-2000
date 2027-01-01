@@ -648,19 +648,9 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
         tutti e due, cosi' non si perde nessuno dei due nomi  */
-    /*  IL RACCONTO DELL'USCITA: sezione sua, sempre disegnata.
-        Prima stava dentro "La via", che parte solo se c'e' un nome di
-        via o un tipo di percorso: una relazione senza via (Corno
-        Grande) non lo mostrava, pur avendolo salvato.  */
-    const racc = (r.relazione || "").trim();
-    if (racc) {
-      h += "<section class='blocco' id='blocco-racconto'><h2>Il racconto</h2>" +
-           "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p></section>";
-    }
-
     /*  LE CIME TOCCATE: sezione sua, sempre disegnata.
-        Prima stava dentro "La via", che parte solo con un nome di via o un
-        tipo di percorso: una relazione senza via non le mostrava mai.  */
+        Prima stava dentro "La via", che parte solo con un nome di via o
+        un tipo di percorso: una relazione senza via non le mostrava.  */
     let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
     if (toccate.length && !toccate.includes(Number(r.cima_id))) {
       toccate = [Number(r.cima_id), ...toccate];
@@ -706,6 +696,7 @@ async function disegnaRelazione(r) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
+        window.__nomiCime = nomiCime;
         window.__preparaCime = function () {
           const lista = document.getElementById("cime-vista");
           if (!lista || lista.dataset.mod) return;
@@ -813,9 +804,6 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    /*  LE VOCI VECCHIE SI AGGIUNGONO SOLO SE NON SONO GIA' STATE SCRITTE.
-        Stanno in due posti (tecnica nuova e testo vecchio "condizioni"):
-        senza questo controllo comparivano due volte.  */
     if (vecchioDiviso && vecchioDiviso.tecnica.length) {
       const giaDette = tec.toLowerCase();
       const restano = vecchioDiviso.tecnica.filter(x => !giaDette.includes(x.toLowerCase()));
