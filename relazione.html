@@ -825,8 +825,20 @@ async function disegnaRelazione(r) {
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
     if (vecchioDiviso && vecchioDiviso.tecnica.length) {
-      const giaDette = tec.toLowerCase();
-      const restano = vecchioDiviso.tecnica.filter(x => !giaDette.includes(x.toLowerCase()));
+      /*  le voci vecchie contengono anche l'etichetta ("cenge o traversi: ..."):
+          si tiene solo il testo dopo i due punti e si salta se il campo
+          nuovo c'e' gia'  */
+      const restano = vecchioDiviso.tecnica.filter(x => {
+        const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const et = m ? m[1].trim().toLowerCase() : "";
+        const txt = m ? m[2].trim() : String(x).trim();
+        if (!txt) return false;
+        if (et.includes("cenge") || et.includes("cenge o traversi")) return !te.cenge;
+        if (et.includes("tiri")) return !te.tiri;
+        if (et.includes("calate")) return !te.calate;
+        if (et.includes("misto")) return !te.misto;
+        return !tec.toLowerCase().includes(txt.toLowerCase());
+      });
       if (restano.length)
         tec += "<ul class='voci'>" + restano.map(x =>
           "<li>" + esc(x) + "</li>").join("") + "</ul>";
@@ -967,8 +979,14 @@ async function disegnaRelazione(r) {
 
     /*  le note delle relazioni vecchie  */
     if (vecchioDiviso && vecchioDiviso.note.length) {
-      const giaNote = cond.toLowerCase();
-      const restanoNote = vecchioDiviso.note.filter(x => !giaNote.includes(x.toLowerCase()));
+      const restanoNote = vecchioDiviso.note.filter(x => {
+        const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const et = m ? m[1].trim().toLowerCase() : "";
+        const txt = m ? m[2].trim() : String(x).trim();
+        if (!txt) return false;
+        if (et.includes("parcheggio")) return !sc.parcheggio_nota && !cond.toLowerCase().includes(txt.toLowerCase());
+        return !cond.toLowerCase().includes(txt.toLowerCase());
+      });
       if (restanoNote.length)
         cond += "<ul class='voci'>" + restanoNote.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
     }
