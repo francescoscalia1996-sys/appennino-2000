@@ -563,10 +563,31 @@ function materiale(mat) {
       La chiave del dettaglio e' quella della voce, con le stesse
       parole: "corde dry", "viti ghiaccio", "piccozza".  */
   const d = mat.dettagli || {};
+  /*  LA MAPPA: ogni voce del materiale ha la SUA chiave di dettaglio.
+      Le chiavi del diario sono abbreviate (viti, corda_multi, corde_dry)
+      e non si leggono dal nome della voce: vanno scritte qui.  */
+  const CHIAVE = {
+    "corde": "corda",
+    "mezzecorde": "mezzecorde",
+    "cordini kevlar dyneema": "cordini",
+    "friend": "friend",
+    "nut": "nut",
+    "chiodi": "chiodi",
+    "rinvii moschettoni": "rinvii",
+    "corde multi": "corda_multi",
+    "mezzecorde multi": "mezzecorde_multi",
+    "cordini kevlar dyneema multi": "cordini_multi",
+    "rinvii moschettoni multi": "rinvii_multi",
+    "piccozza": "piccozza",
+    "viti ghiaccio": "viti",
+    "corde dry": "corde_dry",
+    "piccozza scialp": "piccozza_scialp"
+  };
   const detDi = v => {
     const k = String(v || "").toLowerCase().trim();
-    if (!k || !d[k]) return "";
-    return "<span class='dopo'> (" + esc(d[k]) + ")</span>";
+    const chiave = CHIAVE[k] || k;
+    if (!chiave || !d[chiave]) return "";
+    return "<span class='dopo'> (" + esc(d[chiave]) + ")</span>";
   };
   const vociConDett = voci => voci.map(v =>
     "<li>" + esc(etichetta(v)) + detDi(v) + "</li>");
@@ -687,7 +708,7 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
-      if (toccate.length > 1) {
+      if (true) {
         /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
@@ -702,11 +723,6 @@ async function disegnaRelazione(r) {
             Prima la sezione "La via" non lo mostrava: c'erano la via,
             il tipo di percorso e le cime, e il racconto restava fuori.
             Si legge dal campo "relazione" della riga.  */
-        const racc = (r.relazione || "").trim();
-        if (racc) {
-          h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
-               "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
-        }
 
         /*  ============================================================
             I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
@@ -799,6 +815,17 @@ async function disegnaRelazione(r) {
     }
 
     /* ------------------------------------------------ il racconto  */
+    /*  IL RACCONTO SI VEDE SEMPRE, anche quando il giro tocca una cima
+        sola: prima stava dentro il blocco delle cime e spariva.  */
+    const racc = (r.relazione || "").trim();
+    if (racc) {
+      if (!h.includes("<section class='blocco'><h2>La via</h2>")) {
+        h += "<section class='blocco'><h2>La via</h2>";
+      }
+      h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
+           "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
+    }
+
     /*  LA SEZIONE E' STATA TOLTA.
         Mostrava il campo "relazione" e, quando era vuoto, ripiegava
         su "condizioni": ma quello contiene tutte le voci del diario
@@ -822,7 +849,29 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    if (vecchioDiviso && vecchioDiviso.tecnica.length)
+    if (vecchioDiviso && vecchioDiviso.tecnica.length) {
+      /*  filtra le voci già presenti nei campi nuovi  */
+      const norm = x => String(x || "").toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+      const giaViste = new Set();
+      const nuovaTec = [];
+      if (te.scelte) (Array.isArray(te.scelte) ? te.scelte : []).forEach(s => giaViste.add(norm(s)));
+      if (te.cenge) giaViste.add(norm("cenge o traversi " + te.cenge));
+      if (te.tiri) giaViste.add(norm("tiri " + te.tiri));
+      if (te.calate) giaViste.add(norm("calate " + te.calate));
+      if (te.misto) giaViste.add(norm("tratti di misto " + te.misto));
+      if (te.canale) giaViste.add(norm("canale " + te.canale));
+      const vociTec = vecchioDiviso.tecnica.filter(x => {
+        const n = norm(x);
+        if (giaViste.has(n)) return false;
+        if (giaViste.has(n.replace(/^(cenge o traversi|ceng|tiri|calate)\s*:?\s*/i, ""))) return false;
+        return true;
+      });
+      if (vociTec.length)
+        tec += "<ul class='voci'>" + vociTec.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    } else if (false) {
+      tec += "<ul class='voci'></ul>";
+    }
+    if (false)
       tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
         "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
