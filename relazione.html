@@ -576,21 +576,26 @@ function materiale(mat) {
     "chiodi": "chiodi",
     "rinvii moschettoni": "rinvii",
     /* multitiro */
-    "corde multi": "corda multi",
-    "mezzecorde multi": "mezzecorde multi",
-    "cordini kevlar dyneema multi": "cordini multi",
-    "rinvii moschettoni multi": "rinvii multi",
+    "corde multi": "corda_multi",
+    "mezzecorde multi": "mezzecorde_multi",
+    "cordini kevlar dyneema multi": "cordini_multi",
+    "rinvii moschettoni multi": "rinvii_multi",
     /* invernale */
     "piccozza": "piccozza",
-    "viti ghiaccio": "viti ghiaccio",
-    "corde dry": "corde dry",
+    "viti ghiaccio": "viti",
+    "corde dry": "corde_dry",
     /* scialpinismo */
-    "piccozza scialp": "piccozza scialpinismo"
+    "piccozza scialp": "piccozza_scialp"
   };
+
   /*  il dettaglio puo' essere arrivato con la chiave con gli underscore
       ("corde_dry") o con gli spazi ("corde dry")  */
-  const detValore = k => d[k] != null && d[k] !== ""
-      ? d[k] : (d[k.replace(/\s+/g, "_")] || "");
+  const detValore = k => {
+    if (!k) return "";
+    const conU = k.replace(/\s+/g, "_");
+    const conS = k.replace(/_/g, " ");
+    return d[k] || d[conU] || d[conS] || "";
+  };
 
   const detDi = v => {
     const k = String(v || "").toLowerCase().trim();
@@ -831,19 +836,28 @@ async function disegnaRelazione(r) {
         DEL VECCHIO CAMPO UNICO: "condizioni" (tratti tecnici, materiale,
         metri delle corde, "corde dry: 60 mt").  Si tiene solo la parte
         scritta a mano: e' quella precedente alla prima etichetta nota.  */
-    const TECNICHE = ["tiri", "calate", "cenge o traversi", "tratti tecnici",
+    /*  IL RACCONTO VIENE DAL CAMPO "relazione" DELLA RIGA.
+        Nelle relazioni vecchie quel campo conteneva anche tutto il resto
+        del diario: "via: ...", "tiri:", "attrezzatura invernale: ...",
+        "corde dry: 60 mt", "viti da ghiaccio: 1/2".  Quella coda non fa
+        parte del racconto e si taglia via: si tiene solo il testo scritto
+        a mano, cioe' quello che precede la PRIMA etichetta del diario.  */
+    const ETICHETTE = ["via", "tiri", "calate", "cenge o traversi", "tratti tecnici",
       "attrezzatura multitiro", "attrezzatura arrampicata", "attrezzatura invernale",
       "attrezzatura scialpinismo", "corda multitiro", "corda", "friend", "nut",
       "chiodi", "piccozza", "viti", "corde dry", "mezze corde", "cordini",
       "rinvii", "parcheggio", "sentiero chiuso", "valanghe", "cornicioni", "acqua",
-      "rifugi", "guadi", "neve", "dislivello", "chilometri", "difficolta"];
+      "rifugi", "guadi", "neve", "dislivello", "chilometri", "difficolta",
+      "tipo di percorso", "esposizione", "versante", "tempo", "quota di partenza"];
     const soloRacconto = testo => {
-      const t = String(testo || "");
-      /*  ogni etichetta puo' arrivare come "parola:" oppure "parola"  */
-      const re = new RegExp("(?:^|[\\n\\s.—])(?:" + TECNICHE.join("|") + ")\\s*:", "i");
+      let t = String(testo || "");
+      /*  prima si toglie il prefisso "via: ..." che il diario mette in testa  */
+      t = t.replace(/^\s*via:\s*/i, "");
+      const re = new RegExp("(?:^|[\\n\\s.—])(?:" + ETICHETTE.join("|") +
+        ")\\s*:", "i");
       const m = t.match(re);
-      if (!m) return t.trim();
-      return t.slice(0, m.index).trim();
+      if (m && m.index > 20) t = t.slice(0, m.index);
+      return t.trim();
     };
     const racc = soloRacconto(r.relazione);
     if (racc) {
