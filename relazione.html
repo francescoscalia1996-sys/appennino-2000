@@ -1257,9 +1257,9 @@ async function caricaCommenti(r, sessione) {
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
       cosi' la mia relazione sul Priora e quella di un altro hanno
       elenchi separati, anche sulla stessa cima.  */
-  const chi = (r && r.user_id) ? String(r.user_id) : "";
-  const elenco = document.querySelector(".commenti-elenco[data-autore='" + chi + "']");
-  const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chi + "']");
+  const chiaveAutore = (r && r.user_id) ? String(r.user_id) : "";
+  const elenco = document.querySelector(".commenti-elenco[data-autore='" + chiaveAutore + "']");
+  const scrivi = document.querySelector(".commenti-scrivi[data-autore='" + chiaveAutore + "']");
   if (!elenco) return;
 
   try {
@@ -1308,21 +1308,21 @@ async function caricaCommenti(r, sessione) {
     const { data, error } = await q;
     if (error) throw error;
 
-    const chi = {};
+    const nomiCommento = {};
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
         const { data: prof } = await DB.from("profili")
           .select("id, soprannome, nome, cognome").in("id", ids);
         (prof || []).forEach(p => {
-          chi[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
+          nomiCommento[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
             ("@" + (p.soprannome || ""));
         });
       } catch (e) { /* senza nomi */ }
     }
 
     (data || []).forEach(c => {
-      c.chi = chi[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
+      c.chi = nomiCommento[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
     });
 
     COMMENTI_RIGHE = data || [];
