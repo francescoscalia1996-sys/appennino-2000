@@ -889,9 +889,14 @@ async function disegnaRelazione(r) {
         te.cenge, ...).  Le voci vecchie del testo unico NON entrano:
         erano solo doppioni.  */
     const te = r.tecnica || {};
-    const tecScelte = Array.isArray(te.scelte) ? te.scelte : [];
-    let tec = listaVoci(tecScelte);
+    /*  I TRATTI TECNICI: le caselle della sezione 2 (neve nel canale:
+        te.neve_canale) e della sezione 3 (tiri, calate, cenge:
+        te.scelte).  Sotto, il testo dei rispettivi box.  Nient'altro.  */
+    const tecDue = Array.isArray(te.neve_canale) ? te.neve_canale : [];
+    const tecTre = Array.isArray(te.scelte) ? te.scelte : [];
+    let tec = listaVoci(tecDue) + listaVoci(tecTre);
     const tecBox = [];
+    if (te.neve_canale && te.neve_canale.length) tecBox.push("");
     if (te.tiri)   tecBox.push("<li><b>Tiri:</b> " + esc(te.tiri) + "</li>");
     if (te.calate) tecBox.push("<li><b>Calate:</b> " + esc(te.calate) + "</li>");
     if (te.cenge)  tecBox.push("<li><b>Cenge o traversi:</b> " + esc(te.cenge) + "</li>");
