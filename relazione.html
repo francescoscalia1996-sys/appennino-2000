@@ -843,6 +843,10 @@ async function disegnaRelazione(r) {
         if (et.includes("calate") && te.calate) return false;
         if (et.includes("misto")  && te.misto)  return false;
         if (txtTec.includes(txt)) return false;
+        /*  le voci "tratti tecnici: cenge o traversi" e "neve canale": il
+            contenuto e' una voce spuntata, e il campo nuovo la mostra gia'.  */
+        if (/^(tratti tecnici|tratti|neve canale|neve|canale)\b/.test(et)
+            && txtTec.includes(txt)) return false;
         return !txtTec.includes(txt.split(" ").slice(0, 8).join(" "));
       });
       if (restano.length)
@@ -994,8 +998,8 @@ async function disegnaRelazione(r) {
         const txt = normN(m ? m[2] : x);
         if (!txt) return false;
         /*  se la voce nuova (SPIGA) c'e', la vecchia si salta  */
-        if (et.includes("parcheggio")   && sc.parcheggio)   return false;
-        if (et.includes("rifugi")       && sc.rifugi)       return false;
+        if (et.includes("parcheggio")   && (sc.parcheggio_nota || sc.parcheggio))   return false;
+        if (et.includes("rifugi")       && (sc.rifugi || sc.rifugi_nota))       return false;
         if (et.includes("acqua")        && sc.acqua)        return false;
         if (et.includes("cornicioni")   && sc.cornicioni)   return false;
         if (et.includes("valanghe")     && sc.valanghe)     return false;
