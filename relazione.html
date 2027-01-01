@@ -567,6 +567,7 @@ function materiale(mat) {
       Le chiavi del diario sono abbreviate (viti, corda_multi, corde_dry)
       e non si leggono dal nome della voce: vanno scritte qui.  */
   const CHIAVE = {
+    /* arrampicata */
     "corde": "corda",
     "mezzecorde": "mezzecorde",
     "cordini kevlar dyneema": "cordini",
@@ -574,20 +575,29 @@ function materiale(mat) {
     "nut": "nut",
     "chiodi": "chiodi",
     "rinvii moschettoni": "rinvii",
-    "corde multi": "corda_multi",
-    "mezzecorde multi": "mezzecorde_multi",
-    "cordini kevlar dyneema multi": "cordini_multi",
-    "rinvii moschettoni multi": "rinvii_multi",
+    /* multitiro */
+    "corde multi": "corda multi",
+    "mezzecorde multi": "mezzecorde multi",
+    "cordini kevlar dyneema multi": "cordini multi",
+    "rinvii moschettoni multi": "rinvii multi",
+    /* invernale */
     "piccozza": "piccozza",
-    "viti ghiaccio": "viti",
-    "corde dry": "corde_dry",
-    "piccozza scialp": "piccozza_scialp"
+    "viti ghiaccio": "viti ghiaccio",
+    "corde dry": "corde dry",
+    /* scialpinismo */
+    "piccozza scialp": "piccozza scialpinismo"
   };
+  /*  il dettaglio puo' essere arrivato con la chiave con gli underscore
+      ("corde_dry") o con gli spazi ("corde dry")  */
+  const detValore = k => d[k] != null && d[k] !== ""
+      ? d[k] : (d[k.replace(/\s+/g, "_")] || "");
+
   const detDi = v => {
     const k = String(v || "").toLowerCase().trim();
     const chiave = CHIAVE[k] || k;
-    if (!chiave || !d[chiave]) return "";
-    return "<span class='dopo'> (" + esc(d[chiave]) + ")</span>";
+    const val = detValore(chiave);
+    if (!val) return "";
+    return "<span class='dopo'> (" + esc(val) + ")</span>";
   };
   const vociConDett = voci => voci.map(v =>
     "<li>" + esc(etichetta(v)) + detDi(v) + "</li>");
@@ -838,7 +848,12 @@ async function disegnaRelazione(r) {
     let tec = listaVoci(te.scelte);
     if (te.tiri)   tec += "<p><b>Tiri:</b> " + esc(te.tiri) + "</p>";
     if (te.calate) tec += "<p><b>Calate:</b> " + esc(te.calate) + "</p>";
-    if (te.cenge)  tec += "<p><b>Cenge o traversi:</b> " + esc(te.cenge) + "</p>";
+    if (te.cenge) {
+      const giaLista = (te.scelte || []).some(s =>
+        String(s).toLowerCase().includes("ceng"));
+      tec += "<p>" + (giaLista ? "" : "<b>Cenge o traversi:</b> ") +
+             esc(te.cenge) + "</p>";
+    }
     if (te.canale) tec += "<p><b>Canale:</b> " + esc(te.canale) + "</p>";
     if (te.protezione && te.protezione.modo)   tec += "<p><b>Canale proteggibile:</b> " + esc(te.protezione.modo) + "</p>";
     if (te.protezione && te.protezione.perche) tec += "<p><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</p>";
