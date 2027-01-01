@@ -834,8 +834,14 @@ async function disegnaRelazione(r) {
       const txtTec = normS(tec);
       const restano = vecchioDiviso.tecnica.filter(x => {
         const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const et = m ? normS(m[1]) : "";
         const txt = normS(m ? m[2] : x);
         if (!txt) return false;
+        /*  se il campo nuovo ha gia' quella voce, la vecchia si salta  */
+        if (et.includes("cenge")  && te.cenge)  return false;
+        if (et.includes("tiri")   && te.tiri)   return false;
+        if (et.includes("calate") && te.calate) return false;
+        if (et.includes("misto")  && te.misto)  return false;
         if (txtTec.includes(txt)) return false;
         return !txtTec.includes(txt.split(" ").slice(0, 8).join(" "));
       });
@@ -984,8 +990,16 @@ async function disegnaRelazione(r) {
       const txtCond = normN(cond);
       const restanoNote = vecchioDiviso.note.filter(x => {
         const m = String(x).match(/^([^:]+):\s*(.*)$/);
+        const et = m ? normN(m[1]) : "";
         const txt = normN(m ? m[2] : x);
         if (!txt) return false;
+        /*  se la voce nuova (SPIGA) c'e', la vecchia si salta  */
+        if (et.includes("parcheggio")   && sc.parcheggio)   return false;
+        if (et.includes("rifugi")       && sc.rifugi)       return false;
+        if (et.includes("acqua")        && sc.acqua)        return false;
+        if (et.includes("cornicioni")   && sc.cornicioni)   return false;
+        if (et.includes("valanghe")     && sc.valanghe)     return false;
+        if (et.includes("sentiero")     && sc.chiuso_perche) return false;
         if (txtCond.includes(txt)) return false;
         return !txtCond.includes(txt.split(" ").slice(0, 8).join(" "));
       });
