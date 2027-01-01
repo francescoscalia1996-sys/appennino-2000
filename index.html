@@ -2560,7 +2560,11 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       il nome: la pagina della relazione li mostra ognuno al suo posto.  */
   const nomeVia = uno("d-nome-via");
   riga.nome_via  = nomeVia || null;
-  riga.relazione = testo_uno("d-relazione");
+  /*  IN "relazione" VA SOLO IL RACCONTO.  Se il campo e' vuoto si salva
+      vuoto: parcheggio, tratti tecnici, materiale e numeri stanno gia'
+      nei loro campi separati (tecnica, materiale, statistiche).  */
+  const raccPuro = uno("d-relazione");
+  riga.relazione = raccPuro ? raccPuro.trim() : null;
 
 
   riga.note_condizioni = testo_uno("d-parcheggio");
@@ -3161,52 +3165,16 @@ function apriDiario(cimaId) {
   /*  la relazione e' il pezzo che sta in cima alle condizioni consigliate:
       si rilegge togliendo tutte le voci note, cosi' torna nel suo campo.  */
   if ($("d-relazione")) {
-    let r = cond
-      .replace(/(neve|sentiero chiuso|acqua presente|greggi|valanghe o frane|cornicioni)/gi, "")
-      .replace(/neve\s+(farinosa|mista|ghiacciata)(\s+e\s+(farinosa|mista|ghiacciata))?/gi, "")
-      .replace(/canale:\s*[^—]+/gi, "")
-      .replace(/chiuso perche':\s*[^—]+/gi, "")
-      .replace(/parcheggio:\s*[^—]+/gi, "")
-      .replace(/tratti tecnici:\s*[^—]+/gi, "")
-      .replace(/materiale:\s*[^—]+/gi, "")
-      .replace(/\s*—\s*/g, " ").trim();
-
-    /*  SI TOGLIE LA ZAVORRA ACCODATA: la firma "via: ... m" e le note
-        finite dentro al testo ("acqua: ...", "chilometri: ...").
-        Prima restavano nel campo, e nel Breve racconto si leggeva
-        quella poltiglia invece del racconto.  */
-    r = r.replace(/^\s*via:\s*[^,]*?\d{3,4}\s*m\s*/i, "")
-         .replace(/\s*via:\s*[^,]*?\d{3,4}\s*m\s*/gi, " ")
-         .replace(/\s*acqua:\s*[^,]*?(?=(?:,\s*|$))/gi, " ")
-         .replace(/\s*chilometri:\s*[0-9][0-9.,]*/gi, " ")
-         .replace(/\s*dislivello[^,]*?:?\s*[0-9][0-9.,]*/gi, " ")
-         .replace(/\s*tipo di percorso:\s*[^,]+/gi, " ")
-         .replace(/\s*tempo di percorrenza:\s*[^,]+/gi, " ")
-         .replace(/\s*difficolta':\s*[^,]+/gi, " ")
-         .replace(/\s*quota di partenza:\s*[0-9][0-9.,]*/gi, " ")
-         /*  LA CODA ATTACCATA DAL DIARIO, E SOLO QUELLA: la lista di
-             quello che era stato spuntato ("rifugi avvicinamento
-             attrezzatura invernale: scarponi alpinismo, ramponi...").
-             Si taglia dalla prima voce di quella lista in poi, non le
-             parole del racconto.  */
-         .replace(/,\s*rifugi\b[\s\S]*$/i, "")
-         .replace(/,\s*attrezzatura\s+(invernale|arrampicata|multitiro|scialpinismo)\b[\s\S]*$/i, "")
-         .replace(/,\s*avvicinamento\s+(con|su|pulito|neve|fino)\b[\s\S]*$/i, "")
-         .replace(/,\s*neve\s+(nel canale|ottimale|farinosa|mista)\b[\s\S]*$/i, "")
-         .replace(/,\s*tratti di misto\b[\s\S]*$/i, "")
-         .replace(/,\s*canale\s+(proteggibile|non proteggibile)\b[\s\S]*$/i, "")
-         .replace(/,\s*cornicioni\b[\s\S]*$/i, "")
-         .replace(/,\s*fonti che erogano acqua\b[\s\S]*$/i, "")
-         .replace(/\s*,+\s*$/, "")
-         .replace(/\s*,+\s*/g, ", ").replace(/\s{2,}/g, " ").trim();
-    r = r.replace(/^[,\s]+|[,\s]+$/g, "");
-    /*  SE LA RELAZIONE HA UN RACCONTO, VINCE QUELLO.
-        Il racconto puo' essere stato corretto con la matita nella pagina
-        della relazione: li' finisce in "relazioni.relazione".  Prima il
-        diario ripescava solo il testo vecchio della spunta, e la frase
-        aggiunta con la matita non si ritrovava.  */
-    if (window.__RACCONTO_RELAZIONE__) r = String(window.__RACCONTO_RELAZIONE__).trim();
+    /*  IL RACCONTO SI LEGGE DAL SUO CAMPO (esistente.relazione), non dal
+        testo unico "condizioni": quello e' la vecchia poltiglia.  Se il
+        campo e' vuoto, il racconto resta vuoto.  */
+    const racc = (esistente && esistente.relazione) || "";
+    let r = String(racc).trim();
+    const k = r.indexOf(" \u2014 ");
+    if (k > 30) r = r.slice(0, k).trim();
+    r = r.replace(/\s*\u2014\s*(rifugi|neve|parcheggio|tratti tecnici|cenge o traversi|chilometri|dislivello)[\s\S]*$/i, "").trim();
     $("d-relazione").value = r;
+  }
 
     /*  I NUMERI SI RECUPERANO DAL RACCONTO, se i campi sono vuoti:
         cosi' non si riscrivono a mano a ogni apertura.  */
