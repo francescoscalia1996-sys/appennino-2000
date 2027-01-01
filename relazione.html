@@ -157,18 +157,8 @@
   .commento .chi .quando { font-weight:400; color:var(--tenue); font-size:.8rem; }
   .commento .detto { font-size:.95rem; line-height:1.6; color:#2e2b26;
     margin:.25rem 0 0; white-space:pre-wrap; }
-  /*  LE RISPOSTE RIENTRANO A DESTRA.
-      Il commento principale resta a sinistra; le risposte si staccano
-      con un rientro e una riga verticale, come in Instagram.  */
-  .commento .risposta { margin:.55rem 0 .2rem 1.4rem; padding-left:.9rem;
+  .commento .risposta { margin:.5rem 0 0 .9rem; padding-left:.8rem;
     border-left:3px solid #ece5d9; }
-  .commento .risposta .commento { margin:0 0 .5rem; }
-  /* il pulsante della tendina: discreto, come i link delle azioni */
-  .commento .tutte-risposte { display:inline-block; margin:.1rem 0 .4rem 1.4rem;
-    font:inherit; font-size:.82rem; font-weight:600; color:#6a6459;
-    background:none; border:0; padding:.1rem 0; cursor:pointer; }
-  .commento .tutte-risposte:hover { text-decoration:underline; color:#7a5230; }
-  .commento .risposta.nascosta { display:none; }
   .commento .azioni { display:flex; gap:.6rem; flex-wrap:wrap; margin:.35rem 0 0; }
   .commento .azioni button { font:inherit; font-size:.8rem; font-weight:600;
     cursor:pointer; padding:.2rem .5rem; border-radius:12px; color:#6a6459;
@@ -337,80 +327,6 @@
       specifica di ".nascosto", quindi da sola la classe non bastava e il
       pulsante restava a schermo sulle relazioni degli altri.  */
   .nav-riga .nav-modifica.nascosto { display:none !important; }
-  /*  LA FINESTRELLA DELLA SEGNALAZIONE.
-      Una maschera scura con un riquadro bianco: la tendina dei motivi.
-      Prima la segnalazione usava la finestrella grigia del browser, che
-      non lasciava scegliere niente.  */
-  .velo-segnala { position:fixed; inset:0; background:rgba(30,24,18,.55);
-                  display:flex; align-items:center; justify-content:center;
-                  padding:1rem; z-index:60; }
-  .velo-segnala.nascosto { display:none; }
-  .riquadro-segnala { background:var(--carta,#fff); border:1px solid var(--bordo,#ddd8cc);
-                  border-radius:16px; padding:1.1rem 1.2rem; width:100%; max-width:420px;
-                  box-shadow:0 8px 30px rgba(40,30,20,.25); }
-  .riquadro-segnala h3 { margin:0 0 .3rem; font-size:1.1rem; color:#7a5230; }
-  .riquadro-segnala p { margin:0 0 .8rem; font-size:.9rem; color:#6a6459; }
-  .riquadro-segnala label { display:flex; align-items:center; gap:.5rem;
-                  padding:.45rem .1rem; font-size:.95rem; cursor:pointer; }
-  .riquadro-segnala textarea { width:100%; box-sizing:border-box; font:inherit;
-                  padding:.5rem; border:1px solid #ddd8cc; border-radius:10px;
-                  background:#fff; resize:vertical; }
-  .riquadro-segnala select { width:100%; box-sizing:border-box; font:inherit;
-                  padding:.5rem; border:1px solid #ddd8cc; border-radius:10px;
-                  background:#fff; }
-  .riquadro-segnala .riga { display:flex; gap:.6rem; margin-top:.9rem; justify-content:flex-end; }
-  .riquadro-segnala button { font:inherit; font-size:.92rem; font-weight:600; cursor:pointer;
-                  padding:.45rem .9rem; border-radius:12px; border:1px solid #c9b79b;
-                  background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
-                  color:#4a3524; }
-  .riquadro-segnala button.principale { background:#7a5230; border-color:#5c3d20; color:#fff; }
-  /* il nome di chi commenta: collegamento se il profilo e' pubblico */
-  .commento .chi-link { color:inherit; text-decoration:none; }
-  .commento .chi-link:hover { text-decoration:underline; color:#7a5230; }
-  /*  IL RIQUADRO DELLE SEGNALAZIONI (solo per chi cura l'app)  */
-  .segnalati { background:#fdf9f2; border:1px dashed #d8c7ab; border-radius:12px;
-               padding:.7rem .9rem; margin:0 0 .9rem; }
-  .segnalati h3 { margin:0 0 .5rem; font-size:.95rem; color:#8e1b1b; }
-  .segnalati .una { border-top:1px solid #ece5d9; padding:.55rem 0; font-size:.92rem; }
-  .segnalati .una:first-of-type { border-top:0; }
-  .segnalati .motivo { color:#8e1b1b; font-weight:600; }
-  .segnalati .testo { color:#2e2b26; margin:.2rem 0 .35rem; }
-  .segnalati .riga { display:flex; gap:.5rem; flex-wrap:wrap; }
-  .segnalati button { font:inherit; font-size:.82rem; font-weight:600; cursor:pointer;
-               padding:.3rem .7rem; border-radius:12px; border:1px solid #c9b79b;
-               background:linear-gradient(180deg,#fff 0%,#f7f1e8 46%,#ece0cf 52%,#ddccb6 100%);
-               color:#4a3524; }
-  .segnalati button.cancella { background:#8e1b1b; border-color:#6f1414; color:#fff; }
-
-  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO.  */
-  .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
-                         padding-left:.7rem; background:#fbf8f1; }
-  .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
-                   margin:.15rem 0 .3rem; font-style:italic; }
-  @media (max-width:640px) {
-    .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
-  }
-
-  /*  LE RISPOSTE, RIENTRATE SOTTO IL COMMENTO A CUI APPARTENGONO  */
-  .commento.e-risposta { margin-left:2.2rem; border-left:3px solid #d8c9a8;
-                         padding-left:.7rem; background:#fbf8f1; }
-  .in-risposta-a { display:block; font-size:.78rem; color:#8a7a5c;
-                   margin:.15rem 0 .3rem; font-style:italic; }
-
-  /*  LA CASELLA DELLA RISPOSTA, dentro la riga a cui appartiene  */
-  .commento > .risposta-casella { margin:.5rem 0 .2rem; }
-  .commento > .risposta-casella textarea { width:100%; min-height:3.2rem;
-    font:inherit; padding:.5rem .6rem; border:1px solid var(--bordo);
-    border-radius:8px; background:#fff; }
-  .commento > .risposta-casella .riga { display:flex; gap:.5rem;
-    align-items:center; margin-top:.4rem; }
-  .commento > .risposta-casella button.invia-risposta {
-    background:var(--verde); color:#fff; border:0; border-radius:999px;
-    padding:.45rem 1rem; font:inherit; cursor:pointer; }
-
-  @media (max-width:640px) {
-    .commento.e-risposta { margin-left:.7rem; padding-left:.5rem; }
-  }
 </style>
 </head>
 <body>
@@ -445,7 +361,6 @@
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
-  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
@@ -454,7 +369,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const SUPABASE_URL      = "https://apuuedwmbmvryeogxroz.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwdXVlZHdtYm12cnllb2d4cm96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzI0NzMsImV4cCI6MjExMTQ0ODQ3M30.XHVLaZ1injxQb3oASotHlRXRTuPdwhstcLimZ-v4vd0";
+const SUPABASE_ANON_KEY = "sb_publishable_iDuX2LDHh-XAmj_7w67PQg_DtMGEQ_a";
 const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const foglio = document.getElementById("foglio");
@@ -719,15 +634,9 @@ async function disegnaRelazione(r) {
     h += "</div></header>";
 
     /* ------------------------------------------------ da dove vengono i dati  */
-    /*  IL TESTO VECCHIO SI DIVIDE SEMPRE, QUANDO C'E'.
-        Prima si divideva solo se NESSUN campo nuovo esisteva ("!nuovo"):
-        una riga che aveva sia "condizioni" sia "relazione" non passava
-        mai di qui, e il vecchio restava a meta' — si vedeva nell'elenco
-        del feed, dove il racconto comincia due volte.
-        Adesso la divisione si fa ogni volta che c'e' del testo vecchio;
-        quello che non si riconosce finisce sotto "Note", come prima.  */
     const vecchio = (r.condizioni || "").trim();
-    const vecchioDiviso = vecchio ? dividiVecchio(vecchio) : null;
+    const nuovo  = !!(r.relazione || r.statistiche || r.materiale || r.tecnica);
+    const vecchioDiviso = (!nuovo && vecchio) ? dividiVecchio(vecchio) : null;
 
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
@@ -772,6 +681,16 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
+      /*  IL RACCONTO DELL'USCITA.
+          Sta FUORI dal blocco delle cime toccate: prima si disegnava
+          solo quando il giro toccava piu' di una cima, e su una
+          relazione di una cima sola il testo non compariva mai.  */
+      const racc = (r.relazione || "").trim();
+      if (racc) {
+        h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
+             "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
+      }
+
       if (toccate.length > 1) {
         /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
@@ -783,15 +702,6 @@ async function disegnaRelazione(r) {
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
 
-        /*  IL RACCONTO, SOTTO L'ELENCO DELLE CIME.
-            Prima la sezione "La via" non lo mostrava: c'erano la via,
-            il tipo di percorso e le cime, e il racconto restava fuori.
-            Si legge dal campo "relazione" della riga.  */
-        const racc = (r.relazione || "").trim();
-        if (racc) {
-          h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
-               "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
-        }
 
         /*  ============================================================
             I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
@@ -893,16 +803,7 @@ async function disegnaRelazione(r) {
 
     /* ------------------------------------------------ i tratti tecnici  */
     const te = r.tecnica || {};
-    /*  I TRATTI TECNICI NON PRENDONO "te.scelte".
-        Quell'elenco raccoglie TUTTE le voci spuntate nel blocco dei
-        tratti tecnici del diario, e li' dentro ci finisce anche
-        l'attrezzatura (scarponi, ramponi, piccozza, occhiali): per
-        questo sotto "I tratti tecnici" compariva "attrezzatura
-        invernale: scarponi alpinismo, ramponi, piccozza..." anche in
-        una relazione dove non si era compilato niente di tecnico.
-        Si parte da vuoto: la sezione si riempie solo con i campi
-        tecnici veri, che sono quelli qui sotto.  */
-    let tec = "";
+    let tec = listaVoci(te.scelte);
     if (te.tiri)   tec += "<p><b>Tiri:</b> " + esc(te.tiri) + "</p>";
     if (te.calate) tec += "<p><b>Calate:</b> " + esc(te.calate) + "</p>";
     if (te.cenge)  tec += "<p><b>Cenge o traversi:</b> " + esc(te.cenge) + "</p>";
@@ -916,21 +817,9 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    /*  DAL TESTO VECCHIO NON SI STAMPA IL MATERIALE.
-        Nella colonna "condizioni" delle relazioni scritte prima stanno
-        attaccate tutte le voci del diario, materiale compreso:
-        "attrezzatura invernale: scarponi alpinismo, ramponi, piccozza...",
-        "piccozza: Una".  "dividiVecchio" le classifica come tecniche
-        perche' l'etichetta comincia cosi', e finivano nella sezione
-        "I tratti tecnici" — dove non appartengono: il materiale ha la
-        sua sezione.  Qui si scartano.  */
-    const èMateriale = /^\s*(attrezzatura|scarpette|casco|imbrago|longe|corde|mezzecorde|cordini|rinvii|moschettoni|friend|nut|chiodi|piccozza|viti|ramponi|scarponi|sci|pelli|bastoncini|artva|pala|sonda|zaino|occhiali|maschera|secchiello|discensore|sacchetto|magnesite)\b/i;
-    if (vecchioDiviso && vecchioDiviso.tecnica.length) {
-      const rimaste = vecchioDiviso.tecnica.filter(x => !èMateriale.test(String(x)));
-      if (rimaste.length)
-        tec += "<ul class='voci'>" + rimaste.map(x =>
-          "<li>" + esc(x) + "</li>").join("") + "</ul>";
-    }
+    if (vecchioDiviso && vecchioDiviso.tecnica.length)
+      tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
+        "<li>" + esc(x) + "</li>").join("") + "</ul>";
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
 
     /* ------------------------------------------------ il materiale  */
@@ -1065,40 +954,19 @@ async function disegnaRelazione(r) {
       }
     }
 
-    /*  LE VOCI NON SI STAMPANO DUE VOLTE (vedi la nota poco sopra).  */
+    /*  le note delle relazioni vecchie  */
+    if (vecchioDiviso && vecchioDiviso.note.length)
+      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    /*  I NUMERI SEMPRE A CASELLA.
-        Nella relazione del Marsicano le statistiche sono vuote: i numeri
-        stanno solo nel testo vecchio, e la sezione non compariva.  Qui le
-        caselle si stampano sempre, prendendo i valori dalle statistiche e,
-        per quelli che mancano, dalle voci del testo vecchio.  */
-    const stN = Object.assign({}, r.statistiche || {});
     if (vecchioDiviso && vecchioDiviso.numeri.length) {
-      const daTesto = (eti) => {
-        for (const x of vecchioDiviso.numeri) {
-          const m = String(x).match(new RegExp("^\\s*" + eti + "\\s*:\\s*(.+)$", "i"));
-          if (m) return m[1].trim();
-        }
-        return null;
-      };
-      [["km",["chilometri","km"]],["tipo_percorso",["tipo di percorso"]],
-       ["esposizione",["esposizione"]],["versante",["versante"]],
-       ["difficolta",["difficolta'?","difficolt\\u00e0"]],
-       ["quota_partenza",["quota di partenza"]],
-       ["tempo",["tempo di percorrenza","tempo"]]].forEach(function (c) {
-        if (stN[c[0]]) return;
-        for (const e of c[1]) { const v = daTesto(e); if (v) { stN[c[0]] = v; break; } }
-      });
-      if (!stN.dislivello) {
-        const piu  = daTesto("dislivello positivo \\(D\\+\\)") || daTesto("dislivello positivo");
-        const meno = daTesto("dislivello negativo \\(D-\\)") || daTesto("dislivello negativo");
-        if (piu || meno) stN.dislivello = (piu || "0") + ", " + (meno || "0");
-      }
+      h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
+        vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
+    } else {
+      h += numeri(r.statistiche);
     }
-    h += numeri(stN);
 
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
@@ -1109,145 +977,7 @@ async function disegnaRelazione(r) {
     Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
     risponde.  Si corregge entro 15 minuti, e lo decide il database.
     ================================================================ */
-
-
-
-
-
-
-/*  ================================================================
-    IL DISEGNO DI UNA RELAZIONE
-    ================================================================ */
-
-/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
-        a parte.  Qui si mette solo il loro posto.  */
-      return h;
-}
-
-/*  I PULSANTI DEI COMMENTI, FUORI DAL DISEGNO DELLA RELAZIONE.
-    correggi, cancella e segnala erano dichiarate DENTRO
-    disegnaRelazione: da fuori non esistevano, e i pulsanti
-    davano "correggiCommento is not defined".  */
-async function correggiCommento(id, vecchioTesto) {
-  const nuovo = prompt("Correggi il commento (hai un giorno di tempo):",
-    vecchioTesto || "");
-  if (nuovo === null) return;
-  const testo = nuovo.trim();
-  if (!testo) { alert("Il commento non puo' restare vuoto."); return; }
-
-  const { error } = await DB.from("commenti")
-    .update({ testo: testo, modificato_il: new Date().toISOString() })
-    .eq("id", id);
-  if (error) {
-    alert("Non riesco a correggere.\n\n" + error.message);
-    return;
-  }
-  ricaricaCommenti();
-}
-async function cancellaCommento(id) {
-  if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
-  const { error } = await DB.from("commenti").delete().eq("id", id);
-  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
-  /*  Carecampanella: SE NE VA ANCHE L'AVVISO.
-      Prima l'avviso restava in notifiche e il pallino rosso continuava
-      a contare un commento che non c'era piu'.  */
-  try { await DB.from("notifiche").delete().eq("commento_id", id); } catch (e) {}
-  ricaricaCommenti();
-}
-/*  ================================================================
-    SEGNALARE UN COMMENTO, SCEGLIENDO IL MOTIVO.
-    Prima c'era solo una domanda secca ("Vuoi segnalare?") e il motivo
-    non veniva chiesto: chi cura l'app si trovava la segnalazione senza
-    sapere perche'.  Adesso si apre una finestrella con l'elenco dei
-    motivi, e quello scelto si scrive nel database insieme alla
-    segnalazione.
-    ================================================================ */
-const MOTIVI_SEGNALAZIONE = [
-  "Insulto o offesa",
-  "Contenuto non attinente",
-  "Pubblicita' o spam",
-  "Dato personale di altri",
-  "Altro"
-];
-
-function tendinaSegnala(id) {
-  const velo = document.createElement("div");
-  velo.className = "velo-segnala";
-
-  const opzioni = MOTIVI_SEGNALAZIONE
-    .map(m => "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
-
-  velo.innerHTML =
-    "<div class='riquadro-segnala'>" +
-      "<h3>Segnala questo commento</h3>" +
-      "<p>Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.</p>" +
-      "<label for='motivo-segnala'>Motivo della segnalazione</label>" +
-      "<select id='motivo-segnala'>" + opzioni + "</select>" +
-      "<label for='spiega-segnala' style='margin-top:.7rem'>Spiega in breve (facoltativo)</label>" +
-      "<textarea id='spiega-segnala' rows='3' maxlength='400' " +
-        "placeholder='Per esempio: offende una persona per come cammina, non c''entra con la cima...'></textarea>" +
-      "<div class='riga'>" +
-        "<button type='button' class='annulla'>Annulla</button>" +
-        "<button type='button' class='principale conferma'>Invia la segnalazione</button>" +
-      "</div>" +
-    "</div>";
-
-  document.body.appendChild(velo);
-
-  const chiudi = () => velo.remove();
-  velo.querySelector(".annulla").onclick = chiudi;
-  velo.addEventListener("click", e => { if (e.target === velo) chiudi(); });
-
-  velo.querySelector(".conferma").onclick = async () => {
-    const motivo = velo.querySelector("#motivo-segnala").value;
-    const spiega = (velo.querySelector("#spiega-segnala").value || "").trim();
-    chiudi();
-    /*  il motivo e la spiegazione si uniscono: nel database c'e' un
-        campo solo, e nell'email devono arrivare tutti e due  */
-    const testo = spiega ? (motivo + " — " + spiega) : motivo;
-    await inviaSegnalazione(id, testo);
-  };
-}
-
-async function inviaSegnalazione(id, motivo) {
-  /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
-      Quella tocca SOLO i campi della segnalazione: cosi' nessuno
-      puo' approfittarne per riscrivere il testo di un commento
-      che non e' suo.  */
-  const { error } = await DB.rpc("segnala_commento", { p_id: id, p_motivo: motivo || null });
-  if (error) {
-    alert("Non riesco a segnalare: " + error.message);
-    return;
-  }
-  alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
-  ricaricaCommenti();
-}
-
-function segnalaCommento(id) { tendinaSegnala(id); }
-
-/*  ================================================================
-    LE DUE SCELTE DI CHI CURA L'APP.
-    "ignora"   -> il commento resta, si toglie solo la segnalazione
-    "cancella" -> il commento viene tolto dalla relazione
-    Entrambe passano da una funzione del database: la pagina non ha i
-    permessi per toccare i commenti di un altro utente.
-    ================================================================ */
-async function azioneSegnalazione(che, id) {
-  if (che === "cancella" &&
-      !confirm("Cancellare questo commento?\n\nSparisce dalla relazione e non si recupera.")) return;
-
-  const { error } = await DB.rpc("amministra_segnalazione",
-    { p_commento: id, p_cosa: che });
-  if (error) { alert("Non riesco: " + error.message); return; }
-  ricaricaCommenti();
-}
-
-/*  LE FUNZIONI DI SUPPORTO DEI COMMENTI, FUORI DAL DISEGNO.
-    Erano dentro disegnaRelazione: da fuori non esistevano, e la
-    lettura dei commenti si fermava con
-        minutiDa is not defined
-    mostrando il commento pubblicato come se non ci fosse.  */
-const MINUTI_CORREZIONE = 1440; /* un giorno: prima 15 minuti, poi un'ora */
+const MINUTI_CORREZIONE = 15;
 
 function escLungo(s) {
   return esc(s).replace(/\n/g, "<br>");
@@ -1278,17 +1008,120 @@ function daQuanto(v) {
   return dataIT(v);
 }
 
+function schedaCommento(c, ctx) {
+  const mio = c.user_id === ctx.io;
 
+  let azioni = "";
+  if (mio && minutiDa(c.creato_il) < MINUTI_CORREZIONE)
+    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
+  if (mio)
+    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
+  if (ctx.sonoAutore && !c.risposta_a)
+    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
+  if (!mio)
+    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
 
-/*  GLI ELENCHI DEI NOMI, al livello della pagina.
-    SOPRANNOMI: id -> soprannome.  PUBBLICI: id -> true se il profilo
-    e' pubblico.  Servono sia a chi legge i commenti, sia a
-    nomeCommento(), che decide se il nome e' cliccabile.
-    Prima erano dichiarati DENTRO caricaCommenti: da fuori non
-    esistevano, e la lettura dei commenti si fermava con
-    PUBBLICI is not defined.  */
-const SOPRANNOMI = {};
-const PUBBLICI = {};
+  const corretto = c.modificato_il
+    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
+
+  return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
+      "' data-commento='" + c.id + "'>" +
+      "<div class='chi'>" + esc(c.chi) +
+        " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
+        (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
+        (corretto ? " " + corretto : "") +
+      "</div>" +
+      "<p class='detto'>" + escLungo(c.testo) + "</p>" +
+      (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
+    "</div>";
+}
+
+let COMMENTI_RIGHE = [];
+
+function ricaricaCommenti() {
+  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
+      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
+  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
+  tutte.forEach(r => caricaCommenti(r, null));
+}
+
+async function scriviCommento(io) {
+  /*  IL CAMPO DI QUESTA RELAZIONE.  Ogni relazione ha il suo blocco,
+      riconosciuto da data-autore: si cerca quello, senza dipendere da
+      una variabile esterna alla funzione.  */
+  const campo = document.querySelector(".commenti-scrivi textarea");
+  const esito = campo && campo.closest(".commenti-scrivi")
+    ? campo.closest(".commenti-scrivi").querySelector(".esito") : null;
+  /*  a quale relazione appartiene questo campo  */
+  const blocco = campo ? campo.closest(".commenti-scrivi") : null;
+  const autoreRel = blocco ? (blocco.dataset.autore || null) : null;
+  const testo = (campo && campo.value || "").trim();
+  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
+
+  const { error } = await DB.from("commenti")
+    .insert({ cima_id: CIMA, user_id: io, testo: testo,
+              relazione_autore: autoreRel });
+  if (error) {
+    esito.className = "esito errore";
+    esito.textContent = "Non pubblicato: " + error.message;
+    return;
+  }
+  esito.className = "esito ok";
+  esito.textContent = "Pubblicato.";
+  campo.value = "";
+  ricaricaCommenti();
+}
+
+async function correggiCommento(id, vecchioTesto) {
+  const nuovo = prompt("Correggi il commento (hai 15 minuti dalla pubblicazione):",
+    vecchioTesto || "");
+  if (nuovo === null) return;
+  const testo = nuovo.trim();
+  if (!testo) { alert("Il commento non puo' restare vuoto."); return; }
+
+  const { error } = await DB.from("commenti")
+    .update({ testo: testo, modificato_il: new Date().toISOString() })
+    .eq("id", id);
+  if (error) {
+    alert("Non riesco a correggere: sono passati piu' di 15 minuti, " +
+      "oppure il commento non e' tuo.\n\n" + error.message);
+    return;
+  }
+  ricaricaCommenti();
+}
+
+async function cancellaCommento(id) {
+  if (!confirm("Sei sicuro di voler cancellare questo commento?")) return;
+  const { error } = await DB.from("commenti").delete().eq("id", id);
+  if (error) { alert("Non riesco a cancellare: " + error.message); return; }
+  ricaricaCommenti();
+}
+
+async function segnalaCommento(id) {
+  if (!confirm("Vuoi segnalare questo commento?\n\n" +
+      "Arriva a chi cura l'app, che lo guarda e decide se cancellarlo.")) return;
+
+  /*  SI PASSA DALLA FUNZIONE DEL DATABASE.
+      Quella tocca SOLO i campi della segnalazione: cosi' nessuno
+      puo' approfittarne per riscrivere il testo di un commento
+      che non e' suo.  */
+  const { error } = await DB.rpc("segnala_commento", { p_id: id });
+  if (error) {
+    alert("Non riesco a segnalare: " + error.message);
+    return;
+  }
+  alert("Segnalazione inviata. Grazie: chi cura l'app la guardera'.");
+  ricaricaCommenti();
+}
+
+/*  ================================================================
+    IL DISEGNO DI UNA RELAZIONE
+    ================================================================ */
+
+/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
+        a parte.  Qui si mette solo il loro posto.  */
+      return h;
+}
 
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
@@ -1339,7 +1172,7 @@ async function caricaCommenti(r, sessione) {
         hanno elenchi separati.  */
     const autoreRel = (r && r.user_id) ? String(r.user_id) : null;
     let q = DB.from("commenti")
-      .select("id, cima_id, user_id, testo, creato_il, modificato_il, risposta_a, segnalato, motivo_segnalazione")
+      .select("id, cima_id, user_id, testo, creato_il, modificato_il, risposta_a, segnalato")
       .eq("cima_id", CIMA)
       .order("creato_il", { ascending: true });
     if (autoreRel) q = q.eq("relazione_autore", autoreRel);
@@ -1347,64 +1180,24 @@ async function caricaCommenti(r, sessione) {
     if (error) throw error;
 
     const chi = {};
-    /*  (SOPRANNOMI e PUBBLICI sono dichiarati FUORI da questa funzione:
-        servono anche a nomeCommento, che sta al livello della pagina)  */
-    window.__SOPRANNOMI_COMMENTI = SOPRANNOMI;
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
-        /*  ============================================================
-            I SOPRANNOMI SI CHIEDONO ALLA FUNZIONE, NON ALLA TABELLA.
-            Prima: DB.from("profili").select("id, soprannome, ...").in(...)
-            Quella lettura NON restituisce i profili privati — le regole
-            della tabella lasciano leggere solo i pubblici.  Cosi' chi
-            commenta con il profilo privato restava senza nome, e il
-            ripiego scriveva "un montanaro".
-            La funzione soprannomi_di restituisce SOLO id e soprannome,
-            anche per i profili privati: il soprannome e' l'indirizzo
-            della pagina, non un dato riservato.
-            ============================================================ */
-        const { data: sop } = await DB.rpc("soprannomi_di", { ids: ids });
-        (sop || []).forEach(p => {
-          const s = (p.soprannome || "").trim();
-          SOPRANNOMI[p.id] = s.toLowerCase();
-          PUBBLICI[p.id] = (p.pubblico === true);   /* pagina pubblica? */
-          chi[p.id] = s;        /* nei commenti si mostra il soprannome */
+        const { data: prof } = await DB.from("profili")
+          .select("id, soprannome, nome, cognome").in("id", ids);
+        (prof || []).forEach(p => {
+          chi[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
+            ("@" + (p.soprannome || ""));
         });
-
-        /*  e per chi resta fuori (profili pubblici, se la funzione non
-            risponde) si prova ancora la lettura diretta  */
-        const mancanti = ids.filter(id => !chi[id]);
-        if (mancanti.length) {
-          const { data: prof } = await DB.from("profili")
-            .select("id, soprannome, pubblico").in("id", mancanti);
-          (prof || []).forEach(p => {
-            const s = (p.soprannome || "").trim();
-            SOPRANNOMI[p.id] = s.toLowerCase();
-            PUBBLICI[p.id] = (p.pubblico === true);
-            chi[p.id] = s;
-          });
-        }
       } catch (e) { /* senza nomi */ }
     }
 
     (data || []).forEach(c => {
-      /*  IL RIPIEGO E' IL SOPRANNOME, NON "un montanaro".
-          Chi ha il profilo privato non si trova nella lettura dei nomi:
-          ma il soprannome c'e' sempre (e' obbligatorio), e identifica
-          la persona senza mostrare nome e cognome.  */
-      if (chi[c.user_id]) { c.chi = chi[c.user_id]; c.mio_nome = true; }
-      else if (c.user_id === io) { c.chi = mioNome; c.mio_nome = true; }
-      else {
-        const sop = SOPRANNOMI[c.user_id] || "";
-        c.chi = sop || "un montanaro";
-        c.mio_nome = false;
-      }
+      c.chi = chi[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
     });
 
     COMMENTI_RIGHE = data || [];
     const ctx = { io: io, sonoAutore: sonoAutore };
-
 
     const radici = (data || []).filter(c => !c.risposta_a);
     const risposte = (data || []).filter(c => c.risposta_a);
@@ -1412,37 +1205,16 @@ async function caricaCommenti(r, sessione) {
     if (!radici.length && !risposte.length) {
       elenco.innerHTML = "<p class='avviso-commenti'>Non c'e' ancora nessun " +
         "commento. " + (sonoAutore
-          ? "Chi legge la tua relazione puo' chiederti qualcosa."
-          : "Scrivi tu la prima domanda a chi ha fatto questa cima.") + "</p>";
+          ? "Chi legge la tua relazione puo' scriverne uno."
+          : "Scrivi tu il primo: puo' servire a chi viene dopo.") + "</p>";
     } else {
-      /*  DUE RISPOSTE, POI LA TENDINA.
-          Con molte risposte la pagina si allungava troppo.  Adesso se
-          ne mostrano due, e sotto compare
-          "Visualizza tutte le N risposte": toccandolo si aprono tutte,
-          e il pulsante diventa "Nascondi le risposte".
-          Se le risposte sono due o una, il pulsante non serve.  */
       elenco.innerHTML = radici.map(c => {
         const sue = risposte.filter(x => x.risposta_a === c.id);
         if (!sue.length) return schedaCommento(c, ctx);
-
-        const visibili = sue.slice(0, 2);
-        const nascoste = sue.slice(2);
-        let h = schedaCommento(c, ctx) +
-          "<div class='risposta'>" +
-            visibili.map(x => schedaCommento(x, ctx)).join("") +
-            nascoste.map(x => schedaCommento(x, ctx)
-              .replace("<div class='commento", "<div class='commento nascosto-risposta")
-            ).join("") +
-          "</div>";
-
-        if (nascoste.length) {
-          h += "<button type='button' class='tutte-risposte' data-altre='" + c.id + "'>" +
-               "Visualizza tutte le " + sue.length + " risposte</button>";
-        }
-        return h;
+        return schedaCommento(c, ctx) +
+          "<div class='risposta'>" + sue.map(x => schedaCommento(x, ctx)).join("") + "</div>";
       }).join("");
     }
-
 
     if (scrivi) {
       /*  LA CASELLA C'E' SEMPRE, anche sulla propria relazione:
@@ -1451,19 +1223,16 @@ async function caricaCommenti(r, sessione) {
         scrivi.innerHTML =
           "<div class='scrivi-commento'>" +
             "<textarea id='nuovo-commento' maxlength='2000' " +
-              "placeholder='Scrivi la tua domanda a chi ha fatto questa cima: una cosa che dalla relazione non si capisce...'></textarea>" +
+              "placeholder='Scrivi qualcosa: com&#8217;era il sentiero, cosa hai trovato, un consiglio per chi viene dopo...'></textarea>" +
             "<div class='riga'>" +
               "<button type='button' id='invia-commento'>Pubblica il commento</button>" +
               "<span class='esito' id='esito-commento'></span>" +
             "</div>" +
           "</div>";
-        document.getElementById("invia-commento").onclick = () => scriviCommento(io, scrivi);
+        document.getElementById("invia-commento").onclick = () => scriviCommento(io);
       }
     }
 
-    /*  I PULSANTI SI RICOLLEGANO A OGNI DISEGNO DELLA LISTA:
-        altrimenti, dopo un salvataggio, i pulsanti nuovi restano
-        senza clic e la pagina non da' nessun errore.  */
     elenco.querySelectorAll("[data-fai]").forEach(b => {
       b.onclick = () => {
         const id = Number(b.dataset.id);
@@ -1472,191 +1241,44 @@ async function caricaCommenti(r, sessione) {
         if (che === "correggi") correggiCommento(id, riga.testo);
         if (che === "cancella") cancellaCommento(id);
         if (che === "segnala")  segnalaCommento(id);
-        if (che === "rispondi") rispondiCommento(id, io, elenco);
+        if (che === "rispondi") rispondiCommento(id, io);
       };
     });
 
-
-
-  } catch (e) {
-    elenco.innerHTML = "<p class='avviso-commenti'>Non riesco a leggere i commenti: " +
-      esc(e.message || e) + "</p>";
-  }
-}
-
-/*  RISPOSTA A UN COMMENTO, di primo livello.  */
-function rispondiCommento(idPadre, io2, elenco) {
-      /*  LA CASELLA COMPARE DENTRO LA RIGA SU CUI SI E' PREMUTO.  */
-      const riga = elenco.querySelector("[data-commento='" + idPadre + "']");
-      if (!riga) { return; }
-
-      /*  se la casella e' gia' aperta su QUESTA riga, si chiude  */
-      const gia = riga.querySelector(":scope > .risposta-casella");
+    async function rispondiCommento(idPadre, io2) {
+      const gia = elenco.querySelector("#risposta-a-" + idPadre);
       if (gia) { gia.remove(); return; }
-
-      /*  se era aperta su un'altra riga, si chiude quella  */
-      elenco.querySelectorAll(".risposta-casella").forEach(x => x.remove());
-
       const box = document.createElement("div");
-      box.className = "scrivi-commento risposta-casella";
+      box.className = "scrivi-commento";
+      box.id = "risposta-a-" + idPadre;
       box.innerHTML = "<textarea maxlength='2000' placeholder='La tua risposta...'></textarea>" +
-        "<div class='riga'><button type='button' class='invia-risposta'>Invia la risposta</button>" +
+        "<div class='riga'><button type='button'>Invia la risposta</button>" +
         "<span class='esito'></span></div>";
-      riga.appendChild(box);
-      const area = box.querySelector("textarea");
-      if (area) area.focus();
+      const dove = elenco.querySelector("[data-commento='" + idPadre + "']");
+      if (dove) dove.appendChild(box); else elenco.appendChild(box);
 
-      box.querySelector("button.invia-risposta").onclick = async () => {
+      box.querySelector("button").onclick = async () => {
         const t = box.querySelector("textarea").value.trim();
         const esito = box.querySelector(".esito");
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
-          /*  L'AUTORE DELLA RELAZIONE si prende dal blocco dei
-              commenti (data-autore), non da "r": dentro questa funzione
-              "r" non esiste, e il copione si fermava con
-              r is not defined — la risposta non veniva pubblicata.  */
-          relazione_autore: (elenco && elenco.dataset && elenco.dataset.autore)
-            ? String(elenco.dataset.autore) : null
+          relazione_autore: (r && r.user_id) ? String(r.user_id) : null
         });
         if (error) {
           esito.className = "esito errore";
           esito.textContent = "Non salvato: " + error.message;
           return;
         }
-
-        /*  L'AVVISO A CHI AVEVA SCRITTO IL COMMENTO.
-            Si cerca l'autore del commento a cui si risponde: e' lui
-            che deve sapere di aver ricevuto una risposta.  */
-        /*  L'AVVISO LO SCRIVE IL DATABASE, NON QUESTA PAGINA.  */
-
         ricaricaCommenti();
       };
     }
 
-/*  ================================================================
-    LE FUNZIONI DEI COMMENTI, FUORI DAL DISEGNO DELLA RELAZIONE.
-    Erano dichiarate DENTRO disegnaRelazione: da fuori non esistevano,
-    e il pulsante "Pubblica il commento" dava
-        scriviCommento is not defined
-    fermando il copione.  Qui sono di primo livello, e il pulsante le
-    trova comunque.
-    ================================================================ */
-/*  IL NOME DI CHI HA COMMENTATO.
-    Se il suo profilo e' pubblico, il nome porta alla sua pagina
-    pubblica; se e' privato resta scritto ma NON e' cliccabile, perche'
-    quella pagina non esiste per gli altri.  */
-function nomeCommento(c) {
-  const sop = (c.chi || "").trim();
-  if (!sop || sop === "un montanaro") return esc(sop || "un montanaro");
-  const aperto = PUBBLICI[c.user_id] === true;
-  if (!aperto) return "<span class='chi-privato'>" + esc(sop) + "</span>";
-  return "<a class='chi-link' href='./profilo-pubblico.html?u=" +
-         encodeURIComponent(SOPRANNOMI[c.user_id] || sop) + "'>" + esc(sop) + "</a>";
-}
-
-function schedaCommento(c, ctx) {
-  const mio = c.user_id === ctx.io;
-
-  /*  Sul PROPRIO: Correggi e Cancella, e nessun "Segnala".
-      Su quello degli ALTRI: "Rispondi" e "Segnala", risposta compresa.  */
-  let azioni = "";
-  if (mio) {
-    azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
-    azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  } else {
-    azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
-    azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
+  } catch (e) {
+    elenco.innerHTML = "<p class='avviso-commenti'>Non riesco a leggere i commenti: " +
+      esc(e.message || e) + "</p>";
   }
-
-  const corretto = c.modificato_il
-    ? "<span class='corretto'>corretto " + daQuanto(c.modificato_il) + "</span>" : "";
-
-  const padre = c.risposta_a
-    ? (COMMENTI_RIGHE || []).find(x => String(x.id) === String(c.risposta_a))
-    : null;
-
-  return "<div class='commento" + (c.risposta_a ? " e-risposta" : "") +
-      (c.segnalato ? " segnalato" : "") +
-      "' data-commento='" + c.id + "'" +
-      (c.risposta_a ? " data-risposta-a='" + c.risposta_a + "'" : "") + ">" +
-      "<div class='chi'>" + nomeCommento(c) +
-        " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
-        (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
-        (corretto ? " " + corretto : "") +
-      "</div>" +
-      (padre ? "<span class='in-risposta-a'>in risposta a " +
-               esc(padre.chi || "un montanaro") + "</span>" : "") +
-      (padre ? "<span class='in-risposta-a'>in risposta a " +
-               esc(padre.chi || "un montanaro") + "</span>" : "") +
-      "<p class='detto'>" + escLungo(c.testo) + "</p>" +
-      (azioni ? "<div class='azioni'>" + azioni + "</div>" : "") +
-    "</div>";
 }
-
-let COMMENTI_RIGHE = [];
-
-function ricaricaCommenti() {
-  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
-      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
-  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
-  tutte.forEach(r => caricaCommenti(r, null));
-}
-
-/*  ================================================================
-    PUBBLICARE UN COMMENTO.
-    Questa funzione sta FUORI dal blocco che disegna i commenti.
-    Prima era dichiarata dentro: da fuori non era raggiungibile, e il
-    pulsante "Pubblica il commento" dava
-        scriviCommento is not defined
-    fermando il copione — ed e' il motivo per cui la casella non si
-    poteva ne' scrivere ne' pubblicare.
-    Ora prende il testo dal blocco giusto: ogni relazione ha il suo
-    (riconosciuto da data-autore), non piu' la prima casella pagina.
-    ================================================================ */
-async function scriviCommento(io, blocco) {
-  const riquadro = blocco || document.querySelector(".commenti-scrivi");
-  const campo = riquadro ? riquadro.querySelector("textarea") : null;
-  const esito = riquadro ? riquadro.querySelector(".esito") : null;
-  if (!campo || !esito) return;
-
-  const autoreRel = riquadro ? (riquadro.dataset.autore || null) : null;
-  const testo = (campo.value || "").trim();
-  if (!testo) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
-
-  const { data: nuovo, error } = await DB.from("commenti")
-    .insert({ cima_id: CIMA, user_id: io, testo: testo,
-              relazione_autore: autoreRel })
-    .select("id").single();
-  const nuovoId = nuovo ? nuovo.id : null;
-  if (error) {
-    esito.className = "esito errore";
-    esito.textContent = "Non pubblicato: " + error.message;
-    return;
-  }
-
-  /*  ============================================================
-      L'AVVISO ALL'AUTORE DELLA RELAZIONE.
-      Chi ha scritto la relazione riceve un avviso nella campanellina
-      ("Amici e novita'"): e' quello che gli fa sapere che qualcuno ha
-      commentato la sua uscita.
-      Non si avvisa da soli, e non si avvisa se non si sa chi e'
-      l'autore: in quei casi la riga non si scrive.
-      ============================================================ */
-  /*  L'AVVISO NON SI SCRIVE PIU' DA QUI.
-      Lo scrive il DATABASE, con il trigger "trg_avvisa_commento" su
-      ogni inserimento in commenti: cosi' porta sempre con se'
-      l'identificativo del commento, e non puo' sbagliarlo.
-      Prima lo scriveva anche questa pagina, e per ogni commento
-      nascevano DUE notifiche: il pallino diceva 2 invece di 1.
-      Il blocco e' stato tolto, non commentato.  */
-  esito.className = "esito ok";
-  esito.textContent = "Pubblicato.";
-  campo.value = "";
-  ricaricaCommenti();
-}
-
-
 
 /*  ricarica solo i commenti, senza rifare tutta la pagina  */
 
@@ -1703,14 +1325,7 @@ function esportaTxtRelazione(rel) {
       ["Tempo", st.tempo || ""],
       ["Difficolta", st.difficolta || ""],
       ["Traccia GPX", r0.gpx || ""],
-      ["Nome traccia", r0.gpx_nome || ""],
-      /*  LE CIME DEL GIRO: senza queste, un giro esportato e reimportato
-          torna a raccontare una cima sola. Si scrivono come elenco di
-          identificativi separati da virgola, la forma che legge
-          "importaFeed".  */
-      ["Cime toccate", (Array.isArray(r0.cime_collegate)
-        ? r0.cime_collegate.join(", ") : "")],
-      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
+      ["Nome traccia", r0.gpx_nome || ""]
     ];
     const testo = righe.map(x => x[0] + " = " +
       (x[1] === null || x[1] === undefined ? "" : String(x[1]))).join("\n") + "\n";
@@ -1753,12 +1368,7 @@ function esportaExcel(rel) {
       ["Avvicinamento con neve", avv.neve || ""],
       ["Avvicinamento con neve fino a", avv.neve_quota || ""],
       ["Note condizioni", r0.note_condizioni || ""],
-      ["Traccia GPX", r0.gpx || ""],
-      /*  LE CIME DEL GIRO: le stesse del file .txt, con lo stesso nome.
-          E' quello che permette all'importazione di ricostruire il giro.  */
-      ["Cime toccate", (Array.isArray(r0.cime_collegate)
-        ? r0.cime_collegate.join(", ") : "")],
-      ["Cima principale", r0.relazione_di || r0.cima_id || ""]
+      ["Traccia GPX", r0.gpx || ""]
     ];
     const foglio = XLSX.utils.aoa_to_sheet([["Campo", "Valore"]].concat(righe));
     const libro = XLSX.utils.book_new();
@@ -1800,13 +1410,7 @@ async function eliminaRelazione(rel) {
 
     let q = DB.from("relazioni").delete().eq("cima_id", r0.cima_id).eq("autore", io);
     /*  SI CANCELLA PROPRIO QUESTA RIGA, se l'identificativo c'e'  */
-    /*  "id_relazione" e' il nome che restituisce "relazione_cima":
-        va cercato per primo, gli altri restano come ripiego.  */
-    const idr = r0.id_relazione || r0.__id || r0.id || null;
-    if (!idr) {
-      alert("Manca l'identificativo di questa relazione: ricarica la pagina e riprova.");
-      return;
-    }
+    const idr = r0.__id || r0.id_relazione || null;
     if (idr) q = q.eq("id", idr);
 
     const { error } = await q;
@@ -1890,21 +1494,9 @@ async function eliminaRelazione(rel) {
         qui se ne mostra UNA, quella indicata con ?di=<autore>.
         Senza indicazione si prende la piu' recente.  Le altre restano
         nel feed, ognuna nella sua pagina.  */
-    /*  QUALE RELAZIONE APRIRE: SI CHIEDE PER IDENTIFICATIVO.
-        Prima si usava solo "?di=<autore>": su una cima con due relazioni
-        dello stesso autore — il Monte Marsicano ne ha due, la 93 del 21
-        novembre e la 98 del 12 dicembre — il confronto trovava la prima
-        e apriva sempre quella. La relazione di novembre non si poteva
-        aprire in nessun modo.
-        Adesso "?r=<identificativo>" sceglie la riga esatta, e "di"
-        resta come ripiego per gli indirizzi vecchi gia' in giro.  */
-    const RIGA = parseInt((new URLSearchParams(location.search).get("r") || ""), 10);
     const DI = (new URLSearchParams(location.search).get("di") || "").trim().toLowerCase();
     let scelta = null;
-    if (RIGA) {
-      scelta = scritte.find(r => Number(r.id_relazione || r.id) === RIGA) || null;
-    }
-    if (!scelta && DI) {
+    if (DI) {
       /*  IL CONFRONTO NON GUARDA MAIUSCOLE NE' SPAZI:
           nell'indirizzo il soprannome puo' arrivare scritto in altro modo.
           Si accetta anche l'identificativo utente, se e' quello che c'e'.  */
@@ -1935,10 +1527,6 @@ async function eliminaRelazione(rel) {
       h += await disegnaRelazione(r);
       h += "<section class='blocco' id='blocco-commenti-" + chi + "'>" +
            "<h2>Commenti</h2>" +
-           /*  IL RIQUADRO DELLE SEGNALAZIONI: lo vede SOLO chi cura l'app,
-               e solo quando ci sono commenti segnalati.  Si riempie dopo,
-               con le righe vere.  */
-           "<div class='segnalati nascosto' data-autore='" + chi + "'></div>" +
            "<div class='commenti-elenco' data-autore='" + chi + "'>" +
            "<p class='caricando-commenti'>Carico i commenti&#8230;</p></div>" +
            "<div class='commenti-scrivi' data-autore='" + chi + "'></div>" +
@@ -1947,64 +1535,6 @@ async function eliminaRelazione(rel) {
     }
 
     foglio.innerHTML = h;
-
-    /*  ============================================================
-        IL RIQUADRO DELLE SEGNALAZIONI (solo per chi cura l'app).
-        Si riempie ADESSO, dopo che la pagina e' disegnata, e legge i
-        commenti segnalati DIRETTAMENTE dal database: cosi' non dipende
-        da quali dati la pagina ha in mano in questo momento — che era
-        la ragione per cui restava vuoto (scritti: [0]).
-        ============================================================ */
-    try {
-      /*  IL RIQUADRO SI CERCA SENZA L'AUTORE.
-          "chi" e' dichiarata DENTRO il ciclo che disegna la relazione
-          (const chi = ...): fuori da li' non esiste, e la ricerca
-          ".segnalati[data-autore='...']" non trovava niente — ed e' la
-          ragione per cui il riquadro restava vuoto.
-          Qui si prende il primo riquadro della pagina, che e' quello
-          della relazione mostrata.  */
-      const riq = document.querySelector(".segnalati");
-      if (riq) {
-        const chiRiq = riq.dataset.autore || "";
-        let ioAdesso = null;
-        try {
-          const { data: ss } = await DB.auth.getSession();
-          ioAdesso = ss && ss.session ? ss.session.user.id : null;
-        } catch (e) { ioAdesso = null; }
-
-        const eAdmin = String(ioAdesso) === AMMINISTRATORE;
-        if (eAdmin) {
-          const { data: seg } = await DB.from("commenti")
-            .select("id, testo, motivo_segnalazione")
-            .eq("segnalato", true)
-            .eq("relazione_autore", chiRiq)
-            .order("creato_il", { ascending: true });
-
-          if (seg && seg.length) {
-            riq.innerHTML = "<h3>&#9873; Commenti segnalati (" + seg.length + ")</h3>" +
-              seg.map(c =>
-                "<div class='una' data-commento='" + c.id + "'>" +
-                  "<span class='motivo'>" + esc(c.motivo_segnalazione || "motivo non indicato") + "</span>" +
-                  "<div class='testo'>" + esc(c.testo || "") + "</div>" +
-                  "<div class='riga'>" +
-                    "<button type='button' data-admin='ignora' data-id='" + c.id + "'>Ignora segnalazione</button>" +
-                    "<button type='button' class='cancella' data-admin='cancella' data-id='" + c.id + "'>Cancella commento</button>" +
-                  "</div>" +
-                "</div>").join("");
-            riq.classList.remove("nascosto");
-            riq.querySelectorAll("[data-admin]").forEach(b => {
-              b.onclick = () => azioneSegnalazione(b.dataset.admin, Number(b.dataset.id));
-            });
-          } else {
-            riq.classList.add("nascosto");
-            riq.innerHTML = "";
-          }
-        } else {
-          riq.classList.add("nascosto");
-          riq.innerHTML = "";
-        }
-      }
-    } catch (e) { /* senza riquadro la pagina resta com'e' */ }
     foglio.classList.remove("nascosto");
     nascondiAttesa();
 
@@ -2579,32 +2109,14 @@ async function eliminaRelazione(rel) {
             vedi: le cime che togli restano tolte.  */
         if (cimeRimaste) aggiorna.cime_collegate = cimeRimaste;
 
-        /*  QUALE RIGA AGGIORNARE.
-            Prima si leggeva "r.__id || r.id": ma "__id" viene riempito su
-            R_MOSTRATA (la relazione scelta a schermo), e "r" e' un'altra
-            variabile — quindi non lo vedeva mai. Il risultato: idr sempre
-            null, e la query ripiegava su cima_id + autore, cioe' "una
-            riga qualsiasi di questa cima". Sul Monte Marsicano, che ha due
-            relazioni (93 del 21 novembre e 98 del 12 dicembre), la matita
-            scriveva sempre sulla piu' recente: la 93 era irraggiungibile.
-            "relazione_cima" restituisce l'identificativo col nome
-            "id_relazione": e' quello il nome da leggere.
-            E senza identificativo non si scrive: si avvisa.  */
-        const riga0 = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA)
-                      ? R_MOSTRATA : r;
-        const idr = (riga0 && (riga0.id_relazione || riga0.__id || riga0.id))
-                    ? Number(riga0.id_relazione || riga0.__id || riga0.id)
-                    : null;
-        if (!idr) {
-          esito.className = "esito errore";
-          esito.textContent = "Non so quale relazione modificare: " +
-            "ricarica la pagina e riprova.";
-          salva.disabled = false;
-          return;
+        /*  quale riga aggiornare  */
+        const idr = (r && (r.__id || r.id)) ? Number(r.__id || r.id) : null;
+        let q = DB.from("relazioni").update(aggiorna);
+        if (idr) {
+          q = q.eq("id", idr);
+        } else {
+          q = q.eq("cima_id", CIMA).eq("autore", sess.session.user.id);
         }
-        let q = DB.from("relazioni").update(aggiorna)
-          .eq("id", idr)
-          .eq("autore", sess.session.user.id);
         /*  SI LEGGE L'ESITO, E SI CONTANO LE RIGHE TOCCATE.
             Prima il messaggio "Salvato" usciva sempre: se il database
             rifiutava la scrittura, o se l'aggiornamento non toccava
@@ -2612,20 +2124,17 @@ async function eliminaRelazione(rel) {
             la pagina diceva lo stesso che era andato tutto bene.
             Adesso si guarda la risposta: l'errore, e quante righe sono
             state scritte.  */
-        /*  SI CHIEDE LA RIGA AGGIORNATA IN UNA SOLA CHIAMATA.
-            Prima si costruiva la query e la si eseguiva due volte (con e
-            senza "select"): rieseguire la stessa istanza non e' una
-            seconda possibilita' pulita, e il messaggio "Salvato" usciva
-            anche quando non era stato scritto niente.
-            Adesso la query si costruisce una volta sola e la risposta si
-            guarda davvero: se non torna nessuna riga, si dice.  */
-        const { data: righe, error: errSalva } = await DB.from("relazioni")
-          .update(aggiorna)
-          .eq("id", idr)
-          .eq("autore", sess.session.user.id)
-          .select("id");
-        if (errSalva) throw errSalva;
-        if (!righe || !righe.length) {
+        let scritte = null;
+        try {
+          const ris = await q.select();
+          if (ris.error) throw ris.error;
+          scritte = Array.isArray(ris.data) ? ris.data.length : null;
+        } catch (e1) {
+          /*  se la select non e' permessa, si riprova senza chiederla  */
+          const { error } = await q;
+          if (error) throw error;
+        }
+        if (scritte === 0) {
           throw new Error("il database non ha aggiornato nessuna riga: " +
             "controlla di essere l'autore di questa relazione");
         }
@@ -2641,19 +2150,6 @@ async function eliminaRelazione(rel) {
               .in("cima_id", altre);
           }
         } catch (e) { /* le cime restano come sono: la relazione e' salvata */ }
-
-        /*  LO SNAPSHOT SI AGGIORNA CON QUELLO CHE E' STATO SCRITTO.
-            "aggiorna" porta solo i campi cambiati; "r" e' la copia letta
-            all'apertura della pagina. Senza questo passaggio, la modifica
-            successiva ripartiva dalla copia vecchia e rimetteva indietro
-            i campi della prima: e' quello che accumulava il testo nelle
-            condizioni (il racconto ripetuto due volte).  */
-        try {
-          Object.assign(riga0, aggiorna);
-          if (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA) {
-            Object.assign(R_MOSTRATA, aggiorna);
-          }
-        } catch (e) { /* la copia resta quella di prima: la scrittura e' andata */ }
 
         esito.className = "esito ok";
         esito.textContent = "Salvato. Il diario e' aggiornato.";
@@ -2673,29 +2169,7 @@ async function eliminaRelazione(rel) {
   }
 }());
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous">
-/*  ARRIVANDO DA "VEDI": si scende alla sezione dei commenti.
-    Scatta solo con "vai=commenti" nell'indirizzo.  Si riprova, perche'
-    la relazione si disegna dopo il caricamento.  */
-try {
-  if (new URLSearchParams(location.search).get("vai") === "commenti") {
-    let n = 0;
-    const scendi = () => {
-      n++;
-      const b = document.querySelector(".commenti-elenco") ||
-                document.querySelector(".commenti-scrivi");
-      if (b) b.scrollIntoView({ behavior: "smooth", block: "start" });
-      const alto = Math.max(document.documentElement.scrollHeight,
-        document.body ? document.body.scrollHeight : 0);
-      window.scrollTo({ top: alto, left: 0, behavior: "smooth" });
-      document.documentElement.scrollTop = alto;
-      if (document.body) document.body.scrollTop = alto;
-      if (n < 6) setTimeout(scendi, 900);
-    };
-    setTimeout(scendi, 500);
-  }
-} catch (e) {}
-</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5a11dbdd0c3241f1ad5020fdefbeae31","spa":2}' crossorigin="anonymous"></script>
 
 
 </body>
