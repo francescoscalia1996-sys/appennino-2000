@@ -658,6 +658,34 @@ async function disegnaRelazione(r) {
            "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p></section>";
     }
 
+    /*  LE CIME TOCCATE: sezione sua, sempre disegnata.
+        Prima stava dentro "La via", che parte solo con un nome di via o un
+        tipo di percorso: una relazione senza via non le mostrava mai.  */
+    let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
+    if (toccate.length && !toccate.includes(Number(r.cima_id))) {
+      toccate = [Number(r.cima_id), ...toccate];
+    }
+    const nomiCime = {};
+    if (toccate.length) {
+      try {
+        const { data: cimeLette } = await DB.from("cime")
+          .select("id, nome, gruppo, quota").in("id", toccate);
+        (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
+      } catch (e) { /* senza nomi: numero */ }
+    }
+    window.__cimeGiro = toccate.slice();
+    window.__nomiCime = nomiCime;
+    if (toccate.length) {
+      h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
+           "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
+              const c = nomiCime[id] || null;
+              const nome = (c && c.nome) ? c.nome : ("Cima " + id);
+              const q = (c && c.quota != null) ? (c.quota + " m") : "";
+              return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
+                     (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
+            }).join("") + "</ul>";
+    }
+
     const nomeVia = r.nome_via || r.via_ritorno || "";
     if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
       h += "<section class='blocco'><h2>La via</h2>";
@@ -678,45 +706,6 @@ async function disegnaRelazione(r) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
-      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
-      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
-        toccate = [Number(r.cima_id), ...toccate];
-      }
-
-      /*  I NOMI E LE QUOTE: dalla tabella "cime", che e' pubblica  */
-      const nomiCime = {};
-      if (toccate.length) {
-        try {
-          const { data: cimeLette } = await DB.from("cime")
-            .select("id, nome, gruppo, quota").in("id", toccate);
-          (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
-        } catch (e) { /* senza nomi: numero */ }
-      }
-
-      /*  ============================================================
-          LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
-          Se la relazione parla di una cima sola, la voce "cime toccate"
-          non serve: si toglie del tutto, e la sezione resta pulita.
-          ============================================================ */
-      if (toccate.length > 1) {
-        /*  le cime del giro, con nome e quota  */
-        h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
-             "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
-                const c = nomiCime[id] || null;
-                const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-                const q = (c && c.quota != null) ? (c.quota + " m") : "";
-                return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
-                       (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
-              }).join("") + "</ul>";
-
-
-        /*  ============================================================
-            I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
-            del giro e i loro nomi esistono.  Fuori da questa funzione
-            "toccate" non c'e', ed era quello a rompere la pagina.
-            ============================================================ */
-        window.__cimeGiro = toccate.slice();
-        window.__nomiCime = nomiCime;
         window.__preparaCime = function () {
           const lista = document.getElementById("cime-vista");
           if (!lista || lista.dataset.mod) return;
@@ -824,9 +813,16 @@ async function disegnaRelazione(r) {
     if (te.avvicinamento && te.avvicinamento.neve)
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
-    if (vecchioDiviso && vecchioDiviso.tecnica.length)
-      tec += "<ul class='voci'>" + vecchioDiviso.tecnica.map(x =>
-        "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    /*  LE VOCI VECCHIE SI AGGIUNGONO SOLO SE NON SONO GIA' STATE SCRITTE.
+        Stanno in due posti (tecnica nuova e testo vecchio "condizioni"):
+        senza questo controllo comparivano due volte.  */
+    if (vecchioDiviso && vecchioDiviso.tecnica.length) {
+      const giaDette = tec.toLowerCase();
+      const restano = vecchioDiviso.tecnica.filter(x => !giaDette.includes(x.toLowerCase()));
+      if (restano.length)
+        tec += "<ul class='voci'>" + restano.map(x =>
+          "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    }
     if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
 
     /* ------------------------------------------------ il materiale  */
@@ -962,8 +958,12 @@ async function disegnaRelazione(r) {
     }
 
     /*  le note delle relazioni vecchie  */
-    if (vecchioDiviso && vecchioDiviso.note.length)
-      cond += "<ul class='voci'>" + vecchioDiviso.note.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    if (vecchioDiviso && vecchioDiviso.note.length) {
+      const giaNote = cond.toLowerCase();
+      const restanoNote = vecchioDiviso.note.filter(x => !giaNote.includes(x.toLowerCase()));
+      if (restanoNote.length)
+        cond += "<ul class='voci'>" + restanoNote.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    }
 
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
