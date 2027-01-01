@@ -2805,6 +2805,7 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
     canale: testo_uno("d-canale"),
     protezione: { modo: testo_uno("d-proteg-testo"), perche: testo_uno("d-nonproteg-testo") },
     misto: testo_uno("d-misto-testo"),
+    neve_canale_testo: testo_uno("d-neve-ottimale-testo"),
     avvicinamento: { pulito: testo_uno("d-avv-pulito-testo"), neve: testo_uno("d-avv-neve-testo") }
   };
 
@@ -3383,6 +3384,7 @@ function apriDiario(cimaId) {
       mettiV("d-calate-testo", te3.calate);
       mettiV("d-cenge-testo", te3.cenge);
       mettiV("d-canale", te3.canale);
+      mettiV("d-neve-ottimale-testo", te3.neve_canale_testo);
       if (te3.avvicinamento) {
         mettiV("d-avv-pulito-testo", te3.avvicinamento.pulito);
         mettiV("d-avv-neve-testo", te3.avvicinamento.neve);
