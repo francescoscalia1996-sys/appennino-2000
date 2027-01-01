@@ -889,29 +889,39 @@ async function disegnaRelazione(r) {
         te.cenge, ...).  Le voci vecchie del testo unico NON entrano:
         erano solo doppioni.  */
     const te = r.tecnica || {};
-    /*  I TRATTI TECNICI: le caselle della sezione 2 (neve nel canale:
-        te.neve_canale) e della sezione 3 (tiri, calate, cenge:
-        te.scelte).  Sotto, il testo dei rispettivi box.  Nient'altro.  */
-    const tecDue = Array.isArray(te.neve_canale) ? te.neve_canale : [];
-    const tecTre = Array.isArray(te.scelte) ? te.scelte : [];
-    let tec = listaVoci(tecDue) + listaVoci(tecTre);
-    const tecBox = [];
-    if (te.neve_canale && te.neve_canale.length) tecBox.push("");
-    if (te.tiri)   tecBox.push("<li><b>Tiri:</b> " + esc(te.tiri) + "</li>");
-    if (te.calate) tecBox.push("<li><b>Calate:</b> " + esc(te.calate) + "</li>");
-    if (te.cenge)  tecBox.push("<li><b>Cenge o traversi:</b> " + esc(te.cenge) + "</li>");
-    if (te.canale) tecBox.push("<li><b>Canale:</b> " + esc(te.canale) + "</li>");
-    if (te.protezione && te.protezione.modo)   tecBox.push("<li><b>Canale proteggibile:</b> " + esc(te.protezione.modo) + "</li>");
-    if (te.protezione && te.protezione.perche) tecBox.push("<li><b>Canale da proteggere:</b> " + esc(te.protezione.perche) + "</li>");
-    if (te.misto)  tecBox.push("<li><b>Tratti di misto:</b> " + esc(te.misto) + "</li>");
-    if (te.avvicinamento && te.avvicinamento.pulito)
-      tecBox.push("<li data-campo='avv_pulito'><b>Avvicinamento pulito:</b> " +
-                  esc(te.avvicinamento.pulito) + "</li>");
-    if (te.avvicinamento && te.avvicinamento.neve)
-      tecBox.push("<li data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
-                  esc(te.avvicinamento.neve) + "</li>");
-    if (tecBox.length) tec += "<ul class='voci'>" + tecBox.join("") + "</ul>";
-    if (tec) h += "<section class='blocco'><h2>I tratti tecnici</h2>" + tec + "</section>";
+    /*  I TRATTI TECNICI = quello che sta nel diario nella sezione 2
+        (neve del canale: te.neve_canale) e nella sezione 3 (te.scelte).
+        Ogni voce con la spunta, ed eventualmente il TESTO del suo box
+        accanto, sulla stessa riga.  Una voce = una riga.  */
+    const tecTestoDi = {
+      "tiri": te.tiri,
+      "calate": te.calate,
+      "cenge o traversi": te.cenge,
+      /*  la neve del canale non ha un campo suo: il testo che le sta
+          accanto nel diario e' quello del misto ("A salire a 1/3 del
+          canale..."), quando c'e'  */
+      "neve canale ottimale": te.misto || te.canale,
+      "tratti di misto": te.misto,
+      "canale proteggibile": te.protezione && te.protezione.modo,
+      "canale non proteggibile": te.protezione && te.protezione.perche,
+      "avvicinamento pulito": te.avvicinamento && te.avvicinamento.pulito,
+      "avvicinamento neve": te.avvicinamento && te.avvicinamento.neve
+    };
+    /*  le voci: prima la sezione 2, poi la sezione 3, senza ripetizioni  */
+    const tecVoci = [];
+    [].concat(te.neve_canale || [], te.scelte || []).forEach(v => {
+      const k = String(v || "").toLowerCase();
+      if (k && tecVoci.indexOf(v) === -1) tecVoci.push(v);
+    });
+    const tecRighe = tecVoci.map(v => {
+      const t = tecTestoDi[String(v).toLowerCase()] || "";
+      return "<li><b>" + esc(etichetta(v)) + "</b>" +
+             (t ? " " + esc(t) : "") + "</li>";
+    });
+    if (tecRighe.length) {
+      h += "<section class='blocco'><h2>I tratti tecnici</h2>" +
+           "<ul class='voci'>" + tecRighe.join("") + "</ul></section>";
+    }
 
     /* ------------------------------------------------ il materiale  */
     h += materiale(r.materiale);
