@@ -361,6 +361,7 @@
   <a href="./aiuto.html">Aiuto</a>
   <a href="./condizioni.html">Condizioni</a>
   <a href="./privacy.html">Privacy</a>
+  <a href="./fonti.html">Fonti</a>
 </div>
 <p class="avviso-visite">Appennino 2000 &#8212; le cime sopra i 2000 m dell&#8217;Appennino</p>
 
@@ -681,10 +682,10 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
-      /*  IL RACCONTO DELL'USCITA.
-          Sta FUORI dal blocco delle cime toccate: prima si disegnava
-          solo quando il giro toccava piu' di una cima, e su una
-          relazione di una cima sola il testo non compariva mai.  */
+      /*  IL RACCONTO DELL'USCITA, sempre.
+          Prima stava dentro il blocco "piu' di una cima": su una
+          relazione di una cima sola (Corno Grande) il testo non
+          compariva mai, pur essendo salvato.  */
       const racc = (r.relazione || "").trim();
       if (racc) {
         h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
@@ -702,6 +703,8 @@ async function disegnaRelazione(r) {
                        (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
               }).join("") + "</ul>";
 
+        /*  il racconto si disegna FUORI da questo blocco (vedi sopra):
+            vale anche per una relazione di una cima sola.  */
 
         /*  ============================================================
             I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
