@@ -605,7 +605,11 @@ function materiale(mat) {
   const detDi = v => {
     const k = String(v || "").toLowerCase().trim();
     const chiave = CHIAVE[k] || k;
-    const val = detValore(chiave);
+    let val = detValore(chiave);
+    if (!val) return "";
+    /*  IL VALORE PUO' AVERE GIA' LE PARENTESI (scritto cosi' nel box):
+        si tolgono, cosi' non escono doppie "(60 mt (per sicurezza))".  */
+    val = String(val).trim().replace(/^\((.*)\)$/, "$1").trim();
     if (!val) return "";
     return "<span class='dopo'> (" + esc(val) + ")</span>";
   };
