@@ -909,7 +909,11 @@ async function disegnaRelazione(r) {
       /*  la neve del canale non ha un campo suo: il testo che le sta
           accanto nel diario e' quello del misto ("A salire a 1/3 del
           canale..."), quando c'e'  */
-      "neve canale ottimale": te.misto || te.canale,
+      /*  LA NEVE DEL CANALE: il suo testo sta in "te.neve_canale_testo" (lo
+          scrive la matita), poi in "canale" (nome del canale, scritto nel
+          diario), e solo se non c'e' si ripiega sul misto.  Prima si leggeva
+          il misto per primo, e usciva il testo sbagliato.  */
+      "neve canale ottimale": te.neve_canale_testo || te.canale || te.misto,
       "tratti di misto": te.misto,
       "canale proteggibile": te.protezione && te.protezione.modo,
       "canale non proteggibile": te.protezione && te.protezione.perche,
