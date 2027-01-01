@@ -723,7 +723,7 @@ async function disegnaRelazione(r) {
           Se la relazione parla di una cima sola, la voce "cime toccate"
           non serve: si toglie del tutto, e la sezione resta pulita.
           ============================================================ */
-      if (true) {
+      if (toccate.length > 1) {
         /*  le cime del giro, con nome e quota  */
         h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
              "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
