@@ -922,10 +922,24 @@ async function disegnaRelazione(r) {
       const k = String(v || "").toLowerCase();
       if (k && tecVoci.indexOf(v) === -1) tecVoci.push(v);
     });
+    /*  CHIAVE del campo: la voce -> dove il testo sta in "tecnica".  */
+    const tecCampoDi = {
+      "tiri": "tiri",
+      "calate": "calate",
+      "cenge o traversi": "cenge",
+      "neve canale ottimale": "neve_canale_testo",
+      "tratti di misto": "misto",
+      "canale proteggibile": "protezione_modo",
+      "canale non proteggibile": "protezione_perche",
+      "avvicinamento pulito": "avv_pulito",
+      "avvicinamento neve": "avv_neve"
+    };
     const tecRighe = tecVoci.map(v => {
-      const t = tecTestoDi[String(v).toLowerCase()] || "";
-      return "<li><b>" + esc(etichetta(v)) + "</b>" +
-             (t ? " " + esc(t) : "") + "</li>";
+      const k = String(v).toLowerCase();
+      const t = tecTestoDi[k] || "";
+      const campo = tecCampoDi[k] || "";
+      return "<li data-campo='" + campo + "'><b>" + esc(etichetta(v)) + "</b>" +
+             "<span class='spiega'>" + (t ? " " + esc(t) : "") + "</span></li>";
     });
     if (tecRighe.length) {
       h += "<section class='blocco'><h2>I tratti tecnici</h2>" +
@@ -1841,6 +1855,20 @@ async function eliminaRelazione(rel) {
         else p.appendChild(campo);
       });
 
+      /*  I TRATTI TECNICI: ogni riga con data-campo si apre.  Il campo
+          prende il posto del testo (.spiega), come si fa per il resto.  */
+      foglio.querySelectorAll("li[data-campo]").forEach(function (li) {
+        const sp = li.querySelector(".spiega");
+        if (!sp) return;
+        const c = document.createElement("input");
+        c.type = "text";
+        c.className = "scrivibile una-riga mod-tecnica";
+        c.dataset.campo = li.dataset.campo;
+        c.value = sp.textContent.trim();
+        c.placeholder = "Scrivi qui";
+        sp.replaceWith(c);
+      });
+
       /*  ============================================================
           LE CONDIZIONI TROVATE.
           Nel markup ogni voce e' un <li> con il nome nel <b
@@ -2113,6 +2141,17 @@ async function eliminaRelazione(rel) {
             const v = c.value.trim();
             if (c.dataset.campo === "avv_neve") avv0.neve = v || null;
             if (c.dataset.campo === "avv_pulito") avv0.pulito = v || null;
+            if (c.dataset.campo === "tiri") te0.tiri = v || null;
+            if (c.dataset.campo === "calate") te0.calate = v || null;
+            if (c.dataset.campo === "cenge") te0.cenge = v || null;
+            if (c.dataset.campo === "misto") te0.misto = v || null;
+            if (c.dataset.campo === "neve_canale_testo") te0.canale = v || null;
+            if (c.dataset.campo === "protezione_modo" || c.dataset.campo === "protezione_perche") {
+              const pr0 = Object.assign({}, te0.protezione || {});
+              if (c.dataset.campo === "protezione_modo") pr0.modo = v || null;
+              else pr0.perche = v || null;
+              te0.protezione = pr0;
+            }
           });
           te0.avvicinamento = avv0;
           aggiorna.tecnica = te0;
