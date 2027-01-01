@@ -825,19 +825,14 @@ async function disegnaRelazione(r) {
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
     if (vecchioDiviso && vecchioDiviso.tecnica.length) {
-      /*  le voci vecchie contengono anche l'etichetta ("cenge o traversi: ..."):
-          si tiene solo il testo dopo i due punti e si salta se il campo
-          nuovo c'e' gia'  */
+      /*  le voci del vecchio testo sono le stesse del campo nuovo:
+          si salta tutto quello che il campo nuovo gia' mostra  */
+      const txtTec = tec.toLowerCase().replace(/<[^>]+>/g, " ");
       const restano = vecchioDiviso.tecnica.filter(x => {
         const m = String(x).match(/^([^:]+):\s*(.*)$/);
-        const et = m ? m[1].trim().toLowerCase() : "";
-        const txt = m ? m[2].trim() : String(x).trim();
+        const txt = m ? m[2].trim().toLowerCase() : String(x).trim().toLowerCase();
         if (!txt) return false;
-        if (et.includes("cenge") || et.includes("cenge o traversi")) return !te.cenge;
-        if (et.includes("tiri")) return !te.tiri;
-        if (et.includes("calate")) return !te.calate;
-        if (et.includes("misto")) return !te.misto;
-        return !tec.toLowerCase().includes(txt.toLowerCase());
+        return !txtTec.includes(txt);
       });
       if (restano.length)
         tec += "<ul class='voci'>" + restano.map(x =>
@@ -994,12 +989,9 @@ async function disegnaRelazione(r) {
     if (cond) h += "<section class='blocco'><h2>Viabilit&#224;</h2>" + cond + "</section>";
 
     /* ------------------------------------------------ i numeri  */
-    if (vecchioDiviso && vecchioDiviso.numeri.length) {
-      h += "<section class='blocco'><h2>I numeri dell&#8217;uscita</h2><ul class='voci'>" +
-        vecchioDiviso.numeri.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></section>";
-    } else {
-      h += numeri(r.statistiche);
-    }
+    /*  SEMPRE A CASELLE, come le altre relazioni: l'elenco del vecchio
+        testo ("numeri: chilometri...") non si usa piu'.  */
+    h += numeri(r.statistiche);
 
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
