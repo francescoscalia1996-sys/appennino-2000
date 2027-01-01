@@ -648,34 +648,6 @@ async function disegnaRelazione(r) {
     /* ------------------------------------------------ la via  */
     /*  la funzione manda "via_ritorno", non "nome_via": si leggono
         tutti e due, cosi' non si perde nessuno dei due nomi  */
-    /*  LE CIME TOCCATE: sezione sua, sempre disegnata.
-        Prima stava dentro "La via", che parte solo con un nome di via o
-        un tipo di percorso: una relazione senza via non le mostrava.  */
-    let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
-    if (toccate.length && !toccate.includes(Number(r.cima_id))) {
-      toccate = [Number(r.cima_id), ...toccate];
-    }
-    const nomiCime = {};
-    if (toccate.length) {
-      try {
-        const { data: cimeLette } = await DB.from("cime")
-          .select("id, nome, gruppo, quota").in("id", toccate);
-        (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
-      } catch (e) { /* senza nomi: numero */ }
-    }
-    window.__cimeGiro = toccate.slice();
-    window.__nomiCime = nomiCime;
-    if (toccate.length) {
-      h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
-           "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
-              const c = nomiCime[id] || null;
-              const nome = (c && c.nome) ? c.nome : ("Cima " + id);
-              const q = (c && c.quota != null) ? (c.quota + " m") : "";
-              return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
-                     (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
-            }).join("") + "</ul>";
-    }
-
     const nomeVia = r.nome_via || r.via_ritorno || "";
     if (nomeVia || (r.statistiche && r.statistiche.tipo_percorso)) {
       h += "<section class='blocco'><h2>La via</h2>";
@@ -696,6 +668,54 @@ async function disegnaRelazione(r) {
           cima toccata il campo e' vuoto, e la lista sembrava vuota.
           Se qui non c'e', si prende dalla riga dello stesso giro che
           lo porta (stesso autore e stessa data).  */
+      let toccate = Array.isArray(r.cime_collegate) ? r.cime_collegate.map(Number) : [];
+      if (toccate.length && !toccate.includes(Number(r.cima_id))) {
+        toccate = [Number(r.cima_id), ...toccate];
+      }
+
+      /*  I NOMI E LE QUOTE: dalla tabella "cime", che e' pubblica  */
+      const nomiCime = {};
+      if (toccate.length) {
+        try {
+          const { data: cimeLette } = await DB.from("cime")
+            .select("id, nome, gruppo, quota").in("id", toccate);
+          (cimeLette || []).forEach(c => { nomiCime[c.id] = c; });
+        } catch (e) { /* senza nomi: numero */ }
+      }
+
+      /*  ============================================================
+          LA LISTA COMPARE SOLO SE IL GIRO TOCCA PIU' DI UNA CIMA.
+          Se la relazione parla di una cima sola, la voce "cime toccate"
+          non serve: si toglie del tutto, e la sezione resta pulita.
+          ============================================================ */
+      /*  IL RACCONTO DELL'USCITA, sempre.
+          Prima stava dentro il blocco "piu' di una cima": su una
+          relazione di una cima sola il testo non compariva mai,
+          pur essendo salvato nel database.  */
+      const racc = (r.relazione || "").trim();
+      if (racc) {
+        h += "<p class='cime-titolo'><b>Breve racconto dell'uscita:</b></p>" +
+             "<p class='racconto'>" + esc(racc).replace(/\n/g, "<br>") + "</p>";
+      }
+
+      if (toccate.length >= 1) {
+        /*  le cime del giro, con nome e quota  */
+        h += "<p class='cime-titolo'><b>Cime toccate in questo giro:</b></p>" +
+             "<ul class='cime-elenco' id='cime-vista'>" + toccate.map(id => {
+                const c = nomiCime[id] || null;
+                const nome = (c && c.nome) ? c.nome : ("Cima " + id);
+                const q = (c && c.quota != null) ? (c.quota + " m") : "";
+                return "<li data-id='" + id + "'><span>" + esc(nome) + "</span>" +
+                       (q ? "<span class='cat'>" + esc(q) + "</span>" : "") + "</li>";
+              }).join("") + "</ul>";
+
+
+        /*  ============================================================
+            I CONTROLLI DELLA MATITA: si preparano QUI, dove le cime
+            del giro e i loro nomi esistono.  Fuori da questa funzione
+            "toccate" non c'e', ed era quello a rompere la pagina.
+            ============================================================ */
+        window.__cimeGiro = toccate.slice();
         window.__nomiCime = nomiCime;
         window.__preparaCime = function () {
           const lista = document.getElementById("cime-vista");
