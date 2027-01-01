@@ -825,14 +825,19 @@ async function disegnaRelazione(r) {
       tec += "<p data-campo='avv_neve'><b>Avvicinamento con neve:</b> " +
              "<span class='spiega'>" + esc(te.avvicinamento.neve) + "</span></p>";
     if (vecchioDiviso && vecchioDiviso.tecnica.length) {
-      /*  le voci del vecchio testo sono le stesse del campo nuovo:
-          si salta tutto quello che il campo nuovo gia' mostra  */
-      const txtTec = tec.toLowerCase().replace(/<[^>]+>/g, " ");
+      /*  LE VOCI VECCHIE SI SCRIVONO SOLO SE IL CAMPO NUOVO NON LE HA.
+          Il confronto si fa sulle parole (non sulla punteggiatura ne'
+          sulle maiuscole), perche' le due copie dello stesso testo
+          differiscono sempre in qualcosa.  */
+      const normS = s => String(s || "").toLowerCase()
+        .replace(/<[^>]+>/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+      const txtTec = normS(tec);
       const restano = vecchioDiviso.tecnica.filter(x => {
         const m = String(x).match(/^([^:]+):\s*(.*)$/);
-        const txt = m ? m[2].trim().toLowerCase() : String(x).trim().toLowerCase();
+        const txt = normS(m ? m[2] : x);
         if (!txt) return false;
-        return !txtTec.includes(txt);
+        if (txtTec.includes(txt)) return false;
+        return !txtTec.includes(txt.split(" ").slice(0, 8).join(" "));
       });
       if (restano.length)
         tec += "<ul class='voci'>" + restano.map(x =>
@@ -974,13 +979,15 @@ async function disegnaRelazione(r) {
 
     /*  le note delle relazioni vecchie  */
     if (vecchioDiviso && vecchioDiviso.note.length) {
+      const normN = s => String(s || "").toLowerCase()
+        .replace(/<[^>]+>/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+      const txtCond = normN(cond);
       const restanoNote = vecchioDiviso.note.filter(x => {
         const m = String(x).match(/^([^:]+):\s*(.*)$/);
-        const et = m ? m[1].trim().toLowerCase() : "";
-        const txt = m ? m[2].trim() : String(x).trim();
+        const txt = normN(m ? m[2] : x);
         if (!txt) return false;
-        if (et.includes("parcheggio")) return !sc.parcheggio_nota && !cond.toLowerCase().includes(txt.toLowerCase());
-        return !cond.toLowerCase().includes(txt.toLowerCase());
+        if (txtCond.includes(txt)) return false;
+        return !txtCond.includes(txt.split(" ").slice(0, 8).join(" "));
       });
       if (restanoNote.length)
         cond += "<ul class='voci'>" + restanoNote.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
