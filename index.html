@@ -2816,7 +2816,12 @@ async function salvaSpunta(cimaId, fattaIl, note, invernale, condizioni, trail) 
       rinvii_multi: testo_uno("d-rinvii-multi-testo"),
       piccozza: testo_uno("d-piccozza-testo"),
       piccozza_scialp: testo_uno("d-piccozza-scialp-testo"),
-      viti: testo_uno("d-viti-testo")
+      viti: testo_uno("d-viti-testo"),
+      mezzecorde: testo_uno("d-mezzecorde-testo"),
+      mezzecorde_multi: testo_uno("d-mezzecorde-multi-testo"),
+      cordini: testo_uno("d-cordini-testo"),
+      cordini_multi: testo_uno("d-cordini-multi-testo"),
+      corde_dry: testo_uno("d-corde-dry-testo")
     }
   };
 
@@ -3401,14 +3406,38 @@ function apriDiario(cimaId) {
         });
       const det3 = ma3.dettagli || {};
       mettiV("d-corda-testo", det3.corda);
+      mettiV("d-corda-multi-testo", det3.corda_multi);
       mettiV("d-rinvii-testo", det3.rinvii);
+      mettiV("d-rinvii-multi-testo", det3.rinvii_multi);
       mettiV("d-piccozza-testo", det3.piccozza);
-      if (det3.piccozza) {
-        const cP3 = document.getElementById("d-piccozza");
-        if (cP3) cP3.checked = true;
-        const bP3 = document.getElementById("d-piccozza-box");
-        if (bP3) bP3.classList.remove("nascosto");
-      }
+      mettiV("d-piccozza-scialp-testo", det3.piccozza_scialp);
+      mettiV("d-viti-testo", det3.viti);
+      mettiV("d-friend-testo", det3.friend);
+      mettiV("d-nut-testo", det3.nut);
+      mettiV("d-chiodi-testo", det3.chiodi);
+      mettiV("d-mezzecorde-testo", det3.mezzecorde);
+      mettiV("d-mezzecorde-multi-testo", det3.mezzecorde_multi);
+      mettiV("d-cordini-testo", det3.cordini);
+      mettiV("d-cordini-multi-testo", det3.cordini_multi);
+      mettiV("d-corde-dry-testo", det3.corde_dry);
+      [["d-piccozza","d-piccozza-box","piccozza"],
+       ["d-piccozza-scialp","d-piccozza-scialp-box","piccozza_scialp"],
+       ["d-viti","d-viti-box","viti"],
+       ["d-corde-dry","d-corde-dry-box","corde_dry"],
+       ["d-corda","d-corda-box","corda"],
+       ["d-mezzecorde","d-mezzecorde-box","mezzecorde"],
+       ["d-cordini","d-cordini-box","cordini"],
+       ["d-friend","d-friend-box","friend"],
+       ["d-nut","d-nut-box","nut"],
+       ["d-chiodi","d-chiodi-box","chiodi"],
+       ["d-rinvii","d-rinvii-box","rinvii"]]
+        .forEach(function (c) {
+          if (!det3[c[2]]) return;
+          const cas = document.getElementById(c[0]);
+          const box = document.getElementById(c[1]);
+          if (cas) cas.checked = true;
+          if (box) box.classList.remove("nascosto");
+        });
       if (typeof disegnaCimeScelte === "function") disegnaCimeScelte();
 
       /*  LE CIME DEL GIRO: tutte, ESCLUSA LA CIMA DEL DIARIO.
@@ -4143,9 +4172,14 @@ function condizioniDalDiario() {
   const parcheggio = ($("d-parcheggio") || {}).value ? $("d-parcheggio").value.trim() : "";
   if (parcheggio) pezzi.push("parcheggio: " + parcheggio);
 
-  /* i tratti tecnici: le scelte e poi numero e metri scritti a mano */
+  /* i tratti tecnici: le scelte e poi numero e metri scritti a mano.
+     Se c'e' il testo di un dettaglio (cenge, tiri, calate) la voce
+     "tratti tecnici: ..." e' un doppione: la riga con il testo la
+     aggiunge gia' "dettagli" piu' sotto. */
   const tecnici = [...document.querySelectorAll("#d-tecnici input:checked")].map(c => c.value);
-  if (tecnici.length) pezzi.push("tratti tecnici: " + tecnici.join(", "));
+  const haDettaglioTecnico = ["d-tiri-testo", "d-calate-testo", "d-cenge-testo"]
+    .some(id => ($(id) || {}).value && $(id).value.trim());
+  if (tecnici.length && !haDettaglioTecnico) pezzi.push("tratti tecnici: " + tecnici.join(", "));
 
   /*  I BOX DI OGNI OPZIONE: quello che si scrive accanto alla casella.
       Sono le informazioni piu' utili (a che altezza, dove, perche'), e
