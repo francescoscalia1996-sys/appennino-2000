@@ -1195,10 +1195,16 @@ function schedaCommento(c, ctx) {
 let COMMENTI_RIGHE = [];
 
 function ricaricaCommenti() {
-  /*  DOPO UN COMMENTO si rileggono i commenti di TUTTE le relazioni
-      mostrate: ognuna ha il suo blocco, legato al suo autore.  */
-  const tutte = window.__RELAZIONI__ || (window.__RELAZIONE__ ? [window.__RELAZIONE__] : []);
-  tutte.forEach(r => caricaCommenti(r, null));
+  /*  DOPO UN COMMENTO si rileggono i commenti della relazione mostrata.
+      Non si passa piu' da window.__RELAZIONI__: quel filtro tiene solo
+      le relazioni con "relazione" o "condizioni" compilate, e se la riga
+      mostrata non lo passa la lista resta vuota e nessun commento viene
+      ridisegnato dopo il salvataggio.
+      Qui si usa la relazione effettivamente disegnata (R_MOSTRATA).  */
+  const r = (typeof R_MOSTRATA !== "undefined" && R_MOSTRATA) ||
+            window.__RELAZIONE__ || null;
+  if (!r) return;
+  caricaCommenti(r, null);
 }
 
 async function scriviCommento(io) {
