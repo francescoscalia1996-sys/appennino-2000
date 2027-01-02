@@ -2095,39 +2095,14 @@ $("btn-accedi").onclick = async () => {
           scrittura non riusciva, restava solo il nome nei dati dell'account
           e cognome e soprannome sparivano, e il profilo diceva "non
           disponibile".  Ora l'errore si legge e si dice.  */
-      let erroreProfilo = "";
-      if (idNuovo) {
-        try {
-          /*  I TRE DATI SI RILEGGONO QUI.
-              "cognomeScritto" e "sopScelto" erano dichiarati dentro il blocco
-              di validazione (if (modo === "registra") { ... }) e da qui
-              non esistono: il riferimento andava in errore, e l'upsert
-              saltava.  Si leggono adesso, dritti dai campi del modulo.  */
-          const { error: eProf } = await DB.from("profili").upsert({
-            id: idNuovo,
-            nome: datiProfilo.nome,
-            cognome: datiProfilo.cognome,
-            soprannome: datiProfilo.soprannome,
-            pubblico: true,
-            mostra_vietate: true,
-            consenso_privacy_il: new Date().toISOString(),
-            consenso_condizioni_il: new Date().toISOString(),
-            consenso_privacy_ver: "2026-12-04",
-            consenso_condizioni_ver: "2026-12-04"
-          }, { onConflict: "id" });
-          if (eProf) erroreProfilo = eProf.message || String(eProf);
-        } catch (e) { erroreProfilo = (e && e.message) || String(e); }
-      }
-      if (erroreProfilo) {
-        /*  QUI CI SI FERMA.
-            Prima si andava avanti comunque alla pagina di conferma: l'account
-            restava creato ma il profilo senza cognome e soprannome, e nessuno
-            se ne accorgeva.  Adesso l'errore si vede e il giro non prosegue:
-            cosi' non nasce un profilo a meta'.  */
-        messaggioAccesso("Profilo non salvato: " + erroreProfilo, "errore");
-        $("btn-accedi").disabled = false;
-        return;
-      }
+      /*  IL PROFILO NON SI SCRIVE PIU' QUI.
+          Appena creato l'account, finche' l'indirizzo non e' confermato, non
+          c'e' sessione: auth.uid() e' vuoto e la riga profili viene rifiutata
+          dalla row level security ("new row violates row-level security
+          policy").  Quindi i tre dati restano nei dati dell'account
+          (user_metadata, scritti qui sopra in signUp) e la riga del profilo
+          nasce al PRIMO ACCESSO, quando la sessione c'e': vedi creaProfiloAlPrimoAccesso(),
+          chiamata dentro entra().  */
 
       /*  LA PORTA VERA E' QUI.
           Supabase puo' restituire una sessione gia' aperta al momento della
@@ -5146,6 +5121,31 @@ async function entra(utenteLoggato) {
   const nomeBreve = meta || prima;
   $("nome-utente").textContent = nomeBreve.charAt(0).toUpperCase() + nomeBreve.slice(1);
   avvisoStato("");
+
+  /*  IL PROFILO NASCE AL PRIMO ACCESSO, NON ALLA REGISTRAZIONE.
+      Alla registrazione non c'e' sessione (l'email va confermata) e la RLS
+      rifiuta la riga.  Qui invece auth.uid() c'e'.  Si crea la riga solo se
+      non esiste gia', prendendo nome, cognome e soprannome dai dati
+      dell'account, dove li ha scritti signUp.  */
+  try {
+    const { data: ceGia } = await DB.from("profili")
+      .select("id").eq("id", utente.id).maybeSingle();
+    if (!ceGia) {
+      const m = utente.user_metadata || {};
+      await DB.from("profili").upsert({
+        id: utente.id,
+        nome: m.nome || null,
+        cognome: m.cognome || null,
+        soprannome: m.soprannome || null,
+        pubblico: true,
+        mostra_vietate: true,
+        consenso_privacy_il: new Date().toISOString(),
+        consenso_condizioni_il: new Date().toISOString(),
+        consenso_privacy_ver: "2026-12-04",
+        consenso_condizioni_ver: "2026-12-04"
+      }, { onConflict: "id" });
+    }
+  } catch (e) { /* se non riesce, il profilo si sceglie dopo in modifica-profilo */ }
 
   try {
     await caricaSpunte();
