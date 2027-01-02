@@ -2119,7 +2119,14 @@ $("btn-accedi").onclick = async () => {
         } catch (e) { erroreProfilo = (e && e.message) || String(e); }
       }
       if (erroreProfilo) {
+        /*  QUI CI SI FERMA.
+            Prima si andava avanti comunque alla pagina di conferma: l'account
+            restava creato ma il profilo senza cognome e soprannome, e nessuno
+            se ne accorgeva.  Adesso l'errore si vede e il giro non prosegue:
+            cosi' non nasce un profilo a meta'.  */
         messaggioAccesso("Profilo non salvato: " + erroreProfilo, "errore");
+        $("btn-accedi").disabled = false;
+        return;
       }
 
       /*  LA PORTA VERA E' QUI.
