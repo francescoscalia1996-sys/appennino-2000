@@ -157,8 +157,13 @@
   .commento .chi .quando { font-weight:400; color:var(--tenue); font-size:.8rem; }
   .commento .detto { font-size:.95rem; line-height:1.6; color:#2e2b26;
     margin:.25rem 0 0; white-space:pre-wrap; }
-  .commento .risposta { margin:.5rem 0 0 .9rem; padding-left:.8rem;
+  .commento .risposta { margin:.55rem 0 .2rem 1.4rem; padding-left:.9rem;
     border-left:3px solid #ece5d9; }
+  .commento .risposta .commento { margin:0 0 .5rem; }
+  /* il nome di chi commenta: collegamento se il profilo e' pubblico */
+  .commento .chi-link { color:inherit; text-decoration:none; }
+  .commento .chi-link:hover { text-decoration:underline; color:#7a5230; }
+  .commento .chi-privato { color:inherit; }
   .commento .azioni { display:flex; gap:.6rem; flex-wrap:wrap; margin:.35rem 0 0; }
   .commento .azioni button { font:inherit; font-size:.8rem; font-weight:600;
     cursor:pointer; padding:.2rem .5rem; border-radius:12px; color:#6a6459;
@@ -1134,6 +1139,19 @@ function daQuanto(v) {
   return dataIT(v);
 }
 
+/*  IL NOME DI CHI HA COMMENTATO.
+    Se il suo profilo e' pubblico, il nome porta alla sua pagina pubblica;
+    se e' privato resta scritto ma NON e' cliccabile, perche' quella
+    pagina non esiste per gli altri.  */
+function nomeCommento(c) {
+  const sop = (c.chi || "").trim();
+  if (!sop || sop === "un montanaro") return esc(sop || "un montanaro");
+  const aperto = PUBBLICI[c.user_id] === true;
+  if (!aperto) return "<span class='chi-privato'>" + esc(sop) + "</span>";
+  return "<a class='chi-link' href='./profilo-pubblico.html?u=" +
+         encodeURIComponent(SOPRANNOMI[c.user_id] || sop) + "'>" + esc(sop) + "</a>";
+}
+
 function schedaCommento(c, ctx) {
   const mio = c.user_id === ctx.io;
 
@@ -1142,7 +1160,7 @@ function schedaCommento(c, ctx) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
   if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  if (ctx.sonoAutore && !c.risposta_a)
+  if (!c.risposta_a)
     azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
   if (!mio)
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
@@ -1152,7 +1170,7 @@ function schedaCommento(c, ctx) {
 
   return "<div class='commento" + (c.segnalato ? " segnalato" : "") +
       "' data-commento='" + c.id + "'>" +
-      "<div class='chi'>" + esc(c.chi) +
+      "<div class='chi'>" + nomeCommento(c) +
         " <span class='quando'>" + daQuanto(c.creato_il) + "</span>" +
         (c.segnalato ? " <span class='quando'>&#9873; segnalato</span>" : "") +
         (corretto ? " " + corretto : "") +
@@ -1244,6 +1262,14 @@ async function segnalaCommento(id) {
     IL DISEGNO DI UNA RELAZIONE
     ================================================================ */
 
+/*  GLI ELENCHI DEI NOMI, al livello della pagina.
+    SOPRANNOMI: id -> soprannome (minuscolo, e' l'indirizzo della pagina)
+    PUBBLICI: id -> true se il profilo e' pubblico.
+    Servono sia a chi legge i commenti, sia a nomeCommento(), che decide
+    se il nome e' cliccabile.  */
+const SOPRANNOMI = {};
+const PUBBLICI = {};
+
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
       Ogni relazione ha il suo blocco, riconosciuto dall'autore:
@@ -1300,20 +1326,44 @@ async function caricaCommenti(r, sessione) {
     const { data, error } = await q;
     if (error) throw error;
 
-    const nomiCommento = {};
+    /*  I SOPRANNOMI SI CHIEDONO ALLA FUNZIONE, NON ALLA TABELLA.
+        La lettura diretta di "profili" non restituisce i profili privati
+        (le regole della tabella lasciano leggere solo i pubblici): chi
+        commenta con profilo privato restava senza nome e il ripiego
+        scriveva "un montanaro".
+        soprannomi_di restituisce id, soprannome e se il profilo e'
+        pubblico, anche per i profili privati.  */
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
-        const { data: prof } = await DB.from("profili")
-          .select("id, soprannome, nome, cognome").in("id", ids);
-        (prof || []).forEach(p => {
-          nomiCommento[p.id] = [p.nome, p.cognome].filter(Boolean).join(" ") ||
-            ("@" + (p.soprannome || ""));
+        const { data: sop } = await DB.rpc("soprannomi_di", { ids: ids });
+        (sop || []).forEach(p => {
+          const s = (p.soprannome || "").trim();
+          if (!s) return;
+          SOPRANNOMI[p.id] = s.toLowerCase();
+          PUBBLICI[p.id] = (p.pubblico === true);
+          nomiCommento[p.id] = s;
         });
+        /*  per chi resta fuori (profili pubblici, se la funzione non
+            risponde) si prova ancora la lettura diretta  */
+        const mancanti = ids.filter(id => !nomiCommento[id]);
+        if (mancanti.length) {
+          const { data: prof } = await DB.from("profili")
+            .select("id, soprannome, pubblico").in("id", mancanti);
+          (prof || []).forEach(p => {
+            const s = (p.soprannome || "").trim();
+            if (!s) return;
+            SOPRANNOMI[p.id] = s.toLowerCase();
+            PUBBLICI[p.id] = (p.pubblico === true);
+            nomiCommento[p.id] = s;
+          });
+        }
       } catch (e) { /* senza nomi */ }
     }
 
     (data || []).forEach(c => {
+      /*  NEI COMMENTI SI MOSTRA IL SOPRANNOME, non nome e cognome.
+          Il ripiego e' il soprannome, non "un montanaro".  */
       c.chi = nomiCommento[c.user_id] || (c.user_id === io ? mioNome : "un montanaro");
     });
 
