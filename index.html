@@ -121,6 +121,16 @@
   .piede-pagina a { text-decoration:none; color:#7a5230;
                     font-weight:600; font-size:.9rem; }
   .piede-pagina a:hover { text-decoration:underline; }
+  /*  LE QUATTRO VOCI IN FONDO, ANCHE SULLA SCHERMATA DI ACCESSO.
+      Sotto #schermata-accesso i collegamenti del piede restavano viola
+      e attaccati uno all'altro: qui la riga e' forzata a flex, centrata,
+      con il colore del sito.  */
+  footer .piede-pagina { display:flex !important; justify-content:center !important;
+                         align-items:center !important; gap:1.4rem !important; flex-wrap:wrap !important;
+                         width:100% !important; text-align:center !important; }
+  footer .piede-pagina a { color:#7a5230 !important; text-decoration:none !important;
+                           font-weight:600 !important; font-size:.9rem !important; }
+  footer .piede-pagina a:hover { text-decoration:underline !important; }
   .avviso-visite { text-align:center; font-size:.8rem; color:#8a7a66;
                    margin:.2rem 0 .8rem; line-height:1.5;
                    width:100%; }
@@ -993,10 +1003,23 @@
     comparsa, si mostra l'accesso: meglio chiedere di entrare che
     restare fermi su "Caricamento…".
     ================================================================ */
-/*  ARRIVANDO CON ?accesso=1 LA SCHERMATA SI APRE SUBITO.
+/*  ARRIVANDO CON ?accesso=1 LA SCHERMATA SI APRE SUBITO, SENZA ASPETTARE.
     Serve a chi preme "Entra o crea l'account" in cimedaesterno.html:
-    con un clic solo arriva qui e trova il modulo aperto, invece di
-    dover cliccare una seconda volta.  */
+    con un clic solo arriva qui e trova il modulo aperto.
+    Prima stava dentro il setTimeout da 4 secondi: se l'app compariva
+    prima, il timeout usciva e il modulo restava chiuso, e bisognava
+    cliccare una seconda volta.  Ora si apre qui, subito.  */
+(function () {
+  if ((new URLSearchParams(location.search).get("accesso") || "") !== "1") return;
+  const app = document.getElementById("app");
+  const acc = document.getElementById("schermata-accesso");
+  const car = document.getElementById("caricamento");
+  if (!acc) return;
+  if (car) car.classList.add("nascosto");
+  if (app) app.classList.add("nascosto");
+  acc.classList.remove("nascosto");
+})();
+
 setTimeout(function () {
   const app = document.getElementById("app");
   const acc = document.getElementById("schermata-accesso");
