@@ -467,10 +467,41 @@ async function carica() {
     social = Array.isArray(data.social) ? data.social : [];
     disegnaSocial();
   } else {
-    $("nome").value = (utente.user_metadata && utente.user_metadata.nome) || "";
-    /* primo accesso: propongo un soprannome ricavato dal nome */
-    $("soprannome").value = pulisciSoprannome($("nome").value);
+    /*  PRIMO ACCESSO: I TRE DATI SI PRENDONO DALL'ACCOUNT.
+        Nella registrazione signUp ha scritto nome, cognome e soprannome nei
+        dati dell'account (user_metadata).  Qui la riga del profilo non c'e'
+        ancora (nasce adesso): prima si prendeva solo il nome, per questo
+        cognome e soprannome restavano vuoti.  Adesso si riempiono tutti e
+        tre, e il soprannome si ricava dal nome solo se manca.  */
+    const meta = utente.user_metadata || {};
+    $("nome").value = meta.nome || "";
+    if ($("cognome")) $("cognome").value = meta.cognome || "";
+    $("soprannome").value = pulisciSoprannome(meta.soprannome || meta.nome || "");
     disegnaSocial();
+  }
+
+  /*  LA RIGA DEL PROFILO SI CREA ADESSO, SE NON ESISTE.
+      Finche' non c'e' riga, il profilo diceva "non disponibile" e i tre
+      dati restavano solo nei metadati dell'account.  Qui c'e' la sessione
+      (auth.uid() c'e'), quindi la policy "creo il mio" la fa passare.
+      Nasce privata: e' l'utente a scegliere di renderla pubblica.  */
+  if (!data) {
+    try {
+      const meta = utente.user_metadata || {};
+      const rigaNuova = {
+        id: utente.id,
+        nome: ($("nome").value || "").trim() || meta.nome || null,
+        cognome: (($("cognome") ? $("cognome").value : "") || "").trim() || meta.cognome || null,
+        soprannome: pulisciSoprannome($("soprannome").value) || meta.soprannome || null,
+        pubblico: false,
+        mostra_vietate: true,
+        consenso_privacy_il: new Date().toISOString(),
+        consenso_condizioni_il: new Date().toISOString(),
+        consenso_privacy_ver: "2026-12-04",
+        consenso_condizioni_ver: "2026-12-04"
+      };
+      await DB.from("profili").upsert(rigaNuova, { onConflict: "id" });
+    } catch (e) { /* se non riesce, si salva dal modulo qui sotto */ }
   }
 
   /*  LA SPUNTA SI RILEGGE SEMPRE, ANCHE SE IL BLOCCO SOPRA NON E' ENTRATO.
