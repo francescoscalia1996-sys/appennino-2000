@@ -160,6 +160,12 @@
   .commento .risposta { margin:.55rem 0 .2rem 1.4rem; padding-left:.9rem;
     border-left:3px solid #ece5d9; }
   .commento .risposta .commento { margin:0 0 .5rem; }
+  /*  LA CASELLINA DELLA DISCUSSIONE: le risposte stanno rientrate
+      a destra, chiuse in un riquadro leggero.  Li' dentro si continua
+      il dialogo, e chiunque (anche un terzo) puo' aggiungersi.  */
+  .commento .risposta.chiusa { background:#faf7f2; border-radius:12px;
+    padding:.45rem .7rem .45rem .9rem; border-left:3px solid #d8c7ab; }
+  .commento .risposta.chiusa .commento:first-child { border-top:0; padding-top:.1rem; }
   /* il nome di chi commenta: collegamento se il profilo e' pubblico */
   .commento .chi-link { color:inherit; text-decoration:none; }
   .commento .chi-link:hover { text-decoration:underline; color:#7a5230; }
@@ -1160,7 +1166,10 @@ function schedaCommento(c, ctx) {
     azioni += "<button type='button' data-fai='correggi' data-id='" + c.id + "'>Correggi</button>";
   if (mio)
     azioni += "<button type='button' data-fai='cancella' data-id='" + c.id + "'>Cancella</button>";
-  if (!c.risposta_a)
+  /*  "Rispondi" solo sulla radice (una risposta non si replica),
+      e mai sul proprio commento: sotto il proprio si scrive un'altra
+      radice, non si risponde a se stessi.  */
+  if (!mio)
     azioni += "<button type='button' data-fai='rispondi' data-id='" + c.id + "'>Rispondi</button>";
   if (!mio)
     azioni += "<button type='button' data-fai='segnala' data-id='" + c.id + "'>Segnala</button>";
@@ -1384,7 +1393,8 @@ async function caricaCommenti(r, sessione) {
         const sue = risposte.filter(x => x.risposta_a === c.id);
         if (!sue.length) return schedaCommento(c, ctx);
         return schedaCommento(c, ctx) +
-          "<div class='risposta'>" + sue.map(x => schedaCommento(x, ctx)).join("") + "</div>";
+          "<div class='risposta chiusa' data-padre='" + c.id + "'>" +
+          sue.map(x => schedaCommento(x, ctx)).join("") + "</div>";
       }).join("");
     }
 
