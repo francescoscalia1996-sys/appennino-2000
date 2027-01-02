@@ -769,7 +769,7 @@ async function leggiCime() {
 function disegnaElenco(titolo, righe) {
   const box = document.getElementById("elenco");
   if (!righe.length) {
-    box.innerHTML = "<h3>" + titolo + "</h3><p class=\"caricando\">Nessuna cima in questo elenco.</p>";
+    box.innerHTML = "<h3>" + esc(titolo) + "</h3><p class=\"caricando\">Nessuna cima in questo elenco.</p>";
     box.classList.remove("nascosto");
     box.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
