@@ -2081,11 +2081,19 @@ $("btn-accedi").onclick = async () => {
       let erroreProfilo = "";
       if (idNuovo) {
         try {
+          /*  I TRE DATI SI RILEGGONO QUI.
+              "cognomeScritto" e "sopScelto" erano dichiarati dentro il blocco
+              di validazione (if (modo === "registra") { ... }) e da qui
+              non esistono: il riferimento andava in errore, e l'upsert
+              saltava.  Si leggono adesso, dritti dai campi del modulo.  */
+          const nomeReg = ($("nome").value || "").trim();
+          const cognomeReg = ($("cognome-reg") ? $("cognome-reg").value : "").trim();
+          const sopReg = pulisciSoprannome(($("soprannome-reg") || {}).value || "");
           const { error: eProf } = await DB.from("profili").upsert({
             id: idNuovo,
-            nome: nome || null,
-            cognome: (cognomeScritto || "").trim() || null,
-            soprannome: sopScelto || null,
+            nome: nomeReg || null,
+            cognome: cognomeReg || null,
+            soprannome: sopReg || null,
             pubblico: true,
             mostra_vietate: true,
             consenso_privacy_il: new Date().toISOString(),
