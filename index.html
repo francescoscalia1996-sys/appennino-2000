@@ -3325,6 +3325,25 @@ function ripristinaBozzaDiario(cimaId) {
       if (!el) return;
       if (el.type === "checkbox") el.checked = !!b.caselle[id];
     });
+    /*  RIAFETTI I RIQUADRI: il ripristino rimette i valori con .value e
+        .checked, ma non fa scattare l'ascoltatore "change" che apre i box.
+        Senza questo, la spunta torna ma il riquadro col testo resta chiuso.  */
+    try {
+      dlg.querySelectorAll("input[type=checkbox]").forEach(c => {
+        if (!c.id || !c.checked) return;
+        const box = document.getElementById(c.id + "-box");
+        if (box) box.classList.remove("nascosto");
+      });
+      ["d-scelte", "d-neve", "d-tecnici", "d-lista-arp", "d-lista-multi", "d-lista-inv", "d-lista-scialp"].forEach(sid => {
+        const grp = document.getElementById(sid);
+        if (!grp) return;
+        grp.querySelectorAll("input[type=checkbox]").forEach(c => {
+          if (!c.id || !c.checked) return;
+          const box = document.getElementById(c.id + "-box");
+          if (box) box.classList.remove("nascosto");
+        });
+      });
+    } catch (e) { }
     if (typeof aggiornaInverno === "function") aggiornaInverno();
     if (typeof window.aggiornaMaterialeInvernale === "function") window.aggiornaMaterialeInvernale();
     if (typeof ripristinaMateriale === "function") ripristinaMateriale();
