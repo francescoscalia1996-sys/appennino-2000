@@ -1100,12 +1100,9 @@ async function disegnaRelazione(r) {
     /*  in fondo, la traccia del percorso se c'e'  */
     h += traccia(r);
 
-    /*  ================================================================
-    I COMMENTI ALLA RELAZIONE
-    Si leggono dalla tabella "commenti", solo da utenti collegati.
-    Chi NON ha scritto la relazione puo' commentare; chi l'ha scritta
-    risponde.  Si corregge entro 15 minuti, e lo decide il database.
-    ================================================================ */
+    return h;
+}
+
 const MINUTI_CORREZIONE = 15;
 
 function escLungo(s) {
@@ -1246,11 +1243,6 @@ async function segnalaCommento(id) {
 /*  ================================================================
     IL DISEGNO DI UNA RELAZIONE
     ================================================================ */
-
-/*  I COMMENTI: si riempiono dopo, perche' arrivano dal database
-        a parte.  Qui si mette solo il loro posto.  */
-      return h;
-}
 
 async function caricaCommenti(r, sessione) {
   /*  I COMMENTI SONO DELLA RELAZIONE, NON DELLA PAGINA.
