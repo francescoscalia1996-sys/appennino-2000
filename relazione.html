@@ -1333,6 +1333,7 @@ async function caricaCommenti(r, sessione) {
         scriveva "un montanaro".
         soprannomi_di restituisce id, soprannome e se il profilo e'
         pubblico, anche per i profili privati.  */
+    const nomiCommento = {};
     const ids = [...new Set((data || []).map(c => c.user_id).filter(Boolean))];
     if (ids.length) {
       try {
