@@ -2073,13 +2073,19 @@ $("btn-accedi").onclick = async () => {
       /* il soprannome scelto si scrive SUBITO nel profilo: cosi' la sua pagina
          pubblica esiste fin da quando entra, e non deve risceglierlo dopo */
       const idNuovo = data.user && data.user.id;
-      if (idNuovo && sopScelto) {
+      /*  IL PROFILO NASCE SUBITO CON I TRE DATI SCRITTI QUI.
+          Prima l'esito dell'upsert veniva buttato via (catch vuoto): se la
+          scrittura non riusciva, restava solo il nome nei dati dell'account
+          e cognome e soprannome sparivano, e il profilo diceva "non
+          disponibile".  Ora l'errore si legge e si dice.  */
+      let erroreProfilo = "";
+      if (idNuovo) {
         try {
-          await DB.from("profili").upsert({
+          const { error: eProf } = await DB.from("profili").upsert({
             id: idNuovo,
             nome: nome || null,
             cognome: (cognomeScritto || "").trim() || null,
-            soprannome: sopScelto,
+            soprannome: sopScelto || null,
             pubblico: true,
             mostra_vietate: true,
             consenso_privacy_il: new Date().toISOString(),
@@ -2087,7 +2093,11 @@ $("btn-accedi").onclick = async () => {
             consenso_privacy_ver: "2026-12-04",
             consenso_condizioni_ver: "2026-12-04"
           }, { onConflict: "id" });
-        } catch (e) { /* se non riesce, si sceglie dopo nel profilo */ }
+          if (eProf) erroreProfilo = eProf.message || String(eProf);
+        } catch (e) { erroreProfilo = (e && e.message) || String(e); }
+      }
+      if (erroreProfilo) {
+        messaggioAccesso("Profilo non salvato: " + erroreProfilo, "errore");
       }
 
       /*  LA PORTA VERA E' QUI.
