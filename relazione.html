@@ -1399,7 +1399,20 @@ async function caricaCommenti(r, sessione) {
           : "Scrivi tu il primo: puo' servire a chi viene dopo.") + "</p>";
     } else {
       elenco.innerHTML = radici.map(c => {
-        const sue = risposte.filter(x => x.risposta_a === c.id);
+        /*  TUTTA LA DISCUSSIONE SOTTO LA RADICE.
+            Una risposta puo' puntare a un'altra risposta (chi ribatte a chi
+            ha ribattuto): qui si risale la catena fino alla radice, cosi'
+            ogni battuta resta dentro la stessa casella.  */
+        const ramo = risposte.filter(x => {
+          let p = x.risposta_a, giro = 0;
+          while (p && p !== c.id && giro < 50) {
+            const sopra = risposte.find(y => y.id === p);
+            p = sopra ? sopra.risposta_a : null;
+            giro++;
+          }
+          return p === c.id;
+        });
+        const sue = ramo;
         if (!sue.length) return schedaCommento(c, ctx);
         return schedaCommento(c, ctx) +
           "<div class='risposta chiusa' data-padre='" + c.id + "'>" +
