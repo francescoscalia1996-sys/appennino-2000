@@ -5137,7 +5137,10 @@ async function entra(utenteLoggato) {
         nome: m.nome || null,
         cognome: m.cognome || null,
         soprannome: m.soprannome || null,
-        pubblico: true,
+        /*  UN PROFILO NUOVO NASCE PRIVATO.
+            E' l'utente a decidere di renderlo pubblico dalla pagina
+            "modifica profilo": qui non si imposta la spunta.  */
+        pubblico: false,
         mostra_vietate: true,
         consenso_privacy_il: new Date().toISOString(),
         consenso_condizioni_il: new Date().toISOString(),
