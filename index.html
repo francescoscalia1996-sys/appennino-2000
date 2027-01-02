@@ -2063,10 +2063,27 @@ $("btn-accedi").onclick = async () => {
   messaggioAccesso("Un momento…");
   try {
     if (modo === "registra") {
-      const nome = $("nome").value.trim();
-      const sopScelto = pulisciSoprannome(($("soprannome-reg") || {}).value || "");
+      /*  I TRE DATI SI FOTOGRAFANO QUI, PRIMA DI OGNI ATTESA.
+          Subito dopo il clic si disabilita il pulsante e si scrive "Un momento":
+          se in questo giro il modulo passa a "Entra" (o viene ridisegnato), i
+          campi nascosti tornano vuoti.  Riletti dopo signUp, cognome e
+          soprannome arrivavano null e il profilo nasceva senza.  Ora si
+          prendono adesso, che sono stati appena controllati non vuoti.  */
+      /*  UN SOLO PACCHETTO DI DATI, LO STESSO PER TUTTI E TRE.
+          Si legge qui, al momento del clic: dopo signUp i campi nascosti
+          possono essere gia' vuoti.  Se un campo manca, resta null come
+          per il nome quando e' vuoto.  */
+      const datiProfilo = {
+        nome: (($("nome") || {}).value || "").trim() || null,
+        cognome: (($("cognome-reg") || {}).value || "").trim() || null,
+        soprannome: pulisciSoprannome(($("soprannome-reg") || {}).value || "") || null
+      };
       const { data, error } = await DB.auth.signUp({
-        email, password, options: { data: { nome: nome || email.split("@")[0] } }
+        email, password, options: { data: {
+          nome: datiProfilo.nome || email.split("@")[0],
+          cognome: datiProfilo.cognome,
+          soprannome: datiProfilo.soprannome
+        } }
       });
       if (error) throw error;
 
@@ -2086,14 +2103,11 @@ $("btn-accedi").onclick = async () => {
               di validazione (if (modo === "registra") { ... }) e da qui
               non esistono: il riferimento andava in errore, e l'upsert
               saltava.  Si leggono adesso, dritti dai campi del modulo.  */
-          const nomeReg = ($("nome").value || "").trim();
-          const cognomeReg = ($("cognome-reg") ? $("cognome-reg").value : "").trim();
-          const sopReg = pulisciSoprannome(($("soprannome-reg") || {}).value || "");
           const { error: eProf } = await DB.from("profili").upsert({
             id: idNuovo,
-            nome: nomeReg || null,
-            cognome: cognomeReg || null,
-            soprannome: sopReg || null,
+            nome: datiProfilo.nome,
+            cognome: datiProfilo.cognome,
+            soprannome: datiProfilo.soprannome,
             pubblico: true,
             mostra_vietate: true,
             consenso_privacy_il: new Date().toISOString(),
