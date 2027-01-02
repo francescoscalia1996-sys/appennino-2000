@@ -1454,7 +1454,7 @@ async function caricaCommenti(r, sessione) {
         if (!t) { esito.className = "esito errore"; esito.textContent = "Scrivi qualcosa."; return; }
         const { error } = await DB.from("commenti").insert({
           cima_id: CIMA, user_id: io2, testo: t, risposta_a: idPadre,
-          relazione_autore: (r && r.user_id) ? String(r.user_id) : null
+          relazione_autore: autoreRel
         });
         if (error) {
           esito.className = "esito errore";
