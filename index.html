@@ -5129,14 +5129,25 @@ async function entra(utenteLoggato) {
       dell'account, dove li ha scritti signUp.  */
   try {
     const { data: ceGia } = await DB.from("profili")
-      .select("id").eq("id", utente.id).maybeSingle();
-    if (!ceGia) {
+      .select("id, nome, cognome, soprannome").eq("id", utente.id).maybeSingle();
+    /*  SI RIEMPIONO ANCHE LE RIGHE GIÀ ESISTENTI MA VUOTE.
+        Prima si scriveva solo "se la riga non c'e'": una riga nata senza
+        cognome e soprannome restava vuota per sempre, e il profilo mostrava
+        solo il nome.  Ora si scrive se la riga manca OPPURE se le manca
+        qualcuno dei tre dati (il caso delle registrazioni vecchie).  */
+    const vuoto = !ceGia || !ceGia.cognome || !ceGia.soprannome;
+    if (vuoto) {
       const m = utente.user_metadata || {};
+      /*  CIO' CHE L'UTENTE HA GIÀ SCRITTO NEL PROFILO NON SI CANCELLA:
+          il valore nuovo (dai dati dell'account) sostituisce solo il vuoto.  */
+      const nome = (ceGia && ceGia.nome) || m.nome || null;
+      const cognome = (ceGia && ceGia.cognome) || m.cognome || null;
+      const soprannome = (ceGia && ceGia.soprannome) || m.soprannome || null;
       await DB.from("profili").upsert({
         id: utente.id,
-        nome: m.nome || null,
-        cognome: m.cognome || null,
-        soprannome: m.soprannome || null,
+        nome: nome,
+        cognome: cognome,
+        soprannome: soprannome,
         /*  UN PROFILO NUOVO NASCE PRIVATO.
             E' l'utente a decidere di renderlo pubblico dalla pagina
             "modifica profilo": qui non si imposta la spunta.  */
